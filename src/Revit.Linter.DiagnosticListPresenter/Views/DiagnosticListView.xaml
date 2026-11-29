@@ -67,7 +67,7 @@
                     behaviors:HelpToolTip.Description="{Binding ResetSettingsDescription, Mode=OneWay}"
                     behaviors:HelpToolTip.Title="{Binding ResetSettingsText, Mode=OneWay}"
                     Command="{Binding ResetSettingsCommand}"
-                    Content="{controls:Icon Kind=Refresh}"
+                    Content="{controls:Icon Kind=SettingsReset}"
                     DockPanel.Dock="Right"
                     Style="{StaticResource LinterToolBarIconButton}" />
                 <ToggleButton
@@ -206,11 +206,24 @@
                                     </i:Interaction.Behaviors>
                                     <Button.ContextMenu>
                                         <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                            <!--  A context menu is its own tree: it cannot see the resources of the view, so it carries the converter itself.  -->
+                                            <ContextMenu.Resources>
+                                                <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+                                            </ContextMenu.Resources>
                                             <MenuItem Command="{Binding OpenConfigurationCommand}" Header="{Binding OpenConfigurationText}" />
                                             <MenuItem Command="{Binding OpenConfigurationWithCommand}" Header="{Binding OpenConfigurationWithText}" />
                                             <MenuItem Command="{Binding OpenConfigurationInNotepadCommand}" Header="{Binding OpenConfigurationInNotepadText}" />
                                             <Separator />
                                             <MenuItem Command="{Binding RevealConfigurationInExplorerCommand}" Header="{Binding RevealConfigurationInExplorerText}" />
+                                            <Separator Visibility="{Binding HasRowActions, Converter={StaticResource BooleanToVisibility}}" />
+                                            <MenuItem
+                                                Command="{Binding ResetToDefaultsCommand}"
+                                                Header="{Binding ResetToDefaultsText}"
+                                                Visibility="{Binding CanResetToDefaults, Converter={StaticResource BooleanToVisibility}}" />
+                                            <MenuItem
+                                                Command="{Binding DeleteDiagnosticCommand}"
+                                                Header="{Binding DeleteDiagnosticText}"
+                                                Visibility="{Binding CanDelete, Converter={StaticResource BooleanToVisibility}}" />
                                         </ContextMenu>
                                     </Button.ContextMenu>
                                     <Button.Style>

@@ -53,6 +53,7 @@ internal sealed class DiagnosticListDesignData
             Severity = DiagnosticSeverity.Error,
             IsActive = true,
             HasConfiguration = true,
+            CanResetToDefaults = true,
             Tags = ["Doors", "Project"],
             ObsoleteDescription = string.Empty,
             LastRunDurationText = "1.4 s",
@@ -64,7 +65,8 @@ internal sealed class DiagnosticListDesignData
             Description = "Duplicate sheets in the project",
             Severity = DiagnosticSeverity.Message,
             IsActive = false,
-            HasConfiguration = false,
+            HasConfiguration = true,
+            CanDelete = true,
             Tags = ["Sheets"],
             IsObsolete = true,
             ObsoleteDescription = "This diagnostic was replaced by STDR201.",
@@ -292,6 +294,15 @@ internal sealed class DiagnosticRowDesignData
     /// <summary>Gets whether the diagnostic has a configuration file.</summary>
     public bool HasConfiguration { get; init; }
 
+    /// <summary>Gets whether the row can return its check to the values that ship with the product.</summary>
+    public bool CanResetToDefaults { get; init; }
+
+    /// <summary>Gets whether the row can delete the rule that declares its check.</summary>
+    public bool CanDelete { get; init; }
+
+    /// <summary>Gets whether the configuration menu shows any check-level action.</summary>
+    public bool HasRowActions => CanResetToDefaults || CanDelete;
+
     /// <summary>Gets the tags of the diagnostic.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
 
@@ -325,6 +336,12 @@ internal sealed class DiagnosticRowDesignData
     /// <summary>Gets the command that shows the configuration selected in File Explorer.</summary>
     public ICommand RevealConfigurationInExplorerCommand { get; } = new RelayCommand(() => { });
 
+    /// <summary>Gets the command that returns the check to the values that ship with the product.</summary>
+    public ICommand ResetToDefaultsCommand { get; } = new RelayCommand(() => { });
+
+    /// <summary>Gets the command that deletes the rule that declares the check.</summary>
+    public ICommand DeleteDiagnosticCommand { get; } = new RelayCommand(() => { });
+
     /// <summary>Gets the command that opens the documentation of the diagnostic.</summary>
     public ICommand OpenDocumentationCommand { get; } = new RelayCommand(() => { });
 
@@ -339,4 +356,10 @@ internal sealed class DiagnosticRowDesignData
 
     /// <summary>Gets the localized menu label that shows the configuration in File Explorer.</summary>
     public string RevealConfigurationInExplorerText => LocalizationResourceReader.GetString(ResourceBaseName, "revealConfigurationInExplorer_text");
+
+    /// <summary>Gets the localized menu label that returns the check to the values that ship with the product.</summary>
+    public string ResetToDefaultsText => LocalizationResourceReader.GetString(ResourceBaseName, "resetToDefaults_text");
+
+    /// <summary>Gets the localized menu label that deletes the rule that declares the check.</summary>
+    public string DeleteDiagnosticText => LocalizationResourceReader.GetString(ResourceBaseName, "deleteDiagnostic_text");
 }

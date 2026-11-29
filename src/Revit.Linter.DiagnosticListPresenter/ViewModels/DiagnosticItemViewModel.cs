@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Revit.Linter.ConfigurationPath.Abstractions.Models;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.Linter.Core.Abstractions.Services;
+using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
@@ -16,6 +17,8 @@ internal sealed partial class DiagnosticItemViewModel(
     IUserInterfaceActivityStream activityStream,
     IDiagnosticConfigurationWriter configurationWriter,
     IShellLauncher shellLauncher,
+    IConfirmationDialog confirmationDialog,
+    IDialog dialog,
     ILogger<DiagnosticItemViewModel> logger) : ObservableObject
 {
     private const string ResourceBaseName =
@@ -39,6 +42,21 @@ internal sealed partial class DiagnosticItemViewModel(
     public bool IsDebug { get; private set; }
     public string? ConfigurationPath { get; private set; }
     public bool HasConfiguration => ConfigurationPath is not null;
+
+    /// <summary>Gets whether the row can return its check to the values that ship with the product.</summary>
+    /// <remarks>A built-in check has no configuration rule of its own, so its rule type is <see langword="null"/>.</remarks>
+    public bool CanResetToDefaults => _ruleType is null;
+
+    /// <summary>Gets whether the row can delete the rule that declares its check.</summary>
+    /// <remarks>The managed practical-tour rule is installed and removed by the tour, so it is not deletable.</remarks>
+    public bool CanDelete => _ruleType is { } ruleType
+        && ruleType != DiagnosticRuleType.BuiltIn
+        && !IsTour
+        && HasConfiguration;
+
+    /// <summary>Gets whether the configuration menu shows any check-level action.</summary>
+    public bool HasRowActions => CanResetToDefaults || CanDelete;
+
     public Action? OpenDocumentationDelegate { get; private set; }
 
     /// <summary>Gets the callback that tells the owning list which row changed its enabled state.</summary>
@@ -47,6 +65,9 @@ internal sealed partial class DiagnosticItemViewModel(
     /// diagnostic, so the list publishes one activity with the complete enabled set after each change.
     /// </remarks>
     public Action<DiagnosticItemViewModel>? SelectionChangedDelegate { get; private set; }
+
+    /// <summary>Gets the callback that tells the owning list that the row changed the configuration files.</summary>
+    public Action? ConfigurationChangedDelegate { get; private set; }
 
     public string ObsoleteDescription { get; private set; } = string.Empty;
     public TargetType TargetType { get; private set; }
@@ -74,6 +95,12 @@ internal sealed partial class DiagnosticItemViewModel(
 
     /// <summary>Gets the menu label that shows the file selected in File Explorer.</summary>
     public string RevealConfigurationInExplorerText => LocalizationResourceReader.GetString(ResourceBaseName, "revealConfigurationInExplorer_text");
+
+    /// <summary>Gets the menu label that returns the check to the values that ship with the product.</summary>
+    public string ResetToDefaultsText => LocalizationResourceReader.GetString(ResourceBaseName, "resetToDefaults_text");
+
+    /// <summary>Gets the menu label that deletes the rule that declares the check.</summary>
+    public string DeleteDiagnosticText => LocalizationResourceReader.GetString(ResourceBaseName, "deleteDiagnostic_text");
 #pragma warning restore S2325 // Members can be made static
 
     public bool IsActive
@@ -99,21 +126,23 @@ internal sealed partial class DiagnosticItemViewModel(
     public void Initialize(
         ElementDiagnosticRegistration registration,
         Action? openDocumentation = null,
-        Action<DiagnosticItemViewModel>? selectionChanged = null)
+        Action<DiagnosticItemViewModel>? selectionChanged = null,
+        Action? configurationChanged = null)
     {
         TargetType = TargetType.Element;
         Initialize(registration.Identity, registration.State, registration.RuleType,
-            registration.ConfigurationPath, openDocumentation, selectionChanged);
+            registration.ConfigurationPath, openDocumentation, selectionChanged, configurationChanged);
     }
 
     public void Initialize(
         DocumentDiagnosticRegistration registration,
         Action? openDocumentation = null,
-        Action<DiagnosticItemViewModel>? selectionChanged = null)
+        Action<DiagnosticItemViewModel>? selectionChanged = null,
+        Action? configurationChanged = null)
     {
         TargetType = TargetType.Document;
         Initialize(registration.Identity, registration.State, registration.RuleType,
-            registration.ConfigurationPath, openDocumentation, selectionChanged);
+            registration.ConfigurationPath, openDocumentation, selectionChanged, configurationChanged);
     }
 
     [RelayCommand(CanExecute = nameof(HasConfiguration))]
@@ -131,6 +160,57 @@ internal sealed partial class DiagnosticItemViewModel(
     [RelayCommand(CanExecute = nameof(HasConfiguration))]
     private void RevealConfigurationInExplorer() =>
         LaunchConfiguration(static (launcher, path) => launcher.RevealInExplorer(path), publishOpenedActivity: false);
+
+    /// <summary>Removes the built-in override of this diagnostic and restores the values from the product.</summary>
+    [RelayCommand]
+    private async Task ResetToDefaults(CancellationToken cancellationToken)
+    {
+        try
+        {
+            configurationWriter.ResetBuiltInOverride(Code);
+            ConfigurationChangedDelegate?.Invoke();
+            logger.LogInformation("Diagnostic {DiagnosticCode} was reset to its default values", Code);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to reset diagnostic {DiagnosticCode} to its default values", Code);
+            await dialog.Show(
+                new DialogRequest(FormatMessage("resetDiagnosticFailed_message", exception.Message)),
+                cancellationToken);
+        }
+    }
+
+    /// <summary>Deletes the configuration rule that declares this diagnostic.</summary>
+    [RelayCommand]
+    private async Task DeleteDiagnostic(CancellationToken cancellationToken)
+    {
+        if (IsTour || _ruleType is not { } ruleType
+            || ruleType == DiagnosticRuleType.BuiltIn
+            || ConfigurationPath is not { Length: > 0 } path)
+            return;
+
+        bool confirmed = await confirmationDialog.Show(
+            new ConfirmationDialogRequest(
+                FormatMessage("deleteConfirm_message", Code), DeleteDiagnosticText),
+            cancellationToken);
+        if (!confirmed) return;
+
+        try
+        {
+            configurationWriter.DeleteRule(path, Code, ruleType);
+            ConfigurationChangedDelegate?.Invoke();
+            logger.LogInformation(
+                "Diagnostic {DiagnosticCode} was deleted from {ConfigurationPath}", Code, path);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(
+                exception, "Failed to delete diagnostic {DiagnosticCode} from {ConfigurationPath}", Code, path);
+            await dialog.Show(
+                new DialogRequest(FormatMessage("deleteFailed_message", exception.Message)),
+                cancellationToken);
+        }
+    }
 
     /// <summary>Opens the documentation page of the module that registered this diagnostic.</summary>
     [RelayCommand]
@@ -162,7 +242,8 @@ internal sealed partial class DiagnosticItemViewModel(
         DiagnosticRuleType? ruleType,
         string? configurationPath,
         Action? openDocumentation,
-        Action<DiagnosticItemViewModel>? selectionChanged)
+        Action<DiagnosticItemViewModel>? selectionChanged,
+        Action? configurationChanged)
     {
         _state = state;
         _ruleType = ruleType;
@@ -177,6 +258,7 @@ internal sealed partial class DiagnosticItemViewModel(
         ConfigurationPath = configurationPath;
         OpenDocumentationDelegate = openDocumentation;
         SelectionChangedDelegate = selectionChanged;
+        ConfigurationChangedDelegate = configurationChanged;
         ApplyRunDuration(duration: null);
     }
 
@@ -203,6 +285,12 @@ internal sealed partial class DiagnosticItemViewModel(
             format,
             milliseconds < 1000 ? milliseconds : duration.TotalSeconds);
     }
+
+    private static string FormatMessage(string key, params object[] arguments) =>
+        string.Format(
+            CultureInfo.CurrentCulture,
+            LocalizationResourceReader.GetString(ResourceBaseName, key),
+            arguments);
 
     /// <summary>Creates the state change a bulk command persists for this row.</summary>
     /// <param name="isActive">The execution state the row must receive.</param>

@@ -26,6 +26,7 @@ public sealed class DiagnosticConfigurationEditor
     private const string RuleListKey = "rules";
     private const string RuleTypeKey = "type";
 
+    private readonly YamlMappingNode? _root;
     private readonly YamlSequenceNode? _rules;
 
     private DiagnosticConfigurationEditor(string text)
@@ -36,7 +37,10 @@ public sealed class DiagnosticConfigurationEditor
         var stream = new YamlStream();
         stream.Load(new StringReader(text));
         if (stream.Documents.Count > 0 && stream.Documents[0].RootNode is YamlMappingNode root)
+        {
+            _root = root;
             _rules = FindValue(root, RuleListKey) as YamlSequenceNode;
+        }
     }
 
     /// <summary>Gets the current document text.</summary>
@@ -188,6 +192,8 @@ public sealed class DiagnosticConfigurationEditor
     /// The end of the last field is resolved through <see cref="NodeEndIndex"/>: a nested block sequence
     /// (for example <c>visualizations</c> with <c>steps</c>) reports an end mark at its first child, so
     /// using the raw end would leave the rest of the block behind and corrupt the following YAML.
+    /// Removing the last rule writes the empty rule list explicitly, so the document still declares a
+    /// list that a later append can extend.
     /// </remarks>
     /// <exception cref="InvalidOperationException">The document has no rule list.</exception>
     public string RemoveRule(DiagnosticRuleLocation location)
@@ -199,7 +205,13 @@ public sealed class DiagnosticConfigurationEditor
         int lineStart = LineStart(rule.Start.Index);
         YamlNode? lastValue = rule.Children.Count == 0 ? null : rule.Children.Last().Value;
         int lineEnd = LineEnd(lastValue is null ? rule.End.Index : NodeEndIndex(lastValue));
-        return ApplyPatches([new TextPatch(lineStart, lineEnd - lineStart, string.Empty)]);
+        string updated = ApplyPatches([new TextPatch(lineStart, lineEnd - lineStart, string.Empty)]);
+
+        // "rules:" with nothing under it parses as a null value, which is no longer a rule list and
+        // refuses an appended rule. The empty list is therefore written back as "rules: []".
+        return _rules.Children.Count == 1
+            ? DiagnosticConfigurationEditor.Parse(updated).WriteEmptyRuleList()
+            : updated;
     }
 
     /// <summary>Finds the text range of one rule block.</summary>
@@ -307,6 +319,27 @@ public sealed class DiagnosticConfigurationEditor
         int lineEnd = LineEnd(NodeEndIndex(valueNode));
         string replacement =
             new string(' ', indent) + key + ":" + NewLine + indented;
+        return ApplyPatches([new TextPatch(lineStart, lineEnd - lineStart, replacement)]);
+    }
+
+    private string WriteEmptyRuleList()
+    {
+        if (_root is null) return Text;
+
+        YamlNode? keyNode = FindKey(_root, RuleListKey);
+        if (keyNode is null) return Text;
+
+        int lineStart = LineStart(keyNode.Start.Index);
+        int lineEnd = LineEnd(keyNode.End.Index);
+        string line = Text.Substring(lineStart, lineEnd - lineStart);
+        int commentIndex = line.IndexOf('#');
+        string comment = commentIndex >= 0 ? line.Substring(commentIndex).TrimEnd() : string.Empty;
+        int indentLength = Math.Max(0, (int)keyNode.Start.Column - 1);
+        string key = Text.Substring(
+            (int)keyNode.Start.Index, (int)(keyNode.End.Index - keyNode.Start.Index));
+        string replacement = new string(' ', indentLength) + key + ": []"
+            + (comment.Length > 0 ? " " + comment : string.Empty)
+            + NewLine;
         return ApplyPatches([new TextPatch(lineStart, lineEnd - lineStart, replacement)]);
     }
 

@@ -44,10 +44,16 @@
   <data name="uncheckVisible_description" xml:space="preserve"><value>Отключает только проверки, которые сейчас показаны в списке — после поиска и фильтров.</value></data>
   <data name="invertAll_description" xml:space="preserve"><value>Переключает каждую проверку в противоположное состояние, в том числе скрытые поиском и фильтрами.</value></data>
   <data name="invertVisible_description" xml:space="preserve"><value>Переключает в противоположное состояние только проверки, которые сейчас показаны в списке.</value></data>
-  <data name="resetSettings_text" xml:space="preserve"><value>Сбросить настройки</value></data>
-  <data name="resetSettings_description" xml:space="preserve"><value>Убирает ваши сохранённые настройки проверок и возвращает значения из правил.</value></data>
-  <data name="resetConfirm_message" xml:space="preserve"><value>Убрать ваши сохранённые настройки проверок и вернуть значения из правил?</value></data>
-  <data name="resetFailed_message" xml:space="preserve"><value>Не удалось сбросить настройки проверок.&#xA;&#xA;{0}</value></data>
+  <data name="resetSettings_text" xml:space="preserve"><value>Сбросить проверки к значениям по умолчанию</value></data>
+  <data name="resetSettings_description" xml:space="preserve"><value>Выполняет сброс встроенных проверок к значениям по умолчанию. Пользовательские проверки не будут затронуты.</value></data>
+  <data name="resetConfirm_message" xml:space="preserve"><value>Сбросить встроенные проверки к значениям по умолчанию?</value></data>
+  <data name="resetConfirmButton_text" xml:space="preserve"><value>Сбросить</value></data>
+  <data name="resetFailed_message" xml:space="preserve"><value>Не удалось сбросить проверки к значениям по умолчанию.&#xA;&#xA;{0}</value></data>
+  <data name="resetToDefaults_text" xml:space="preserve"><value>Сбросить проверку к значениям по умолчанию</value></data>
+  <data name="resetDiagnosticFailed_message" xml:space="preserve"><value>Не удалось сбросить проверку к значениям по умолчанию.&#xA;&#xA;{0}</value></data>
+  <data name="deleteDiagnostic_text" xml:space="preserve"><value>Удалить проверку</value></data>
+  <data name="deleteConfirm_message" xml:space="preserve"><value>Удалить проверку {0} из файла конфигурации? Вернуть её можно только вручную, отредактировав файл.</value></data>
+  <data name="deleteFailed_message" xml:space="preserve"><value>Не удалось удалить проверку.&#xA;&#xA;{0}</value></data>
   <data name="columns_title" xml:space="preserve"><value>Столбцы</value></data>
   <data name="columns_description" xml:space="preserve"><value>Выберите, какие столбцы показывает таблица. Кнопки действий остаются видимыми всегда.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Вернуть все столбцы</value></data>

@@ -44,10 +44,16 @@
   <data name="uncheckVisible_description" xml:space="preserve"><value>Turns off only the diagnostics shown in the list now, after the search and the filters.</value></data>
   <data name="invertAll_description" xml:space="preserve"><value>Switches every diagnostic to the opposite state, including the ones hidden by the search and the filters.</value></data>
   <data name="invertVisible_description" xml:space="preserve"><value>Switches only the diagnostics shown in the list now to the opposite state.</value></data>
-  <data name="resetSettings_text" xml:space="preserve"><value>Reset settings</value></data>
-  <data name="resetSettings_description" xml:space="preserve"><value>Clears your saved check settings and restores the values from the rules.</value></data>
-  <data name="resetConfirm_message" xml:space="preserve"><value>Clear your saved check settings and restore the values from the rules?</value></data>
-  <data name="resetFailed_message" xml:space="preserve"><value>The diagnostic settings could not be reset.&#xA;&#xA;{0}</value></data>
+  <data name="resetSettings_text" xml:space="preserve"><value>Reset diagnostics to defaults</value></data>
+  <data name="resetSettings_description" xml:space="preserve"><value>Resets the built-in diagnostics to their defaults. User diagnostics are not affected.</value></data>
+  <data name="resetConfirm_message" xml:space="preserve"><value>Reset the built-in diagnostics to their defaults?</value></data>
+  <data name="resetConfirmButton_text" xml:space="preserve"><value>Reset</value></data>
+  <data name="resetFailed_message" xml:space="preserve"><value>The diagnostics could not be reset to their defaults.&#xA;&#xA;{0}</value></data>
+  <data name="resetToDefaults_text" xml:space="preserve"><value>Reset diagnostic to defaults</value></data>
+  <data name="resetDiagnosticFailed_message" xml:space="preserve"><value>The diagnostic could not be reset to its default values.&#xA;&#xA;{0}</value></data>
+  <data name="deleteDiagnostic_text" xml:space="preserve"><value>Delete diagnostic</value></data>
+  <data name="deleteConfirm_message" xml:space="preserve"><value>Delete diagnostic {0} from the configuration file? You can bring it back only by editing the file by hand.</value></data>
+  <data name="deleteFailed_message" xml:space="preserve"><value>The diagnostic could not be deleted.&#xA;&#xA;{0}</value></data>
   <data name="columns_title" xml:space="preserve"><value>Columns</value></data>
   <data name="columns_description" xml:space="preserve"><value>Choose which columns the table shows. The action buttons always stay visible.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Restore all columns</value></data>

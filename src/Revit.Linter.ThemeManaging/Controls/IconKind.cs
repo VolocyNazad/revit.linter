@@ -59,6 +59,9 @@ public enum IconKind
     /// <summary>A circular arrow: reload.</summary>
     Refresh,
 
+    /// <summary>A gear with an arrow turning back: reset the settings to their defaults.</summary>
+    SettingsReset,
+
     /// <summary>Two opposite arrows: invert.</summary>
     SwapHorizontal,
 

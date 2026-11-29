@@ -261,7 +261,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     {
         bool confirmed = await _confirmationDialog.Show(
             new ConfirmationDialogRequest(
-                GetLocalizedString("resetConfirm_message"), ResetSettingsText),
+                GetLocalizedString("resetConfirm_message"),
+                GetLocalizedString("resetConfirmButton_text")),
             cancellationToken);
         if (!confirmed) return;
 
@@ -281,6 +282,13 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     }
 
     #endregion
+
+    /// <summary>Rebuilds the catalog after a row changed the set of configured rules.</summary>
+    /// <remarks>
+    /// The writer suppresses the file watcher around its own write, so the pane must ask for the new
+    /// snapshot itself; only a full refresh can add or remove a row.
+    /// </remarks>
+    private void RefreshCatalog() => _diagnosticCatalog.Refresh();
 
     private void UpdateIsActive(
         IEnumerable<DiagnosticItemViewModel> source,
@@ -512,7 +520,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
                 viewModel.Initialize(
                     registration,
                     () => OpenDocumentation(registration.Identity.Code),
-                    PublishSelectionChanged);
+                    PublishSelectionChanged,
+                    RefreshCatalog);
                 ApplyRunDuration(viewModel);
                 items.Add(viewModel);
             }
@@ -523,7 +532,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
                 viewModel.Initialize(
                     registration,
                     () => OpenDocumentation(registration.Identity.Code),
-                    PublishSelectionChanged);
+                    PublishSelectionChanged,
+                    RefreshCatalog);
                 ApplyRunDuration(viewModel);
                 items.Add(viewModel);
             }

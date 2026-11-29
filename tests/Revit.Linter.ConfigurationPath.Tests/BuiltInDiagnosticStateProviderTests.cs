@@ -92,4 +92,31 @@ public sealed class BuiltInDiagnosticStateProviderTests : IDisposable
         File.WriteAllText(path, content);
         return path;
     }
+
+    [Fact]
+    public void Provider_returns_the_defaults_after_one_override_is_reset()
+    {
+        string path = Write(ConfigurationPathUtils.DiagnosticsConfigFileName, """
+            version: 2
+            rules:
+              - type: builtIn
+                code: "SHRD003"
+                isActive: false
+                severity: "Warning"
+            """);
+        using var service = new DiagnosticConfigurationService(
+            [new DiagnosticConfigurationFileDescriptor(path, IsTopLevel: true)],
+            new DiagnosticConfigurationErrorState());
+        var provider = new BuiltInDiagnosticStateProvider(service);
+        var writer = new DiagnosticConfigurationWriter(service);
+        Assert.False(provider.GetState("SHRD003", DiagnosticSeverity.Message, defaultIsActive: true).IsActive);
+
+        writer.ResetBuiltInOverride("SHRD003");
+
+        DiagnosticState state = provider.GetState(
+            "SHRD003", DiagnosticSeverity.Message, defaultIsActive: true);
+        Assert.True(state.IsActive);
+        Assert.Equal(DiagnosticSeverity.Message, state.Severity);
+        Assert.Empty(provider.OverriddenCodes);
+    }
 }

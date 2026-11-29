@@ -68,7 +68,7 @@ Revit Linter watches the files and reloads them after an external edit. An inval
 
 The **Open configuration** button on a diagnostic row opens the file that declared it. For built-in checks this is the top-level `diagnostics.config.yaml`.
 
-**Reset settings** removes every built-in override and every `isHidden` field. It does not change `isActive` or `severity` of your own rules.
+**Reset diagnostics to defaults** on the Diagnostics pane resets the built-in checks to their defaults. User diagnostics are not affected. **Reset diagnostic to defaults** in the configuration menu of a built-in row does the same for that one check. **Delete diagnostic** in the menu of an example or your own row removes the rule from its file, leaves an empty rule list when it was the last rule, and asks for confirmation.
 
 ## Related pages
 
