@@ -5,6 +5,12 @@ namespace Revit.Linter.ThemeManaging.Controls;
 /// </summary>
 public enum IconKind
 {
+    /// <summary>A circle with an exclamation mark: an error alert.</summary>
+    AlertCircleOutline,
+
+    /// <summary>A triangle with an exclamation mark: a warning alert.</summary>
+    AlertOutline,
+
     /// <summary>A window frame: the active view.</summary>
     ApplicationOutline,
 
@@ -13,6 +19,12 @@ public enum IconKind
 
     /// <summary>Stacked checked check boxes: set every check box.</summary>
     CheckboxMultipleOutline,
+
+    /// <summary>A circle with a check mark: a success alert.</summary>
+    CheckCircleOutline,
+
+    /// <summary>A cross: close or dismiss.</summary>
+    Close,
 
     /// <summary>A chevron pointing down: next.</summary>
     ChevronDown,
@@ -40,6 +52,9 @@ public enum IconKind
 
     /// <summary>A question mark in a circle: documentation.</summary>
     HelpCircleOutline,
+
+    /// <summary>A letter i in a circle: an information alert.</summary>
+    InformationOutline,
 
     /// <summary>A thermometer: the findings heat map.</summary>
     HeatMap,

@@ -24,5 +24,12 @@ public static class ServiceCollectionExtensions
         /// <returns>The same service collection so that additional registrations can be chained.</returns>
         public IServiceCollection AddTableStateModule()
             => services.AddSingleton<ITableStateService, TableStateService>();
+
+        /// <summary>
+        /// Adds the service that holds the inline alerts of the panes.
+        /// </summary>
+        /// <returns>The same service collection so that additional registrations can be chained.</returns>
+        public IServiceCollection AddAlertModule()
+            => services.AddSingleton<IAlertService, AlertService>();
     }
 }

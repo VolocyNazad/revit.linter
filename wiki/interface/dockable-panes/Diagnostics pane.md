@@ -16,6 +16,7 @@ Actions:
 - Open the configuration folder with the folder button at the right edge of the tool bar
 - Reset the built-in checks to their defaults with the settings-reset button of the tool bar, after confirmation: they get the default severity and visibility. User diagnostics are not affected
 - A diagnostic with `isHidden: true` is not shown in the list, does not run and does not appear in reports; remove the field or use reset to show it again
+- A built-in check added after your last start appears off and marked **new**, and an alert above the table offers to enable the new checks; **Enable** turns them on, **Decide later** hides the offer until the next start, and the close button leaves them off. The first start of the product enables the checks it ships with
 ---
 Features:
 - Search, sort, and filter the diagnostics list; the **Filters** button chooses which rows the table shows

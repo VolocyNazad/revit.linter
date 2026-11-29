@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DiagnosticListPresenter.Abstractions.Services;
+using Revit.Linter.DiagnosticListPresenter.Services;
 using Revit.Linter.DiagnosticListPresenter.Views;
 using MVVM.DependencyInjection;
 using Revit.Linter.DiagnosticListPresenter.ViewModels;
@@ -22,6 +24,7 @@ public static class ServiceCollectionExtensions
                 .AddView<DiagnosticListView>(ServiceLifetime.Singleton)
                 .AddSingleton<IDiagnosticListFilterReset>(
                     provider => provider.GetRequiredService<DiagnosticListViewModel>())
+                .AddSingleton<INewDiagnosticOffer, NewDiagnosticOffer>()
                 .AddTransient<DiagnosticItemViewModel>()
         ;
     }

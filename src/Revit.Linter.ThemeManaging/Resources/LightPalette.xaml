@@ -38,6 +38,22 @@
     <SolidColorBrush x:Key="LinterSeverityWarningBrush" Color="#B8690F" />
     <!--  Text of an error.  -->
     <SolidColorBrush x:Key="LinterSeverityErrorBrush" Color="#D32F2F" />
+    <!--  Inline alert of the information tone.  -->
+    <SolidColorBrush x:Key="LinterInfoBackgroundBrush" Color="#EAF3FB" />
+    <SolidColorBrush x:Key="LinterInfoBorderBrush" Color="#B6D9F2" />
+    <SolidColorBrush x:Key="LinterInfoForegroundBrush" Color="#1C5C8A" />
+    <!--  Inline alert of the success tone.  -->
+    <SolidColorBrush x:Key="LinterSuccessBackgroundBrush" Color="#EAF6EC" />
+    <SolidColorBrush x:Key="LinterSuccessBorderBrush" Color="#B7DEC0" />
+    <SolidColorBrush x:Key="LinterSuccessForegroundBrush" Color="#2E6B3A" />
+    <!--  Inline alert of the warning tone.  -->
+    <SolidColorBrush x:Key="LinterWarningBackgroundBrush" Color="#FFF4E5" />
+    <SolidColorBrush x:Key="LinterWarningBorderBrush" Color="#F0C894" />
+    <SolidColorBrush x:Key="LinterWarningForegroundBrush" Color="#8A4E0B" />
+    <!--  Inline alert of the error tone.  -->
+    <SolidColorBrush x:Key="LinterErrorBackgroundBrush" Color="#FDECEA" />
+    <SolidColorBrush x:Key="LinterErrorBorderBrush" Color="#F2B8B2" />
+    <SolidColorBrush x:Key="LinterErrorForegroundBrush" Color="#A3231B" />
     <!--  Track of a scroll bar.  -->
     <SolidColorBrush x:Key="LinterScrollBarTrackBrush" Color="#E9E9E9" />
     <!--  Thumb of a scroll bar.  -->

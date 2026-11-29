@@ -99,6 +99,12 @@ search switches, the disabled filters and the sort order of each table in `table
 restore that view when they initialize, and `FilteredRowCollection` saves a column sort applied by the
 user and restores it when it attaches the rows.
 
+`Revit.Linter.Presentation` also owns the inline alerts. `IAlertService` in `Abstractions/Services` holds an
+alert with its `AlertPlacement` and the work of its action and close buttons; `AlertService` in `Services`
+keeps them, `AlertViewModel` shows one, and `SharedThemeResources` draws it through `LinterAlertTemplate` in
+the Info, Success, Warning and Error tones. A pane shows the alerts of its placement above the tool bar;
+other panes use the same service when they need a status message instead of drawing their own banner.
+
 It references `Revit.Linter.Core` and the Revit API for the row type's element identifiers,
 `Revit.Linter.ReportMessaging` for the shared message parser, and `VolocyNazad.ValueStore` for the
 per-user table view.
@@ -153,6 +159,12 @@ set once on the root of a view. View models open pages through `IDocumentationLa
 the add-in host.
 
 ## Diagnostics and reports
+
+`Revit.Linter.DiagnosticListPresenter` owns the Diagnostics pane and the offer of the built-in diagnostics that
+appeared after the user's last start. `NewDiagnosticOffer` keeps the seen codes in `newDiagnostics.yml`, writes
+`isActive: false` for the new ones before the panes read the catalog, marks their rows as new and raises the
+inline alert that enables them; the first start records the catalog of that start, so a fresh installation
+keeps the product defaults.
 
 `Revit.Linter.TypeCatalogDiagnostics` owns the family type catalog checks (`SHRD0046`, `SHRD0047`,
 `SHRD0048`, `SHRD0049`), the catalog reader and writer, the fixes that move types or parameters

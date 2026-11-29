@@ -41,6 +41,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
     private readonly IDiagnosticRunDurationStore _runDurationStore;
+    private readonly IAlertService _alertService;
+    private readonly INewDiagnosticOffer _newDiagnosticOffer;
     private FilteredRowCollection<DiagnosticItemViewModel>? _rows;
     private TableColumnsViewModel? _columns;
     private IDiagnosticCatalogSnapshotLease? _catalogLease;
@@ -62,6 +64,9 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
 
     [ObservableProperty]
     public partial CollectionViewSource? CollectionViewSource { get; private set; }
+
+    /// <summary>Gets the inline alerts of the pane, such as the offer of the new built-in diagnostics.</summary>
+    public ObservableCollection<AlertViewModel> Alerts { get; } = [];
 
     /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
     /// <remarks>The action columns have no key, so they are not listed and always stay visible.</remarks>
@@ -331,6 +336,13 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
 
             foreach (var change in file)
                 change.Item.ApplyPersistedState(change.Update.IsActive, change.Update.Severity);
+
+            // A bulk action answers the offer for every new diagnostic it changed.
+            List<string> acknowledged = file
+                .Where(change => change.Item.IsNew)
+                .Select(change => change.Item.Code)
+                .ToList();
+            if (acknowledged.Count > 0) _newDiagnosticOffer.Acknowledge(acknowledged);
         }
     }
 
@@ -413,6 +425,9 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
         RestoreViewState();
+        _alertService.Changed += AlertService_Changed;
+        _newDiagnosticOffer.Changed += NewDiagnosticOffer_Changed;
+        SyncAlerts();
         ReplaceCatalogSnapshot();
         _catalogChangesEnabled = true;
         _diagnosticCatalog.Changed += DiagnosticCatalog_Changed;
@@ -424,6 +439,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         _catalogChangesEnabled = false;
         _diagnosticCatalog.Changed -= DiagnosticCatalog_Changed;
         _runDurationStore.Changed -= RunDurationStore_Changed;
+        _alertService.Changed -= AlertService_Changed;
+        _newDiagnosticOffer.Changed -= NewDiagnosticOffer_Changed;
         _catalogLease?.Dispose();
         _catalogLease = null;
         _dispatcher = null;
@@ -445,6 +462,42 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         }
 
         ReplaceCatalogSnapshot();
+    }
+
+    private void AlertService_Changed(object? sender, EventArgs args) => RunOnDispatcher(SyncAlerts);
+
+    private void NewDiagnosticOffer_Changed(object? sender, EventArgs args) => RunOnDispatcher(ApplyPendingMarks);
+
+    private void RunOnDispatcher(Action action)
+    {
+        Dispatcher? dispatcher = _dispatcher;
+        if (dispatcher is null || dispatcher.HasShutdownStarted) return;
+        if (dispatcher.CheckAccess()) action();
+        else _ = dispatcher.InvokeAsync(action);
+    }
+
+    /// <summary>Rebuilds the inline alerts of the pane from the shared alert service.</summary>
+    private void SyncAlerts()
+    {
+        Alerts.Clear();
+        foreach (Alert alert in _alertService.GetAlerts(AlertPlacement.Diagnostics))
+        {
+            Alerts.Add(new AlertViewModel(
+                alert,
+                () => _alertService.Dismiss(alert.Id),
+                alert.ActionText is null ? null : () => _alertService.InvokeAction(alert.Id),
+                alert.SecondaryActionText is null
+                    ? null
+                    : () => _alertService.InvokeSecondaryAction(alert.Id)));
+        }
+    }
+
+    /// <summary>Marks the rows of the diagnostics that are still offered as new.</summary>
+    private void ApplyPendingMarks()
+    {
+        HashSet<string> pending = new(_newDiagnosticOffer.PendingCodes, StringComparer.Ordinal);
+        foreach (DiagnosticItemViewModel item in Collection)
+            item.SetIsNew(pending.Contains(item.Code));
     }
 
     private void RunDurationStore_Changed(object? sender, DiagnosticRunDurationChangedEventArgs args)
@@ -509,6 +562,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private void ReplaceCatalogSnapshot()
     {
         List<DiagnosticItemViewModel> items = [];
+        HashSet<string> pending = new(_newDiagnosticOffer.PendingCodes, StringComparer.Ordinal);
         IDiagnosticCatalogSnapshotLease lease = _diagnosticCatalog.AcquireSnapshot();
         try
         {
@@ -521,7 +575,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
                     registration,
                     () => OpenDocumentation(registration.Identity.Code),
                     PublishSelectionChanged,
-                    RefreshCatalog);
+                    RefreshCatalog,
+                    isNew: pending.Contains(registration.Identity.Code));
                 ApplyRunDuration(viewModel);
                 items.Add(viewModel);
             }
@@ -533,7 +588,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
                     registration,
                     () => OpenDocumentation(registration.Identity.Code),
                     PublishSelectionChanged,
-                    RefreshCatalog);
+                    RefreshCatalog,
+                    isNew: pending.Contains(registration.Identity.Code));
                 ApplyRunDuration(viewModel);
                 items.Add(viewModel);
             }

@@ -19,6 +19,7 @@ internal sealed partial class DiagnosticItemViewModel(
     IShellLauncher shellLauncher,
     IConfirmationDialog confirmationDialog,
     IDialog dialog,
+    INewDiagnosticOffer newDiagnosticOffer,
     ILogger<DiagnosticItemViewModel> logger) : ObservableObject
 {
     private const string ResourceBaseName =
@@ -46,6 +47,9 @@ internal sealed partial class DiagnosticItemViewModel(
     /// <summary>Gets whether the row can return its check to the values that ship with the product.</summary>
     /// <remarks>A built-in check has no configuration rule of its own, so its rule type is <see langword="null"/>.</remarks>
     public bool CanResetToDefaults => _ruleType is null;
+
+    /// <summary>Gets whether the diagnostic appeared after the user's last start and is still offered.</summary>
+    public bool IsNew { get; private set; }
 
     /// <summary>Gets whether the row can delete the rule that declares its check.</summary>
     /// <remarks>The managed practical-tour rule is installed and removed by the tour, so it is not deletable.</remarks>
@@ -101,6 +105,9 @@ internal sealed partial class DiagnosticItemViewModel(
 
     /// <summary>Gets the menu label that deletes the rule that declares the check.</summary>
     public string DeleteDiagnosticText => LocalizationResourceReader.GetString(ResourceBaseName, "deleteDiagnostic_text");
+
+    /// <summary>Gets the label of the badge that marks a diagnostic the user has not seen before.</summary>
+    public string NewBadgeText => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_text");
 #pragma warning restore S2325 // Members can be made static
 
     public bool IsActive
@@ -127,22 +134,24 @@ internal sealed partial class DiagnosticItemViewModel(
         ElementDiagnosticRegistration registration,
         Action? openDocumentation = null,
         Action<DiagnosticItemViewModel>? selectionChanged = null,
-        Action? configurationChanged = null)
+        Action? configurationChanged = null,
+        bool isNew = false)
     {
         TargetType = TargetType.Element;
         Initialize(registration.Identity, registration.State, registration.RuleType,
-            registration.ConfigurationPath, openDocumentation, selectionChanged, configurationChanged);
+            registration.ConfigurationPath, openDocumentation, selectionChanged, configurationChanged, isNew);
     }
 
     public void Initialize(
         DocumentDiagnosticRegistration registration,
         Action? openDocumentation = null,
         Action<DiagnosticItemViewModel>? selectionChanged = null,
-        Action? configurationChanged = null)
+        Action? configurationChanged = null,
+        bool isNew = false)
     {
         TargetType = TargetType.Document;
         Initialize(registration.Identity, registration.State, registration.RuleType,
-            registration.ConfigurationPath, openDocumentation, selectionChanged, configurationChanged);
+            registration.ConfigurationPath, openDocumentation, selectionChanged, configurationChanged, isNew);
     }
 
     [RelayCommand(CanExecute = nameof(HasConfiguration))]
@@ -243,7 +252,8 @@ internal sealed partial class DiagnosticItemViewModel(
         string? configurationPath,
         Action? openDocumentation,
         Action<DiagnosticItemViewModel>? selectionChanged,
-        Action? configurationChanged)
+        Action? configurationChanged,
+        bool isNew)
     {
         _state = state;
         _ruleType = ruleType;
@@ -259,7 +269,17 @@ internal sealed partial class DiagnosticItemViewModel(
         OpenDocumentationDelegate = openDocumentation;
         SelectionChangedDelegate = selectionChanged;
         ConfigurationChangedDelegate = configurationChanged;
+        IsNew = isNew;
         ApplyRunDuration(duration: null);
+    }
+
+    /// <summary>Marks the row as a diagnostic the user has not seen before, or clears the mark.</summary>
+    /// <param name="isNew">Whether the row is still offered to the user.</param>
+    public void SetIsNew(bool isNew)
+    {
+        if (IsNew == isNew) return;
+        IsNew = isNew;
+        OnPropertyChanged(nameof(IsNew));
     }
 
     /// <summary>Applies the duration of the last full run, or clears it when the diagnostic has not run.</summary>
@@ -348,5 +368,8 @@ internal sealed partial class DiagnosticItemViewModel(
         }
 
         ApplyPersistedState(nextIsActive, nextSeverity);
+
+        // A new diagnostic the user changed in the list is answered: the offer stops counting it.
+        if (isActive.HasValue && IsNew) newDiagnosticOffer.Acknowledge([Code]);
     }
 }

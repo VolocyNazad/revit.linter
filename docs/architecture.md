@@ -111,6 +111,16 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   The modules, their shared per-user state and their host seams are in the
   [module inventory](repository/modules.md#onboarding); `Revit.Linter.Architecture.Tests` records both
   modules and the wizard's reference to the tour contract.
+- A status message inside a pane is an inline alert: `IAlertService` in `Revit.Linter.Presentation` holds the
+  message, its `AlertPlacement` and the work of its action and close buttons, and `SharedThemeResources`
+  draws every alert through `LinterAlertTemplate` in the Info, Success, Warning and Error tones. A pane shows
+  the alerts of its placement above the tool bar, so a message raised by any module looks the same and no
+  presenter draws its own banner.
+- A built-in diagnostic that appeared after the user's last start stays disabled: `NewDiagnosticOffer`
+  remembers the codes the user has seen, writes `isActive: false` for the new ones before the panes read the
+  catalog, marks their rows as new and raises the inline alert that enables them. The first start records the
+  catalog of that start and offers nothing, so a fresh installation keeps the product defaults; declining
+  the offer keeps the new checks off.
 
 ## Diagnostics and reports
 

@@ -3,9 +3,11 @@
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.DesignData;
+using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
 using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.ReportMessaging;
+using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Input;
 
@@ -55,6 +57,7 @@ internal sealed class DiagnosticListDesignData
             HasConfiguration = true,
             CanResetToDefaults = true,
             Tags = ["Doors", "Project"],
+            IsNew = true,
             ObsoleteDescription = string.Empty,
             LastRunDurationText = "1.4 s",
             LastRunDurationSortKey = 1400,
@@ -123,6 +126,20 @@ internal sealed class DiagnosticListDesignData
 
     /// <summary>Gets the collection view the table binds to, filled with representative rows.</summary>
     public CollectionViewSource CollectionViewSource { get; } = new() { Source = Rows };
+
+    /// <summary>Gets the inline alerts shown above the table.</summary>
+    public IReadOnlyList<DiagnosticAlertDesignData> Alerts { get; } =
+    [
+        new DiagnosticAlertDesignData(
+            AlertSeverity.Info,
+            string.Format(
+                CultureInfo.CurrentCulture,
+                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_title"),
+                3),
+            LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_message"),
+            LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_enable"),
+            LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_later")),
+    ];
 
     /// <summary>Gets the localized text of the diagnostics counter.</summary>
     public string DiagnosticsText => LocalizationResourceReader.GetString(ResourceBaseName, "diagnostics_text");
@@ -305,6 +322,12 @@ internal sealed class DiagnosticRowDesignData
 
     /// <summary>Gets the tags of the diagnostic.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
+
+    /// <summary>Gets whether the diagnostic appeared after the user's last start.</summary>
+    public bool IsNew { get; init; }
+
+    /// <summary>Gets the localized label of the badge that marks a new diagnostic.</summary>
+    public string NewBadgeText => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_text");
 
     /// <summary>Gets the tags as one text, used to sort the column.</summary>
     public string TagsText => string.Join(", ", Tags);

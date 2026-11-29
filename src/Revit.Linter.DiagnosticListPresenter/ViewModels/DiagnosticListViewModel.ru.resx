@@ -54,6 +54,13 @@
   <data name="deleteDiagnostic_text" xml:space="preserve"><value>Удалить проверку</value></data>
   <data name="deleteConfirm_message" xml:space="preserve"><value>Удалить проверку {0} из файла конфигурации? Вернуть её можно только вручную, отредактировав файл.</value></data>
   <data name="deleteFailed_message" xml:space="preserve"><value>Не удалось удалить проверку.&#xA;&#xA;{0}</value></data>
+  <data name="newBadge_text" xml:space="preserve"><value>новая</value></data>
+  <data name="newDiagnosticsAlert_title" xml:space="preserve"><value>Новые проверки: {0}</value></data>
+  <data name="newDiagnosticsAlert_titleOne" xml:space="preserve"><value>Новая проверка</value></data>
+  <data name="newDiagnosticsAlert_message" xml:space="preserve"><value>Они выключены, пока вы их не включите.</value></data>
+  <data name="newDiagnosticsAlert_messageOne" xml:space="preserve"><value>Она выключена, пока вы её не включите.</value></data>
+  <data name="newDiagnosticsAlert_enable" xml:space="preserve"><value>Включить</value></data>
+  <data name="newDiagnosticsAlert_later" xml:space="preserve"><value>Решить позже</value></data>
   <data name="columns_title" xml:space="preserve"><value>Столбцы</value></data>
   <data name="columns_description" xml:space="preserve"><value>Выберите, какие столбцы показывает таблица. Кнопки действий остаются видимыми всегда.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Вернуть все столбцы</value></data>

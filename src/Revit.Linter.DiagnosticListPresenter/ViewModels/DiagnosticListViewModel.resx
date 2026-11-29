@@ -54,6 +54,13 @@
   <data name="deleteDiagnostic_text" xml:space="preserve"><value>Delete diagnostic</value></data>
   <data name="deleteConfirm_message" xml:space="preserve"><value>Delete diagnostic {0} from the configuration file? You can bring it back only by editing the file by hand.</value></data>
   <data name="deleteFailed_message" xml:space="preserve"><value>The diagnostic could not be deleted.&#xA;&#xA;{0}</value></data>
+  <data name="newBadge_text" xml:space="preserve"><value>new</value></data>
+  <data name="newDiagnosticsAlert_title" xml:space="preserve"><value>New diagnostics: {0}</value></data>
+  <data name="newDiagnosticsAlert_titleOne" xml:space="preserve"><value>New diagnostic</value></data>
+  <data name="newDiagnosticsAlert_message" xml:space="preserve"><value>They are off until you enable them.</value></data>
+  <data name="newDiagnosticsAlert_messageOne" xml:space="preserve"><value>It is off until you enable it.</value></data>
+  <data name="newDiagnosticsAlert_enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="newDiagnosticsAlert_later" xml:space="preserve"><value>Decide later</value></data>
   <data name="columns_title" xml:space="preserve"><value>Columns</value></data>
   <data name="columns_description" xml:space="preserve"><value>Choose which columns the table shows. The action buttons always stay visible.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Restore all columns</value></data>

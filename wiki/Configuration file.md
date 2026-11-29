@@ -70,6 +70,8 @@ The **Open configuration** button on a diagnostic row opens the file that declar
 
 **Reset diagnostics to defaults** on the Diagnostics pane resets the built-in checks to their defaults. User diagnostics are not affected. **Reset diagnostic to defaults** in the configuration menu of a built-in row does the same for that one check. **Delete diagnostic** in the menu of an example or your own row removes the rule from its file, leaves an empty rule list when it was the last rule, and asks for confirmation.
 
+A built-in check that appeared after your last start gets an `isActive: false` entry the first time you start the new version, so an update does not change what the product checks on its own. Enable it from the alert above the Diagnostics table or from its row. The first start of the product records the checks of that start and disables nothing.
+
 ## Related pages
 
 - [[Diagnostic parameters]]

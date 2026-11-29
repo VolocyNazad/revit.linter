@@ -47,6 +47,10 @@
     </i:Interaction.Triggers>
     <Border Style="{StaticResource LinterViewPanel}">
         <DockPanel>
+            <ItemsControl
+                DockPanel.Dock="Top"
+                ItemTemplate="{StaticResource LinterAlertTemplate}"
+                ItemsSource="{Binding Alerts}" />
             <DockPanel DockPanel.Dock="Top" Style="{StaticResource LinterToolBarPanel}">
                 <ContentControl Content="{composition:ViewLocatorExtension {x:Type runDiagnostic:RunDiagnosticViewModel}}" />
                 <Button
@@ -277,7 +281,14 @@
                         SortMemberPath="CodeSortKey">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBox Style="{StaticResource LinterObsoleteAwareCellTextBox}" Text="{Binding Code, Mode=OneWay}" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBox Style="{StaticResource LinterObsoleteAwareCellTextBox}" Text="{Binding Code, Mode=OneWay}" />
+                                    <Border
+                                        Style="{StaticResource LinterNewBadge}"
+                                        Visibility="{Binding IsNew, Converter={StaticResource BooleanToVisibility}}">
+                                        <TextBlock Style="{StaticResource LinterNewBadgeText}" Text="{Binding NewBadgeText}" />
+                                    </Border>
+                                </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
