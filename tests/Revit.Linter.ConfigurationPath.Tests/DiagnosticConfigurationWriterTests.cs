@@ -89,6 +89,22 @@ public sealed class DiagnosticConfigurationWriterTests : IDisposable
     }
 
     [Fact]
+    public void UpdateState_appends_a_built_in_entry_to_a_rule_list_without_a_value()
+    {
+        string path = WriteConfiguration("version: 2\nrules: \n# Built-in overrides\n");
+        using DiagnosticConfigurationService service = CreateService(path, out _);
+        var writer = new DiagnosticConfigurationWriter(service);
+
+        writer.UpdateState(path, "SHRD003", DiagnosticRuleType.BuiltIn,
+            isActive: false, severity: DiagnosticSeverity.Warning, isHidden: false);
+
+        DiagnosticConfigurationFile? file = ConfigurationPathUtils.GetDiagnosticConfiguration(path);
+        DiagnosticRule rule = Assert.Single(file!.Rules);
+        Assert.Equal("SHRD003", rule.Code);
+        Assert.False(rule.IsActive);
+    }
+
+    [Fact]
     public void UpdateState_replaces_an_existing_built_in_entry()
     {
         string path = WriteConfiguration("""

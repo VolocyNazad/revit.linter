@@ -254,7 +254,15 @@ public sealed class DiagnosticConfigurationEditor
     public string AppendRule(string ruleYaml, string? markerComment = null)
     {
         if (_rules is null)
-            throw new InvalidOperationException("The configuration text has no rules list to append the rule to.");
+        {
+            // A file written by an earlier build can keep "rules:" without a value, which reads as a valid
+            // empty configuration but cannot receive an appended rule. The empty list is written first.
+            DiagnosticConfigurationEditor withRuleList =
+                DiagnosticConfigurationEditor.Parse(WriteEmptyRuleList());
+            if (withRuleList._rules is null)
+                throw new InvalidOperationException("The configuration text has no rules list to append the rule to.");
+            return withRuleList.AppendRule(ruleYaml, markerComment);
+        }
 
         string block = NormalizeBlock(ruleYaml, NewLine);
         string entry = IndentBlock(block, ItemIndent(), NewLine);
@@ -327,7 +335,17 @@ public sealed class DiagnosticConfigurationEditor
         if (_root is null) return Text;
 
         YamlNode? keyNode = FindKey(_root, RuleListKey);
-        if (keyNode is null) return Text;
+        if (keyNode is null)
+        {
+            string separator = Text.Length == 0 || Text[Text.Length - 1] == '\n' ? string.Empty : NewLine;
+            return Text + separator + RuleListKey + ": []" + NewLine;
+        }
+
+        // A rule list with a real value is not repaired: the invalid user file stays visible as a problem.
+        YamlNode? valueNode = FindValue(_root, RuleListKey);
+        if (valueNode is YamlScalarNode { Value: { Length: > 0 } value }
+            && !string.Equals(value, "null", StringComparison.OrdinalIgnoreCase))
+            return Text;
 
         int lineStart = LineStart(keyNode.Start.Index);
         int lineEnd = LineEnd(keyNode.End.Index);
