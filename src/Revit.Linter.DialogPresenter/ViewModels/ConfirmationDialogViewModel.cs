@@ -83,7 +83,8 @@ internal sealed partial class ConfirmationDialogViewModel : ObservableObject, IC
     [RelayCommand]
     private void ApplySuppression()
     {
-        if (!IsDontShowAgain || string.IsNullOrWhiteSpace(_suppressionId)) return;
-        _suppressedNotices.Suppress(_suppressionId);
+        string? id = _suppressionId?.Trim();
+        if (!IsDontShowAgain || id is null || id.Length == 0) return;
+        _suppressedNotices.Suppress(id);
     }
 }
