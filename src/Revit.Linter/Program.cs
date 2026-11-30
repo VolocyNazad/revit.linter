@@ -14,6 +14,9 @@ using Revit.Linter.DiagnosticReportPresenter.DI;
 using Revit.Linter.DiagnosticReportProvider.DI;
 using Revit.Linter.DialogPresenter.DI;
 using Revit.Linter.DocumentDiagnostics.DI;
+#if DEBUG
+using Revit.Linter.DevDiagnostics.DI;
+#endif
 using Revit.Linter.SizeTableDiagnostics.DI;
 using Revit.Linter.DocumentQueries.DI;
 using Revit.Linter.ElementAccentor.DI;
@@ -132,6 +135,9 @@ internal sealed class Program
                 .AddConfigurationPathModule()
                 .AddDiagnosticModule().AddElementChangesMonitorModule().AddElementIgnoringModule().AddProjectParameterManagingModule()
                 .AddElementDiagnostics().AddDocumentDiagnostics().AddSizeTableDiagnostics().AddTypeCatalogDiagnostics()
+#if DEBUG
+                .AddDevDiagnostics()
+#endif
                 .AddUserDiagnostics()
                 .AddCollisionDiagnostics()
                 .AddParameterElementDiagnostics()

@@ -5,6 +5,9 @@ using Microsoft.Extensions.Logging;
 using Revit.Async;
 using Revit.Context.Abstractions.Services;
 using Revit.Linter.Core.Abstractions.Services;
+#if DEBUG
+using Revit.Linter.DevDiagnostics.Services;
+#endif
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.ElementChangesMonitor.Abstractions.Services;
 using Revit.Linter.ElementDependencyDefiners.Infrastructure;
@@ -79,6 +82,18 @@ internal sealed partial class InitExternalApplication : ExternalApplication
 
         // New built-in diagnostics start disabled for an existing user: the offer writes that choice before
         // the catalog and the panes read the configuration, so nothing new runs without the user's answer.
+#if DEBUG
+        // A Debug build removes what the previous start recorded about the development checks, so the offer of
+        // those checks appears after every restart.
+        try
+        {
+            GetService<DevDiagnosticOfferReset>().Reset();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Failed to reset the offer state of the development checks");
+        }
+#endif
         try
         {
             GetService<INewDiagnosticOffer>().OfferNewDiagnostics();

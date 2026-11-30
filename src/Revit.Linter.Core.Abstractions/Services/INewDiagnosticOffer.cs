@@ -29,6 +29,14 @@ public interface INewDiagnosticOffer
     /// </remarks>
     void Acknowledge(IReadOnlyCollection<string> codes);
 
+    /// <summary>Removes the codes from the record of the diagnostics that were offered and seen.</summary>
+    /// <param name="codes">The codes to forget.</param>
+    /// <remarks>
+    /// The next start treats a forgotten code as new and offers it again. The configuration entry of the check
+    /// keeps its state.
+    /// </remarks>
+    void Forget(IReadOnlyCollection<string> codes);
+
     /// <summary>Finds the new diagnostics, disables them and shows the offer.</summary>
     void OfferNewDiagnostics();
 }

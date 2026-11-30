@@ -28,4 +28,15 @@ public sealed class NewDiagnosticSettings
     /// <summary>Gets or sets the codes that appeared as preview and are still preview.</summary>
     /// <remarks>The set lets a later start offer a check that leaves preview while it is off.</remarks>
     public List<string> PreviewIntroducedCodes { get; set; } = [];
+
+    /// <summary>Removes the codes from every list that records a seen or offered check.</summary>
+    /// <param name="codes">The codes to forget.</param>
+    public void Forget(IReadOnlyCollection<string> codes)
+    {
+        HashSet<string> forgotten = new(codes ?? [], StringComparer.Ordinal);
+        KnownCodes.RemoveAll(forgotten.Contains);
+        PendingCodes.RemoveAll(forgotten.Contains);
+        PendingPreviewCodes.RemoveAll(forgotten.Contains);
+        PreviewIntroducedCodes.RemoveAll(forgotten.Contains);
+    }
 }

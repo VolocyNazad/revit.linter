@@ -116,6 +116,11 @@
       <Platform Project="x64" />
     </Project>
   </Folder>
+  <Folder Name="/development/">
+    <Project Path="src/Revit.Linter.DevDiagnostics/Revit.Linter.DevDiagnostics.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
   <Folder Name="/solutionItems/">
     <File Path=".editorconfig" />
     <File Path=".filenesting.json" />

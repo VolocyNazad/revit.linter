@@ -106,5 +106,9 @@
 		<PackageReference Include="VolocyNazad.Revit.Sugar" />
 	</ItemGroup>
 
+	<ItemGroup Condition="$(Configuration.Contains('Debug'))">
+		<ProjectReference Include="..\Revit.Linter.DevDiagnostics\Revit.Linter.DevDiagnostics.csproj" />
+	</ItemGroup>
+
 </Project>
 

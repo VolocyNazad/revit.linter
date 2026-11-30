@@ -190,6 +190,7 @@ the user's own choice and leaves its row with the preview mark alone. The previe
 it, so the preview check is offered while the mode is off and only announced while it is on. The codes are
 beyond the localization resources on purpose and the checks exist only to make the offers visible without
 waiting for a real check.
+
 `Revit.Linter.TypeCatalogDiagnostics` owns the family type catalog checks (`SHRD0046`, `SHRD0047`,
 `SHRD0048`, `SHRD0049`), the catalog reader and writer, the fixes that move types or parameters
 between the family and the catalog, and the watch of the catalog file of every open saved family: a
