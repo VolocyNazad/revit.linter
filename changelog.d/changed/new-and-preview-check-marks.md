@@ -1,0 +1,1 @@
+The Diagnostics pane marks a new check with a star after its code and a preview check with a flask next to it, both the same size, in place of the **new** and **preview** text badges; a new preview check now carries both marks.

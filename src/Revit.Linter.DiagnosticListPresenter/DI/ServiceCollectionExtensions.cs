@@ -25,6 +25,9 @@ public static class ServiceCollectionExtensions
                 .AddSingleton<IDiagnosticListFilterReset>(
                     provider => provider.GetRequiredService<DiagnosticListViewModel>())
                 .AddSingleton<INewDiagnosticOffer, NewDiagnosticOffer>()
+                .AddSingleton<PreviewMode>()
+                .AddSingleton<IPreviewMode>(provider => provider.GetRequiredService<PreviewMode>())
+                .AddSingleton<IDiagnosticCatalogChangeSource>(provider => provider.GetRequiredService<PreviewMode>())
                 .AddTransient<DiagnosticItemViewModel>()
         ;
     }

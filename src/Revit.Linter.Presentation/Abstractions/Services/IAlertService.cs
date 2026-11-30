@@ -27,11 +27,8 @@ public interface IAlertService
     /// <param name="id">The identity of the alert.</param>
     void Dismiss(string id);
 
-    /// <summary>Removes an alert and runs the work of its action button.</summary>
+    /// <summary>Removes an alert and runs the work of one of its action buttons.</summary>
     /// <param name="id">The identity of the alert.</param>
-    void InvokeAction(string id);
-
-    /// <summary>Removes an alert and runs the work of its secondary button.</summary>
-    /// <param name="id">The identity of the alert.</param>
-    void InvokeSecondaryAction(string id);
+    /// <param name="actionIndex">The zero-based position of the button in the alert.</param>
+    void InvokeAction(string id, int actionIndex);
 }

@@ -50,7 +50,6 @@ public sealed class AlertServiceTests
 
         Assert.Empty(service.GetAlerts(AlertPlacement.Diagnostics));
         Assert.Equal(1, dismissed);
-        Assert.Empty(service.GetAlerts(AlertPlacement.Diagnostics));
     }
 
     [Fact]
@@ -58,42 +57,55 @@ public sealed class AlertServiceTests
     {
         var service = new AlertService();
         bool gone = false;
+        int ran = 0;
         service.Show(new AlertRequest(
             "offer",
             AlertPlacement.Diagnostics,
             AlertSeverity.Info,
             "Offer",
             "",
-            OnAction: () => gone = service.GetAlerts(AlertPlacement.Diagnostics).Count == 0));
+            Actions:
+            [
+                new AlertAction("Enable", () =>
+                {
+                    gone = service.GetAlerts(AlertPlacement.Diagnostics).Count == 0;
+                    ran++;
+                }),
+            ]));
 
-        service.InvokeAction("offer");
+        service.InvokeAction("offer", 0);
 
         Assert.True(gone);
+        Assert.Equal(1, ran);
         Assert.Empty(service.GetAlerts(AlertPlacement.Diagnostics));
     }
 
     [Fact]
-    public void InvokeSecondaryAction_removes_the_alert_and_runs_its_work()
+    public void InvokeAction_selects_the_requested_button()
     {
         var service = new AlertService();
-        int answered = 0;
+        int first = 0;
+        int second = 0;
         service.Show(new AlertRequest(
             "offer",
             AlertPlacement.Diagnostics,
             AlertSeverity.Info,
             "Offer",
             "",
-            SecondaryActionText: "Later",
-            OnSecondaryAction: () => answered++));
+            Actions:
+            [
+                new AlertAction("First", () => first++),
+                new AlertAction("Second", () => second++),
+            ]));
 
-        service.InvokeSecondaryAction("offer");
+        service.InvokeAction("offer", 1);
 
-        Assert.Empty(service.GetAlerts(AlertPlacement.Diagnostics));
-        Assert.Equal(1, answered);
+        Assert.Equal(0, first);
+        Assert.Equal(1, second);
     }
 
     [Fact]
-    public void InvokeSecondaryAction_without_work_only_hides_the_alert()
+    public void InvokeAction_without_work_only_hides_the_alert()
     {
         var service = new AlertService();
         service.Show(new AlertRequest(
@@ -102,9 +114,9 @@ public sealed class AlertServiceTests
             AlertSeverity.Info,
             "Offer",
             "",
-            SecondaryActionText: "Later"));
+            Actions: [new AlertAction("Later")]));
 
-        service.InvokeSecondaryAction("offer");
+        service.InvokeAction("offer", 0);
 
         Assert.Empty(service.GetAlerts(AlertPlacement.Diagnostics));
     }

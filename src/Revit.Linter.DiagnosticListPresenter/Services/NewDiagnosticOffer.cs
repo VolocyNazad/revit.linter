@@ -18,20 +18,31 @@ namespace Revit.Linter.DiagnosticListPresenter.Services;
 /// checks without a decision. The offer is an inline alert in the Diagnostics pane; the same codes mark their
 /// rows as new. The first start records the diagnostics of that start, so a fresh installation keeps the
 /// product defaults.
+/// <para>
+/// A preview diagnostic follows the preview mode: while the mode is off it is hidden and does not run, and a
+/// new one is offered together with the mode; while the mode is on it behaves like any other check, so a new
+/// one runs and the pane only warns about it. A new preview check also carries the new mark while it is
+/// visible, so its row shows the mark next to the preview icon until the user answers it in the list.
+/// </para>
 /// </remarks>
 internal sealed class NewDiagnosticOffer(
     IDiagnosticCatalog catalog,
     IBuiltInDiagnosticStateProvider builtInStateProvider,
     IDiagnosticConfigurationWriter configurationWriter,
     IAlertService alertService,
+    IPreviewMode previewMode,
     IValueStore<NewDiagnosticSettings> settingsStore,
     ILogger<NewDiagnosticOffer> logger) : INewDiagnosticOffer
 {
     private const string AlertId = "new-diagnostics";
+    private const string PreviewAlertId = "new-preview-diagnostics";
+    private const string PreviewWarningId = "new-preview-diagnostics-warning";
     private const string ResourceBaseName =
         "Revit.Linter.Localization.DiagnosticListPresenter.ViewModels.DiagnosticListViewModel";
     private readonly object _sync = new();
     private string[] _pendingCodes = [];
+    private string[] _pendingPreviewCodes = [];
+    private string[] _newPreviewCodes = [];
 
     /// <inheritdoc />
     public event EventHandler? Changed;
@@ -47,8 +58,38 @@ internal sealed class NewDiagnosticOffer(
     }
 
     /// <inheritdoc />
+    public IReadOnlyCollection<string> NewCodes
+    {
+        get
+        {
+            lock (_sync)
+                return Normalize(_pendingCodes.Concat(_newPreviewCodes));
+        }
+    }
+
+    private IReadOnlyCollection<string> PendingPreviewCodes
+    {
+        get
+        {
+            lock (_sync)
+                return _pendingPreviewCodes;
+        }
+    }
+
+    private IReadOnlyCollection<string> NewPreviewCodes
+    {
+        get
+        {
+            lock (_sync)
+                return _newPreviewCodes;
+        }
+    }
+
+    /// <inheritdoc />
     public void OfferNewDiagnostics()
     {
+        previewMode.Changed -= PreviewMode_Changed;
+        previewMode.Changed += PreviewMode_Changed;
         try
         {
             Offer();
@@ -63,27 +104,76 @@ internal sealed class NewDiagnosticOffer(
     public void Acknowledge(IReadOnlyCollection<string> codes)
     {
         if (codes is null || codes.Count == 0) return;
+        HashSet<string> answered = new(codes, StringComparer.Ordinal);
 
         string[] current = PendingCodes.ToArray();
-        if (current.Length == 0) return;
         string[] remaining = current
-            .Where(code => !codes.Contains(code, StringComparer.Ordinal))
+            .Where(code => !answered.Contains(code))
             .ToArray();
-        if (remaining.Length == current.Length) return;
+        if (remaining.Length != current.Length)
+        {
+            try
+            {
+                settingsStore.Update(state => state.PendingCodes = remaining.ToList());
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "Failed to remember the answered new built-in diagnostics");
+                return;
+            }
 
+            SetPendingCodes(remaining);
+            if (remaining.Length == 0) alertService.Dismiss(AlertId);
+            else ShowAlert(remaining.Length);
+        }
+
+        // A preview check is answered by the row change, not by the preview mode offer.
+        string[] preview = NewPreviewCodes.ToArray();
+        string[] remainingPreview = preview
+            .Where(code => !answered.Contains(code))
+            .ToArray();
+        if (remainingPreview.Length != preview.Length)
+            SetNewPreviewCodes(remainingPreview);
+    }
+
+    /// <inheritdoc />
+    public void Forget(IReadOnlyCollection<string> codes)
+    {
+        if (codes is null || codes.Count == 0) return;
+
+        HashSet<string> forgotten = new(codes, StringComparer.Ordinal);
         try
         {
-            settingsStore.Update(state => state.PendingCodes = remaining.ToList());
+            settingsStore.Update(state => state.Forget(codes));
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Failed to remember the answered new built-in diagnostics");
+            logger.LogError(exception, "Failed to forget the offered built-in diagnostics");
             return;
         }
 
-        SetPendingCodes(remaining);
-        if (remaining.Length == 0) alertService.Dismiss(AlertId);
-        else ShowAlert(remaining.Length);
+        string[] remaining = PendingCodes.Where(code => !forgotten.Contains(code)).ToArray();
+        if (remaining.Length != PendingCodes.Count)
+        {
+            SetPendingCodes(remaining);
+            if (remaining.Length == 0) alertService.Dismiss(AlertId);
+            else ShowAlert(remaining.Length);
+        }
+
+        string[] remainingPreview = PendingPreviewCodes
+            .Where(code => !forgotten.Contains(code))
+            .ToArray();
+        if (remainingPreview.Length != PendingPreviewCodes.Count)
+        {
+            SetPendingPreviewCodes(remainingPreview);
+            if (remainingPreview.Length == 0) alertService.Dismiss(PreviewAlertId);
+        }
+
+        string[] remainingNewPreview = NewPreviewCodes
+            .Where(code => !forgotten.Contains(code))
+            .ToArray();
+        if (remainingNewPreview.Length != NewPreviewCodes.Count)
+            SetNewPreviewCodes(remainingNewPreview);
     }
 
     private void Offer()
@@ -92,10 +182,15 @@ internal sealed class NewDiagnosticOffer(
         IReadOnlyList<BuiltInDiagnostic> builtIns = ReadBuiltInDiagnostics();
         NewDiagnosticOfferDecision decision = NewDiagnosticOfferPlanner.Create(
             builtIns.Select(diagnostic => diagnostic.Code),
+            builtIns.Where(diagnostic => diagnostic.IsPreview).Select(diagnostic => diagnostic.Code),
+            builtIns.Where(diagnostic => !diagnostic.IsEnabled).Select(diagnostic => diagnostic.Code),
             settings.KnownCodes,
             settings.PendingCodes,
+            settings.PendingPreviewCodes,
+            settings.PreviewIntroducedCodes,
             builtInStateProvider.OverriddenCodes,
-            settings.Initialized);
+            settings.Initialized,
+            previewMode.IsEnabled);
         if (decision.IsFirstRun)
         {
             // An empty catalog is not a baseline: a transient failure must not turn every check into a
@@ -107,28 +202,59 @@ internal sealed class NewDiagnosticOffer(
                     state.Initialized = true;
                     state.KnownCodes = decision.KnownCodes.ToList();
                     state.PendingCodes = [];
+                    state.PendingPreviewCodes = [];
+                    state.PreviewIntroducedCodes = [];
                 });
             }
 
             SetPendingCodes([]);
+            SetPendingPreviewCodes([]);
+            SetNewPreviewCodes([]);
             return;
         }
 
-        if (decision.CodesToDisable.Count > 0) Disable(builtIns, decision.CodesToDisable);
+        string[] toDisable = [.. decision.CodesToDisable, .. decision.PreviewCodesToDisable];
+        if (toDisable.Length > 0) Disable(builtIns, toDisable);
         settingsStore.Update(state =>
         {
             state.Initialized = true;
             state.KnownCodes = decision.KnownCodes.ToList();
             state.PendingCodes = decision.PendingCodes.ToList();
+            state.PendingPreviewCodes = decision.PendingPreviewCodes.ToList();
+            state.PreviewIntroducedCodes = decision.PreviewIntroducedCodes.ToList();
         });
         SetPendingCodes(decision.PendingCodes);
-        if (decision.CodesToDisable.Count > 0) catalog.Refresh();
+        SetPendingPreviewCodes(decision.PendingPreviewCodes);
+        SetNewPreviewCodes(decision.PendingPreviewCodes.Concat(decision.NewPreviewCodes));
+        if (toDisable.Length > 0) catalog.Refresh();
         if (decision.ShowOffer)
         {
             ShowAlert(decision.PendingCodes.Count);
             logger.LogInformation(
                 "Offered {DiagnosticCount} new built-in diagnostics and left them disabled",
                 decision.PendingCodes.Count);
+        }
+
+        if (decision.PromotedPreviewCodes.Count > 0)
+        {
+            logger.LogInformation(
+                "Offered to enable {DiagnosticCount} diagnostics that left preview while disabled",
+                decision.PromotedPreviewCodes.Count);
+        }
+
+        if (decision.ShowPreviewOffer)
+        {
+            ShowPreviewOffer(decision.PendingPreviewCodes.Count);
+            logger.LogInformation(
+                "Offered to enable the preview mode for {DiagnosticCount} new preview diagnostics",
+                decision.PendingPreviewCodes.Count);
+        }
+        else if (decision.ShowPreviewWarning)
+        {
+            ShowPreviewWarning(decision.NewPreviewCodes.Count);
+            logger.LogInformation(
+                "New preview diagnostics are enabled by the preview mode: {DiagnosticCount}",
+                decision.NewPreviewCodes.Count);
         }
     }
 
@@ -202,28 +328,88 @@ internal sealed class NewDiagnosticOffer(
         }
     }
 
+    private void EnablePreview()
+    {
+        try
+        {
+            previewMode.SetEnabled(true);
+            settingsStore.Update(state => state.PendingPreviewCodes = []);
+            SetPendingPreviewCodes([]);
+            alertService.Dismiss(PreviewAlertId);
+            logger.LogInformation("The user enabled the preview mode");
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to enable the preview mode");
+            ShowPreviewOffer(PendingPreviewCodes.Count);
+        }
+    }
+
+    private void DeclinePreview()
+    {
+        try
+        {
+            settingsStore.Update(state => state.PendingPreviewCodes = []);
+            SetPendingPreviewCodes([]);
+            logger.LogInformation("The user left the preview mode off");
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to remember the declined preview diagnostics");
+        }
+    }
+
+    private void PreviewMode_Changed(object? sender, EventArgs args)
+    {
+        if (!previewMode.IsEnabled) return;
+        if (PendingPreviewCodes.Count == 0) return;
+
+        try
+        {
+            settingsStore.Update(state => state.PendingPreviewCodes = []);
+            SetPendingPreviewCodes([]);
+            alertService.Dismiss(PreviewAlertId);
+            logger.LogInformation("The preview mode was enabled outside the offer");
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to answer the preview offer after the mode was enabled");
+        }
+    }
+
     private IReadOnlyList<BuiltInDiagnostic> ReadBuiltInDiagnostics()
     {
         using IDiagnosticCatalogSnapshotLease lease = catalog.AcquireSnapshot();
         DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
         Dictionary<string, BuiltInDiagnostic> diagnostics = new(StringComparer.Ordinal);
-        foreach ((string code, DiagnosticSeverity severity, string? path) in
+        foreach ((string code, DiagnosticSeverity severity, string? path, bool isPreview, bool isEnabled) in
                  snapshot.ElementDiagnostics
                      .Where(registration => registration.RuleType is null)
                      .Select(registration => (
                          registration.Identity.Code,
                          registration.State.Severity,
-                         registration.ConfigurationPath))
+                         registration.ConfigurationPath,
+                         IsPreview: registration.Identity.IsPreview,
+                         registration.State.IsEnabled))
                      .Concat(snapshot.DocumentDiagnostics
                          .Where(registration => registration.RuleType is null)
                          .Select(registration => (
                              registration.Identity.Code,
                              registration.State.Severity,
-                             registration.ConfigurationPath))))
+                             registration.ConfigurationPath,
+                             IsPreview: registration.Identity.IsPreview,
+                             registration.State.IsEnabled))))
         {
             if (string.IsNullOrWhiteSpace(code)) continue;
             if (!diagnostics.ContainsKey(code))
-                diagnostics[code] = new BuiltInDiagnostic(code, severity, path ?? builtInStateProvider.ConfigurationPath);
+            {
+                diagnostics[code] = new BuiltInDiagnostic(
+                    code,
+                    severity,
+                    path ?? builtInStateProvider.ConfigurationPath,
+                    isPreview,
+                    isEnabled);
+            }
         }
 
         return diagnostics.Values.ToArray();
@@ -244,26 +430,87 @@ internal sealed class NewDiagnosticOffer(
             AlertSeverity.Info,
             title,
             message,
-            Text("newDiagnosticsAlert_enable"),
-            SecondaryActionText: Text("newDiagnosticsAlert_later"),
-            OnAction: EnablePending,
+            Actions:
+            [
+                new AlertAction(Text("newDiagnosticsAlert_enable"), EnablePending),
+                new AlertAction(Text("newDiagnosticsAlert_later")),
+            ],
             OnDismiss: DismissPending));
+    }
+
+    private void ShowPreviewOffer(int count)
+    {
+        string title = count == 1
+            ? Text("previewAlert_titleOne")
+            : string.Format(CultureInfo.CurrentCulture, Text("previewAlert_title"), count);
+        string message = Text(count == 1 ? "previewAlert_messageOne" : "previewAlert_message");
+        // The close button only hides the alert: the preview offer stays pending for the next start.
+        alertService.Show(new AlertRequest(
+            PreviewAlertId,
+            AlertPlacement.Diagnostics,
+            AlertSeverity.Info,
+            title,
+            message,
+            Actions:
+            [
+                new AlertAction(Text("previewAlert_enable"), EnablePreview),
+                new AlertAction(Text("previewAlert_decline"), DeclinePreview),
+                new AlertAction(Text("previewAlert_later")),
+            ]));
+    }
+
+    private void ShowPreviewWarning(int count)
+    {
+        string title = count == 1
+            ? Text("previewWarning_titleOne")
+            : string.Format(CultureInfo.CurrentCulture, Text("previewWarning_title"), count);
+        string message = Text(count == 1 ? "previewWarning_messageOne" : "previewWarning_message");
+        alertService.Show(new AlertRequest(
+            PreviewWarningId,
+            AlertPlacement.Diagnostics,
+            AlertSeverity.Info,
+            title,
+            message));
     }
 
     private void SetPendingCodes(IEnumerable<string> codes)
     {
-        string[] pending = codes
-            .Where(code => !string.IsNullOrWhiteSpace(code))
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(code => code, StringComparer.Ordinal)
-            .ToArray();
+        string[] pending = Normalize(codes);
         lock (_sync)
             _pendingCodes = pending;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    private void SetPendingPreviewCodes(IEnumerable<string> codes)
+    {
+        string[] pending = Normalize(codes);
+        lock (_sync)
+            _pendingPreviewCodes = pending;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void SetNewPreviewCodes(IEnumerable<string> codes)
+    {
+        string[] newPreview = Normalize(codes);
+        lock (_sync)
+            _newPreviewCodes = newPreview;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static string[] Normalize(IEnumerable<string> codes) =>
+        codes
+        .Where(code => !string.IsNullOrWhiteSpace(code))
+        .Distinct(StringComparer.Ordinal)
+        .OrderBy(code => code, StringComparer.Ordinal)
+        .ToArray();
+
     private static string Text(string key) =>
         LocalizationResourceReader.GetString(ResourceBaseName, key);
 
-    private sealed record BuiltInDiagnostic(string Code, DiagnosticSeverity Severity, string ConfigurationPath);
+    private sealed record BuiltInDiagnostic(
+        string Code,
+        DiagnosticSeverity Severity,
+        string ConfigurationPath,
+        bool IsPreview,
+        bool IsEnabled);
 }

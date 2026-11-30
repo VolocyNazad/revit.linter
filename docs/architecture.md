@@ -112,15 +112,24 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   [module inventory](repository/modules.md#onboarding); `Revit.Linter.Architecture.Tests` records both
   modules and the wizard's reference to the tour contract.
 - A status message inside a pane is an inline alert: `IAlertService` in `Revit.Linter.Presentation` holds the
-  message, its `AlertPlacement` and the work of its action and close buttons, and `SharedThemeResources`
-  draws every alert through `LinterAlertTemplate` in the Info, Success, Warning and Error tones. A pane shows
-  the alerts of its placement above the tool bar, so a message raised by any module looks the same and no
-  presenter draws its own banner.
+  message, its `AlertPlacement` and the work of its action buttons and close button, and
+  `SharedThemeResources` draws every alert through `LinterAlertTemplate` in the Info, Success, Warning and
+  Error tones. A pane shows the first alert of its placement above the tool bar and a counter for the alerts
+  waiting behind it; handling the first one brings the next. A message raised by any module looks the same and
+  no presenter draws its own banner.
 - A built-in diagnostic that appeared after the user's last start stays disabled: `NewDiagnosticOffer`
   remembers the codes the user has seen, writes `isActive: false` for the new ones before the panes read the
   catalog, marks their rows as new and raises the inline alert that enables them. The first start records the
   catalog of that start and offers nothing, so a fresh installation keeps the product defaults; declining
   the offer keeps the new checks off.
+- A built-in check with the `IsPreview` flag is still in development; the reserved `Preview` tag is derived from
+  the flag for display and search. The preview mode is a per-user setting:
+  `DiagnosticCatalogSnapshotFactory` marks the preview registrations hidden while the mode
+  is off, so the list, the run and the reports agree and no preview check runs without the user's consent. A
+  preview check added by an update is offered together with the mode when it is off, and behaves like any
+  other new check when the mode is already on; the pane only warns about the latter. A check introduced as
+  preview is remembered: when it becomes regular and is off, the normal offer returns it, so leaving preview
+  never hides it for good.
 
 ## Diagnostics and reports
 

@@ -54,6 +54,8 @@
     <SolidColorBrush x:Key="LinterErrorBackgroundBrush" Color="#FDECEA" />
     <SolidColorBrush x:Key="LinterErrorBorderBrush" Color="#F2B8B2" />
     <SolidColorBrush x:Key="LinterErrorForegroundBrush" Color="#A3231B" />
+    <!--  Foreground of the flask of a check that is still in preview.  -->
+    <SolidColorBrush x:Key="LinterPreviewForegroundBrush" Color="#6B3FA0" />
     <!--  Track of a scroll bar.  -->
     <SolidColorBrush x:Key="LinterScrollBarTrackBrush" Color="#E9E9E9" />
     <!--  Thumb of a scroll bar.  -->

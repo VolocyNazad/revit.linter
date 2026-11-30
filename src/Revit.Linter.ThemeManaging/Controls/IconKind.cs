@@ -26,6 +26,9 @@ public enum IconKind
     /// <summary>A cross: close or dismiss.</summary>
     Close,
 
+    /// <summary>A gear: settings.</summary>
+    CogOutline,
+
     /// <summary>A chevron pointing down: next.</summary>
     ChevronDown,
 
@@ -43,6 +46,9 @@ public enum IconKind
 
     /// <summary>A funnel: filters.</summary>
     Filter,
+
+    /// <summary>A flask: a built-in check that is still in preview.</summary>
+    FlaskOutline,
 
     /// <summary>A folder with a tab: open the configuration folder.</summary>
     FolderOutline,
@@ -76,6 +82,9 @@ public enum IconKind
 
     /// <summary>A gear with an arrow turning back: reset the settings to their defaults.</summary>
     SettingsReset,
+
+    /// <summary>A four-pointed star: a diagnostic the user has not seen before.</summary>
+    StarFourPoints,
 
     /// <summary>Two opposite arrows: invert.</summary>
     SwapHorizontal,

@@ -48,8 +48,11 @@ internal sealed partial class DiagnosticItemViewModel(
     /// <remarks>A built-in check has no configuration rule of its own, so its rule type is <see langword="null"/>.</remarks>
     public bool CanResetToDefaults => _ruleType is null;
 
-    /// <summary>Gets whether the diagnostic appeared after the user's last start and is still offered.</summary>
+    /// <summary>Gets whether the diagnostic appeared after the user's last start and the user has not answered it.</summary>
     public bool IsNew { get; private set; }
+
+    /// <summary>Gets whether the diagnostic is still in preview.</summary>
+    public bool IsPreview { get; private set; }
 
     /// <summary>Gets whether the row can delete the rule that declares its check.</summary>
     /// <remarks>The managed practical-tour rule is installed and removed by the tour, so it is not deletable.</remarks>
@@ -106,8 +109,11 @@ internal sealed partial class DiagnosticItemViewModel(
     /// <summary>Gets the menu label that deletes the rule that declares the check.</summary>
     public string DeleteDiagnosticText => LocalizationResourceReader.GetString(ResourceBaseName, "deleteDiagnostic_text");
 
-    /// <summary>Gets the label of the badge that marks a diagnostic the user has not seen before.</summary>
-    public string NewBadgeText => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_text");
+    /// <summary>Gets the explanation of the dot that marks a diagnostic the user has not seen before.</summary>
+    public string NewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_description");
+
+    /// <summary>Gets the explanation of the flask that marks a diagnostic still in preview.</summary>
+    public string PreviewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "previewBadge_description");
 #pragma warning restore S2325 // Members can be made static
 
     public bool IsActive
@@ -263,6 +269,7 @@ internal sealed partial class DiagnosticItemViewModel(
         IsObsolete = identity.IsObsolete;
         IsTour = identity.SystemTags.Contains(DiagnosticTags.Tour);
         IsDebug = identity.SystemTags.Contains(DiagnosticTags.Debug);
+        IsPreview = identity.IsPreview;
         ObsoleteDescription = identity.ObsoleteDescription;
         Tags = identity.Tags;
         ConfigurationPath = configurationPath;

@@ -21,4 +21,11 @@ public sealed class NewDiagnosticSettings
 
     /// <summary>Gets or sets the codes offered now and not yet answered.</summary>
     public List<string> PendingCodes { get; set; } = [];
+
+    /// <summary>Gets or sets the preview codes offered to enable the preview mode and not yet answered.</summary>
+    public List<string> PendingPreviewCodes { get; set; } = [];
+
+    /// <summary>Gets or sets the codes that appeared as preview and are still preview.</summary>
+    /// <remarks>The set lets a later start offer a check that leaves preview while it is off.</remarks>
+    public List<string> PreviewIntroducedCodes { get; set; } = [];
 }

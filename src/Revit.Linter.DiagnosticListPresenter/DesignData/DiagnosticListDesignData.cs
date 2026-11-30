@@ -58,6 +58,7 @@ internal sealed class DiagnosticListDesignData
             CanResetToDefaults = true,
             Tags = ["Doors", "Project"],
             IsNew = true,
+            IsPreview = true,
             ObsoleteDescription = string.Empty,
             LastRunDurationText = "1.4 s",
             LastRunDurationSortKey = 1400,
@@ -127,9 +128,8 @@ internal sealed class DiagnosticListDesignData
     /// <summary>Gets the collection view the table binds to, filled with representative rows.</summary>
     public CollectionViewSource CollectionViewSource { get; } = new() { Source = Rows };
 
-    /// <summary>Gets the inline alerts shown above the table.</summary>
-    public IReadOnlyList<DiagnosticAlertDesignData> Alerts { get; } =
-    [
+    /// <summary>Gets the inline alert shown above the table.</summary>
+    public DiagnosticAlertDesignData? CurrentAlert { get; } =
         new DiagnosticAlertDesignData(
             AlertSeverity.Info,
             string.Format(
@@ -137,9 +137,26 @@ internal sealed class DiagnosticListDesignData
                 LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_title"),
                 3),
             LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_message"),
-            LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_enable"),
-            LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_later")),
-    ];
+            [
+                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_enable"),
+                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_later"),
+            ],
+            "1 / 3");
+
+    /// <summary>Gets whether the pane has an inline alert to show.</summary>
+    public bool HasAlerts => CurrentAlert is not null;
+
+    /// <summary>Gets or sets whether the preview checks are shown.</summary>
+    public bool IsPreviewModeEnabled { get; set; } = true;
+
+    /// <summary>Gets the localized title of the settings popup.</summary>
+    public string SettingsTitle => LocalizationResourceReader.GetString(ResourceBaseName, "settings_title");
+
+    /// <summary>Gets the localized description of the settings popup.</summary>
+    public string SettingsDescription => LocalizationResourceReader.GetString(ResourceBaseName, "settings_description");
+
+    /// <summary>Gets the localized label of the preview mode switch.</summary>
+    public string PreviewModeText => LocalizationResourceReader.GetString(ResourceBaseName, "previewMode_text");
 
     /// <summary>Gets the localized text of the diagnostics counter.</summary>
     public string DiagnosticsText => LocalizationResourceReader.GetString(ResourceBaseName, "diagnostics_text");
@@ -326,8 +343,14 @@ internal sealed class DiagnosticRowDesignData
     /// <summary>Gets whether the diagnostic appeared after the user's last start.</summary>
     public bool IsNew { get; init; }
 
-    /// <summary>Gets the localized label of the badge that marks a new diagnostic.</summary>
-    public string NewBadgeText => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_text");
+    /// <summary>Gets whether the diagnostic is still in preview.</summary>
+    public bool IsPreview { get; init; }
+
+    /// <summary>Gets the localized explanation of the dot that marks a new diagnostic.</summary>
+    public string NewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_description");
+
+    /// <summary>Gets the localized explanation of the flask that marks a diagnostic in preview.</summary>
+    public string PreviewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "previewBadge_description");
 
     /// <summary>Gets the tags as one text, used to sort the column.</summary>
     public string TagsText => string.Join(", ", Tags);

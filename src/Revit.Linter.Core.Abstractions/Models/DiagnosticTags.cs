@@ -10,7 +10,8 @@ namespace Revit.Linter.Core.Abstractions.Models;
 /// drops such a name. The reserved system tags name the source of a diagnostic — the built-in checks
 /// (<see cref="BuiltIn"/>), the module that loaded a configured rule (<see cref="Custom"/>,
 /// <see cref="Collision"/>, <see cref="ParameterProject"/>) — and the configuration provenance
-/// (<see cref="Example"/>, <see cref="Tour"/>, <see cref="Debug"/>).
+/// (<see cref="Example"/>, <see cref="Tour"/>, <see cref="Debug"/>). <see cref="Preview"/> is a display tag
+/// derived from the identity's preview flag; the preview mode itself reads that flag, never the tag.
 /// <see cref="Project"/> and <see cref="Family"/> are the canonical spellings of the document-kind
 /// tags the product sets on its built-in diagnostics. <see cref="Shared"/>, <see cref="Systems"/> and
 /// <see cref="Architecture"/> are the canonical spellings of the discipline tags the product sets on
@@ -44,8 +45,11 @@ public static class DiagnosticTags
     public const string Tour = "Tour";
     /// <summary>Gets the system tag of diagnostics that came from a debug configuration.</summary>
     public const string Debug = "Debug";
+    /// <summary>Gets the system tag of built-in checks that are still in preview.</summary>
+    public const string Preview = "Preview";
 
-    private static readonly string[] _reserved = [BuiltIn, Custom, Collision, ParameterProject, Example, Tour, Debug];
+    private static readonly string[] _reserved =
+        [BuiltIn, Custom, Collision, ParameterProject, Example, Tour, Debug, Preview];
 
     // The single place that decides the discipline tag of a built-in diagnostic code. A new built-in
     // prefix is added here together with its tag, or with null when the prefix deliberately has no
@@ -62,6 +66,30 @@ public static class DiagnosticTags
 
     /// <summary>Gets the empty tag list.</summary>
     public static IReadOnlyList<string> None { get; } = Array.Empty<string>();
+
+    /// <summary>Builds the system tags of one identity from its preview flag.</summary>
+    /// <param name="systemTags">The system tags the product sets, or <see langword="null"/>.</param>
+    /// <param name="isPreview">Whether the diagnostic is still in preview.</param>
+    /// <returns>
+    /// The normalized tags without a manually written preview tag, followed by <see cref="Preview"/> when
+    /// <paramref name="isPreview"/> is set.
+    /// </returns>
+    /// <remarks>
+    /// The preview mode reads the identity's flag, not this tag. A manually written preview tag is dropped, so
+    /// the tag always agrees with the flag and a check cannot look like a preview check without being one.
+    /// </remarks>
+    public static IReadOnlyList<string> ForIdentity(IEnumerable<string>? systemTags, bool isPreview)
+    {
+        List<string> tags = [];
+        foreach (string tag in Normalize(systemTags))
+        {
+            if (string.Equals(tag, Preview, StringComparison.OrdinalIgnoreCase)) continue;
+            tags.Add(tag);
+        }
+
+        if (isPreview) tags.Add(Preview);
+        return tags.Count == 0 ? None : tags.AsReadOnly();
+    }
 
     /// <summary>
     /// Tries to resolve the discipline tag of a built-in diagnostic code.

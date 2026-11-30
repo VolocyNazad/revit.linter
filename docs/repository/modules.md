@@ -100,10 +100,11 @@ restore that view when they initialize, and `FilteredRowCollection` saves a colu
 user and restores it when it attaches the rows.
 
 `Revit.Linter.Presentation` also owns the inline alerts. `IAlertService` in `Abstractions/Services` holds an
-alert with its `AlertPlacement` and the work of its action and close buttons; `AlertService` in `Services`
+alert with its `AlertPlacement` and the work of its action buttons and close button; `AlertService` in `Services`
 keeps them, `AlertViewModel` shows one, and `SharedThemeResources` draws it through `LinterAlertTemplate` in
-the Info, Success, Warning and Error tones. A pane shows the alerts of its placement above the tool bar;
-other panes use the same service when they need a status message instead of drawing their own banner.
+the Info, Success, Warning and Error tones. A pane shows the first alert of its placement above the tool bar
+and a counter for the ones waiting behind it; handling the first brings the next. Other panes use the same
+service when they need a status message instead of drawing their own banner.
 
 It references `Revit.Linter.Core` and the Revit API for the row type's element identifiers,
 `Revit.Linter.ReportMessaging` for the shared message parser, and `VolocyNazad.ValueStore` for the
@@ -164,7 +165,12 @@ the add-in host.
 appeared after the user's last start. `NewDiagnosticOffer` keeps the seen codes in `newDiagnostics.yml`, writes
 `isActive: false` for the new ones before the panes read the catalog, marks their rows as new and raises the
 inline alert that enables them; the first start records the catalog of that start, so a fresh installation
-keeps the product defaults.
+keeps the product defaults. It also remembers the checks introduced as preview: when one becomes regular and is
+off, the normal offer returns it, and a check that is on stays on. The presenter also owns `PreviewMode`, the
+per-user switch of the checks still in development: the identity's `IsPreview` flag marks a built-in check and
+derives the `Preview` display tag, `DiagnosticCatalogSnapshotFactory` hides the preview checks while the mode is
+off, and a new preview check is offered together with the mode or, with the mode already on, runs and is only
+announced. The gear popup of the pane shows the mode.
 
 `Revit.Linter.TypeCatalogDiagnostics` owns the family type catalog checks (`SHRD0046`, `SHRD0047`,
 `SHRD0048`, `SHRD0049`), the catalog reader and writer, the fixes that move types or parameters

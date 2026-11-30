@@ -6,18 +6,25 @@ namespace Revit.Linter.Presentation.Tests;
 public sealed class AlertViewModelTests
 {
     [Fact]
-    public void The_commands_run_the_work_of_the_buttons()
+    public void The_buttons_run_the_work_of_the_alert()
     {
         int dismissed = 0;
         int actioned = 0;
         var viewModel = new AlertViewModel(
-            new Alert("offer", AlertSeverity.Info, "Title", "Message", "Enable", IsDismissible: true),
+            new Alert(
+                "offer",
+                AlertSeverity.Info,
+                "Title",
+                "Message",
+                ["Enable"],
+                IsDismissible: true),
             () => dismissed++,
-            () => actioned++);
+            _ => actioned++);
 
-        Assert.True(viewModel.HasAction);
+        Assert.True(viewModel.HasActions);
         Assert.True(viewModel.HasMessage);
-        viewModel.ActionCommand.Execute(null);
+        Assert.Equal("Enable", Assert.Single(viewModel.Actions).Text);
+        viewModel.Actions[0].Command.Execute(null);
         viewModel.DismissCommand.Execute(null);
 
         Assert.Equal(1, actioned);
@@ -25,37 +32,40 @@ public sealed class AlertViewModelTests
     }
 
     [Fact]
-    public void An_alert_without_an_action_hides_the_action_button()
+    public void Each_action_passes_its_own_position()
     {
+        int selected = -1;
         var viewModel = new AlertViewModel(
-            new Alert("offer", AlertSeverity.Warning, "Title", "", ActionText: null, IsDismissible: false),
-            () => { });
+            new Alert("offer", AlertSeverity.Info, "Title", "Message", ["First", "Second"], IsDismissible: true),
+            () => { },
+            index => selected = index);
 
-        Assert.False(viewModel.HasAction);
-        Assert.False(viewModel.HasMessage);
-        Assert.False(viewModel.IsDismissible);
+        viewModel.Actions[1].Command.Execute(null);
+
+        Assert.Equal(1, selected);
     }
 
     [Fact]
-    public void The_secondary_command_runs_its_work()
+    public void An_alert_without_actions_shows_no_action_buttons()
     {
-        int answered = 0;
         var viewModel = new AlertViewModel(
-            new Alert(
-                "offer",
-                AlertSeverity.Info,
-                "Title",
-                "Message",
-                "Enable",
-                IsDismissible: true,
-                SecondaryActionText: "Decide later"),
-            () => { },
-            () => { },
-            () => answered++);
+            new Alert("offer", AlertSeverity.Warning, "Title", "", [], IsDismissible: false),
+            () => { });
 
-        Assert.True(viewModel.HasSecondaryAction);
-        viewModel.SecondaryActionCommand.Execute(null);
+        Assert.False(viewModel.HasActions);
+        Assert.False(viewModel.HasMessage);
+        Assert.False(viewModel.IsDismissible);
+        Assert.Null(viewModel.CounterText);
+    }
 
-        Assert.Equal(1, answered);
+    [Fact]
+    public void The_queue_position_is_shown_when_other_alerts_wait()
+    {
+        var viewModel = new AlertViewModel(
+            new Alert("offer", AlertSeverity.Info, "Title", "Message", [], IsDismissible: true),
+            () => { },
+            counterText: "1 / 3");
+
+        Assert.Equal("1 / 3", viewModel.CounterText);
     }
 }

@@ -24,7 +24,20 @@ internal static class DocumentDiagnosticIdCollector
 
     internal static IReadOnlyList<DocumentDiagnosticId> GetAllDiagnosticIds() => _allDiagnosticIds.Value;
 
-    private static DocumentDiagnosticId Create(string code, DiagnosticSeverity severity, params string[] systemTags) => new(
+    /// <summary>Creates the identity of a built-in document check that is still in preview.</summary>
+    /// <param name="code">The stable diagnostic code.</param>
+    /// <param name="severity">The default severity.</param>
+    /// <param name="systemTags">The applicability tags the check declares.</param>
+    /// <returns>The identity with the preview flag set and the derived preview tag.</returns>
+    internal static DocumentDiagnosticId CreatePreview(
+        string code, DiagnosticSeverity severity, params string[] systemTags) =>
+        Create(code, severity, isPreview: true, systemTags);
+
+    private static DocumentDiagnosticId Create(string code, DiagnosticSeverity severity, params string[] systemTags) =>
+        Create(code, severity, isPreview: false, systemTags);
+
+    private static DocumentDiagnosticId Create(
+        string code, DiagnosticSeverity severity, bool isPreview, string[] systemTags) => new(
         code,
         DocumentDiagnosticLocalizations.GetString($"{code}_description"),
         DocumentDiagnosticLocalizations.GetString($"{code}_message"),
@@ -32,5 +45,6 @@ internal static class DocumentDiagnosticIdCollector
         true,
         false,
         string.Empty,
-        systemTags: [DiagnosticTags.BuiltIn, .. systemTags]);
+        systemTags: [DiagnosticTags.BuiltIn, .. systemTags],
+        isPreview: isPreview);
 }

@@ -631,9 +631,7 @@
                         BorderBrush="{DynamicResource LinterAccentBrush}"
                         BorderThickness="1"
                         CornerRadius="2">
-                        <ContentPresenter
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -1414,7 +1412,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource LinterInfoBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="3" />
-        <Setter Property="Margin" Value="6,6,6,2" />
+        <Setter Property="Margin" Value="6" />
         <Setter Property="Padding" Value="8,6" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Style.Triggers>
@@ -1470,6 +1468,15 @@
     </Style>
 
     <Style
+        x:Key="LinterAlertCounter"
+        BasedOn="{StaticResource LinterStatusText}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource LinterSecondaryForegroundBrush}" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <Style
         x:Key="LinterAlertCloseButton"
         BasedOn="{StaticResource LinterToolBarIconButton}"
         TargetType="{x:Type Button}">
@@ -1488,32 +1495,50 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <controls:PathIcon Style="{StaticResource LinterAlertIcon}" />
                 <StackPanel
                     Grid.Column="1"
                     Margin="8,0,8,0"
                     VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource LinterAlertTitle}" Text="{Binding Title}" />
+                    <DockPanel>
+                        <TextBlock
+                            Margin="8,0,0,0"
+                            DockPanel.Dock="Right"
+                            Style="{StaticResource LinterAlertCounter}"
+                            Text="{Binding CounterText}" />
+                        <TextBlock Style="{StaticResource LinterAlertTitle}" Text="{Binding Title}" />
+                    </DockPanel>
                     <TextBlock
                         Style="{StaticResource LinterAlertMessage}"
                         Text="{Binding Message}"
                         Visibility="{Binding HasMessage, Converter={StaticResource LinterBooleanToVisibility}}" />
                 </StackPanel>
-                <Button
+                <ItemsControl
                     Grid.Column="2"
-                    Margin="0,0,6,0"
-                    Command="{Binding SecondaryActionCommand}"
-                    Content="{Binding SecondaryActionText}"
-                    Style="{StaticResource LinterDialogButton}"
-                    Visibility="{Binding HasSecondaryAction, Converter={StaticResource LinterBooleanToVisibility}}" />
+                    VerticalAlignment="Center"
+                    ItemsSource="{Binding Actions}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button
+                                Margin="0,0,6,0"
+                                Command="{Binding Command}"
+                                Content="{Binding Text}"
+                                Style="{StaticResource LinterDialogButton}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
                 <Button
                     Grid.Column="3"
-                    Command="{Binding ActionCommand}"
-                    Content="{Binding ActionText}"
-                    Style="{StaticResource LinterDialogButton}"
-                    Visibility="{Binding HasAction, Converter={StaticResource LinterBooleanToVisibility}}" />
+                    Command="{Binding DismissCommand}"
+                    Content="{controls:Icon Kind=Close}"
+                    Style="{StaticResource LinterAlertCloseButton}"
+                    Visibility="{Binding IsDismissible, Converter={StaticResource LinterBooleanToVisibility}}" />
                 <Button
                     Grid.Column="4"
                     Command="{Binding DismissCommand}"
@@ -1524,20 +1549,23 @@
         </Border>
     </DataTemplate>
 
-    <!--  The badge of a diagnostic that appeared after the user's last start.  -->
+    <!--  The star of a diagnostic that appeared after the user's last start.  -->
 
-    <Style x:Key="LinterNewBadge" TargetType="{x:Type Border}">
-        <Setter Property="Background" Value="{DynamicResource LinterSelectionBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource LinterAccentBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="7" />
-        <Setter Property="Margin" Value="6,0,0,0" />
-        <Setter Property="Padding" Value="5,0" />
+    <Style x:Key="LinterNewBadgeIcon" TargetType="{x:Type controls:PathIcon}">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Margin" Value="4,0,2,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource LinterAccentBrush}" />
     </Style>
 
-    <Style x:Key="LinterNewBadgeText" TargetType="{x:Type TextBlock}">
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="Foreground" Value="{DynamicResource LinterAccentBrush}" />
+    <!--  The flask of a built-in check that is still in preview.  -->
+
+    <Style x:Key="LinterPreviewBadgeIcon" TargetType="{x:Type controls:PathIcon}">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Margin" Value="4,0,2,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource LinterPreviewForegroundBrush}" />
     </Style>
 </ResourceDictionary>

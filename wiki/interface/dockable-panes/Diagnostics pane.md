@@ -14,9 +14,10 @@ Actions:
 - Open the YAML rule configuration of a row with the document button of that row; the button opens a menu with **Open**, **Open with…** (the Windows application chooser), **Open in Notepad** and **Show in File Explorer**. The same menu returns a built-in check to its default values (**Reset to defaults**) or deletes an example or your own rule (**Delete diagnostic**); deleting asks for confirmation. The change is saved to `diagnostics.config.yaml` when you toggle a diagnostic or change its severity
 - Open the documentation of a row with the question-mark button of that row
 - Open the configuration folder with the folder button at the right edge of the tool bar
+- Open the pane settings with the gear button at the right edge of the tool bar; **Preview checks** shows the built-in checks that are still in preview
 - Reset the built-in checks to their defaults with the settings-reset button of the tool bar, after confirmation: they get the default severity and visibility. User diagnostics are not affected
 - A diagnostic with `isHidden: true` is not shown in the list, does not run and does not appear in reports; remove the field or use reset to show it again
-- A built-in check added after your last start appears off and marked **new**, and an alert above the table offers to enable the new checks; **Enable** turns them on, **Decide later** hides the offer until the next start, and the close button leaves them off. The first start of the product enables the checks it ships with
+- A built-in check added after your last start appears off and marked with a star after its code, and an alert above the table offers to enable the new checks; **Enable** turns them on, **Decide later** hides the offer until the next start, and the close button leaves them off. The first start of the product enables the checks it ships with
 ---
 Features:
 - Search, sort, and filter the diagnostics list; the **Filters** button chooses which rows the table shows
@@ -27,3 +28,15 @@ Features:
 - Batch enable/disable diagnostics: check or uncheck all or only the visible rows, and invert the selection
 
 Hover over a toolbar or row button to see what it does; the question-mark button of the tool bar opens this page. While the tooltip is shown, press **F1** to open this page in the default browser.
+
+## Preview checks
+
+Some built-in checks are still in preview. The gear button at the right edge of the tool bar opens the pane settings, where **Preview checks** shows them. While the mode is off, preview checks are hidden and do not run.
+
+When an update adds preview checks and the mode is off, an alert above the table offers **Enable**, **Don't enable** and **Decide later**. **Enable** turns the mode on and leaves the new checks off, marked with a flask after the code; **Don't enable** keeps the mode off and stops the offer; **Decide later** or the close button hides the alert until the next start. When the mode is already on, new preview checks run and the pane only warns that they are on. When you run diagnostics with the preview mode on, a dialog asks you to save or synchronize the model first; **Don't show again** in that dialog suppresses it permanently.
+
+Preview checks carry the flask icon and the `Preview` tag, so `#Preview` finds them. A check that is both new and preview carries the star and the flask.
+
+When a preview check becomes a regular check, it keeps its state. If it is off, the pane offers to enable it like a new check; a check that is on stays on.
+
+The pane shows one alert at a time and counts the ones waiting behind it; handling the first one brings the next.

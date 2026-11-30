@@ -39,15 +39,9 @@ internal sealed class AlertService : IAlertService
             request.Severity,
             request.Title,
             request.Message ?? string.Empty,
-            request.ActionText,
-            request.IsDismissible,
-            request.SecondaryActionText);
-        var entry = new Entry(
-            alert,
-            request.Placement,
-            request.OnAction,
-            request.OnSecondaryAction,
-            request.OnDismiss);
+            (request.Actions ?? []).Select(action => action.Text).ToArray(),
+            request.IsDismissible);
+        var entry = new Entry(alert, request.Placement, request.Actions ?? [], request.OnDismiss);
         lock (_sync)
         {
             int index = IndexOf(request.Id);
@@ -59,13 +53,14 @@ internal sealed class AlertService : IAlertService
     }
 
     /// <inheritdoc />
-    public void Dismiss(string id) => Remove(id, action => action.OnDismiss);
+    public void Dismiss(string id) => Remove(id, entry => entry.OnDismiss);
 
     /// <inheritdoc />
-    public void InvokeAction(string id) => Remove(id, action => action.OnAction);
-
-    /// <inheritdoc />
-    public void InvokeSecondaryAction(string id) => Remove(id, action => action.OnSecondaryAction);
+    public void InvokeAction(string id, int actionIndex) => Remove(
+        id,
+        entry => actionIndex >= 0 && actionIndex < entry.Actions.Count
+            ? entry.Actions[actionIndex].Work
+            : null);
 
     private void Remove(string id, Func<Entry, Action?> select)
     {
@@ -91,7 +86,6 @@ internal sealed class AlertService : IAlertService
     private sealed record Entry(
         Alert Alert,
         AlertPlacement Placement,
-        Action? OnAction,
-        Action? OnSecondaryAction,
+        IReadOnlyList<AlertAction> Actions,
         Action? OnDismiss);
 }

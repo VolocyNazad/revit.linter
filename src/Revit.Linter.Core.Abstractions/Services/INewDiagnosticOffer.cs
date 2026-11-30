@@ -14,6 +14,13 @@ public interface INewDiagnosticOffer
     /// <summary>Gets the diagnostics offered now and not yet answered; empty after the user answers.</summary>
     IReadOnlyCollection<string> PendingCodes { get; }
 
+    /// <summary>Gets the diagnostics whose rows show the new mark now.</summary>
+    /// <remarks>
+    /// The set also holds the preview codes that appeared new, so a running preview check carries the mark
+    /// next to its preview icon.
+    /// </remarks>
+    IReadOnlyCollection<string> NewCodes { get; }
+
     /// <summary>Records that the user answered for some offered diagnostics.</summary>
     /// <param name="codes">The codes the user enabled or disabled in the list.</param>
     /// <remarks>
