@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:designData="clr-namespace:Revit.Linter.DialogPresenter.DesignData"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
     xmlns:system="clr-namespace:System;assembly=mscorlib"
@@ -31,10 +32,16 @@
             </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Closing">
+            <i:InvokeCommandAction Command="{Binding ApplySuppressionCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
     <Border Style="{StaticResource LinterWindowPanel}">
         <Grid Style="{StaticResource LinterDialogContent}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <ScrollViewer
@@ -46,9 +53,16 @@
                     d:Content="Diagnostic configuration was updated successfully."
                     Content="{Binding Content}" />
             </ScrollViewer>
+            <CheckBox
+                Grid.Row="1"
+                Margin="0,12,0,0"
+                HorizontalAlignment="Left"
+                Content="{Binding DontShowAgainText}"
+                IsChecked="{Binding IsDontShowAgain, Mode=TwoWay}"
+                Visibility="{Binding CanSuppress, Converter={StaticResource LinterBooleanToVisibility}}" />
             <Button
                 x:Name="CloseButton"
-                Grid.Row="1"
+                Grid.Row="2"
                 Margin="0,16,0,0"
                 HorizontalAlignment="Right"
                 d:Content="Close"

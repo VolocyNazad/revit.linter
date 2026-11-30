@@ -14,4 +14,6 @@
   <data name="resume_title" xml:space="preserve"><value>Возобновить обновление</value></data>
   <data name="resume_description" xml:space="preserve"><value>Снова обновляет список результатов. Изменения, сделанные на паузе, при возобновлении не применяются.</value></data>
   <data name="onActiveView_description" xml:space="preserve"><value>Проверяет только элементы активного вида, а не весь документ.</value></data>
+  <data name="previewRunWarning_message" xml:space="preserve"><value>Preview-проверки ещё в разработке. Сохраните или синхронизируйте модель, прежде чем запускать их.</value></data>
+  <data name="previewRunWarning_run" xml:space="preserve"><value>Запустить</value></data>
 </root>

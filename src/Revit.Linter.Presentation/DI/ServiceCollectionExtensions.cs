@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Presentation.Abstractions.Services;
 using Revit.Linter.Presentation.Services;
 
@@ -31,5 +32,12 @@ public static class ServiceCollectionExtensions
         /// <returns>The same service collection so that additional registrations can be chained.</returns>
         public IServiceCollection AddAlertModule()
             => services.AddSingleton<IAlertService, AlertService>();
+
+        /// <summary>
+        /// Adds the service that remembers the notices the user asked not to show again.
+        /// </summary>
+        /// <returns>The same service collection so that additional registrations can be chained.</returns>
+        public IServiceCollection AddSuppressedNoticesModule()
+            => services.AddSingleton<ISuppressedNotices, SuppressedNotices>();
     }
 }

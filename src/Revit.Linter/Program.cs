@@ -142,7 +142,7 @@ internal sealed class Program
                 .AddPracticalTourPresenterModule()
                 .AddOpenedDocumentsModule()
                 .AddThemeManagingModule()
-                .AddTableColumnsModule().AddTableStateModule().AddAlertModule()
+                .AddTableColumnsModule().AddTableStateModule().AddAlertModule().AddSuppressedNoticesModule()
                 .AddValueStore<YamlValueStoreSerializer>(options =>
                 {
                     options.DirectoryPath = Path.Combine(
