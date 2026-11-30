@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.Diagnostic.Services;
 
@@ -21,6 +22,7 @@ public static class ServiceCollectionExtensions
             .AddSingleton<IDiagnosticCatalog, DiagnosticCatalog>()
             .AddSingleton<IDiagnosticRunDurationStore, DiagnosticRunDurationStore>()
             .AddSingleton<IDiagnosticService, DiagnosticService>()
+            .AddSingleton<IPreviewMode, DisabledPreviewMode>()
         ;
     }
 }

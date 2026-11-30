@@ -44,10 +44,38 @@
   <data name="uncheckVisible_description" xml:space="preserve"><value>Turns off only the diagnostics shown in the list now, after the search and the filters.</value></data>
   <data name="invertAll_description" xml:space="preserve"><value>Switches every diagnostic to the opposite state, including the ones hidden by the search and the filters.</value></data>
   <data name="invertVisible_description" xml:space="preserve"><value>Switches only the diagnostics shown in the list now to the opposite state.</value></data>
-  <data name="resetSettings_text" xml:space="preserve"><value>Reset settings</value></data>
-  <data name="resetSettings_description" xml:space="preserve"><value>Clears your saved check settings and restores the values from the rules.</value></data>
-  <data name="resetConfirm_message" xml:space="preserve"><value>Clear your saved check settings and restore the values from the rules?</value></data>
-  <data name="resetFailed_message" xml:space="preserve"><value>The diagnostic settings could not be reset.&#xA;&#xA;{0}</value></data>
+  <data name="resetSettings_text" xml:space="preserve"><value>Reset diagnostics to defaults</value></data>
+  <data name="resetSettings_description" xml:space="preserve"><value>Resets the built-in diagnostics to their defaults. User diagnostics are not affected.</value></data>
+  <data name="resetConfirm_message" xml:space="preserve"><value>Reset the built-in diagnostics to their defaults?</value></data>
+  <data name="resetConfirmButton_text" xml:space="preserve"><value>Reset</value></data>
+  <data name="resetFailed_message" xml:space="preserve"><value>The diagnostics could not be reset to their defaults.&#xA;&#xA;{0}</value></data>
+  <data name="resetToDefaults_text" xml:space="preserve"><value>Reset diagnostic to defaults</value></data>
+  <data name="resetDiagnosticFailed_message" xml:space="preserve"><value>The diagnostic could not be reset to its default values.&#xA;&#xA;{0}</value></data>
+  <data name="deleteDiagnostic_text" xml:space="preserve"><value>Delete diagnostic</value></data>
+  <data name="deleteConfirm_message" xml:space="preserve"><value>Delete diagnostic {0} from the configuration file? You can bring it back only by editing the file by hand.</value></data>
+  <data name="deleteFailed_message" xml:space="preserve"><value>The diagnostic could not be deleted.&#xA;&#xA;{0}</value></data>
+  <data name="newBadge_description" xml:space="preserve"><value>New check: it appeared after your last start.</value></data>
+  <data name="newDiagnosticsAlert_title" xml:space="preserve"><value>New diagnostics: {0}</value></data>
+  <data name="newDiagnosticsAlert_titleOne" xml:space="preserve"><value>New diagnostic</value></data>
+  <data name="newDiagnosticsAlert_message" xml:space="preserve"><value>They are off until you enable them.</value></data>
+  <data name="newDiagnosticsAlert_messageOne" xml:space="preserve"><value>It is off until you enable it.</value></data>
+  <data name="newDiagnosticsAlert_enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="newDiagnosticsAlert_later" xml:space="preserve"><value>Decide later</value></data>
+  <data name="previewBadge_description" xml:space="preserve"><value>Preview check: still in development.</value></data>
+  <data name="settings_title" xml:space="preserve"><value>Settings</value></data>
+  <data name="settings_description" xml:space="preserve"><value>Pane settings.</value></data>
+  <data name="previewMode_text" xml:space="preserve"><value>Preview checks</value></data>
+  <data name="previewAlert_title" xml:space="preserve"><value>New preview checks: {0}</value></data>
+  <data name="previewAlert_titleOne" xml:space="preserve"><value>New preview check</value></data>
+  <data name="previewAlert_message" xml:space="preserve"><value>The preview mode is off. Enable it to see them.</value></data>
+  <data name="previewAlert_messageOne" xml:space="preserve"><value>The preview mode is off. Enable it to see it.</value></data>
+  <data name="previewAlert_enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="previewAlert_decline" xml:space="preserve"><value>Don't enable</value></data>
+  <data name="previewAlert_later" xml:space="preserve"><value>Decide later</value></data>
+  <data name="previewWarning_title" xml:space="preserve"><value>New preview checks: {0}</value></data>
+  <data name="previewWarning_titleOne" xml:space="preserve"><value>New preview check</value></data>
+  <data name="previewWarning_message" xml:space="preserve"><value>They are on.</value></data>
+  <data name="previewWarning_messageOne" xml:space="preserve"><value>It is on.</value></data>
   <data name="columns_title" xml:space="preserve"><value>Columns</value></data>
   <data name="columns_description" xml:space="preserve"><value>Choose which columns the table shows. The action buttons always stay visible.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Restore all columns</value></data>

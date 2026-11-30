@@ -72,7 +72,20 @@ internal static class ElementDiagnosticIdCollector
 
     internal static IReadOnlyList<ElementDiagnosticId> GetAllDiagnosticIds() => _allDiagnosticIds.Value;
 
-    private static ElementDiagnosticId Create(string code, DiagnosticSeverity severity, params string[] systemTags)
+    /// <summary>Creates the identity of a built-in element check that is still in preview.</summary>
+    /// <param name="code">The stable diagnostic code.</param>
+    /// <param name="severity">The default severity.</param>
+    /// <param name="systemTags">The applicability tags the check declares.</param>
+    /// <returns>The identity with the preview flag set and the derived preview tag.</returns>
+    internal static ElementDiagnosticId CreatePreview(
+        string code, DiagnosticSeverity severity, params string[] systemTags) =>
+        Create(code, severity, isPreview: true, systemTags);
+
+    private static ElementDiagnosticId Create(string code, DiagnosticSeverity severity, params string[] systemTags) =>
+        Create(code, severity, isPreview: false, systemTags);
+
+    private static ElementDiagnosticId Create(
+        string code, DiagnosticSeverity severity, bool isPreview, string[] systemTags)
     {
         List<string> tags = [DiagnosticTags.BuiltIn];
         if (DiagnosticTags.DisciplineForCode(code) is { } discipline) tags.Add(discipline);
@@ -86,6 +99,7 @@ internal static class ElementDiagnosticIdCollector
             true,
             false,
             string.Empty,
-            systemTags: tags);
+            systemTags: tags,
+            isPreview: isPreview);
     }
 }

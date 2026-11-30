@@ -3,9 +3,11 @@
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.DesignData;
+using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
 using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.ReportMessaging;
+using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Input;
 
@@ -53,7 +55,10 @@ internal sealed class DiagnosticListDesignData
             Severity = DiagnosticSeverity.Error,
             IsActive = true,
             HasConfiguration = true,
+            CanResetToDefaults = true,
             Tags = ["Doors", "Project"],
+            IsNew = true,
+            IsPreview = true,
             ObsoleteDescription = string.Empty,
             LastRunDurationText = "1.4 s",
             LastRunDurationSortKey = 1400,
@@ -64,7 +69,8 @@ internal sealed class DiagnosticListDesignData
             Description = "Duplicate sheets in the project",
             Severity = DiagnosticSeverity.Message,
             IsActive = false,
-            HasConfiguration = false,
+            HasConfiguration = true,
+            CanDelete = true,
             Tags = ["Sheets"],
             IsObsolete = true,
             ObsoleteDescription = "This diagnostic was replaced by STDR201.",
@@ -121,6 +127,36 @@ internal sealed class DiagnosticListDesignData
 
     /// <summary>Gets the collection view the table binds to, filled with representative rows.</summary>
     public CollectionViewSource CollectionViewSource { get; } = new() { Source = Rows };
+
+    /// <summary>Gets the inline alert shown above the table.</summary>
+    public DiagnosticAlertDesignData? CurrentAlert { get; } =
+        new DiagnosticAlertDesignData(
+            AlertSeverity.Info,
+            string.Format(
+                CultureInfo.CurrentCulture,
+                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_title"),
+                3),
+            LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_message"),
+            [
+                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_enable"),
+                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_later"),
+            ],
+            "1 / 3");
+
+    /// <summary>Gets whether the pane has an inline alert to show.</summary>
+    public bool HasAlerts => CurrentAlert is not null;
+
+    /// <summary>Gets or sets whether the preview checks are shown.</summary>
+    public bool IsPreviewModeEnabled { get; set; } = true;
+
+    /// <summary>Gets the localized title of the settings popup.</summary>
+    public string SettingsTitle => LocalizationResourceReader.GetString(ResourceBaseName, "settings_title");
+
+    /// <summary>Gets the localized description of the settings popup.</summary>
+    public string SettingsDescription => LocalizationResourceReader.GetString(ResourceBaseName, "settings_description");
+
+    /// <summary>Gets the localized label of the preview mode switch.</summary>
+    public string PreviewModeText => LocalizationResourceReader.GetString(ResourceBaseName, "previewMode_text");
 
     /// <summary>Gets the localized text of the diagnostics counter.</summary>
     public string DiagnosticsText => LocalizationResourceReader.GetString(ResourceBaseName, "diagnostics_text");
@@ -292,8 +328,29 @@ internal sealed class DiagnosticRowDesignData
     /// <summary>Gets whether the diagnostic has a configuration file.</summary>
     public bool HasConfiguration { get; init; }
 
+    /// <summary>Gets whether the row can return its check to the values that ship with the product.</summary>
+    public bool CanResetToDefaults { get; init; }
+
+    /// <summary>Gets whether the row can delete the rule that declares its check.</summary>
+    public bool CanDelete { get; init; }
+
+    /// <summary>Gets whether the configuration menu shows any check-level action.</summary>
+    public bool HasRowActions => CanResetToDefaults || CanDelete;
+
     /// <summary>Gets the tags of the diagnostic.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
+
+    /// <summary>Gets whether the diagnostic appeared after the user's last start.</summary>
+    public bool IsNew { get; init; }
+
+    /// <summary>Gets whether the diagnostic is still in preview.</summary>
+    public bool IsPreview { get; init; }
+
+    /// <summary>Gets the localized explanation of the dot that marks a new diagnostic.</summary>
+    public string NewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_description");
+
+    /// <summary>Gets the localized explanation of the flask that marks a diagnostic in preview.</summary>
+    public string PreviewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "previewBadge_description");
 
     /// <summary>Gets the tags as one text, used to sort the column.</summary>
     public string TagsText => string.Join(", ", Tags);
@@ -325,6 +382,12 @@ internal sealed class DiagnosticRowDesignData
     /// <summary>Gets the command that shows the configuration selected in File Explorer.</summary>
     public ICommand RevealConfigurationInExplorerCommand { get; } = new RelayCommand(() => { });
 
+    /// <summary>Gets the command that returns the check to the values that ship with the product.</summary>
+    public ICommand ResetToDefaultsCommand { get; } = new RelayCommand(() => { });
+
+    /// <summary>Gets the command that deletes the rule that declares the check.</summary>
+    public ICommand DeleteDiagnosticCommand { get; } = new RelayCommand(() => { });
+
     /// <summary>Gets the command that opens the documentation of the diagnostic.</summary>
     public ICommand OpenDocumentationCommand { get; } = new RelayCommand(() => { });
 
@@ -339,4 +402,10 @@ internal sealed class DiagnosticRowDesignData
 
     /// <summary>Gets the localized menu label that shows the configuration in File Explorer.</summary>
     public string RevealConfigurationInExplorerText => LocalizationResourceReader.GetString(ResourceBaseName, "revealConfigurationInExplorer_text");
+
+    /// <summary>Gets the localized menu label that returns the check to the values that ship with the product.</summary>
+    public string ResetToDefaultsText => LocalizationResourceReader.GetString(ResourceBaseName, "resetToDefaults_text");
+
+    /// <summary>Gets the localized menu label that deletes the rule that declares the check.</summary>
+    public string DeleteDiagnosticText => LocalizationResourceReader.GetString(ResourceBaseName, "deleteDiagnostic_text");
 }

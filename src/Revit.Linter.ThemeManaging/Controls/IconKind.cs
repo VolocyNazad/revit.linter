@@ -5,6 +5,12 @@ namespace Revit.Linter.ThemeManaging.Controls;
 /// </summary>
 public enum IconKind
 {
+    /// <summary>A circle with an exclamation mark: an error alert.</summary>
+    AlertCircleOutline,
+
+    /// <summary>A triangle with an exclamation mark: a warning alert.</summary>
+    AlertOutline,
+
     /// <summary>A window frame: the active view.</summary>
     ApplicationOutline,
 
@@ -13,6 +19,15 @@ public enum IconKind
 
     /// <summary>Stacked checked check boxes: set every check box.</summary>
     CheckboxMultipleOutline,
+
+    /// <summary>A circle with a check mark: a success alert.</summary>
+    CheckCircleOutline,
+
+    /// <summary>A cross: close or dismiss.</summary>
+    Close,
+
+    /// <summary>A gear: settings.</summary>
+    CogOutline,
 
     /// <summary>A chevron pointing down: next.</summary>
     ChevronDown,
@@ -32,6 +47,9 @@ public enum IconKind
     /// <summary>A funnel: filters.</summary>
     Filter,
 
+    /// <summary>A flask: a built-in check that is still in preview.</summary>
+    FlaskOutline,
+
     /// <summary>A folder with a tab: open the configuration folder.</summary>
     FolderOutline,
 
@@ -40,6 +58,9 @@ public enum IconKind
 
     /// <summary>A question mark in a circle: documentation.</summary>
     HelpCircleOutline,
+
+    /// <summary>A letter i in a circle: an information alert.</summary>
+    InformationOutline,
 
     /// <summary>A thermometer: the findings heat map.</summary>
     HeatMap,
@@ -58,6 +79,12 @@ public enum IconKind
 
     /// <summary>A circular arrow: reload.</summary>
     Refresh,
+
+    /// <summary>A gear with an arrow turning back: reset the settings to their defaults.</summary>
+    SettingsReset,
+
+    /// <summary>A four-pointed star: a diagnostic the user has not seen before.</summary>
+    StarFourPoints,
 
     /// <summary>Two opposite arrows: invert.</summary>
     SwapHorizontal,

@@ -19,6 +19,12 @@ public interface IDiagnosticIdentity
     bool IsActive { get; }
     /// <summary>Gets whether the diagnostic is obsolete.</summary>
     bool IsObsolete { get; }
+    /// <summary>Gets whether the diagnostic is still in preview.</summary>
+    /// <remarks>
+    /// The preview mode reads this flag, not the <see cref="DiagnosticTags.Preview"/> tag; the tag is derived
+    /// from the flag for display and search.
+    /// </remarks>
+    bool IsPreview { get; }
     /// <summary>Gets the migration guidance for an obsolete diagnostic.</summary>
     string ObsoleteDescription { get; }
     /// <summary>Gets the trusted system tags the product sets, such as the provenance and applicability tags.</summary>

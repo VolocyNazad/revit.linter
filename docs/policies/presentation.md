@@ -70,6 +70,9 @@ the stable module boundaries and the decisions behind them belong to
 - Do not duplicate the row and collection plumbing shared by the report and list panes:
   `ReportRowViewModel` owns the row state of the diagnostic and fix reports, and
   `FilteredRowCollection` owns the collection-view, sort and filter plumbing of the list panes.
+- Show a status message inside a pane through `IAlertService` and `LinterAlertTemplate`; do not add a one-off
+  banner or message panel. The service owns the placement and the actions and close behavior, and the template
+  owns the Info, Success, Warning and Error tones.
 - When several presenter modules would repeat infrastructure, move it into
   `Revit.Linter.Presentation` instead of keeping a copy per module.
 

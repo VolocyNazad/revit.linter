@@ -99,6 +99,20 @@ search switches, the disabled filters and the sort order of each table in `table
 restore that view when they initialize, and `FilteredRowCollection` saves a column sort applied by the
 user and restores it when it attaches the rows.
 
+`Revit.Linter.Presentation` also owns the inline alerts. `IAlertService` in `Abstractions/Services` holds an
+alert with its `AlertPlacement` and the work of its action buttons and close button; `AlertService` in `Services`
+keeps them, `AlertViewModel` shows one, and `SharedThemeResources` draws it through `LinterAlertTemplate` in
+the Info, Success, Warning and Error tones. A pane shows the first alert of its placement above the tool bar
+and a counter for the ones waiting behind it; handling the first brings the next. Other panes use the same
+service when they need a status message instead of drawing their own banner.
+
+`ISuppressedNotices` in `Revit.Linter.Core.Abstractions/Services` and `SuppressedNotices` in
+`Revit.Linter.Presentation/Services` remember the permanent **Don't show again** choice of a notice or a
+dialog in `suppressedNotices.yml`. The identity belongs to the caller, so an inline alert and a modal dialog
+share one store without knowing how the other is drawn. The dialog requests carry an optional
+`SuppressionId`: a suppressed informational dialog stays closed, and a suppressed confirmation counts as
+accepted.
+
 It references `Revit.Linter.Core` and the Revit API for the row type's element identifiers,
 `Revit.Linter.ReportMessaging` for the shared message parser, and `VolocyNazad.ValueStore` for the
 per-user table view.
@@ -153,6 +167,29 @@ set once on the root of a view. View models open pages through `IDocumentationLa
 the add-in host.
 
 ## Diagnostics and reports
+
+`Revit.Linter.DiagnosticListPresenter` owns the Diagnostics pane and the offer of the built-in diagnostics that
+appeared after the user's last start. `NewDiagnosticOffer` keeps the seen codes in `newDiagnostics.yml`, writes
+`isActive: false` for the new ones before the panes read the catalog, marks their rows as new and raises the
+inline alert that enables them; the first start records the catalog of that start, so a fresh installation
+keeps the product defaults. It also remembers the checks introduced as preview: when one becomes regular and is
+off, the normal offer returns it, and a check that is on stays on. The presenter also owns `PreviewMode`, the
+per-user switch of the checks still in development: the identity's `IsPreview` flag marks a built-in check and
+derives the `Preview` display tag, `DiagnosticCatalogSnapshotFactory` hides the preview checks while the mode is
+off, and a new preview check is offered together with the mode or, with the mode already on, runs and is only
+announced. The gear popup of the pane shows the mode.
+
+`Revit.Linter.DevDiagnostics` holds only the development checks that exercise the offers above. It registers
+`DEV001`, an empty regular check, `DEV002`, an empty preview check that stays known and shows only the preview
+mark, and `DEV003`, an empty preview check that is new on every Debug start and shows both marks; all three
+produce no findings. The host references the project only in a Debug configuration, so the release add-in does
+not ship it. A Debug start also forgets what the previous start recorded about `DEV001` and `DEV003`: it drops
+their codes from `newDiagnostics.yml` and their `builtIn` entries from `diagnostics.config.yaml`, so both offers
+appear after every restart. `DEV002` gets an explicit `builtIn` entry instead, so the offer planner treats it as
+the user's own choice and leaves its row with the preview mark alone. The preview mode is left as the user set
+it, so the preview check is offered while the mode is off and only announced while it is on. The codes are
+beyond the localization resources on purpose and the checks exist only to make the offers visible without
+waiting for a real check.
 
 `Revit.Linter.TypeCatalogDiagnostics` owns the family type catalog checks (`SHRD0046`, `SHRD0047`,
 `SHRD0048`, `SHRD0049`), the catalog reader and writer, the fixes that move types or parameters

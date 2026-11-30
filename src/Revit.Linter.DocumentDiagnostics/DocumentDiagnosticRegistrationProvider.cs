@@ -38,7 +38,9 @@ internal sealed class DocumentDiagnosticRegistrationProvider(
     public IEnumerable<ElementDiagnosticRegistration> GetElementDiagnostics() => [];
 
     private T[] CreateImplementations<T>(Assembly assembly, string namespacePrefix) => assembly.GetTypes()
-        .Where(type => type.IsClass && !type.IsAbstract &&
+        // Nested types are helpers of a diagnostic, not diagnostics: they take constructor arguments
+        // that the service provider cannot resolve.
+        .Where(type => type.IsClass && !type.IsAbstract && !type.IsNested &&
                        type.Namespace?.StartsWith(namespacePrefix, StringComparison.Ordinal) == true &&
                        typeof(T).IsAssignableFrom(type))
         .Select(type => (T)ActivatorUtilities.CreateInstance(serviceProvider, type))

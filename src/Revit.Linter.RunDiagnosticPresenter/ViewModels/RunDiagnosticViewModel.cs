@@ -31,9 +31,13 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     private readonly IUserInterfaceActivityStream _activityStream;
     private readonly IValueStore<RunDiagnosticSettings> _store;
     private readonly IDialog _dialog;
+    private readonly IPreviewMode _previewMode;
+    private readonly IConfirmationDialog _confirmationDialog;
     private readonly IDisposable _changeSubscription;
     private bool _applyingExternalChanges;
     private int _disposed;
+
+    private const string PreviewRunWarningId = "preview-run-warning";
 
     /// <summary>
     /// Initializes the diagnostic-run view model and subscribes it to persisted setting changes.
@@ -48,6 +52,8 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     /// <param name="activityStream">Publishes completed UI workflow facts to optional observers.</param>
     /// <param name="store">Persists diagnostic-run settings.</param>
     /// <param name="dialog">Displays diagnostic execution failures.</param>
+    /// <param name="previewMode">Tells whether the preview checks run.</param>
+    /// <param name="confirmationDialog">Asks the user to save or synchronize before the preview checks run.</param>
     public RunDiagnosticViewModel(
             IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
             IDiagnosticService diagnosticService,
@@ -56,7 +62,9 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
             IDiagnosticReportPaneActivator diagnosticReportPaneActivator,
             IUserInterfaceActivityStream activityStream,
             IValueStore<RunDiagnosticSettings> store,
-            IDialog dialog) : base(revitEventSource)
+            IDialog dialog,
+            IPreviewMode previewMode,
+            IConfirmationDialog confirmationDialog) : base(revitEventSource)
     {
         _revitContext = revitContext;
         _idlingScheduler = idlingScheduler;
@@ -67,6 +75,8 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
         _activityStream = activityStream;
         _store = store;
         _dialog = dialog;
+        _previewMode = previewMode;
+        _confirmationDialog = confirmationDialog;
 
         OnActiveViewMode = _store.CurrentValue.OnActiveViewMode;
         IsPaused = _store.CurrentValue.IsPaused;
@@ -130,10 +140,12 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     [RelayCommand(CanExecute = nameof(CanRunDiagnostic))]
     private async Task RunDiagnostic(CancellationToken cancellationToken = default)
     {
-        var stopwatch = Stopwatch.StartNew();
-
         Document? targetDocument = _revitContext.ActiveDocument;
         if (targetDocument is null) return;
+
+        if (!await ConfirmPreviewRun(cancellationToken)) return;
+
+        var stopwatch = Stopwatch.StartNew();
 
         bool onActiveView = OnActiveViewMode;
         DiagnosticServiceResult diagnosticResult = DiagnosticServiceResult.Success;
@@ -171,6 +183,30 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     // Family documents are allowed: per-diagnostic document filters already encode applicability
     // (DOC002 runs only in families, most element diagnostics only in projects).
     private bool CanRunDiagnostic() => _revitContext.ActiveDocument is not null;
+
+    /// <summary>Asks the user to save or synchronize the model before the preview checks run.</summary>
+    /// <returns><see langword="true"/> when the run can start.</returns>
+    private async Task<bool> ConfirmPreviewRun(CancellationToken cancellationToken)
+    {
+        if (!_previewMode.IsEnabled || !HasEnabledPreviewChecks()) return true;
+
+        return await _confirmationDialog.Show(
+            new ConfirmationDialogRequest(
+                GetLocalizedString("previewRunWarning_message"),
+                GetLocalizedString("previewRunWarning_run"),
+                PreviewRunWarningId),
+            cancellationToken);
+    }
+
+    private bool HasEnabledPreviewChecks()
+    {
+        using IDiagnosticCatalogSnapshotLease lease = _diagnosticCatalog.AcquireSnapshot();
+        DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
+        return snapshot.ElementDiagnostics.Any(registration =>
+                   registration.Identity.IsPreview && registration.State.IsEnabled)
+               || snapshot.DocumentDiagnostics.Any(registration =>
+                   registration.Identity.IsPreview && registration.State.IsEnabled);
+    }
 
     // The published run fact carries the enabled codes in catalog order so observers
     // can tell which diagnostics the run covered.

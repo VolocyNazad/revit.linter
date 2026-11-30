@@ -7,6 +7,7 @@ internal sealed class DiagnosticCatalogSnapshotFactory(
     IDiagnosticConfigurationErrorState configurationErrorState,
     IBuiltInDiagnosticStateProvider builtInStateProvider,
     IDiagnosticCatalogScope catalogScope,
+    IPreviewMode previewMode,
     ILogger<DiagnosticCatalogSnapshotFactory> logger) : IDiagnosticCatalogSnapshotFactory
 {
     private readonly IDiagnosticRegistrationProvider[] _providers = providers.ToArray();
@@ -26,6 +27,7 @@ internal sealed class DiagnosticCatalogSnapshotFactory(
 
             elementDiagnostics = KeepFirstRegistration(elementDiagnostics, registration => registration.Identity.Code);
             documentDiagnostics = KeepFirstRegistration(documentDiagnostics, registration => registration.Identity.Code);
+            ApplyPreviewMode(elementDiagnostics, documentDiagnostics);
             ReportUnknownBuiltInOverrides(elementDiagnostics, documentDiagnostics);
 
             var snapshot = new DiagnosticCatalogSnapshot(elementDiagnostics, documentDiagnostics);
@@ -85,6 +87,25 @@ internal sealed class DiagnosticCatalogSnapshotFactory(
                 IsPublished(registration.Identity.Code, registration.Identity.SystemTags)),
             snapshot.DocumentDiagnostics.Where(registration =>
                 IsPublished(registration.Identity.Code, registration.Identity.SystemTags)));
+    }
+
+    private void ApplyPreviewMode(
+        IReadOnlyList<ElementDiagnosticRegistration> elementDiagnostics,
+        IReadOnlyList<DocumentDiagnosticRegistration> documentDiagnostics)
+    {
+        if (previewMode.IsEnabled) return;
+
+        foreach (ElementDiagnosticRegistration registration in elementDiagnostics.Where(
+                     registration => registration.Identity.IsPreview))
+        {
+            registration.State.IsHidden = true;
+        }
+
+        foreach (DocumentDiagnosticRegistration registration in documentDiagnostics.Where(
+                     registration => registration.Identity.IsPreview))
+        {
+            registration.State.IsHidden = true;
+        }
     }
 
     private List<T> KeepFirstRegistration<T>(List<T> registrations, Func<T, string> getCode)

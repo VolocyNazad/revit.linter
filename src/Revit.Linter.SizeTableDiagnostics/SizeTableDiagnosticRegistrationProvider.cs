@@ -40,7 +40,7 @@ internal sealed class SizeTableDiagnosticRegistrationProvider(
     public IEnumerable<ElementDiagnosticRegistration> GetElementDiagnostics() => [];
 
     private T[] CreateImplementations<T>(Assembly assembly, string namespacePrefix) => assembly.GetTypes()
-        .Where(type => type.IsClass && !type.IsAbstract &&
+        .Where(type => type.IsClass && !type.IsAbstract && !type.IsNested &&
                        type.Namespace?.StartsWith(namespacePrefix, StringComparison.Ordinal) == true &&
                        typeof(T).IsAssignableFrom(type))
         .Select(type => (T)ActivatorUtilities.CreateInstance(serviceProvider, type))

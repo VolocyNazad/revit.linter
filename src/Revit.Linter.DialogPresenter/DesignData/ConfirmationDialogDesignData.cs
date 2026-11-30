@@ -25,4 +25,16 @@ internal sealed class ConfirmationDialogDesignData
 
     /// <summary>Gets the command that closes the dialog with the requested result.</summary>
     public ICommand CloseWithResultCommand { get; } = new RelayCommand<bool>(_ => { });
+
+    /// <summary>Gets the localized "Don't show again" label.</summary>
+    public string DontShowAgainText => LocalizationResourceReader.GetString(ResourceBaseName, "dontShowAgain_text");
+
+    /// <summary>Gets whether the sample dialog offers the "Don't show again" choice.</summary>
+    public bool CanSuppress => true;
+
+    /// <summary>Gets or sets the sample "Don't show again" choice.</summary>
+    public bool IsDontShowAgain { get; set; }
+
+    /// <summary>Gets the command that remembers the sample suppression when the dialog closes.</summary>
+    public ICommand ApplySuppressionCommand { get; } = new RelayCommand(() => { });
 }

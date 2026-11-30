@@ -46,4 +46,29 @@ public interface IDiagnosticConfigurationWriter
     /// Removes every built-in override entry and every <c>isHidden</c> field from the user-readable files.
     /// </summary>
     void ResetBuiltInOverrides();
+
+    /// <summary>
+    /// Removes the built-in override entry of one diagnostic from the user-readable files.
+    /// </summary>
+    /// <param name="code">The stable diagnostic code.</param>
+    /// <remarks>
+    /// Every file is edited, because a second override for the same code would otherwise take over once
+    /// the first one is gone. The managed practical-tour file is never edited.
+    /// </remarks>
+    /// <exception cref="T:System.ArgumentException">The code is missing.</exception>
+    void ResetBuiltInOverride(string code);
+
+    /// <summary>
+    /// Removes one configured rule from the configuration file that declares it.
+    /// </summary>
+    /// <param name="path">The configuration file path reported by the diagnostic registration.</param>
+    /// <param name="code">The stable diagnostic code.</param>
+    /// <param name="ruleType">The rule type of the diagnostic.</param>
+    /// <remarks>
+    /// Comments and the other rules of the file are preserved. Removing the last rule writes an empty
+    /// rule list, so the file remains a valid configuration that a later write can extend.
+    /// </remarks>
+    /// <exception cref="T:System.ArgumentException">The path or the code is missing, or the rule is built in.</exception>
+    /// <exception cref="T:System.InvalidOperationException">The file does not exist.</exception>
+    void DeleteRule(string path, string code, DiagnosticRuleType ruleType);
 }

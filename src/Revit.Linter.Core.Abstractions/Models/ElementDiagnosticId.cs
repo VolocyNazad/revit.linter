@@ -10,7 +10,8 @@
 /// <param name="obsoleteDescription">Guidance for replacing an obsolete diagnostic.</param>
 /// <param name="systemTags">The trusted system tags the product sets; <see langword="null"/> when it has none.</param>
 /// <param name="tags">The user tags used to find the diagnostic; <see langword="null"/> when it has none.</param>
-public sealed class ElementDiagnosticId(string code, string description, string messageFormat, DiagnosticSeverity defaultSeverity, bool isActive, bool isObsolete, string obsoleteDescription, IEnumerable<string>? systemTags = null, IEnumerable<string>? tags = null) : IDiagnosticIdentity
+/// <param name="isPreview">Whether the diagnostic is still in preview; the <c>Preview</c> tag is derived from it.</param>
+public sealed class ElementDiagnosticId(string code, string description, string messageFormat, DiagnosticSeverity defaultSeverity, bool isActive, bool isObsolete, string obsoleteDescription, IEnumerable<string>? systemTags = null, IEnumerable<string>? tags = null, bool isPreview = false) : IDiagnosticIdentity
 {
     /// <summary>Gets the stable diagnostic code.</summary>
     public string Code { get; } = code;
@@ -24,10 +25,13 @@ public sealed class ElementDiagnosticId(string code, string description, string 
     public bool IsActive { get; } = isActive;
     /// <summary>Gets whether the diagnostic is obsolete.</summary>
     public bool IsObsolete { get; } = isObsolete;
+    /// <summary>Gets whether the diagnostic is still in preview.</summary>
+    public bool IsPreview { get; } = isPreview;
     /// <summary>Gets the migration guidance for an obsolete diagnostic.</summary>
     public string ObsoleteDescription { get; } = obsoleteDescription;
     /// <summary>Gets the trusted system tags the product sets.</summary>
-    public IReadOnlyList<string> SystemTags { get; } = DiagnosticTags.Normalize(systemTags);
+    public IReadOnlyList<string> SystemTags { get; } = DiagnosticTags.ForIdentity(systemTags, isPreview);
     /// <summary>Gets the tags shown to the user: the system tags first, then the user tags.</summary>
-    public IReadOnlyList<string> Tags { get; } = DiagnosticTags.Merge(systemTags, tags);
+    public IReadOnlyList<string> Tags { get; } =
+        DiagnosticTags.Merge(DiagnosticTags.ForIdentity(systemTags, isPreview), tags);
 }

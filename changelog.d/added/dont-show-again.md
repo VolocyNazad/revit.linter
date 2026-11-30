@@ -1,0 +1,1 @@
+A diagnostics run with the preview mode on first shows a dialog that asks to save or synchronize the model and offers **Don't show again**, which suppresses it permanently; the suppression is shared, so other dialogs can reuse it.

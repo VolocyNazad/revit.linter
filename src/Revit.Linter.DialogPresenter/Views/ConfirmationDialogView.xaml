@@ -36,10 +36,16 @@
     <i:Interaction.Behaviors>
         <behaviors:WindowDialogResultBehavior DialogResult="{Binding DialogResult}" />
     </i:Interaction.Behaviors>
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Closing">
+            <i:InvokeCommandAction Command="{Binding ApplySuppressionCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
     <Border Style="{StaticResource LinterWindowPanel}">
         <Grid Style="{StaticResource LinterDialogContent}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <ScrollViewer
@@ -51,8 +57,15 @@
                     d:Content="Apply the selected fixes to 12 elements? This operation changes the current Revit document."
                     Content="{Binding Content}" />
             </ScrollViewer>
-            <StackPanel
+            <CheckBox
                 Grid.Row="1"
+                Margin="0,12,0,0"
+                HorizontalAlignment="Left"
+                Content="{Binding DontShowAgainText}"
+                IsChecked="{Binding IsDontShowAgain, Mode=TwoWay}"
+                Visibility="{Binding CanSuppress, Converter={StaticResource LinterBooleanToVisibility}}" />
+            <StackPanel
+                Grid.Row="2"
                 Margin="0,16,0,0"
                 HorizontalAlignment="Right"
                 Orientation="Horizontal">
