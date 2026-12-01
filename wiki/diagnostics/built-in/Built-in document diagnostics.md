@@ -18,7 +18,11 @@ lang: en
 | **RVT002** | Checks the document with the built-in Revit Performance Adviser rules (projects and families). | ⚠️ Warning | `Performance Adviser reported a problem in document 'Проект_А.rvt'. (10 ms)` |
 | **RVT001** | Checks for Revit warnings (projects only). | ⚠️ Warning | `Warnings were found in document 'Проект_А.rvt' (10 ms)` |
 
+`DOC001` has a fix that sets the starting view. It asks the user to choose the view from a list that holds only the views Revit accepts as a starting view. Cancelling the dialog changes nothing.
+
 `DOC002` has a fix that deletes every unused lookup table. It is offered only when every table name in formulas is a literal: a table name from a parameter can change in a project, so the family document cannot prove the table is unused. The fix asks for confirmation before changing the family.
+
+`DOC003` has a fix that sets the preview view. It asks the user to choose the view from a list that holds only the views Revit accepts for the preview; view templates are left out. Cancelling the dialog changes nothing.
 
 > **Note:** `DOC005` and `DOC006` read a table or column name written in the formula or supplied by a text parameter, type or instance. For an instance parameter they read the family default value; an instance can override it. They do not evaluate an expression such as `IF(...)` written inside the formula; `DOC007` reports it. An expression in a separate text parameter is read through its computed value.
 

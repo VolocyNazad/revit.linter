@@ -141,6 +141,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly IIgnoreElementProvider _ignoreElementProvider;
     private readonly IIgnoreListManager _ignoreListManager;
     private readonly IDialog _dialog;
+    private readonly IChoiceDialog _choiceDialog;
     private readonly IDocumentationLauncher _documentationLauncher;
     private readonly IUserInterfaceActivityStream _activityStream;
     private readonly IVisualizationViewProvider _visualizationViewProvider;
@@ -180,7 +181,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             IDiagnosticCatalog diagnosticCatalog,
             IDiagnosticService diagnosticService, IIgnoreElementProvider ignoreElementProvider,
             IIgnoreListManager ignoreListManager,
-            IDialog dialog, IConfirmationDialog confirmationDialog,
+            IDialog dialog, IConfirmationDialog confirmationDialog, IChoiceDialog choiceDialog,
             IDocumentationLauncher documentationLauncher,
             IUserInterfaceActivityStream activityStream,
             IVisualizationViewProvider visualizationViewProvider,
@@ -203,6 +204,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _ignoreElementProvider = ignoreElementProvider;
         _ignoreListManager = ignoreListManager;
         _dialog = dialog;
+        _choiceDialog = choiceDialog;
         _documentationLauncher = documentationLauncher;
         _activityStream = activityStream;
         _visualizationViewProvider = visualizationViewProvider;

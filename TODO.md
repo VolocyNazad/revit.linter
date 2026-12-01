@@ -17,6 +17,7 @@
 ## Fix confirmation
 
 - [ ] Add a guard test: a built-in fix that creates, changes or deletes a file outside the document implements the matching confirmation interface, and its message and button text are not empty.
+- [ ] Cover the empty view list of the `DOC001` and `DOC003` fixes with a live test: a code-built document always has at least one view that Revit accepts as a starting view or for the preview, so `GetViewIds` cannot return an empty list deterministically. The fixes hide themselves when the list is empty through `IDocumentFixAvailability`.
 
 ## Diagnostic tags (idea, needs a consumer first)
 
