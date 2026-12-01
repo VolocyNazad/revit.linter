@@ -60,4 +60,38 @@ public sealed class StartingViewTests : RevitApiTest
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
+
+    [Test]
+    public async Task Starting_fix_offers_only_acceptable_views()
+    {
+        Document document = _document!;
+        var fix = new ChooseStartingViewFix();
+
+        IReadOnlyList<ElementId> viewIds = fix.GetViewIds(document);
+
+        StartingViewSettings settings = StartingViewSettings.GetStartingViewSettings(document);
+        await Assert.That(viewIds).IsNotEmpty();
+        foreach (ElementId viewId in viewIds)
+            await Assert.That(settings.IsAcceptableStartingView(viewId)).IsTrue();
+        await Assert.That(fix.IsAvailable(document)).IsTrue();
+    }
+
+    [Test]
+    public async Task Starting_fix_sets_the_chosen_view()
+    {
+        Document document = _document!;
+        var fix = new ChooseStartingViewFix();
+        ElementId viewId = fix.GetViewIds(document)[0];
+        bool applied;
+        using (Transaction transaction = new(document, "Apply test starting view fix"))
+        {
+            transaction.Start();
+            applied = fix.Execute(document, viewId);
+            transaction.Commit();
+        }
+
+        await Assert.That(applied).IsTrue();
+        await Assert.That(StartingViewSettings.GetStartingViewSettings(document).ViewId)
+            .IsEqualTo(viewId);
+    }
 }

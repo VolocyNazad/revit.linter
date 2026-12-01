@@ -13,5 +13,12 @@
   <data name="DOC004_noOverlapMessage" xml:space="preserve"><value>{parameter.count} project parameters share the name '{parameter.name}'. Their definitions differ, so the Properties palette and schedules show separate fields with one name. No category is bound to more than one definition.</value></data>
   <data name="RVT002_description" xml:space="preserve"><value>Checks the document with the built-in Revit Performance Adviser rules.</value></data>
   <data name="RVT002_message" xml:space="preserve"><value>Performance Adviser reported a problem in document '{documentTitle}'.&#xA;Rule: {ruleName}&#xA;Elements: {elementIds}&#xA;Details: {details}</value></data>
-  <data name="setActiveViewAsPreview_fix" xml:space="preserve"><value>Set active view as preview</value></data>
+  <data name="chooseStartingView_fix" xml:space="preserve"><value>Set starting view</value></data>
+  <data name="chooseStartingView_message" xml:space="preserve"><value>Choose the view Revit opens when the document starts.</value></data>
+  <data name="chooseStartingView_selectLabel" xml:space="preserve"><value>Starting view</value></data>
+  <data name="chooseStartingView_button" xml:space="preserve"><value>Set</value></data>
+  <data name="choosePreviewView_fix" xml:space="preserve"><value>Set preview view</value></data>
+  <data name="choosePreviewView_message" xml:space="preserve"><value>Choose the view Revit uses to generate the document preview.</value></data>
+  <data name="choosePreviewView_selectLabel" xml:space="preserve"><value>Preview view</value></data>
+  <data name="choosePreviewView_button" xml:space="preserve"><value>Set</value></data>
 </root>

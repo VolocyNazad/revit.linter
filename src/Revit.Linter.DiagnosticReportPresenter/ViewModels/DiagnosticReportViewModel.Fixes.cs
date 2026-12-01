@@ -309,19 +309,49 @@ internal sealed partial class DiagnosticReportViewModel
                         FixDelegate = async (cancellationToken) => {
                             if (document is null or { IsValidObject: false }) return;
 
-                            if (i is IDocumentFixConfirmation confirmation
-                                && !await _confirmationDialog.Show(
-                                    new ConfirmationDialogRequest(
-                                        confirmation.ConfirmationMessage,
-                                        confirmation.ConfirmationButtonText),
-                                    cancellationToken))
+                            Func<bool> execute;
+                            if (i is IDocumentFixViewChoice viewChoice)
                             {
-                                return;
+                                (ElementId Id, string Name)[] views = GetViewChoices(document, viewChoice);
+                                if (views.Length == 0) return;
+
+                                ElementId? activeViewId = TryGetActiveViewId(document);
+                                int selectedIndex = activeViewId is { } id
+                                    ? Array.FindIndex(views, view => view.Id.Equals(id))
+                                    : -1;
+                                if (selectedIndex < 0) selectedIndex = 0;
+
+                                int? chosenIndex = await _choiceDialog.Show(
+                                    new ChoiceDialogRequest(
+                                        viewChoice.ChoiceMessage,
+                                        viewChoice.ChoiceSelectLabel,
+                                        viewChoice.ChoiceButtonText,
+                                        views.Select(view => view.Name).ToArray(),
+                                        selectedIndex),
+                                    cancellationToken);
+                                if (chosenIndex is null) return;
+
+                                ElementId chosenViewId = views[chosenIndex.Value].Id;
+                                execute = () => viewChoice.Execute(document, chosenViewId);
+                            }
+                            else
+                            {
+                                if (i is IDocumentFixConfirmation confirmation
+                                    && !await _confirmationDialog.Show(
+                                        new ConfirmationDialogRequest(
+                                            confirmation.ConfirmationMessage,
+                                            confirmation.ConfirmationButtonText),
+                                        cancellationToken))
+                                {
+                                    return;
+                                }
+
+                                execute = () => i.Execute(document);
                             }
 
                             string transactionName = i.Value;
                             (bool success, string? error) = await ExecuteTransactionWithError(
-                                document, transactionName, () => i.Execute(document), cancellationToken);
+                                document, transactionName, execute, cancellationToken);
 
                             string message = GetLocalizedString(success
                                 ? "fixDocumentSucceeded_message"
@@ -464,6 +494,45 @@ internal sealed partial class DiagnosticReportViewModel
             _logger.LogDebug(
                 "Removed {RowCount} ignored rows of diagnostic {DiagnosticCode}",
                 stale.Count, code);
+    }
+
+    /// <summary>
+    /// Resolves the views a document fix offers to the names shown in the choice dialog.
+    /// </summary>
+    /// <param name="document">The document the fix belongs to.</param>
+    /// <param name="viewChoice">The fix that asks for a view.</param>
+    /// <returns>The view identifiers with their names, in the order the fix returned them.</returns>
+    private static (ElementId Id, string Name)[] GetViewChoices(
+        Document document, IDocumentFixViewChoice viewChoice)
+    {
+        List<(ElementId Id, string Name)> views = [];
+        foreach (ElementId viewId in viewChoice.GetViewIds(document))
+        {
+            try
+            {
+                if (document.GetElement(viewId) is View view)
+                    views.Add((view.Id, view.Name));
+            }
+            catch (Exception)
+            {
+                // A view deleted after the list was collected cannot be shown or chosen.
+            }
+        }
+
+        return [.. views];
+    }
+
+    /// <summary>Reads the active view identifier, treating an unreadable active view as absent.</summary>
+    private static ElementId? TryGetActiveViewId(Document document)
+    {
+        try
+        {
+            return document.ActiveView?.Id;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static ElementFixContext CreateFixContext(

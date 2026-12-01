@@ -27,6 +27,8 @@
 		<EmbeddedResource Include="..\Revit.Linter.DialogPresenter\ViewModels\DialogViewModel.ru.resx" LogicalName="Revit.Linter.Localization.DialogPresenter.ViewModels.DialogViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.DialogPresenter\ViewModels\ConfirmationDialogViewModel.resx" LogicalName="Revit.Linter.Localization.DialogPresenter.ViewModels.ConfirmationDialogViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.DialogPresenter\ViewModels\ConfirmationDialogViewModel.ru.resx" LogicalName="Revit.Linter.Localization.DialogPresenter.ViewModels.ConfirmationDialogViewModel.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.DialogPresenter\ViewModels\ChoiceDialogViewModel.resx" LogicalName="Revit.Linter.Localization.DialogPresenter.ViewModels.ChoiceDialogViewModel.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.DialogPresenter\ViewModels\ChoiceDialogViewModel.ru.resx" LogicalName="Revit.Linter.Localization.DialogPresenter.ViewModels.ChoiceDialogViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.DialogPresenter\ViewModels\UpdateAvailableDialogViewModel.resx" LogicalName="Revit.Linter.Localization.DialogPresenter.ViewModels.UpdateAvailableDialogViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.DialogPresenter\ViewModels\UpdateAvailableDialogViewModel.ru.resx" LogicalName="Revit.Linter.Localization.DialogPresenter.ViewModels.UpdateAvailableDialogViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.WelcomePresenter\ViewModels\WelcomeViewModel.resx" LogicalName="Revit.Linter.Localization.WelcomePresenter.ViewModels.WelcomeViewModel.resources" />

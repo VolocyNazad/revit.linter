@@ -13,5 +13,12 @@
   <data name="DOC004_noOverlapMessage" xml:space="preserve"><value>У {parameter.count} параметров проекта одно имя: «{parameter.name}». Определения у них разные, поэтому в свойствах и спецификациях это разные поля с одинаковым именем. Ни одна категория не привязана к нескольким определениям.</value></data>
   <data name="RVT002_description" xml:space="preserve"><value>Проверяет документ встроенными правилами Revit Performance Adviser.</value></data>
   <data name="RVT002_message" xml:space="preserve"><value>Performance Adviser обнаружил проблему в документе «{documentTitle}».&#xA;Правило: {ruleName}&#xA;Элементы: {elementIds}&#xA;Подробности: {details}</value></data>
-  <data name="setActiveViewAsPreview_fix" xml:space="preserve"><value>Сделать активный вид видом предпросмотра</value></data>
+  <data name="chooseStartingView_fix" xml:space="preserve"><value>Задать начальный вид</value></data>
+  <data name="chooseStartingView_message" xml:space="preserve"><value>Выберите вид, который Revit откроет при запуске документа.</value></data>
+  <data name="chooseStartingView_selectLabel" xml:space="preserve"><value>Начальный вид</value></data>
+  <data name="chooseStartingView_button" xml:space="preserve"><value>Задать</value></data>
+  <data name="choosePreviewView_fix" xml:space="preserve"><value>Задать вид предпросмотра</value></data>
+  <data name="choosePreviewView_message" xml:space="preserve"><value>Выберите вид, по которому Revit построит предпросмотр документа.</value></data>
+  <data name="choosePreviewView_selectLabel" xml:space="preserve"><value>Вид предпросмотра</value></data>
+  <data name="choosePreviewView_button" xml:space="preserve"><value>Задать</value></data>
 </root>
