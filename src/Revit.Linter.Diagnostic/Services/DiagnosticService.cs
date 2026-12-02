@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Revit.Linter.Diagnostic.Abstractions.Models;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Services;
@@ -30,9 +31,9 @@ internal sealed class DiagnosticService(
                 .OfType<Element>()
                 .ToArray();
             bool documentDiagnosticsCompleted = !includeDocumentDiagnostics
-                || RunDocumentDiagnostics(snapshot, document, DiagnosticRunOptions.Incremental);
+                || RunDocumentDiagnostics(snapshot, document, DiagnosticRunOptions.Incremental, diagnosticReportSender);
             bool elementDiagnosticsCompleted = RunElementDiagnostics(
-                snapshot, document, elements, view, DiagnosticRunOptions.Incremental);
+                snapshot, document, elements, view, DiagnosticRunOptions.Incremental, diagnosticReportSender);
             return documentDiagnosticsCompleted && elementDiagnosticsCompleted;
         });
 
@@ -49,13 +50,13 @@ internal sealed class DiagnosticService(
             DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
             metrics.LogStarted(logger, document, view is not null, snapshot);
             bool documentDiagnosticsCompleted = RunDocumentDiagnostics(
-                snapshot, document, DiagnosticRunOptions.Full);
+                snapshot, document, DiagnosticRunOptions.Full, diagnosticReportSender);
             Stopwatch collectionStopwatch = Stopwatch.StartNew();
             IReadOnlyList<Element> elements = CollectElements(document, view);
             DiagnosticRunMetrics.LogElementCollection(
                 logger, document, elements.Count, collectionStopwatch.ElapsedMilliseconds);
             bool elementDiagnosticsCompleted = RunElementDiagnostics(
-                snapshot, document, elements, view, DiagnosticRunOptions.Full);
+                snapshot, document, elements, view, DiagnosticRunOptions.Full, diagnosticReportSender);
             return documentDiagnosticsCompleted && elementDiagnosticsCompleted;
         });
 
@@ -68,8 +69,25 @@ internal sealed class DiagnosticService(
         => ExecuteSafely(document, () =>
         {
             using IDiagnosticCatalogSnapshotLease lease = diagnosticCatalog.AcquireSnapshot();
-            return RunDocumentDiagnostics(lease.Snapshot, document, DiagnosticRunOptions.Incremental);
+            return RunDocumentDiagnostics(
+                lease.Snapshot, document, DiagnosticRunOptions.Incremental, diagnosticReportSender);
         });
+
+    public DiagnosticCollection Collect(Document document, View? view = null)
+    {
+        var collector = new CollectingDiagnosticReportSender();
+        DiagnosticServiceResult result = ExecuteSafely(document, () =>
+        {
+            using IDiagnosticCatalogSnapshotLease lease = diagnosticCatalog.AcquireSnapshot();
+            DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
+            bool documentDiagnosticsCompleted = RunDocumentDiagnostics(
+                snapshot, document, DiagnosticRunOptions.Collected, collector);
+            bool elementDiagnosticsCompleted = RunElementDiagnostics(
+                snapshot, document, CollectElements(document, view), view, DiagnosticRunOptions.Collected, collector);
+            return documentDiagnosticsCompleted && elementDiagnosticsCompleted;
+        });
+        return new DiagnosticCollection(result, collector.Reports);
+    }
 
     private DiagnosticServiceResult ExecuteSafely(Document document, Func<bool> execute)
     {
@@ -87,7 +105,8 @@ internal sealed class DiagnosticService(
     private bool RunDocumentDiagnostics(
         DiagnosticCatalogSnapshot snapshot,
         Document document,
-        DiagnosticRunOptions options)
+        DiagnosticRunOptions options,
+        IDiagnosticReportSender reportSender)
     {
         bool completed = true;
         // Resolved once for the run, like the element path below.
@@ -101,11 +120,11 @@ internal sealed class DiagnosticService(
             bool ran = false;
             try
             {
-                ran = RunDocumentDiagnostic(registration, document, ignoredElements);
+                ran = RunDocumentDiagnostic(registration, document, ignoredElements, reportSender);
             }
             catch (Exception exception)
             {
-                ReportFailure(document, registration.Identity.Code, exception);
+                ReportFailure(document, registration.Identity.Code, exception, reportSender);
                 completed = false;
             }
 
@@ -121,8 +140,11 @@ internal sealed class DiagnosticService(
 
     // The returned flag tells the caller whether the diagnostic actually ran: a disabled, filtered or
     // ignored diagnostic must not report the near-zero time of its own guard check to the checks pane.
-    private bool RunDocumentDiagnostic(
-        DocumentDiagnosticRegistration registration, Document document, IIgnoredElements ignoredElements)
+    private static bool RunDocumentDiagnostic(
+        DocumentDiagnosticRegistration registration,
+        Document document,
+        IIgnoredElements ignoredElements,
+        IDiagnosticReportSender reportSender)
     {
         if (!registration.State.IsEnabled || !registration.Filter.IsRelevantFor(document)) return false;
         if (ignoredElements.IsDocumentIgnored(registration.Identity.Code)) return false;
@@ -136,7 +158,7 @@ internal sealed class DiagnosticService(
             if (feedback.Verdict == DiagnosticVerdict.Valid) continue;
 
             DocumentDiagnosticId identity = registration.Identity;
-            diagnosticReportSender.Send(new DiagnosticReport(
+            reportSender.Send(new DiagnosticReport(
                 identity.Code,
                 registration.State.Severity,
                 document,
@@ -162,7 +184,8 @@ internal sealed class DiagnosticService(
         Document document,
         IEnumerable<Element> elements,
         View? view,
-        DiagnosticRunOptions options)
+        DiagnosticRunOptions options,
+        IDiagnosticReportSender reportSender)
     {
         bool completed = true;
 
@@ -190,7 +213,7 @@ internal sealed class DiagnosticService(
             try
             {
                 ran = RunElementDiagnostic(
-                    registration, document, elements, view, ignoredElements, statistics, batch);
+                    registration, document, elements, view, ignoredElements, statistics, batch, reportSender);
             }
             catch (Exception exception)
             {
@@ -202,7 +225,7 @@ internal sealed class DiagnosticService(
                 long publishStarted = Stopwatch.GetTimestamp();
                 try
                 {
-                    diagnosticReportSender.SendMany(batch);
+                    reportSender.SendMany(batch);
                 }
                 catch (Exception exception)
                 {
@@ -214,7 +237,7 @@ internal sealed class DiagnosticService(
 
             if (failure is not null)
             {
-                ReportFailure(document, registration.Identity.Code, failure);
+                ReportFailure(document, registration.Identity.Code, failure, reportSender);
                 completed = false;
             }
 
@@ -237,14 +260,15 @@ internal sealed class DiagnosticService(
     // The first failure stops the remaining elements of the same diagnostic: a faulty rule would otherwise
     // repeat the same error for every element. The returned flag tells the caller whether the diagnostic
     // actually ran, so the checks pane ignores a disabled, filtered or ignored diagnostic.
-    private bool RunElementDiagnostic(
+    private static bool RunElementDiagnostic(
         ElementDiagnosticRegistration registration,
         Document document,
         IEnumerable<Element> elements,
         View? view,
         IIgnoredElements ignoredElements,
         ElementDiagnosticRunStatistics statistics,
-        List<DiagnosticReport>? batch)
+        List<DiagnosticReport>? batch,
+        IDiagnosticReportSender reportSender)
     {
         if (!registration.State.IsEnabled || !registration.DocumentFilter.IsRelevantFor(document)) return false;
 
@@ -300,7 +324,7 @@ internal sealed class DiagnosticService(
                     identity.IsObsolete,
                     identity.ObsoleteDescription);
                 if (batch is null)
-                    diagnosticReportSender.Send(report);
+                    reportSender.Send(report);
                 else
                     batch.Add(report);
                 statistics.PublishTicks += Stopwatch.GetTimestamp() - publishStarted;
@@ -310,10 +334,11 @@ internal sealed class DiagnosticService(
         return true;
     }
 
-    private void ReportFailure(Document document, string diagnosticCode, Exception exception)
+    private void ReportFailure(
+        Document document, string diagnosticCode, Exception exception, IDiagnosticReportSender reportSender)
     {
         logger.LogError(exception, "Diagnostic {DiagnosticCode} failed", diagnosticCode);
-        diagnosticReportSender.Send(new DiagnosticReport(
+        reportSender.Send(new DiagnosticReport(
             diagnosticCode,
             DiagnosticSeverity.Error,
             document,

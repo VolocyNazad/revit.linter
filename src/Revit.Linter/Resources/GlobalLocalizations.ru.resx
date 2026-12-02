@@ -237,4 +237,8 @@
   <data name="configurationFolder_openFailed_message" xml:space="preserve"><value>Не удалось открыть папку конфигурации.&#xA;&#xA;{0}</value></data>
   <data name="visualizationView_create_transaction" xml:space="preserve"><value>Создание вида визуализации Revit Linter</value></data>
   <data name="visualizationView_prepare_transaction" xml:space="preserve"><value>Подготовка вида визуализации Revit Linter</value></data>
+  <data name="previewFeatures_buttonText" xml:space="preserve"><value>Preview</value></data>
+  <data name="previewFeatures_toolTip" xml:space="preserve"><value>Preview-возможности</value></data>
+  <data name="previewFeatures_longDescription" xml:space="preserve"><value>Открывает настройки возможностей, которые ещё в разработке.</value></data>
+  <data name="previewFeatures_showFailed_message" xml:space="preserve"><value>Не удалось открыть Preview-возможности.&#xA;&#xA;{0}</value></data>
 </root>

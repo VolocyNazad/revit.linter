@@ -32,6 +32,7 @@
 		<ProjectReference Include="..\Revit.Linter.DiagnosticReportPresenter.Interactions\Revit.Linter.DiagnosticReportPresenter.Interactions.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Diagnostic\Revit.Linter.Diagnostic.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DialogPresenter\Revit.Linter.DialogPresenter.csproj" />
+		<ProjectReference Include="..\Revit.Linter.PreviewFeaturesPresenter.Interactions\Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 	  <Folder Include="DI\" />

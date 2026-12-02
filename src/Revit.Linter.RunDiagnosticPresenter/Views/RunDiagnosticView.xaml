@@ -42,6 +42,15 @@
             Content="{controls:Icon Kind=Play}"
             DockPanel.Dock="Left"
             Style="{StaticResource LinterToolBarIconButton}" />
+        <Button
+            AutomationProperties.Name="{Binding BatchCheckTitle, Mode=OneWay}"
+            behaviors:HelpToolTip.Description="{Binding BatchCheckDescription, Mode=OneWay}"
+            behaviors:HelpToolTip.Title="{Binding BatchCheckTitle, Mode=OneWay}"
+            Command="{Binding OpenBatchCheckCommand}"
+            Content="{controls:Icon Kind=FormatListChecks}"
+            DockPanel.Dock="Left"
+            Style="{StaticResource LinterToolBarIconButton}"
+            Visibility="{Binding IsBatchCheckAvailable, Converter={StaticResource LinterBooleanToVisibility}}" />
         <Rectangle DockPanel.Dock="Left" Style="{StaticResource LinterVerticalDivider}" />
         <ToggleButton
             behaviors:HelpToolTip.Description="{Binding OnActiveViewDescription, Mode=OneWay}"

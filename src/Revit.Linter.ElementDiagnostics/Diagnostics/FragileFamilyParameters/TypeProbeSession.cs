@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
-using Revit.Linter.Core.Abstractions.Models;
 
 namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
 

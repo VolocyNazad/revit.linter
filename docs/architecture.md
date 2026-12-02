@@ -62,7 +62,8 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
 - The host owns the single subscription to the observed Revit application events (`DocumentCreated`,
   `DocumentOpened`, `DocumentClosing`, `DocumentClosed`, `DocumentChanged`, `FamilyLoadedIntoDocument`,
   `ViewActivated`) and publishes them through `IRevitEventSource`; interaction view models only observe that
-  contract.
+  contract. A feature that opens documents for its own work suppresses their document events through
+  `IDocumentEventSuppression`, so the host does not publish them as documents the user opened or closed.
 - Services that use `RevitAPIUI` (`UIApplication`, `UIDocument`, `UIView`, `Selection`) stay thin adapters
   over logic that depends only on `RevitAPI` or plain data whenever that logic is substantial enough to
   test. A UI-only call must not make document operations, selection rules, state calculation or restoration
@@ -135,6 +136,16 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   other new check when the mode is already on; the pane only warns about the latter. A check introduced as
   preview is remembered: when it becomes regular and is off, the normal offer returns it, so leaving preview
   never hides it for good.
+- A preview feature is whole new functionality that is still in development, gated by its own per-user mode,
+  separate from the preview checks. `PreviewFeaturesMode` in `Revit.Linter.PreviewFeaturesPresenter` stores
+  the choice and publishes it through `IPreviewFeaturesMode`; the modeless settings window behind the ribbon
+  command switches it. The shared run control reads the mode and shows its batch-check button only while the
+  mode is on; the button reaches the feature through the `IPreviewFeatures` contract of the module's
+  `Interactions` project, so the run presenter never references the preview presentation. Closing the
+  settings or the batch window disposes the view model that window created. A batch check opens each family
+  file in memory and closes it without saving in one Revit idle step per file; while a file is open, the
+  `IDocumentEventSuppression` counter keeps the host from publishing its document events, so the panes, the
+  document selector and a guided session never treat the batch documents as documents the user opened.
 
 ## Diagnostics and reports
 
@@ -148,6 +159,10 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   and recording the run durations the checks pane shows) and measured by `DiagnosticRunMetrics`, which owns
   timings, garbage-collection counters and query-cache statistics. The diagnostic service only decides what
   to run and how to report findings.
+- `IDiagnosticService.Collect` runs the same document and element diagnostics but keeps their findings
+  instead of publishing them, so a caller that owns the report, such as the batch check of saved documents,
+  leaves the panes of the active document untouched. A collected run does not record the durations the checks
+  pane shows, because those belong to the active document.
 - `Revit.Linter.SizeTableDiagnostics` keeps the family lookup table checks separate from the general
   document diagnostics. It owns their identities, message resources, filters, the unused-table fix and the
   formula reader, and registers its own provider through `AddSizeTableDiagnostics`; the host composes it

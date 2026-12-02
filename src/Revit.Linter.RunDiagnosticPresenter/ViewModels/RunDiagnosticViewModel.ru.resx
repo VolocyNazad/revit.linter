@@ -16,4 +16,6 @@
   <data name="onActiveView_description" xml:space="preserve"><value>Проверяет только элементы активного вида, а не весь документ.</value></data>
   <data name="previewRunWarning_message" xml:space="preserve"><value>Preview-проверки ещё в разработке. Сохраните или синхронизируйте модель, прежде чем запускать их.</value></data>
   <data name="previewRunWarning_run" xml:space="preserve"><value>Запустить</value></data>
+  <data name="batchCheck_title" xml:space="preserve"><value>Пакетная проверка семейств</value></data>
+  <data name="batchCheck_description" xml:space="preserve"><value>Проверяет выбранные файлы семейств и сохраняет один отчёт. Доступна как Preview-возможность.</value></data>
 </root>

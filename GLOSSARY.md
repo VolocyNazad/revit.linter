@@ -36,6 +36,24 @@ _Avoid_: Sample configuration, preset, template configuration
 A disposable copy of an official Autodesk sample model that the practical tour starts from; the official sample itself is never opened for modification.
 _Avoid_: Demo model, example project, training file
 
+## Preview
+
+**Preview check**:
+A built-in diagnostic that is still in development; the preview-check mode shows it and lets it run. It carries the `Preview` tag and the flask icon.
+_Avoid_: Experimental rule, beta check
+
+**Preview feature**:
+Whole new functionality that is still in development, shown only while the preview-feature mode is on. A preview check is not a preview feature: one is a diagnostic, the other is a feature.
+_Avoid_: Beta feature, experimental mode, preview functionality
+
+**Preview-feature mode**:
+The per-user switch that makes the preview features available. It is a separate setting from the preview-check mode.
+_Avoid_: Preview mode when the checks are meant, experimental mode
+
+**Batch check**:
+One run over several saved family files: Revit opens each file in memory, checks it and closes it without saving, and one report covers every processed file.
+_Avoid_: Batch run, folder check, multi-file check
+
 ## Fixing
 
 **Opaque fix**:

@@ -1,5 +1,3 @@
-using Revit.Linter.Core.Abstractions.Models;
-
 namespace Revit.Linter.Core.Abstractions.Services;
 
 /// <summary>Describes the view a document fix asks the user to choose before it changes the document.</summary>

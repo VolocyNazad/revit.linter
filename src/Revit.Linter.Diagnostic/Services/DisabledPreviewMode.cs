@@ -1,5 +1,3 @@
-using Revit.Linter.Core.Abstractions.Services;
-
 namespace Revit.Linter.Diagnostic.Services;
 
 /// <summary>The preview mode of a composition that has no user setting for it.</summary>

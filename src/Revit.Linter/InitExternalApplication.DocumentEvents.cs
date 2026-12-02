@@ -24,13 +24,21 @@ internal sealed partial class InitExternalApplication
         ?? throw new InvalidOperationException("The Revit event source is not initialized yet.");
 
     private static void App_DocumentOpening(object? sender, DocumentOpeningEventArgs e)
-        => GetService<DiagnosticPanesVisibility>().Remember();
+    {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+        GetService<DiagnosticPanesVisibility>().Remember();
+    }
 
     private static void App_DocumentCreating(object? sender, DocumentCreatingEventArgs e)
-        => GetService<DiagnosticPanesVisibility>().Remember();
+    {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+        GetService<DiagnosticPanesVisibility>().Remember();
+    }
 
     private static void App_DocumentOpened(object? sender, DocumentOpenedEventArgs e)
     {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+
         RevitEvents.Raise(RevitEventType.DocumentOpened);
         GetService<IUserInterfaceActivityStream>().Publish(new DocumentOpenedActivity());
         // Revit hides the add-in panes when the last document closes and leaves them hidden in the
@@ -44,6 +52,8 @@ internal sealed partial class InitExternalApplication
 
     private static void App_DocumentClosing(object? sender, DocumentClosingEventArgs e)
     {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+
         GetService<DiagnosticPanesVisibility>().Remember();
 
         try
@@ -58,6 +68,8 @@ internal sealed partial class InitExternalApplication
 
     private static void App_DocumentClosed(object? sender, DocumentClosedEventArgs e)
     {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+
         RevitEvents.Raise(RevitEventType.DocumentClosed);
 
         try
@@ -87,6 +99,8 @@ internal sealed partial class InitExternalApplication
 
     private static void App_DocumentCreated(object? sender, DocumentCreatedEventArgs e)
     {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+
         RevitEvents.Raise(RevitEventType.DocumentCreated);
         GetService<IUserInterfaceActivityStream>().Publish(new DocumentOpenedActivity());
         // Same document-switch cases as for an opened document: see App_DocumentOpened.

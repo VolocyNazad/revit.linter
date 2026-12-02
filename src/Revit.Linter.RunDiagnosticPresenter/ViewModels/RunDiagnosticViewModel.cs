@@ -9,6 +9,7 @@ using Revit.Linter.DiagnosticReportPresenter.Interactions.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.ViewModels;
+using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 using Revit.Linter.RunDiagnosticPresenter.Abstractions;
 using Toolkit.ValueStore.Abstractions;
 using System.Diagnostics;
@@ -32,6 +33,8 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     private readonly IValueStore<RunDiagnosticSettings> _store;
     private readonly IDialog _dialog;
     private readonly IPreviewMode _previewMode;
+    private readonly IPreviewFeaturesMode _previewFeaturesMode;
+    private readonly IPreviewFeatures _previewFeatures;
     private readonly IConfirmationDialog _confirmationDialog;
     private readonly IDisposable _changeSubscription;
     private bool _applyingExternalChanges;
@@ -53,6 +56,8 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     /// <param name="store">Persists diagnostic-run settings.</param>
     /// <param name="dialog">Displays diagnostic execution failures.</param>
     /// <param name="previewMode">Tells whether the preview checks run.</param>
+    /// <param name="previewFeaturesMode">Tells whether the preview features, such as the batch check, are available.</param>
+    /// <param name="previewFeatures">Opens the windows of the preview features.</param>
     /// <param name="confirmationDialog">Asks the user to save or synchronize before the preview checks run.</param>
     public RunDiagnosticViewModel(
             IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
@@ -64,6 +69,8 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
             IValueStore<RunDiagnosticSettings> store,
             IDialog dialog,
             IPreviewMode previewMode,
+            IPreviewFeaturesMode previewFeaturesMode,
+            IPreviewFeatures previewFeatures,
             IConfirmationDialog confirmationDialog) : base(revitEventSource)
     {
         _revitContext = revitContext;
@@ -76,12 +83,15 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
         _store = store;
         _dialog = dialog;
         _previewMode = previewMode;
+        _previewFeaturesMode = previewFeaturesMode;
+        _previewFeatures = previewFeatures;
         _confirmationDialog = confirmationDialog;
 
         OnActiveViewMode = _store.CurrentValue.OnActiveViewMode;
         IsPaused = _store.CurrentValue.IsPaused;
 
         _changeSubscription = _store.OnChange(OnStoreValueChanged);
+        _previewFeaturesMode.Changed += PreviewFeaturesMode_Changed;
     }
 
     private void OnStoreValueChanged(RunDiagnosticSettings settings)
@@ -225,6 +235,21 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
 
     #endregion
 
+    #region [BatchCheck] Command - Batch check of family files
+
+    /// <summary>Gets whether the batch-check button is offered.</summary>
+    /// <remarks>The batch check is a preview feature, so its button appears only while its mode is on.</remarks>
+    public bool IsBatchCheckAvailable => _previewFeaturesMode.IsEnabled;
+
+    /// <summary>Opens the window that checks the selected family files.</summary>
+    [RelayCommand]
+    private void OpenBatchCheck() => _previewFeatures.ShowBatchCheck();
+
+    private void PreviewFeaturesMode_Changed(object? sender, EventArgs args)
+        => OnPropertyChanged(nameof(IsBatchCheckAvailable));
+
+    #endregion
+
     /// <inheritdoc />
     protected async override Task OnInitializing(CancellationToken cancellationToken = default)
     {
@@ -251,6 +276,7 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         _changeSubscription.Dispose();
+        _previewFeaturesMode.Changed -= PreviewFeaturesMode_Changed;
     }
 
     /// <inheritdoc />

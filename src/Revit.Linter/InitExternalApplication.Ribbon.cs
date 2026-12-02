@@ -30,6 +30,9 @@ internal sealed partial class InitExternalApplication
         panel.AddItem(CreateButton(
             "ShowPracticalTourButton", "showPracticalTour", typeof(ShowPracticalTourCommand),
             new("Practical tour", "Практическое обучение")));
+        panel.AddItem(CreateButton(
+            "ShowPreviewFeaturesButton", "previewFeatures", typeof(ShowPreviewFeaturesCommand),
+            new("Preview features", "Preview-возможности")));
         _tutorialSampleButton = (PushButton)panel.AddItem(CreateButton(
             "OpenTutorialSampleButton", "openTutorialSample", typeof(OpenTutorialSampleCommand),
             new("Getting started button", "Кнопка начала работы")));

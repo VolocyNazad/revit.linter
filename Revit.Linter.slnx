@@ -53,6 +53,9 @@
     <Project Path="src/Revit.Linter.PracticalTourPresenter.Interactions/Revit.Linter.PracticalTourPresenter.Interactions.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.PreviewFeaturesPresenter.Interactions/Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.DiagnosticReportProvider/Revit.Linter.DiagnosticReportProvider.csproj">
       <Platform Project="x64" />
     </Project>
@@ -242,6 +245,12 @@
     <Project Path="tests/Revit.Linter.WelcomePresenter.Tests/Revit.Linter.WelcomePresenter.Tests.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="tests/Revit.Linter.PreviewFeaturesPresenter.Tests/Revit.Linter.PreviewFeaturesPresenter.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.PreviewFeaturesPresenter.RevitTests/Revit.Linter.PreviewFeaturesPresenter.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
   </Folder>
   <Folder Name="/ui/">
     <Project Path="src/Revit.Linter.Behaviors/Revit.Linter.Behaviors.csproj">
@@ -269,6 +278,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.Presentation/Revit.Linter.Presentation.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.PreviewFeaturesPresenter/Revit.Linter.PreviewFeaturesPresenter.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.ReportMessaging/Revit.Linter.ReportMessaging.csproj">
@@ -388,6 +400,7 @@
   </Folder>
   <Folder Name="/wiki/interface/">
     <File Path="wiki/interface/Dockable panes.md" />
+    <File Path="wiki/interface/Preview features.md" />
     <File Path="wiki/interface/Ribbon buttons.md" />
     <File Path="wiki/interface/User interface.md" />
   </Folder>
@@ -446,6 +459,7 @@
     <File Path="wiki/ru/Интерфейс/Закрепляемые панели.md" />
     <File Path="wiki/ru/Интерфейс/Интерфейс.md" />
     <File Path="wiki/ru/Интерфейс/Кнопки ленты.md" />
+    <File Path="wiki/ru/Интерфейс/Preview-возможности.md" />
   </Folder>
   <Folder Name="/wiki/ru/Интерфейс/Кнопки/">
     <File Path="wiki/ru/Интерфейс/Кнопки/Кнопка начала работы.md" />

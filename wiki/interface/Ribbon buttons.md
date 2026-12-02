@@ -9,6 +9,7 @@ The **Diagnostics** ribbon tab contains commands for showing Revit Linter panels
 - [[Show or hide panes button|Show/Hide panes button]]
 - [[Getting started button|Getting started button]]
 - [[Practical tour|Practical tour button]]
+- [[Preview features|Preview features button]]
 - [[Check for updates button|Check for updates button]]
 - [[Support button|Support button]]
 - [[Sponsor button|Sponsor button]]
