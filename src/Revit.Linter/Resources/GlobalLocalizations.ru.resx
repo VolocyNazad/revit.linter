@@ -201,7 +201,9 @@
   <data name="formulaCompilation_failed_message" xml:space="preserve">
     <value>Ошибка компиляции формулы. Исправьте файл конфигурации и перезапустите Revit.</value>
   </data>
-  <data name="ribbonPanel_diagnostics_name" xml:space="preserve"><value>Проверки</value></data>
+  <data name="ribbonPanel_gettingStarted_name" xml:space="preserve"><value>Начало работы</value></data>
+  <data name="ribbonPanel_help_name" xml:space="preserve"><value>Справка</value></data>
+  <data name="ribbonPanel_panes_name" xml:space="preserve"><value>Панели</value></data>
   <data name="ribbonTab_name" xml:space="preserve"><value>Диагностика</value></data>
   <data name="showAllPanes_buttonText" xml:space="preserve"><value>Показать/Скрыть
 проверки</value></data>

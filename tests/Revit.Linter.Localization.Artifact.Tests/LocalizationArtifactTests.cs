@@ -65,10 +65,10 @@ public sealed class LocalizationArtifactTests
         Assert.Equal("Отчеты:", ReadString(getString, ViewModelResourceBaseName, "reports_text", "ru-KZ"));
         Assert.Equal("Reports:", ReadString(getString, ViewModelResourceBaseName, "reports_text", "de-DE"));
 
-        Assert.Equal("Diagnostics", ReadString(getString, GlobalResourceBaseName, "ribbonPanel_diagnostics_name", "en-US"));
-        Assert.Equal("Проверки", ReadString(getString, GlobalResourceBaseName, "ribbonPanel_diagnostics_name", "ru-RU"));
-        Assert.Equal("Проверки", ReadString(getString, GlobalResourceBaseName, "ribbonPanel_diagnostics_name", "ru-KZ"));
-        Assert.Equal("Diagnostics", ReadString(getString, GlobalResourceBaseName, "ribbonPanel_diagnostics_name", "de-DE"));
+        Assert.Equal("Panes", ReadString(getString, GlobalResourceBaseName, "ribbonPanel_panes_name", "en-US"));
+        Assert.Equal("Панели", ReadString(getString, GlobalResourceBaseName, "ribbonPanel_panes_name", "ru-RU"));
+        Assert.Equal("Панели", ReadString(getString, GlobalResourceBaseName, "ribbonPanel_panes_name", "ru-KZ"));
+        Assert.Equal("Panes", ReadString(getString, GlobalResourceBaseName, "ribbonPanel_panes_name", "de-DE"));
 
         Assert.Equal("All", ReadString(getString, OpenedDocumentsResourceBaseName, "allDocuments_text", "en-US"));
         Assert.Equal("Все", ReadString(getString, OpenedDocumentsResourceBaseName, "allDocuments_text", "ru-RU"));

@@ -12,10 +12,14 @@ public static class ServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Adds the shared theme service to the application service collection.
+        /// Adds the shared theme service and the icon factory to the application service collection.
         /// </summary>
         /// <returns>The same service collection so that additional registrations can be chained.</returns>
         public IServiceCollection AddThemeManagingModule()
-            => services.AddSingleton<IThemeService, ThemeService>();
+        {
+            services.AddSingleton<IThemeService, ThemeService>();
+            services.AddSingleton<IIconFactory, IconFactory>();
+            return services;
+        }
     }
 }

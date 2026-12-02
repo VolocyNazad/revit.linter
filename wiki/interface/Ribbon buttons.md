@@ -4,7 +4,13 @@ lang: en
 
 > Language: **English** · [[Кнопки ленты|Русский]]
 
-The **Diagnostics** ribbon tab contains commands for showing Revit Linter panels and reaching the project community pages.
+The **Diagnostics** ribbon tab groups its commands into three panels.
+
+**Panes** shows or hides the Revit Linter dockable panes.
+
+**Getting started** opens the welcome window, continues the practical tour and opens the prepared tutorial project.
+
+**Help** opens the settings, checks for updates, and opens the support and sponsorship pages.
 
 - [[Show or hide panes button|Show/Hide panes button]]
 - [[Getting started button|Getting started button]]

@@ -18,9 +18,7 @@ using Revit.Linter.TypeCatalogDiagnostics.Abstractions.Services;
 using Revit.Linter.WelcomePresenter.Abstractions.Services;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.TransactionMemoryCache.Abstractions.Services;
-using System.IO;
 using System.Reflection;
-using System.Windows.Media.Imaging;
 #if !AFTER2024
 using Revit.Sugar;
 #endif
@@ -32,22 +30,10 @@ namespace Revit.Linter;
 internal sealed partial class InitExternalApplication : ExternalApplication
 {
     private static readonly string AssemblyPath = Assembly.GetExecutingAssembly().Location;
-    private static readonly string AssemblyDirectory = Path.GetDirectoryName(AssemblyPath)
-        ?? throw new InvalidOperationException("The executing assembly path has no directory.");
-    private static readonly string IconPath = Path.Combine(AssemblyDirectory, "Resources", "None Icon.tiff");
-    private static readonly string SettingsIconPath = Path.Combine(AssemblyDirectory, "Resources", "Settings Icon.png");
     private static IStringLocalizer<GlobalLocalizations> Localizer =>
         GetService<IStringLocalizer<GlobalLocalizations>>();
     private static ILogger<InitExternalApplication> Logger => GetService<ILogger<InitExternalApplication>>();
 
-    // Every ribbon button shows the same placeholder icon, so it is read once per size.
-    private static BitmapImage Icon => field ??= new(new Uri(IconPath));
-    private static BitmapImage SmallIcon => field ??= LoadImage(IconPath, 16);
-
-    // The settings button has its own gear, so it is loaded separately from the placeholder.
-    private static BitmapImage SettingsIcon => field ??= new(new Uri(SettingsIconPath));
-    private static BitmapImage SettingsSmallIcon => field ??= LoadImage(SettingsIconPath, 16);
-    private static PushButton? _tutorialSampleButton;
     private DiagnosticCatalogNotifier? _diagnosticCatalogNotifier;
     private ValueStoreNotifier? _valueStoreNotifier;
 
@@ -125,9 +111,7 @@ internal sealed partial class InitExternalApplication : ExternalApplication
             Logger.LogDebug(exception, "The Revit Linter ribbon tab already exists");
         }
 
-        RibbonPanel panel = Application.CreateRibbonPanel(tabName, Localizer["ribbonPanel_diagnostics_name"]);
-
-        AddRibbonButtons(panel);
+        AddRibbonButtons(Application, tabName);
 
         GetService<IElementChangesMonitor>().Run();
         GetService<ITypeCatalogChangesMonitor>().Run();
@@ -214,19 +198,6 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         }
     }
 
-
-    private static BitmapImage LoadImage(string path, int pixelSize)
-    {
-        var image = new BitmapImage();
-        image.BeginInit();
-        image.CacheOption = BitmapCacheOption.OnLoad;
-        image.DecodePixelWidth = pixelSize;
-        image.DecodePixelHeight = pixelSize;
-        image.UriSource = new Uri(path);
-        image.EndInit();
-        image.Freeze();
-        return image;
-    }
 
     private void InitializeRevitContext()
         => GetService<IRevitContextInitializer>().Initialize(Application);

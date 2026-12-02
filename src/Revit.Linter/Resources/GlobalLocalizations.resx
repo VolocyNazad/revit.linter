@@ -201,7 +201,9 @@
   <data name="formulaCompilation_failed_message" xml:space="preserve">
     <value>Formula compilation failed. Fix the configuration file and restart Revit.</value>
   </data>
-  <data name="ribbonPanel_diagnostics_name" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="ribbonPanel_gettingStarted_name" xml:space="preserve"><value>Getting started</value></data>
+  <data name="ribbonPanel_help_name" xml:space="preserve"><value>Help</value></data>
+  <data name="ribbonPanel_panes_name" xml:space="preserve"><value>Panes</value></data>
   <data name="ribbonTab_name" xml:space="preserve"><value>Diagnostics</value></data>
   <data name="showAllPanes_buttonText" xml:space="preserve"><value>Show/Hide
 diagnostics</value></data>
