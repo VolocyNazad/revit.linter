@@ -41,13 +41,13 @@ internal sealed class PracticalTourStateMachine
         string? firstExportFormat = null)
     {
         PracticalTourStep firstAvailableStep = hasOpenDocument
-            ? PracticalTourStep.OpenConfigurationFolder
+            ? PracticalTourStepCatalog.FirstStepWithDocument
             : PracticalTourStep.OpenDocument;
         CurrentStep = resumeStep is null or PracticalTourStep.Completed
             ? firstAvailableStep
             : resumeStep.Value;
         if (hasOpenDocument && CurrentStep == PracticalTourStep.OpenDocument)
-            CurrentStep = PracticalTourStep.OpenConfigurationFolder;
+            CurrentStep = PracticalTourStepCatalog.FirstStepWithDocument;
         HasCleanRun = hasCleanRun && CurrentStep is PracticalTourStep.ExportReport
             or PracticalTourStep.ExportReportAnotherFormat;
         HasSingleVisualization = hasSingleVisualization

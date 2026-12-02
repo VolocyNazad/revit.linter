@@ -4,7 +4,7 @@ Run this checklist in a debug build for every supported Revit generation that is
 
 ## Welcome branches
 
-- With a document open, finish the welcome window with the practical tour enabled. Verify that the panels open and the tour starts by showing where configurations are stored.
+- With a document open, finish the welcome window with the practical tour enabled. Verify that the panels open and the tour starts with the search-and-filters task, then shows where configurations are stored.
 - With no document open and an Autodesk sample selected, finish the welcome window. Verify that a new copy opens automatically in the current Revit instance and starts the tour; if opening fails, verify that **Open tutorial** remains available.
 - With no document open and no sample selected, finish the welcome window. Verify that the panels open and the tour waits for a project or family.
 - Disable the practical tour. Verify that the sample controls are disabled and that the panels can be enabled or disabled independently.
@@ -43,7 +43,9 @@ Prepare configuration folders of at least two Revit versions (for example 2023 a
 
 ## Practical tour
 
-- Start or resume the tour and verify that the Diagnostics pane is brought forward, `tour/practical-tour.config.yaml` is installed for the running Revit version and `TOUR001` appears pinned at the top of the Diagnostics pane with the `Tour` tag in the **Tags** column.
+- Start or resume the tour and verify that the Diagnostics pane is brought forward, `tour/practical-tour.config.yaml` is installed for the running Revit version and `TOUR001` appears pinned at the top of the Diagnostics pane with the `Tour` tag in the **Tags** column. Sort another column first, then start the tour and verify that the default order returns and keeps `TOUR001` at the top.
+- Add a rule with code `TOUR001` to your own `diagnostics.config.yaml`, save it and verify that the rule is skipped with a configuration error naming the reserved prefix; remove the rule afterwards.
+- Rewrite the managed `tour/practical-tour.config.yaml` with `type: builtIn` for `TOUR001`, restart Revit and verify that the tour refreshes the file from the template and the training check is a configured collision rule again.
 - In the `TOUR001` row, press the document button. Verify that the rule configuration opens in an editor and only this action advances the corresponding task.
 - On the diagnostic-selection step, verify that `TOUR001` starts cleared at the top of the list. With other diagnostics already enabled before the step, enable `TOUR001` first and verify that the tour does not advance while they remain enabled; then press Uncheck all, enable only `TOUR001`, and verify that it does. Toggling another check also does not advance.
 - On the search step, type text into the Diagnostics search box and verify that **Search and filters** does not complete; toggle a filter with the box empty and verify that it does not complete either; then combine non-empty text with a filter change, in any order, and verify that the combination completes the step. Clear the box and verify that the text half is disarmed.
