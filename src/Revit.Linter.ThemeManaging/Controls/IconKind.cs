@@ -71,11 +71,20 @@ public enum IconKind
     /// <summary>A thermometer: the findings heat map.</summary>
     HeatMap,
 
+    /// <summary>A heart: sponsor the author.</summary>
+    HeartOutline,
+
+    /// <summary>A lifebuoy: support.</summary>
+    Lifebuoy,
+
     /// <summary>A light bulb: a fix is available.</summary>
     Lightbulb,
 
     /// <summary>A magnifier: search.</summary>
     Magnify,
+
+    /// <summary>A route between markers: the practical tour.</summary>
+    MapMarkerPath,
 
     /// <summary>Two bars: pause.</summary>
     Pause,
@@ -86,6 +95,9 @@ public enum IconKind
     /// <summary>A circular arrow: reload.</summary>
     Refresh,
 
+    /// <summary>A launching rocket: getting started.</summary>
+    RocketLaunchOutline,
+
     /// <summary>A gear with an arrow turning back: reset the settings to their defaults.</summary>
     SettingsReset,
 
@@ -95,6 +107,12 @@ public enum IconKind
     /// <summary>Two opposite arrows: invert.</summary>
     SwapHorizontal,
 
+    /// <summary>A circular arrow with a clock face: check for updates.</summary>
+    Update,
+
     /// <summary>Three vertical panels: the data columns of a table.</summary>
     ViewColumnOutline,
+
+    /// <summary>Four panels of different sizes: the dockable panes.</summary>
+    ViewDashboardOutline,
 }

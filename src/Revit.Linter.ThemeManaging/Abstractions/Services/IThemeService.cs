@@ -8,6 +8,11 @@ namespace Revit.Linter.ThemeManaging.Abstractions.Services;
 public interface IThemeService
 {
     /// <summary>
+    /// Gets a value indicating whether the dark theme is in effect.
+    /// </summary>
+    bool IsDarkTheme { get; }
+
+    /// <summary>
     /// Registers an element tree and immediately applies the current theme to it.
     /// </summary>
     /// <param name="element">The root element to register using a weak reference.</param>
