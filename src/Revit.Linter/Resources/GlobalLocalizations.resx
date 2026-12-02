@@ -180,6 +180,9 @@
   <data name="diagnosticConfiguration_ruleUnsupportedType_message" xml:space="preserve">
     <value>unsupported type '{0}'</value>
   </data>
+  <data name="diagnosticConfiguration_ruleReservedCode_message" xml:space="preserve">
+    <value>the code prefix '{0}' is reserved for the practical tour; rename the rule</value>
+  </data>
   <data name="diagnosticConfiguration_ruleUnknown_message" xml:space="preserve">
     <value>the rule is not valid: {0}</value>
   </data>

@@ -60,6 +60,8 @@ The fields of each type are described in [[User diagnostics]], [[Collision diagn
 
 Rules are read in source order: the user file, `debug`, `examples`, then the managed tour file; inside one file from top to bottom. When two rules of the same target kind share a code, the first one wins. A configured rule never overrides a built-in check with the same code and target; the built-in check wins.
 
+The `TOUR` code prefix is reserved for the managed practical-tour file. A rule with that prefix in any other configuration file is skipped and reported as a configuration error.
+
 ## Editing and reloading
 
 The **Diagnostics** pane writes changes made with the checkboxes and the severity list back into `diagnostics.config.yaml`. Only the affected fields change, so comments and the order of the rules are preserved. A new built-in override is appended under the `# Built-in overrides` marker at the end of the rule list.

@@ -180,6 +180,9 @@
   <data name="diagnosticConfiguration_ruleUnsupportedType_message" xml:space="preserve">
     <value>неподдерживаемый тип «{0}»</value>
   </data>
+  <data name="diagnosticConfiguration_ruleReservedCode_message" xml:space="preserve">
+    <value>префикс кода «{0}» зарезервирован за практическим обучением; переименуйте правило</value>
+  </data>
   <data name="diagnosticConfiguration_ruleUnknown_message" xml:space="preserve">
     <value>правило некорректно: {0}</value>
   </data>

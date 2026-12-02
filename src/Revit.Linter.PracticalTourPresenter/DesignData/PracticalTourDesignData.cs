@@ -13,12 +13,12 @@ internal sealed class PracticalTourDesignData
     /// <summary>Gets the sample tour title.</summary>
     public string TitleText => LocalizationResourceReader.GetString(ResourceBaseName, "title_text");
 
-    /// <summary>Gets the sample tour steps; the configuration-folder step is the current one.</summary>
+    /// <summary>Gets the sample tour steps; the search-and-filters step is the current one.</summary>
     public IReadOnlyList<PracticalTourStepDesignData> Steps { get; } =
     [
         new(GetString("openDocumentStep_text"), GetString("openDocument_text"), false, true, false),
-        new(GetString("openConfigurationFolderStep_text"), GetString("openConfigurationFolder_text"), true, false, false),
-        new(GetString("searchAndFiltersStep_text"), GetString("searchAndFilters_text"), false, false, false),
+        new(GetString("searchAndFiltersStep_text"), GetString("searchAndFilters_text"), true, false, false),
+        new(GetString("openConfigurationFolderStep_text"), GetString("openConfigurationFolder_text"), false, false, false),
         new(GetString("selectDiagnosticStep_text"), GetString("selectDiagnostic_text"), false, false, false),
         new(GetString("runDiagnosticsStep_text"), GetString("runDiagnostics_text"), false, false, false),
         new(GetString("inspectFindingStep_text"), GetString("inspectFinding_text"), false, false, false),

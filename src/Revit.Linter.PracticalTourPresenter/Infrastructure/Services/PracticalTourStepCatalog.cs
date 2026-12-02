@@ -52,10 +52,10 @@ internal static class PracticalTourStepCatalog
         new(PracticalTourStep.OpenDocument, "openDocumentStep_text", "openDocument_text",
             OnboardingPane.Diagnostics,
             TutorialSampleInstructionKey: "openTutorialSample_text"),
-        new(PracticalTourStep.OpenConfigurationFolder, "openConfigurationFolderStep_text", "openConfigurationFolder_text",
-            OnboardingPane.Diagnostics, "OpenConfiguration"),
         new(PracticalTourStep.SearchAndFilters, "searchAndFiltersStep_text", "searchAndFilters_text",
             OnboardingPane.Diagnostics, "SearchAndFilters"),
+        new(PracticalTourStep.OpenConfigurationFolder, "openConfigurationFolderStep_text", "openConfigurationFolder_text",
+            OnboardingPane.Diagnostics, "OpenConfiguration"),
         new(PracticalTourStep.SelectDiagnostic, "selectDiagnosticStep_text", "selectDiagnostic_text",
             OnboardingPane.Diagnostics, "SelectDiagnostic", OnboardingTableColumn.DiagnosticActive,
             RequiresTrainingScope: true),
@@ -99,6 +99,14 @@ internal static class PracticalTourStepCatalog
     /// <summary>Gets the definitions of the steps shown in the step list, in tour order.</summary>
     internal static readonly PracticalTourStepDefinition[] VisibleSteps =
         Definitions.Where(definition => definition.IsVisible).ToArray();
+
+    /// <summary>Gets the step the tour starts from once a document is open.</summary>
+    /// <remarks>
+    /// The step follows the catalog order, so moving a step in <see cref="Definitions"/> also moves where
+    /// the tour begins. The open-document step stays the first step only while no document is open.
+    /// </remarks>
+    internal static PracticalTourStep FirstStepWithDocument =>
+        VisibleSteps.First(definition => definition.Step != PracticalTourStep.OpenDocument).Step;
 
     /// <summary>Gets the definition of a step.</summary>
     /// <param name="step">The step to describe.</param>
