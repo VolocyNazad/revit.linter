@@ -46,6 +46,9 @@
 	  <EmbeddedResource Include="Resources\None Icon.tiff">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </EmbeddedResource>
+	  <EmbeddedResource Include="Resources\Settings Icon.png">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </EmbeddedResource>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -96,6 +99,8 @@
 		<ProjectReference Include="..\Revit.Linter.PracticalTourPresenter.Interactions\Revit.Linter.PracticalTourPresenter.Interactions.csproj" />
 		<ProjectReference Include="..\Revit.Linter.PracticalTourPresenter\Revit.Linter.PracticalTourPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
+		<ProjectReference Include="..\Revit.Linter.PreviewFeaturesPresenter.Interactions\Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj" />
+		<ProjectReference Include="..\Revit.Linter.PreviewFeaturesPresenter\Revit.Linter.PreviewFeaturesPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ProjectParameterManaging\Revit.Linter.ProjectParameterManaging.csproj" />
 		<ProjectReference Include="..\Revit.Linter.SerilogEnrichers\Revit.Linter.SerilogEnrichers.csproj" />
 		<ProjectReference Include="..\Revit.Linter.SizeTableDiagnostics\Revit.Linter.SizeTableDiagnostics.csproj" />

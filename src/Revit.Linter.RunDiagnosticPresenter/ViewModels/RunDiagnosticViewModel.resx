@@ -16,4 +16,6 @@
   <data name="onActiveView_description" xml:space="preserve"><value>Checks only the elements of the active view instead of the whole document.</value></data>
   <data name="previewRunWarning_message" xml:space="preserve"><value>Preview checks are still in development. Save or synchronize the model before you run them.</value></data>
   <data name="previewRunWarning_run" xml:space="preserve"><value>Run</value></data>
+  <data name="batchCheck_title" xml:space="preserve"><value>Batch check of families</value></data>
+  <data name="batchCheck_description" xml:space="preserve"><value>Checks the selected family files and saves one report. Available as a preview feature.</value></data>
 </root>

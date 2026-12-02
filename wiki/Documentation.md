@@ -39,6 +39,7 @@ lang: en
 ## Interface and results
 
 - [[User interface|User interface]]
+- [[Experimental features|Features still in development]]
 - [[Diagnostics pane|Diagnostics list]]
 - [[Diagnostic reports pane|Diagnostic results]]
 - [[Fix reports pane|Fix results]]

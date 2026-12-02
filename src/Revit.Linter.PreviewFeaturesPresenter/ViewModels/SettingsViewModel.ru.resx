@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="settings_title" xml:space="preserve"><value>Настройки</value></data>
+  <data name="experimentalFeaturesSection_title" xml:space="preserve"><value>В разработке</value></data>
+  <data name="experimentalFeatures_label" xml:space="preserve"><value>Экспериментальные возможности</value></data>
+  <data name="experimentalFeatures_description" xml:space="preserve"><value>Возможности, которые ещё в разработке. Они могут измениться или исчезнуть, а результат бывает неполным. Сюда входит пакетная проверка семейств: она открывает выбранные файлы .rfa, проверяет их и сохраняет один отчёт. Пробуйте экспериментальные возможности на копиях моделей.</value></data>
+  <data name="close_text" xml:space="preserve"><value>Закрыть</value></data>
+</root>

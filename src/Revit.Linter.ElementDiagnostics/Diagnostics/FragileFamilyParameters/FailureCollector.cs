@@ -1,5 +1,3 @@
-using Autodesk.Revit.DB;
-
 namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // Reads the error failures of a probe and clears everything it posted, so a rollback never reaches

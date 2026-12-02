@@ -1,0 +1,110 @@
+<Window
+    x:Class="Revit.Linter.PreviewFeaturesPresenter.Views.BatchCheckView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:designData="clr-namespace:Revit.Linter.PreviewFeaturesPresenter.DesignData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
+    Title="{Binding WindowTitle}"
+    Width="620"
+    Height="520"
+    MinHeight="360"
+    MinWidth="480"
+    d:DataContext="{d:DesignInstance Type={x:Type designData:BatchCheckDesignData}, IsDesignTimeCreatable=True}"
+    ShowInTaskbar="False"
+    Style="{DynamicResource LinterViewRoot}"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <theme:SharedThemeResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Style="{StaticResource LinterDialogContent}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Margin="0,0,0,10"
+            Style="{StaticResource LinterParagraphText}"
+            Text="{Binding Description}" />
+
+        <TextBlock
+            Grid.Row="1"
+            Margin="0,0,0,6"
+            Style="{StaticResource LinterRemarkText}"
+            Text="{Binding ProgressText}" />
+
+        <Border
+            Grid.Row="2"
+            Background="{DynamicResource LinterSurfaceBrush}"
+            BorderBrush="{DynamicResource LinterBorderBrush}"
+            BorderThickness="1">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <ItemsControl Margin="6" Focusable="False" ItemsSource="{Binding Files}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Margin="0,0,12,0"
+                                    Text="{Binding FileName}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Foreground="{DynamicResource LinterSecondaryForegroundBrush}"
+                                    Text="{Binding StatusText}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <TextBlock
+            Grid.Row="3"
+            Margin="0,10,0,0"
+            Style="{StaticResource LinterParagraphText}"
+            Text="{Binding SummaryText}" />
+
+        <TextBlock
+            Grid.Row="4"
+            Style="{StaticResource LinterStatusText}"
+            Text="{Binding ExportText}" />
+
+        <StackPanel
+            Grid.Row="5"
+            Margin="0,12,0,0"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal">
+            <Button
+                Margin="0,0,8,0"
+                Command="{Binding CancelCommand}"
+                Content="{Binding CancelText}"
+                Style="{StaticResource LinterDialogButton}" />
+            <Button
+                Margin="0,0,8,0"
+                Command="{Binding SaveReportCommand}"
+                Content="{Binding SaveReportText}"
+                Style="{StaticResource LinterDialogButton}" />
+            <Button
+                Command="{Binding CloseCommand}"
+                Content="{Binding CloseText}"
+                Style="{StaticResource LinterDialogButton}" />
+        </StackPanel>
+    </Grid>
+</Window>

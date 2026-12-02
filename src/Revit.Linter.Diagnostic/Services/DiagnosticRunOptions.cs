@@ -21,4 +21,13 @@ internal sealed record DiagnosticRunOptions(bool LogDurations, bool BatchReports
     /// <summary>Gets the options of an incremental run after an element change.</summary>
     public static DiagnosticRunOptions Incremental { get; } =
         new(LogDurations: false, BatchReports: false, RecordRunDurations: false, SkipOnDemand: true);
+
+    /// <summary>Gets the options of a run whose findings the caller keeps instead of the report panes.</summary>
+    /// <remarks>
+    /// A collector runs on a document the caller owns, such as a family file opened for a batch check:
+    /// the run never records durations, because the checks pane shows the active document only, and never
+    /// skips an on-demand check, because the user asked for a full check of every selected document.
+    /// </remarks>
+    public static DiagnosticRunOptions Collected { get; } =
+        new(LogDurations: true, BatchReports: true, RecordRunDurations: false, SkipOnDemand: false);
 }

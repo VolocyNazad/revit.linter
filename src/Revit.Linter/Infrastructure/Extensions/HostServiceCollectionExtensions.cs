@@ -38,6 +38,7 @@ internal static class HostServiceCollectionExtensions
             .AddSingleton<IUserInterfaceActivityStream, UserInterfaceActivityStream>()
             .AddSingleton<RevitEventSource>()
             .AddSingleton<IRevitEventSource>(provider => provider.GetRequiredService<RevitEventSource>())
+            .AddSingleton<IDocumentEventSuppression, DocumentEventSuppression>()
             .AddSingleton<IDiagnosticReportPaneActivator, DiagnosticReportPaneActivator>()
             .AddSingleton<DiagnosticPanesVisibility>()
             .AddSingleton<IVisualizationViewProvider, VisualizationViewProvider>()

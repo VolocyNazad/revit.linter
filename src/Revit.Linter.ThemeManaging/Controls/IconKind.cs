@@ -56,6 +56,12 @@ public enum IconKind
     /// <summary>A document with folded corner: open the defining file.</summary>
     FileDocumentOutline,
 
+    /// <summary>Stacked documents: a check that covers several files.</summary>
+    FileMultipleOutline,
+
+    /// <summary>A list with check marks: check a set of files.</summary>
+    FormatListChecks,
+
     /// <summary>A question mark in a circle: documentation.</summary>
     HelpCircleOutline,
 

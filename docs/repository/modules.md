@@ -25,8 +25,8 @@ catalog and registration types, and the session catalog scope that narrows the p
 guided session and hides its checks outside one. A Revit-free type stays there only when it belongs to one of those clusters.
 
 The host seams live in `Revit.Linter.Core.Abstractions`: `IRevitEventSource`, `IClipboardService`,
-`IShellLauncher`, `IDocumentationLauncher`, `IUserInterfaceActivityStream` and
-`IFormulaCompilationNotifier`. `IRevitIdlingScheduler`, which takes `UIApplication`, and
+`IShellLauncher`, `IDocumentationLauncher`, `IUserInterfaceActivityStream`,
+`IFormulaCompilationNotifier` and `IDocumentEventSuppression`. `IRevitIdlingScheduler`, which takes `UIApplication`, and
 `IVisualizationViewProvider`, which returns `View3D`, stay with the Revit-facing contracts in
 `Revit.Linter.Core/Abstractions`. Their implementations live in
 `src/Revit.Linter/Infrastructure/Services` and the host registers them; modules depend only on the
@@ -255,6 +255,38 @@ diagnostic code or per document and code.
 `Revit.Linter.IgnoreListPresenter` shows the ignore list of the active document in its own dockable pane,
 where entries can be selected or removed, and reaches the list only through `IIgnoreListManager`. The
 storage and cache rules are in [element ignoring](../architecture.md#element-ignoring).
+
+## Experimental features
+
+`Revit.Linter.PreviewFeaturesPresenter` owns the mode for whole features that are still in development and
+the windows behind it. The mode is separate from the preview checks: `PreviewFeaturesMode` stores the
+per-user choice in `previewFeatures.yml` and publishes it through `IPreviewFeaturesMode`, the modeless
+settings window switched from the ribbon **Settings** button explains the experimental features, and the shared run
+control of the panes shows its batch-check button only while the mode is on. The window keeps one instance;
+a second call brings the open one forward. The feature entry point is `IPreviewFeatures` of
+`Revit.Linter.PreviewFeaturesPresenter.Interactions`, so the ribbon command and the run presenter never
+reference the window implementation.
+
+Its first feature is the batch check of saved family files: the window asks for `.rfa` files, the runner
+opens each file with `Application.OpenDocumentFile`, which keeps the document invisible, runs every enabled
+check through `IDiagnosticService.Collect` and closes the document without a save, one file per Revit idle
+step. The window is modeless, shows the state of every file, stops between files on **Cancel** and closing
+it cancels the batch. The runner takes the idle step and the Revit application through the narrow
+`IRevitStepScheduler` and `IRevitDocumentHost` seams, so neither the runner nor its Revit tests touch the
+Revit UI assembly. While a file is open, the batch suppresses the document events of the host, so the
+panes, the document selector and a guided session do not react to a document the batch opened for itself.
+Findings are rendered while the document is open and kept as plain rows, so they
+outlive it; a file that is already open or is not a family document gets a report row, and a file that
+cannot be read gets an error row instead of stopping the batch. At the end the window offers one report
+through `IDiagnosticReportExportService`. Run durations are not recorded, because the checks pane shows the
+active document only.
+
+The project depends on `Revit.Linter.Diagnostic`, `Revit.Linter.DiagnosticReportExporting`,
+`Revit.Linter.ReportMessaging`, `Revit.Linter.DialogPresenter`, `Revit.Linter.Presentation`,
+`Revit.Linter.Localization`, `Revit.Linter.ThemeManaging`, `Revit.Linter.Behaviors`, the Core projects and
+the Revit API. Its headless tests are `tests/Revit.Linter.PreviewFeaturesPresenter.Tests`; the Revit-side
+tests of opening, checking and closing a family are in
+`tests/Revit.Linter.PreviewFeaturesPresenter.RevitTests`.
 
 ## Onboarding
 

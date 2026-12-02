@@ -22,6 +22,7 @@ Revit Linter helps designers and BIM teams find model problems before they affec
 ## Common tasks
 
 - [[Diagnostic configuration path button|Open the configuration folder]]
+- [[Experimental features|Try the features still in development]]
 - [[Built-in diagnostics and user rules|Choose between built-in diagnostics and user rules]]
 - [[Create your first rule]]
 - [[Collision diagnostics|Configure collision checks]]

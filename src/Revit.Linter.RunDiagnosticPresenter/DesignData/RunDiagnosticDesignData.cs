@@ -39,6 +39,15 @@ internal sealed class RunDiagnosticDesignData
     /// <summary>Gets the localized active-view option tooltip description.</summary>
     public string OnActiveViewDescription => Localized("onActiveView_description");
 
+    /// <summary>Gets or sets whether the batch-check button is offered.</summary>
+    public bool IsBatchCheckAvailable { get; set; } = true;
+
+    /// <summary>Gets the localized batch-check button text.</summary>
+    public string BatchCheckTitle => Localized("batchCheck_title");
+
+    /// <summary>Gets the localized batch-check tooltip description.</summary>
+    public string BatchCheckDescription => Localized("batchCheck_description");
+
     /// <summary>Gets or sets whether diagnostics are restricted to the active view.</summary>
     public bool OnActiveViewMode { get; set; }
 
@@ -47,6 +56,9 @@ internal sealed class RunDiagnosticDesignData
 
     /// <summary>Gets the command that runs the enabled diagnostics.</summary>
     public ICommand RunDiagnosticCommand { get; } = new RelayCommand(() => { });
+
+    /// <summary>Gets the command that opens the batch check of family files.</summary>
+    public ICommand OpenBatchCheckCommand { get; } = new RelayCommand(() => { });
 
     private static string Localized(string key) => LocalizationResourceReader.GetString(ResourceBaseName, key);
 }

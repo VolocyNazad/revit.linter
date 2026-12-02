@@ -1,3 +1,5 @@
+using Revit.Linter.Diagnostic.Abstractions.Models;
+
 namespace Revit.Linter.Diagnostic.Abstractions.Services;
 
 /// <summary>
@@ -39,4 +41,18 @@ public interface IDiagnosticService
     /// <param name="document">The document to diagnose.</param>
     /// <returns>The outcome of the diagnostic operation.</returns>
     DiagnosticServiceResult ExecuteDocumentDiagnostics(Document document);
+
+    /// <summary>
+    /// Executes document diagnostics and element diagnostics and keeps their findings instead of publishing them.
+    /// </summary>
+    /// <param name="document">The document to diagnose.</param>
+    /// <param name="view">The optional view that limits element collection and supplies diagnostic context.</param>
+    /// <returns>The findings of the run, including the failure reports of failed checks.</returns>
+    /// <remarks>
+    /// The report panes receive nothing, so a caller that owns the findings, such as a batch check of saved
+    /// documents, leaves the findings of the active document untouched. Run durations are not recorded, because
+    /// the checks pane shows the durations of the active document only. The returned reports carry the document
+    /// and its elements; read what is needed before the document is closed.
+    /// </remarks>
+    DiagnosticCollection Collect(Document document, View? view = null);
 }

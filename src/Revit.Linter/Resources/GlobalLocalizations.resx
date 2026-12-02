@@ -237,4 +237,8 @@ tour</value></data>
   <data name="configurationFolder_openFailed_message" xml:space="preserve"><value>The configuration folder could not be opened.&#xA;&#xA;{0}</value></data>
   <data name="visualizationView_create_transaction" xml:space="preserve"><value>Create Revit Linter visualization view</value></data>
   <data name="visualizationView_prepare_transaction" xml:space="preserve"><value>Prepare Revit Linter visualization view</value></data>
+  <data name="settings_buttonText" xml:space="preserve"><value>Settings</value></data>
+  <data name="settings_toolTip" xml:space="preserve"><value>Settings</value></data>
+  <data name="settings_longDescription" xml:space="preserve"><value>Opens the Revit Linter settings. Here you can turn on the experimental features that are still in development.</value></data>
+  <data name="settings_showFailed_message" xml:space="preserve"><value>Failed to open the settings.&#xA;&#xA;{0}</value></data>
 </root>

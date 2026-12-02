@@ -34,6 +34,7 @@ using Revit.Linter.OpenedDocuments.DI;
 using Revit.Linter.ParameterElementDiagnostics.DI;
 using Revit.Linter.Presentation;
 using Revit.Linter.Presentation.DI;
+using Revit.Linter.PreviewFeaturesPresenter.DI;
 using Revit.Linter.ProjectParameterManaging.DI;
 using Revit.Linter.RunDiagnosticPresenter.DI;
 using Revit.Linter.ThemeManaging.DI;
@@ -146,6 +147,7 @@ internal sealed class Program
                 .AddDiagnosticListPresenterModule().AddFixReportPresenterModule().AddIgnoreListPresenterModule().AddDialogModule()
                 .AddWelcomePresenterModule()
                 .AddPracticalTourPresenterModule()
+                .AddPreviewFeaturesPresenterModule()
                 .AddOpenedDocumentsModule()
                 .AddThemeManagingModule()
                 .AddTableColumnsModule().AddTableStateModule().AddAlertModule().AddSuppressedNoticesModule()

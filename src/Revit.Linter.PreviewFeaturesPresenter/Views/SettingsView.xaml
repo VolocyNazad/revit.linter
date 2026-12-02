@@ -1,0 +1,60 @@
+<Window
+    x:Class="Revit.Linter.PreviewFeaturesPresenter.Views.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Revit.Linter.Behaviors;assembly=Revit.Linter.Behaviors"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:designData="clr-namespace:Revit.Linter.PreviewFeaturesPresenter.DesignData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
+    Title="{Binding SettingsTitle}"
+    Width="470"
+    MinHeight="175"
+    FocusManager.FocusedElement="{Binding ElementName=CloseButton}"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Height"
+    Style="{DynamicResource LinterViewRoot}"
+    WindowStartupLocation="CenterOwner"
+    WindowStyle="None"
+    d:DataContext="{d:DesignInstance Type={x:Type designData:SettingsDesignData}, IsDesignTimeCreatable=True}"
+    mc:Ignorable="d">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <theme:SharedThemeResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Border Style="{StaticResource LinterWindowPanel}">
+        <Grid Style="{StaticResource LinterDialogContent}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock FontWeight="SemiBold" Text="{Binding ExperimentalFeaturesSectionTitle}" />
+
+            <CheckBox
+                Grid.Row="1"
+                Margin="0,10,0,0"
+                behaviors:HelpToolTip.Description="{Binding ExperimentalFeaturesDescription, Mode=OneWay}"
+                behaviors:HelpToolTip.Title="{Binding ExperimentalFeaturesLabel, Mode=OneWay}"
+                Content="{Binding ExperimentalFeaturesLabel}"
+                IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                Style="{StaticResource LinterCheckBox}" />
+
+            <Button
+                x:Name="CloseButton"
+                Grid.Row="3"
+                Margin="0,18,0,0"
+                Command="{Binding CloseCommand}"
+                Content="{Binding CloseText}"
+                HorizontalAlignment="Right"
+                IsDefault="True"
+                Style="{StaticResource LinterDialogButton}" />
+        </Grid>
+    </Border>
+</Window>

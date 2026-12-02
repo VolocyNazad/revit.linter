@@ -15,6 +15,7 @@ Actions:
 - Open the documentation of a row with the question-mark button of that row
 - Open the configuration folder with the folder button at the right edge of the tool bar
 - Open the pane settings with the gear button at the right edge of the tool bar; **Preview checks** shows the built-in checks that are still in preview
+- Run a [[Experimental features|batch check of family files]] with the checklist button next to **Run diagnostics**; the button appears only while the experimental features are on
 - Reset the built-in checks to their defaults with the settings-reset button of the tool bar, after confirmation: they get the default severity and visibility. User diagnostics are not affected
 - A diagnostic with `isHidden: true` is not shown in the list, does not run and does not appear in reports; remove the field or use reset to show it again
 - A built-in check added after your last start appears off and marked with a star after its code, and an alert above the table offers to enable the new checks; **Enable** turns them on, **Decide later** hides the offer until the next start, and the close button leaves them off. The first start of the product enables the checks it ships with
