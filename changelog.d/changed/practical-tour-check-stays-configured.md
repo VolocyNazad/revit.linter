@@ -1,0 +1,1 @@
+The practical-tour training check is always a rule from the managed tour file, never a built-in diagnostic, and the `TOUR` code prefix is reserved: a rule with that prefix in any other configuration file is skipped and reported as a configuration error.

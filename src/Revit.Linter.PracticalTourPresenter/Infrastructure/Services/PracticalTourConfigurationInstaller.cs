@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Revit.Linter.ConfigurationPath;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
+using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using System.Globalization;
 using System.IO;
@@ -13,7 +14,8 @@ namespace Revit.Linter.PracticalTourPresenter.Infrastructure.Services;
 /// </summary>
 /// <remarks>
 /// The file is owned by Revit Linter and lives in the <c>tour</c> subfolder, so it never overwrites the
-/// user's main configuration.
+/// user's main configuration. Its training check is a configured rule, never a built-in diagnostic: the
+/// tour writes it disabled on install and removes it with the session, which a built-in check cannot do.
 /// </remarks>
 internal sealed class PracticalTourConfigurationInstaller(
     ILogger<PracticalTourConfigurationInstaller> logger,
@@ -22,8 +24,6 @@ internal sealed class PracticalTourConfigurationInstaller(
     internal const string ExamplesFolderName = ConfigurationPathUtils.ExamplesFolderName;
     internal const string TourFolderName = ConfigurationPathUtils.TourFolderName;
     internal const string PracticalTourFileName = ConfigurationPathUtils.PracticalTourFileName;
-
-    private const string TourDiagnosticCode = "TOUR001";
 
     private const string ResourcePrefix = "Revit.Linter.PracticalTourPresenter.Examples.";
 
@@ -97,13 +97,25 @@ internal sealed class PracticalTourConfigurationInstaller(
 
     /// <summary>Returns whether the managed file is in the current format and declares the training check.</summary>
     /// <param name="path">The full path of the managed configuration file.</param>
-    /// <remarks>Separated from the Revit-version lookup so it can be exercised headlessly.</remarks>
+    /// <remarks>
+    /// The training check must stay a configured rule, so a file that declares it as a <c>builtIn</c>
+    /// override is outdated and is replaced from the template. Any other type is accepted, including a
+    /// type this product version does not know yet, so a future configured rule type does not make the
+    /// file look outdated and does not lose the selection the tour writes into it.
+    /// Separated from the Revit-version lookup so it can be exercised headlessly.
+    /// </remarks>
     internal static bool IsCurrent(string path) =>
         File.Exists(path)
         && ConfigurationPathUtils.TryGetDiagnosticConfiguration(path, out DiagnosticConfigurationFile? file, out _)
         && file is not null
         && file.Version == ConfigurationPathUtils.SupportedConfigurationVersion
-        && file.Rules?.Any(rule => string.Equals(rule.Code, TourDiagnosticCode, StringComparison.Ordinal)) == true;
+        && file.Rules?.Any(rule =>
+            string.Equals(rule.Code, ReservedDiagnosticCodes.TourCheck, StringComparison.Ordinal)
+            && !string.IsNullOrWhiteSpace(rule.Type)
+            && !string.Equals(
+                rule.Type,
+                DiagnosticRuleType.BuiltIn.ToConfigurationValue(),
+                StringComparison.OrdinalIgnoreCase)) == true;
 
     /// <summary>Installs the practical-tour configuration into an explicit directory from an explicit template source.</summary>
     /// <param name="targetDirectory">The configuration folder of the running Revit version.</param>

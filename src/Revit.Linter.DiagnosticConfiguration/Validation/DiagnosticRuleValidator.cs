@@ -103,6 +103,8 @@ public static class DiagnosticRuleValidator
         DiagnosticRuleIssueCode.UnsupportedField =>
             $"the {issue.Arguments[0]} field is not supported by type '{issue.Arguments[1]}'",
         DiagnosticRuleIssueCode.UnsupportedType => $"unsupported type '{issue.Arguments[0]}'",
+        DiagnosticRuleIssueCode.ReservedCode =>
+            $"the code prefix '{issue.Arguments[0]}' is reserved for the practical tour; rename the rule",
         _ => "the rule is not valid",
     };
 

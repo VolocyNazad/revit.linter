@@ -93,7 +93,12 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   writes into it and would raise a configuration change that discards the report the resumed session
   explains. Step advancement stays purely observational: only observed UI facts move the state machine,
   and resumed tours keep the current selection. Tour rules carry the reserved `Tour` tag and sort above the
-  rest of the diagnostics list. From the selection step on, the tour narrows the published catalog to that
+  rest of the diagnostics list. The training check is always a configured rule from the managed file, never
+  a built-in diagnostic: the tour installs it disabled and removes it with the session, while a built-in
+  cannot carry that lifecycle and would keep its state in the user's configuration. A new kind of configured
+  rule keeps this working by recording its rule type on every registration and passing the tour source flag
+  into the identity, so the new-diagnostic offer still sees a configured rule and the training check keeps
+  its `Tour` tag. From the selection step on, the tour narrows the published catalog to that
   check with `IDiagnosticCatalogScope`, so the run, the reports and the list cover the training check
   alone; the scope is session state and ends with the session, leaving the user's own checks and their
   states untouched. A paused session keeps its progress but ends the scope, so the training check is gone
