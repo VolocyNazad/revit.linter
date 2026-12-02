@@ -181,6 +181,49 @@ public sealed class DiagnosticServiceTests : DiagnosticTestBase
     }
 
     [Test]
+    public async Task On_demand_element_diagnostic_is_skipped_by_an_incremental_run()
+    {
+        Element element = CreateLevel();
+        ElementDiagnosticId id = CreateElementId("ELM-ONDEMAND", runsOnDemand: true);
+        ElementDiagnostic diagnostic = new(id, new(DiagnosticVerdict.NotValid));
+        ReportSender sender = new();
+        using ServiceProvider services = CreateServices(sender, elementDiagnostics:
+            [CreateElementRegistration(id, diagnostic)]);
+        IDiagnosticService service = services.GetRequiredService<IDiagnosticService>();
+
+        service.Execute(_document!, [element.Id]);
+
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(0);
+        await Assert.That(sender.Reports).IsEmpty();
+
+        service.Execute(_document!);
+
+        // A full run checks every element of the document, so the count is the element count.
+        await Assert.That(diagnostic.ExecutionCount).IsGreaterThan(0);
+        await Assert.That(sender.Reports).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task On_demand_document_diagnostic_is_skipped_by_an_incremental_run()
+    {
+        DocumentDiagnosticId id = CreateDocumentId("DOC-ONDEMAND", runsOnDemand: true);
+        DocumentDiagnostic diagnostic = new(id, new DiagnosticFeedback(DiagnosticVerdict.NotValid));
+        ReportSender sender = new();
+        using ServiceProvider services = CreateServices(sender, documentDiagnostics:
+            [CreateDocumentRegistration(id, diagnostic)]);
+        IDiagnosticService service = services.GetRequiredService<IDiagnosticService>();
+
+        service.ExecuteDocumentDiagnostics(_document!);
+
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(0);
+        await Assert.That(sender.Reports).IsEmpty();
+
+        service.Execute(_document!);
+
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task Ignored_element_is_not_diagnosed()
     {
         Element element = CreateLevel();

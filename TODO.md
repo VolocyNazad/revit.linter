@@ -31,6 +31,12 @@
 - [ ] Cover ARCH003 (zero-area room with boundaries) and SHRD0022 (materials cannot be created through the Revit API and empty documents have none to duplicate): no deterministic API construction is known; revisit if one is found.
 - [ ] Cover SHRD0009 when floor types become available in empty test documents.
 - [ ] Cover the CAD branches of SHRD0042 with a checked-in binary test asset: `ImportInstance` needs a real CAD file that the Revit API cannot create, so neither a linked CAD file on a dedicated workset nor an embedded CAD file that shares the workset can be built in code. `LinkOnSharedWorksetTests` compiles but still needs a live Revit run: it relies on `Document.EnableWorksharing` on a new project document and on elements created through the API landing on the active workset.
+- [x] Cover the case where SHRD0043 reports a finding: `FragileFamilyParametersTests` builds a solid whose faces are bound to two reference planes with a locked width, so the labeled parameter cannot take any other value and the check reports the row. The array branch stays open in the next item.
+- [ ] Cover the array branch of the SHRD0043 candidate scan with a checked-in binary test asset: `LinearArray.Create` does not keep the label of an array built in code, so `FragileFamilyParametersTests` cannot create a labeled array. The branch is checked by hand with the SHRD0043 section of the diagnostics checklist.
+
+## Fragile family parameters (SHRD0043)
+
+- [ ] Rework the SHRD0043 search so the preview flag can go: today it changes one parameter at a time, so a family that breaks only when two parameters change together stays clean, and the gallop step can jump over a fragile range narrower than the step. Report a pair whose probe budget ran out as incomplete in the report, not only in the log. Update the wiki note, `docs/FEATURES.md`, the checklist and the changelog in the same change.
 
 ## Size lookup table checks
 
@@ -57,3 +63,4 @@
 - [ ] Do not publish unsaved, partial-view, selected-element, incremental, or failed runs as shared history checkpoints.
 - [ ] Detect a missing `.revit-linter` directory and ask the user to locate the history or start a new one; never create an empty replacement silently.
 - [ ] Initially support ordinary file-based and network workshared models whose central path is accessible. Defer ACC/BIM 360 and Revit Server storage.
+

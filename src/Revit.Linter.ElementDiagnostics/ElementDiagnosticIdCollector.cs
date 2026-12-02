@@ -60,6 +60,12 @@ internal static class ElementDiagnosticIdCollector
     public static readonly ElementDiagnosticId RenderAppearanceForShading = Create("SHRD0040", DiagnosticSeverity.Message, ProjectAndFamily);
     public static readonly ElementDiagnosticId ViewHasHiddenElements = Create("SHRD0041", DiagnosticSeverity.Warning, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId LinkOnSharedWorkset = Create("SHRD0042", DiagnosticSeverity.Warning, DiagnosticTags.Project);
+    // Probes change the family and rebuild its geometry, so the check runs only when the user
+    // starts the checks and never during a live refresh. The result is a report about the parameter
+    // values, not a defect, so it is a message. The search does not find every fragile case yet, so
+    // the check is a preview check as well: an unfinished search must not pass for a complete answer.
+    public static readonly ElementDiagnosticId FragileFamilyParameters =
+        CreatePreviewOnDemand("SHRD0043", DiagnosticSeverity.Message, DiagnosticTags.Family);
     public static readonly ElementDiagnosticId DuplicateParameterNames = Create("SHRD0044", DiagnosticSeverity.Warning, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId UnsharedFamilyParameters = Create("SHRD0045", DiagnosticSeverity.Message, DiagnosticTags.Family);
 
@@ -79,13 +85,23 @@ internal static class ElementDiagnosticIdCollector
     /// <returns>The identity with the preview flag set and the derived preview tag.</returns>
     internal static ElementDiagnosticId CreatePreview(
         string code, DiagnosticSeverity severity, params string[] systemTags) =>
-        Create(code, severity, isPreview: true, systemTags);
+        Create(code, severity, isActive: true, isPreview: true, runsOnDemand: false, systemTags);
+
+    /// <summary>Creates the identity of a preview element check that runs only on an explicit request.</summary>
+    /// <param name="code">The stable diagnostic code.</param>
+    /// <param name="severity">The default severity.</param>
+    /// <param name="systemTags">The applicability tags the check declares.</param>
+    /// <returns>The identity with the preview flag set, the derived preview tag and the on-demand run.</returns>
+    internal static ElementDiagnosticId CreatePreviewOnDemand(
+        string code, DiagnosticSeverity severity, params string[] systemTags) =>
+        Create(code, severity, isActive: true, isPreview: true, runsOnDemand: true, systemTags);
 
     private static ElementDiagnosticId Create(string code, DiagnosticSeverity severity, params string[] systemTags) =>
-        Create(code, severity, isPreview: false, systemTags);
+        Create(code, severity, isActive: true, isPreview: false, runsOnDemand: false, systemTags);
 
     private static ElementDiagnosticId Create(
-        string code, DiagnosticSeverity severity, bool isPreview, string[] systemTags)
+        string code, DiagnosticSeverity severity,
+        bool isActive, bool isPreview, bool runsOnDemand, string[] systemTags)
     {
         List<string> tags = [DiagnosticTags.BuiltIn];
         if (DiagnosticTags.DisciplineForCode(code) is { } discipline) tags.Add(discipline);
@@ -96,10 +112,11 @@ internal static class ElementDiagnosticIdCollector
             ElementDiagnosticLocalizations.GetString($"{code}_description"),
             ElementDiagnosticLocalizations.GetString($"{code}_message"),
             severity,
-            true,
+            isActive,
             false,
             string.Empty,
             systemTags: tags,
-            isPreview: isPreview);
+            isPreview: isPreview,
+            runsOnDemand: runsOnDemand);
     }
 }

@@ -1,0 +1,1 @@
+A diagnostic can now be marked as running only on demand. The report no longer re-checks such a diagnostic after every document change: collision rules wait for an explicit run, so editing a model no longer starts a check that reads the geometry of every pair in its groups.

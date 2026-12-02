@@ -185,6 +185,17 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
 - Diagnoses whose `isHidden` is `true` are absent from the list, the run selection and the reports, and are
   not executed; `isHidden` is stronger than `isActive`. The reset command removes built-in overrides and
   `isHidden` fields but never rewrites the user's own `isActive`/`severity` values.
+- A built-in check may change the document only to read a Revit failure, and only when the user opted in:
+  - Revit validates a change only when the transaction ends, so the probe commits its transaction and
+    reverts the whole change with a `TransactionGroup` rollback; the document keeps its state.
+  - The probe reads error failures through a failures preprocessor and clears them before the rollback,
+    so no dialog interrupts a run, and it ends both the transaction and the group in `finally`, so a
+    failed probe never leaves an open transaction for the checks that follow.
+  - A probe is not a document change: the change monitor ignores a rolled-back transaction and any
+    transaction named by `DiagnosticProbeTransaction`, so a probe cannot refresh findings or restart the
+    run.
+  - Such a check is in preview and runs only on an explicit request, because every probe rebuilds the
+    geometry and slows the run; the preview mode is the user's opt-in.
 - The first rule with a duplicate code and target kind wins; a configured rule never overrides a built-in
   check of the same kind. The conflict is logged, not shown as a configuration error.
 - Diagnostics read the transaction cache only through `Revit.Linter.DocumentQueries`:
