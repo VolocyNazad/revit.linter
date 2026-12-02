@@ -400,7 +400,7 @@
   </Folder>
   <Folder Name="/wiki/interface/">
     <File Path="wiki/interface/Dockable panes.md" />
-    <File Path="wiki/interface/Preview features.md" />
+    <File Path="wiki/interface/Experimental features.md" />
     <File Path="wiki/interface/Ribbon buttons.md" />
     <File Path="wiki/interface/User interface.md" />
   </Folder>
@@ -459,7 +459,7 @@
     <File Path="wiki/ru/Интерфейс/Закрепляемые панели.md" />
     <File Path="wiki/ru/Интерфейс/Интерфейс.md" />
     <File Path="wiki/ru/Интерфейс/Кнопки ленты.md" />
-    <File Path="wiki/ru/Интерфейс/Preview-возможности.md" />
+    <File Path="wiki/ru/Интерфейс/Экспериментальные возможности.md" />
   </Folder>
   <Folder Name="/wiki/ru/Интерфейс/Кнопки/">
     <File Path="wiki/ru/Интерфейс/Кнопки/Кнопка начала работы.md" />

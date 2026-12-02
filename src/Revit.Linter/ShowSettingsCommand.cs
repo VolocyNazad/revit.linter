@@ -8,10 +8,10 @@ using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 
 namespace Revit.Linter;
 
-/// <summary>Opens the settings window of the features that are still in preview.</summary>
+/// <summary>Opens the settings window.</summary>
 /// <remarks>The command does not require an active document or a Revit transaction.</remarks>
 [Transaction(TransactionMode.Manual)]
-public sealed class ShowPreviewFeaturesCommand : ExternalCommand
+public sealed class ShowSettingsCommand : ExternalCommand
 {
     /// <inheritdoc />
     public override void Execute()
@@ -23,11 +23,11 @@ public sealed class ShowPreviewFeaturesCommand : ExternalCommand
         }
         catch (Exception exception)
         {
-            provider.GetRequiredService<ILogger<ShowPreviewFeaturesCommand>>()
-                .LogError(exception, "Failed to open the preview features");
+            provider.GetRequiredService<ILogger<ShowSettingsCommand>>()
+                .LogError(exception, "Failed to open the settings");
             var localizer = provider.GetRequiredService<IStringLocalizer<GlobalLocalizations>>();
             _ = provider.GetRequiredService<IDialog>().Show(new DialogRequest(
-                localizer["previewFeatures_showFailed_message", exception.Message]));
+                localizer["settings_showFailed_message", exception.Message]));
         }
     }
 }

@@ -1,6 +1,7 @@
 // Ribbon tab and product buttons.
 
 using Revit.Linter.Core.Abstractions.Models;
+using System.Windows.Media.Imaging;
 #if !AFTER2024
 using Revit.Sugar;
 #endif
@@ -31,8 +32,9 @@ internal sealed partial class InitExternalApplication
             "ShowPracticalTourButton", "showPracticalTour", typeof(ShowPracticalTourCommand),
             new("Practical tour", "Практическое обучение")));
         panel.AddItem(CreateButton(
-            "ShowPreviewFeaturesButton", "previewFeatures", typeof(ShowPreviewFeaturesCommand),
-            new("Preview features", "Preview-возможности")));
+            "ShowSettingsButton", "settings", typeof(ShowSettingsCommand),
+            new("Experimental features", "Экспериментальные возможности"),
+            image: SettingsIcon, smallImage: SettingsSmallIcon));
         _tutorialSampleButton = (PushButton)panel.AddItem(CreateButton(
             "OpenTutorialSampleButton", "openTutorialSample", typeof(OpenTutorialSampleCommand),
             new("Getting started button", "Кнопка начала работы")));
@@ -48,19 +50,30 @@ internal sealed partial class InitExternalApplication
     /// Creates a ribbon button whose texts are the <c>_buttonText</c>, <c>_toolTip</c> and
     /// <c>_longDescription</c> resources that start with <paramref name="resourcePrefix"/>.
     /// </summary>
-    /// <remarks>A compact button is meant for a stacked column: it has a 16-pixel image and no large one.</remarks>
+    /// <remarks>
+    /// A compact button is meant for a stacked column: it has a 16-pixel image and no large one.
+    /// An explicit image overrides the shared placeholder for a button that needs its own symbol.
+    /// </remarks>
     private static PushButtonData CreateButton(
-        string name, string resourcePrefix, Type commandType, DocumentationPage helpPage, bool compact = false)
+        string name,
+        string resourcePrefix,
+        Type commandType,
+        DocumentationPage helpPage,
+        bool compact = false,
+        BitmapImage? image = null,
+        BitmapImage? smallImage = null)
     {
+        BitmapImage largeImage = image ?? Icon;
+        BitmapImage buttonImage = smallImage ?? (compact ? SmallIcon : largeImage);
         PushButtonData buttonData = new(
             name, Localizer[$"{resourcePrefix}_buttonText"], AssemblyPath, commandType.FullName)
         {
             ToolTip = Localizer[$"{resourcePrefix}_toolTip"],
             LongDescription = Localizer[$"{resourcePrefix}_longDescription"],
-            Image = compact ? SmallIcon : Icon,
-            ToolTipImage = Icon
+            Image = buttonImage,
+            ToolTipImage = largeImage
         };
-        if (!compact) buttonData.LargeImage = Icon;
+        if (!compact) buttonData.LargeImage = largeImage;
 
         // F1 over the button opens its documentation page in the language of the current UI culture.
         buttonData.SetContextualHelp(new ContextualHelp(ContextualHelpType.Url, helpPage.GetUrl()));

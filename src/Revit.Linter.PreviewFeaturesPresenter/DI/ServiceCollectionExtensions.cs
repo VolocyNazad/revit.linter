@@ -27,7 +27,7 @@ public static class ServiceCollectionExtensions
             .AddSingleton<PreviewFeaturesWindowFactory>()
             .AddSingleton<PreviewFeatures>()
             .AddSingleton<IPreviewFeatures>(provider => provider.GetRequiredService<PreviewFeatures>())
-            .AddTransient<PreviewFeaturesSettingsViewModel>()
+            .AddTransient<SettingsViewModel>()
             .AddTransient<BatchCheckViewModel>()
         ;
     }

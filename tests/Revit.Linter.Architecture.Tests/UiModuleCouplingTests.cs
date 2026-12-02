@@ -37,7 +37,7 @@ public sealed class UiModuleCouplingTests
         ["Revit.Linter.OpenedDocuments"] = ["OpenedDocumentsViewModel"],
         ["Revit.Linter.DialogPresenter"] = ["DialogViewModel", "ConfirmationDialogViewModel"],
         ["Revit.Linter.PracticalTourPresenter"] = ["PracticalTourViewModel"],
-        ["Revit.Linter.PreviewFeaturesPresenter"] = ["PreviewFeaturesSettingsViewModel", "BatchCheckViewModel"],
+        ["Revit.Linter.PreviewFeaturesPresenter"] = ["SettingsViewModel", "BatchCheckViewModel"],
         ["Revit.Linter.WelcomePresenter"] = ["WelcomeViewModel"],
     };
 

@@ -42,13 +42,13 @@ _Avoid_: Demo model, example project, training file
 A built-in diagnostic that is still in development; the preview-check mode shows it and lets it run. It carries the `Preview` tag and the flask icon.
 _Avoid_: Experimental rule, beta check
 
-**Preview feature**:
-Whole new functionality that is still in development, shown only while the preview-feature mode is on. A preview check is not a preview feature: one is a diagnostic, the other is a feature.
-_Avoid_: Beta feature, experimental mode, preview functionality
+**Experimental feature**:
+Whole new functionality that is still in development, shown only while the experimental-feature mode is on. A preview check is not an experimental feature: one is a diagnostic, the other is a feature.
+_Avoid_: Beta feature, preview feature, preview functionality
 
-**Preview-feature mode**:
-The per-user switch that makes the preview features available. It is a separate setting from the preview-check mode.
-_Avoid_: Preview mode when the checks are meant, experimental mode
+**Experimental-feature mode**:
+The per-user switch that makes the experimental features available in the **Settings** window. It is a separate setting from the preview-check mode.
+_Avoid_: Experimental mode, preview-feature mode, preview mode when the checks are meant
 
 **Batch check**:
 One run over several saved family files: Revit opens each file in memory, checks it and closes it without saving, and one report covers every processed file.

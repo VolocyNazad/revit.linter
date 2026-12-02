@@ -5,18 +5,18 @@ tags:
 lang: en
 ---
 
-> Language: **English** · [[Preview-возможности|Русский]]
+> Language: **English** · [[Экспериментальные возможности|Русский]]
 
-# Preview features
+# Experimental features
 
-Preview features are new parts of Revit Linter that are still in development. They are separate from preview checks: a preview feature is whole new functionality, while a preview check is one diagnostic.
+Experimental features are new parts of Revit Linter that are still in development. They are separate from preview checks: an experimental feature is whole new functionality, while a preview check is one diagnostic.
 
 ## Turn the mode on
 
-1. On the **Diagnostics** ribbon tab, click **Preview**.
-2. Select **Enable preview features**.
+1. On the **Diagnostics** ribbon tab, click **Settings**.
+2. Select **Experimental features**.
 
-The choice is remembered for the current user. While the mode is off, the controls of the preview features stay hidden.
+The choice is remembered for the current user. While the mode is off, the controls of the experimental features stay hidden.
 
 ## Batch check of families
 

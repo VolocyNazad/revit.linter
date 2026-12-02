@@ -1,1 +1,1 @@
-Add a preview-feature mode, switched in the new **Preview** window on the ribbon, and its first feature: a batch check of selected family files that opens each file in memory, checks it, closes it without saving and offers one report at the end.
+Add an experimental-feature mode, switched in the new **Settings** window on the ribbon, and its first feature: a batch check of selected family files that opens each file in memory, checks it, closes it without saving and offers one report at the end.

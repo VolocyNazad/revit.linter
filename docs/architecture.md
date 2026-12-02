@@ -136,8 +136,8 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   other new check when the mode is already on; the pane only warns about the latter. A check introduced as
   preview is remembered: when it becomes regular and is off, the normal offer returns it, so leaving preview
   never hides it for good.
-- A preview feature is whole new functionality that is still in development, gated by its own per-user mode,
-  separate from the preview checks. `PreviewFeaturesMode` in `Revit.Linter.PreviewFeaturesPresenter` stores
+- An experimental feature is whole new functionality that is still in development, gated by its own per-user
+  mode, separate from the preview checks. `PreviewFeaturesMode` in `Revit.Linter.PreviewFeaturesPresenter` stores
   the choice and publishes it through `IPreviewFeaturesMode`; the modeless settings window behind the ribbon
   command switches it. The shared run control reads the mode and shows its batch-check button only while the
   mode is on; the button reaches the feature through the `IPreviewFeatures` contract of the module's

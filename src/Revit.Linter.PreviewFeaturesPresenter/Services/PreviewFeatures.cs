@@ -7,11 +7,11 @@ using System.Windows;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.Services;
 
-/// <summary>Opens the preview-feature windows and keeps one instance of each.</summary>
+/// <summary>Opens the settings window and the batch-check window and keeps one instance of each.</summary>
 /// <remarks>
 /// Both windows are modeless: the batch check needs a responsive Revit between files and shows its progress,
-/// and the settings window explains the mode while the user looks at the panes. A second call brings the
-/// open window forward instead of creating another one.
+/// and the settings window explains the experimental features while the user looks at the panes. A second
+/// call brings the open window forward instead of creating another one.
 /// </remarks>
 internal sealed class PreviewFeatures(
         IServiceProvider services,
@@ -27,7 +27,7 @@ internal sealed class PreviewFeatures(
     {
         if (Activate(_settingsWindow)) return;
 
-        PreviewFeaturesSettingsViewModel viewModel = services.GetRequiredService<PreviewFeaturesSettingsViewModel>();
+        SettingsViewModel viewModel = services.GetRequiredService<SettingsViewModel>();
         Window window = windowFactory.CreateSettings(viewModel);
         _settingsWindow = window;
         viewModel.CloseRequested += (_, _) => window.Close();

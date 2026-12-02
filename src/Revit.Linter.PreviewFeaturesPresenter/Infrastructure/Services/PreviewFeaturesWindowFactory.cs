@@ -16,7 +16,7 @@ internal sealed class PreviewFeaturesWindowFactory(IThemeService themeService, I
     /// <summary>Creates the settings window for the given view model.</summary>
     public Window CreateSettings(object dataContext)
     {
-        PreviewFeaturesSettingsView window = new() { DataContext = dataContext };
+        SettingsView window = new() { DataContext = dataContext };
         Apply(window);
         return window;
     }

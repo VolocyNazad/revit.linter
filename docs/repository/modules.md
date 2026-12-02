@@ -256,12 +256,12 @@ diagnostic code or per document and code.
 where entries can be selected or removed, and reaches the list only through `IIgnoreListManager`. The
 storage and cache rules are in [element ignoring](../architecture.md#element-ignoring).
 
-## Preview features
+## Experimental features
 
 `Revit.Linter.PreviewFeaturesPresenter` owns the mode for whole features that are still in development and
 the windows behind it. The mode is separate from the preview checks: `PreviewFeaturesMode` stores the
 per-user choice in `previewFeatures.yml` and publishes it through `IPreviewFeaturesMode`, the modeless
-settings window switched from the ribbon **Preview** button explains the features, and the shared run
+settings window switched from the ribbon **Settings** button explains the experimental features, and the shared run
 control of the panes shows its batch-check button only while the mode is on. The window keeps one instance;
 a second call brings the open one forward. The feature entry point is `IPreviewFeatures` of
 `Revit.Linter.PreviewFeaturesPresenter.Interactions`, so the ribbon command and the run presenter never
