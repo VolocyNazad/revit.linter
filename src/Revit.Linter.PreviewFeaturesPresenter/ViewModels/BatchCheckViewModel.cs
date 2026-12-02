@@ -317,9 +317,9 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         },
         BatchCheckFileStatus.Failed => GetLocalizedString(
             "status_failed",
-            string.IsNullOrWhiteSpace(result.ErrorDetail)
-                ? BatchCheckLocalizations.GetString("unknownError_text")
-                : result.ErrorDetail),
+            result.ErrorDetail is { Length: > 0 } detail
+                ? detail
+                : BatchCheckLocalizations.GetString("unknownError_text")),
         _ => StatusPending,
     };
 
