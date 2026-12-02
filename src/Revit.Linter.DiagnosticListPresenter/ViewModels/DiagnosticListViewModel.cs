@@ -426,13 +426,25 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         }
     }
 
+    /// <summary>Rebuilds the filters of the current rows and keeps their live state.</summary>
+    /// <remarks>
+    /// A catalog change replaces the rows, not the user's filter choice, so an existing filter keeps its
+    /// state and only a target type without a filter reads the saved one. Reading the saved state on every
+    /// refresh would undo a view reset that a guided session applies for its own duration.
+    /// </remarks>
     private void RefreshFilters()
     {
+        Dictionary<TargetType, bool> current = Filters
+            .OfType<DiagnosticTargetTypeFilterViewModel>()
+            .ToDictionary(filter => filter.Value, filter => filter.IsActive);
+
         Filters = Enum.GetValues(typeof(TargetType))
             .Cast<TargetType>()
             .Select(targetType => new DiagnosticTargetTypeFilterViewModel(
-                _tableState.IsFilterActive(
-                    TableColumnIds.Diagnostics, TableFilterGroups.TargetType, targetType.ToString()),
+                current.TryGetValue(targetType, out bool isActive)
+                    ? isActive
+                    : _tableState.IsFilterActive(
+                        TableColumnIds.Diagnostics, TableFilterGroups.TargetType, targetType.ToString()),
                 targetType,
                 Collection.Count(item => item.TargetType == targetType)))
             .Where(filter => filter is DiagnosticTargetTypeFilterViewModel { Count: > 0 })

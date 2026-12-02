@@ -30,7 +30,9 @@ public sealed class FilteredRowCollection<TItem> : IDisposable
     private readonly Dictionary<string, string> _columnByMember;
     private CollectionViewSource? _viewSource;
     private ICollectionView? _view;
+    private IReadOnlyList<SortDescription> _currentSort;
     private bool _isApplyingSort;
+    private bool _hasSortChoice;
 
     /// <summary>Initializes the collection view owner.</summary>
     /// <param name="sortDescriptions">The sort order applied to the view.</param>
@@ -55,6 +57,7 @@ public sealed class FilteredRowCollection<TItem> : IDisposable
         _sortColumns = sortColumns ?? [];
         _columnByMember = _sortColumns.ToDictionary(
             column => column.MemberPath, column => column.ColumnKey, StringComparer.Ordinal);
+        _currentSort = _sortDescriptions;
     }
 
     /// <summary>Gets the view source the pane binds to.</summary>
@@ -72,8 +75,9 @@ public sealed class FilteredRowCollection<TItem> : IDisposable
         _viewSource.Filter += ViewSource_Filter;
         _view = _viewSource.View;
         ((INotifyCollectionChanged)_view.SortDescriptions).CollectionChanged += SortDescriptions_CollectionChanged;
-        ApplySort(_sortDescriptions);
-        RestoreSort();
+        if (!_hasSortChoice)
+            _currentSort = SavedSort() ?? _sortDescriptions;
+        ApplySort(_currentSort);
     }
 
     /// <summary>Refreshes the view after the search text or a row changed.</summary>
@@ -83,13 +87,14 @@ public sealed class FilteredRowCollection<TItem> : IDisposable
     /// <remarks>
     /// A column header click replaces the view's sort descriptions, so a guided session that needs a
     /// specific row on top resets the order to the one this collection was created with. The reset is not
-    /// stored: it lasts for the session, while the user's saved order stays for the next start.
+    /// stored: it lasts for the session and survives a later attach of a new row collection, while the
+    /// user's saved order stays for the next start.
     /// </remarks>
     public void ResetSort()
     {
-        if (_viewSource is null) return;
-
-        ApplySort(_sortDescriptions);
+        _hasSortChoice = true;
+        _currentSort = _sortDescriptions;
+        ApplySort(_currentSort);
     }
 
     /// <summary>Replaces one named filter group and refreshes the view.</summary>
@@ -167,31 +172,40 @@ public sealed class FilteredRowCollection<TItem> : IDisposable
         }
     }
 
-    private void RestoreSort()
+    private IReadOnlyList<SortDescription>? SavedSort()
     {
-        if (_tableState is null || _tableId is null) return;
+        if (_tableState is null || _tableId is null) return null;
 
         TableSortPreference? saved = _tableState.GetSort(_tableId);
-        if (saved is null) return;
+        if (saved is null) return null;
 
         TableSortColumn? column = _sortColumns.FirstOrDefault(
             candidate => string.Equals(candidate.ColumnKey, saved.Column, StringComparison.Ordinal));
-        if (column is null) return;
+        if (column is null) return null;
 
-        ApplySort([new SortDescription(
-            column.MemberPath,
-            saved.Descending ? ListSortDirection.Descending : ListSortDirection.Ascending)]);
+        return
+        [
+            new SortDescription(
+                column.MemberPath,
+                saved.Descending ? ListSortDirection.Descending : ListSortDirection.Ascending),
+        ];
     }
 
     private void SortDescriptions_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs args)
     {
-        if (_isApplyingSort || _tableState is null || _tableId is null || _view is null) return;
+        if (_isApplyingSort || _view is null) return;
 
         // A header click clears the collection and adds the new description, so an empty collection is
         // an intermediate state rather than a choice to forget the saved order.
         if (_view.SortDescriptions.Count == 0) return;
         SortDescription sort = _view.SortDescriptions[0];
         if (string.IsNullOrEmpty(sort.PropertyName)) return;
+
+        // The choice belongs to the session: a later attach keeps it instead of restoring the saved order.
+        _hasSortChoice = true;
+        _currentSort = _view.SortDescriptions.ToArray();
+
+        if (_tableState is null || _tableId is null) return;
         if (!_columnByMember.TryGetValue(sort.PropertyName, out string? columnKey)) return;
 
         _tableState.SetSort(_tableId, columnKey, sort.Direction);

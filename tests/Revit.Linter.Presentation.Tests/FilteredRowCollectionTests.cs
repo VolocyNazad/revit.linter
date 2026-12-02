@@ -164,6 +164,53 @@ public sealed class FilteredRowCollectionTests
     }
 
     [Fact]
+    public void A_reset_order_survives_attaching_a_new_collection()
+    {
+        TestStore store = new()
+        {
+            CurrentValue = new TableStateSettings
+            {
+                Sorts =
+                [
+                    new TableSortPreference
+                    {
+                        Table = TableColumnIds.Diagnostics,
+                        Column = TableColumnKeys.Code,
+                        Descending = true,
+                    },
+                ],
+            },
+        };
+        TableStateService service = new(store);
+        using FilteredRowCollection<Row> rows = CreateRows(service);
+        rows.Attach(new ObservableCollection<Row> { new("a"), new("b") });
+        Assert.Equal(new[] { "b", "a" }, Codes(rows));
+
+        rows.ResetSort();
+        rows.Attach(new ObservableCollection<Row> { new("a"), new("b") });
+
+        Assert.Equal(new[] { "a", "b" }, Codes(rows));
+        TableSortPreference saved = Assert.IsType<TableSortPreference>(
+            service.GetSort(TableColumnIds.Diagnostics));
+        Assert.True(saved.Descending);
+    }
+
+    [Fact]
+    public void A_column_sorted_by_the_user_survives_attaching_a_new_collection()
+    {
+        using FilteredRowCollection<Row> rows = new(
+            [new SortDescription(nameof(Row.Code), ListSortDirection.Ascending)],
+            _ => true);
+        rows.Attach(new ObservableCollection<Row> { new("b"), new("a") });
+        rows.ViewSource!.SortDescriptions.Clear();
+        rows.ViewSource.SortDescriptions.Add(new SortDescription(nameof(Row.Code), ListSortDirection.Descending));
+
+        rows.Attach(new ObservableCollection<Row> { new("a"), new("b") });
+
+        Assert.Equal(new[] { "b", "a" }, Codes(rows));
+    }
+
+    [Fact]
     public void A_saved_sort_of_a_missing_column_keeps_the_default_order()
     {
         TestStore store = new()
