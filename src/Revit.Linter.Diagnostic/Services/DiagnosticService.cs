@@ -94,6 +94,9 @@ internal sealed class DiagnosticService(
         IIgnoredElements ignoredElements = ignoreElementDetector.GetIgnoredElements(document);
         foreach (DocumentDiagnosticRegistration registration in snapshot.DocumentDiagnostics)
         {
+            // A live refresh must not pay for a diagnostic the user starts explicitly.
+            if (options.SkipOnDemand && registration.Identity.RunsOnDemand) continue;
+
             Stopwatch stopwatch = Stopwatch.StartNew();
             bool ran = false;
             try
@@ -169,6 +172,10 @@ internal sealed class DiagnosticService(
 
         foreach (ElementDiagnosticRegistration registration in snapshot.ElementDiagnostics)
         {
+            // A live refresh must not pay for a diagnostic the user starts explicitly: a probe that
+            // changes the document and rebuilds its geometry would run again after every edit.
+            if (options.SkipOnDemand && registration.Identity.RunsOnDemand) continue;
+
             Stopwatch stopwatch = Stopwatch.StartNew();
             var statistics = new ElementDiagnosticRunStatistics();
 

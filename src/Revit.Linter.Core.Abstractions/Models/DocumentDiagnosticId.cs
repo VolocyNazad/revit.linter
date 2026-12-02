@@ -1,4 +1,4 @@
-﻿namespace Revit.Linter.Core.Abstractions.Models;
+namespace Revit.Linter.Core.Abstractions.Models;
 
 /// <summary>Defines the stable identity and default behavior of a document diagnostic.</summary>
 /// <param name="code">The stable user-facing diagnostic code.</param>
@@ -11,7 +11,8 @@
 /// <param name="systemTags">The trusted system tags the product sets; <see langword="null"/> when it has none.</param>
 /// <param name="tags">The user tags used to find the diagnostic; <see langword="null"/> when it has none.</param>
 /// <param name="isPreview">Whether the diagnostic is still in preview; the <c>Preview</c> tag is derived from it.</param>
-public sealed class DocumentDiagnosticId(string code, string description, string messageFormat, DiagnosticSeverity severity, bool isActive, bool isObsolete, string obsoleteDescription, IEnumerable<string>? systemTags = null, IEnumerable<string>? tags = null, bool isPreview = false) : IDiagnosticIdentity
+/// <param name="runsOnDemand">Whether the diagnostic runs only on an explicit request and never during a live refresh.</param>
+public sealed class DocumentDiagnosticId(string code, string description, string messageFormat, DiagnosticSeverity severity, bool isActive, bool isObsolete, string obsoleteDescription, IEnumerable<string>? systemTags = null, IEnumerable<string>? tags = null, bool isPreview = false, bool runsOnDemand = false) : IDiagnosticIdentity
 {
     /// <summary>Gets the stable diagnostic code.</summary>
     public string Code { get; } = code;
@@ -34,4 +35,9 @@ public sealed class DocumentDiagnosticId(string code, string description, string
     /// <summary>Gets the tags shown to the user: the system tags first, then the user tags.</summary>
     public IReadOnlyList<string> Tags { get; } =
         DiagnosticTags.Merge(DiagnosticTags.ForIdentity(systemTags, isPreview), tags);
+    /// <summary>
+    /// Gets whether the diagnostic runs only on an explicit request and never during a live refresh of
+    /// the report. A check that costs seconds cannot run after every edit.
+    /// </summary>
+    public bool RunsOnDemand { get; } = runsOnDemand;
 }

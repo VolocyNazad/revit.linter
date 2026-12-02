@@ -21,12 +21,15 @@ namespace Revit.Linter.Diagnostic.RevitTests;
 /// </summary>
 public abstract class DiagnosticTestFixture : RevitApiTest
 {
-    private protected static ElementDiagnosticId CreateElementId(string code, string message = "Message") =>
-        new(code, "Description", message, DiagnosticSeverity.Warning, true, false, "");
+    private protected static ElementDiagnosticId CreateElementId(
+        string code, string message = "Message", bool runsOnDemand = false) =>
+        new(code, "Description", message, DiagnosticSeverity.Warning, true, false, "", runsOnDemand: runsOnDemand);
 
     private protected static DocumentDiagnosticId CreateDocumentId(
-        string code, string message = "Message", bool isObsolete = false, string obsoleteDescription = "") =>
-        new(code, "Description", message, DiagnosticSeverity.Warning, true, isObsolete, obsoleteDescription);
+        string code, string message = "Message", bool isObsolete = false, string obsoleteDescription = "",
+        bool runsOnDemand = false) =>
+        new(code, "Description", message, DiagnosticSeverity.Warning, true, isObsolete, obsoleteDescription,
+            runsOnDemand: runsOnDemand);
 
     /// <summary>
     /// Creates an element registration whose components all carry <paramref name="id"/>. Without an explicit

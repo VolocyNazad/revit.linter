@@ -95,7 +95,10 @@ internal sealed class CollisionDiagnosticRegistrationProvider(
                 rule.IsObsolete, rule.ObsoleteDescription,
                 systemTags: DiagnosticTags.ForConfiguredRule(
                     DiagnosticTags.Collision, source.IsExample, source.IsTour, source.IsDebug),
-                tags: rule.Tags);
+                tags: rule.Tags,
+                // A collision rule reads the geometry of every pair in its groups, so it must not run
+                // again after every edit: the report refreshes it only when the user starts a run.
+                runsOnDemand: true);
             return new ElementDiagnosticRegistration(
                 identity,
                 new ElementDiagnostic(

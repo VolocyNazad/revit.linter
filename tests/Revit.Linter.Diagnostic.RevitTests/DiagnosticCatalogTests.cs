@@ -453,7 +453,9 @@ public sealed class DiagnosticCatalogTests : DiagnosticTestFixture
             }
 
             await Assert.That(systemTags.Skip(documentKindStart)
+                .Where(tag => tag != DiagnosticTags.Preview)
                 .All(tag => tag == DiagnosticTags.Project || tag == DiagnosticTags.Family)).IsTrue();
+            await Assert.That(systemTags.Contains(DiagnosticTags.Preview)).IsEqualTo(identity.IsPreview);
         }
     }
 
