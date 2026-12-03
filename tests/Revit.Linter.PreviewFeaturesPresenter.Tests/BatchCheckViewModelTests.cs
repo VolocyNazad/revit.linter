@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
+using Revit.Linter.Presentation.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Services;
 using Revit.Linter.PreviewFeaturesPresenter.ViewModels;
@@ -182,18 +183,64 @@ public sealed class BatchCheckViewModelTests
         Assert.Contains(second, export.Request.Items[1].Document);
     }
 
+    [Fact]
+    public async Task Report_opens_after_export_when_the_setting_is_on()
+    {
+        var shell = new FakeShellLauncher();
+        var runner = new FakeRunner(
+        [
+            new BatchCheckFileResult(Door, BatchCheckFileStatus.Completed, "Door", [], BatchCheckSkipReason.None, null),
+        ]);
+        BatchCheckViewModel viewModel = Create(
+            runner,
+            new RecordingExportService(),
+            [Door],
+            shellLauncher: shell,
+            reportSettings: new ReportExportSettings { OpenAfterExport = true });
+
+        viewModel.AddFilesCommand.Execute(null);
+        await viewModel.RunAsync();
+
+        Assert.Contains(shell.OpenedReports, path => path.EndsWith("report.html", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task Report_does_not_open_after_export_when_the_setting_is_off()
+    {
+        var shell = new FakeShellLauncher();
+        var runner = new FakeRunner(
+        [
+            new BatchCheckFileResult(Door, BatchCheckFileStatus.Completed, "Door", [], BatchCheckSkipReason.None, null),
+        ]);
+        BatchCheckViewModel viewModel = Create(
+            runner,
+            new RecordingExportService(),
+            [Door],
+            shellLauncher: shell,
+            reportSettings: new ReportExportSettings { OpenAfterExport = false });
+
+        viewModel.AddFilesCommand.Execute(null);
+        await viewModel.RunAsync();
+
+        Assert.Empty(shell.OpenedReports);
+    }
+
     private static BatchCheckViewModel Create(
         IBatchCheckRunner runner,
         RecordingExportService export,
         string[] files,
         bool featuresEnabled = true,
-        string[]? folders = null)
+        string[]? folders = null,
+        ReportExportSettings? reportSettings = null,
+        FakeShellLauncher? shellLauncher = null)
         => new(
             new FakePreviewFeaturesMode(featuresEnabled),
             new FakePreviewMode(isEnabled: false),
             runner,
             new FixedFamilyFileDialog(files) { Folders = folders ?? [] },
             export,
+            shellLauncher ?? new FakeShellLauncher(),
+            new TestReportExportSettingsStore(reportSettings),
             new EmptyCatalog(),
             new FakeConfirmationDialog(),
             new FakeReportEnvironment(),

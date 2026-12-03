@@ -116,6 +116,11 @@ internal sealed partial class DiagnosticReportViewModel
         DiagnosticReportExportResult result = _exportService.Export(request);
         if (result.Completed && result.Extension is not null)
             _activityStream.Publish(new DiagnosticReportExportedActivity(result.Extension));
+        if (result is { Completed: true, FilePath: not null }
+            && _reportExportSettings.CurrentValue.OpenAfterExport)
+        {
+            _shellLauncher.OpenReport(result.FilePath);
+        }
     }
 
     #endregion

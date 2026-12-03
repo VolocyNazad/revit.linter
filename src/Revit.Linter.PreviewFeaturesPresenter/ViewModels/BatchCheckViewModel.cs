@@ -7,12 +7,14 @@ using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.Localization;
+using Revit.Linter.Presentation.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Services;
 using Revit.Linter.PreviewFeaturesPresenter.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
+using Toolkit.ValueStore.Abstractions;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.ViewModels;
 
@@ -32,6 +34,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
     private readonly IBatchCheckRunner _runner;
     private readonly IFamilyFileDialogService _fileDialog;
     private readonly IDiagnosticReportExportService _exportService;
+    private readonly IShellLauncher _shellLauncher;
+    private readonly IValueStore<ReportExportSettings> _reportExportSettings;
     private readonly IDiagnosticCatalog _diagnosticCatalog;
     private readonly IConfirmationDialog _confirmationDialog;
     private readonly IReportEnvironment _reportEnvironment;
@@ -50,6 +54,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
     /// <param name="runner">Opens, checks and closes the selected files.</param>
     /// <param name="fileDialog">Asks the user for the family files and folders.</param>
     /// <param name="exportService">Writes the report file at the end.</param>
+    /// <param name="shellLauncher">Opens the saved report when the user asked for that.</param>
+    /// <param name="reportExportSettings">Tells whether the saved report opens at once.</param>
     /// <param name="diagnosticCatalog">Lists the enabled checks, so the preview warning is shown only when needed.</param>
     /// <param name="confirmationDialog">Asks the user to continue when preview checks are enabled.</param>
     /// <param name="reportEnvironment">Supplies the Revit and add-in versions recorded in the report.</param>
@@ -62,6 +68,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         IBatchCheckRunner runner,
         IFamilyFileDialogService fileDialog,
         IDiagnosticReportExportService exportService,
+        IShellLauncher shellLauncher,
+        IValueStore<ReportExportSettings> reportExportSettings,
         IDiagnosticCatalog diagnosticCatalog,
         IConfirmationDialog confirmationDialog,
         IReportEnvironment reportEnvironment,
@@ -74,6 +82,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         _runner = runner;
         _fileDialog = fileDialog;
         _exportService = exportService;
+        _shellLauncher = shellLauncher;
+        _reportExportSettings = reportExportSettings;
         _diagnosticCatalog = diagnosticCatalog;
         _confirmationDialog = confirmationDialog;
         _reportEnvironment = reportEnvironment;
@@ -339,6 +349,11 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
             ExportText = result is { Completed: true, FilePath: not null }
                 ? GetLocalizedString("savedReport_text", result.FilePath)
                 : NotSavedReportText;
+            if (result is { Completed: true, FilePath: not null }
+                && _reportExportSettings.CurrentValue.OpenAfterExport)
+            {
+                _shellLauncher.OpenReport(result.FilePath);
+            }
         }
         catch (Exception exception)
         {

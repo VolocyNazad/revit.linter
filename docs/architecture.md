@@ -187,7 +187,9 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
 - `Revit.Linter.DiagnosticReportExporting` owns the report export contract and file writing. The presenter
   supplies plain finding data with cultures and labels through `IDiagnosticReportExportService` and keeps
   activity publishing; the save-file dialog stays behind `ISaveFileDialogService`, and the module has no
-  Revit API dependency, so the formats stay headless-testable.
+  Revit API dependency, so the formats stay headless-testable. `ReportExportSettings` in
+  `Revit.Linter.Presentation` keeps whether a saved report opens at once; `IShellLauncher.OpenReport` opens
+  it, and the Settings window resets the setting with the rest of the page.
 - `Revit.Linter.ReportMessaging` owns the shared message-template contract and typed message view. Feature
   modules supply data and element-link adapters rather than duplicating parsing or rendering.
 - Configuration is validated when it is loaded, not when a diagnostic runs:

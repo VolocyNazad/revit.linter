@@ -16,6 +16,8 @@ Experimental features are new parts of Revit Linter that are still in developmen
 1. On the **Diagnostics** ribbon tab, click **Settings**.
 2. Select **Experimental features**.
 
+The same window has a **Reports** section. **Open the report after export** is on by default and opens the saved report in the application associated with its type, both from the report pane and from the batch check. **Reset to defaults** restores every setting on the page: the experimental features go off and the report opens after export again.
+
 The choice is remembered for the current user. While the mode is off, the controls of the experimental features stay hidden.
 
 ## Batch check of families
