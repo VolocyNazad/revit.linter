@@ -108,8 +108,17 @@ internal sealed partial class InitExternalApplication
         GetService<IPracticalTour>().HidePaneIfInactive();
     }
 
+    // A probe commits a transaction to make Revit validate a change and then rolls the whole change
+    // back. The document ends as it was, so the panes must not treat the probe as an edit: the
+    // incremental refresh and the ignore list would reload for every probe of a long check.
     private static void App_DocumentChanged(object? sender, DocumentChangedEventArgs e)
-        => RevitEvents.Raise(RevitEventType.DocumentChanged);
+    {
+        if (e.Operation is UndoOperation.TransactionRolledBack or UndoOperation.TransactionGroupRolledBack)
+            return;
+        if (e.GetTransactionNames().Contains(DiagnosticProbeTransaction.Name)) return;
+
+        RevitEvents.Raise(RevitEventType.DocumentChanged);
+    }
 
     private static void App_FamilyLoadedIntoDocument(object? sender, FamilyLoadedIntoDocumentEventArgs e)
         => RevitEvents.Raise(RevitEventType.FamilyLoadedIntoDocument);

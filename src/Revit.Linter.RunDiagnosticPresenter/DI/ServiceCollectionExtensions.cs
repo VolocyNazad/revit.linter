@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Revit.Linter.RunDiagnosticPresenter.Abstractions;
+using Revit.Linter.RunDiagnosticPresenter.Infrastructure.Services;
 using Revit.Linter.RunDiagnosticPresenter.ViewModels;
 using Revit.Linter.RunDiagnosticPresenter.Views;
 
@@ -18,6 +20,7 @@ public static class ServiceCollectionExtensions
         public IServiceCollection AddRunDiagnosticModule()
             => services
                 .AddSingleton<RunDiagnosticViewModel>()
+                .AddSingleton<IRunProgressPresenter, RunProgressPresenter>()
                 .AddTransient(provider => new RunDiagnosticView
                 {
                     DataContext = provider.GetRequiredService<RunDiagnosticViewModel>()

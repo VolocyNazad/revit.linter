@@ -55,4 +55,18 @@ public interface IDiagnosticService
     /// and its elements; read what is needed before the document is closed.
     /// </remarks>
     DiagnosticCollection Collect(Document document, View? view = null);
+
+    /// <summary>
+    /// Starts a run that executes one diagnostic per step and publishes its findings to the report panes.
+    /// </summary>
+    /// <param name="document">The document to diagnose.</param>
+    /// <param name="view">The optional view that limits element collection and supplies diagnostic context.</param>
+    /// <returns>The run, which owns the catalog snapshot until it is disposed.</returns>
+    /// <remarks>
+    /// A caller that keeps the user interface responsive executes the steps in a Revit API context, for example
+    /// in one idle event per step, and disposes the run when it stops. The steps are stateful and must run on the
+    /// thread that created the run. A run disposed before it completes leaves the remaining diagnostics
+    /// unexecuted, and the findings it already published stay in the report.
+    /// </remarks>
+    IDiagnosticRun CreateRun(Document document, View? view = null);
 }

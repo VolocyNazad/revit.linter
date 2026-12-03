@@ -124,6 +124,26 @@ internal sealed class DiagnosticRunMetrics
             GC.CollectionCount(0) - _generation0Collections,
             GC.CollectionCount(2) - _generation2Collections);
 
+    /// <summary>Logs a run that the caller stopped before its last step.</summary>
+    /// <param name="logger">The diagnostic service logger.</param>
+    /// <param name="document">The document that was checked.</param>
+    /// <param name="isViewScoped">Whether only the active view was checked.</param>
+    /// <param name="completedSteps">The number of steps that finished.</param>
+    /// <param name="totalSteps">The number of planned steps.</param>
+    public void LogStopped(
+        ILogger logger,
+        Document document,
+        bool isViewScoped,
+        int completedSteps,
+        int totalSteps)
+        => logger.LogInformation(
+            "Diagnostic run of {DocumentTitle} (active view only: {IsViewScoped}) stopped by the caller after {CompletedSteps} of {TotalSteps} steps in {ElapsedMilliseconds} ms",
+            document.Title,
+            isViewScoped,
+            completedSteps,
+            totalSteps,
+            ElapsedMilliseconds);
+
     /// <summary>Converts stopwatch ticks to milliseconds.</summary>
     /// <param name="stopwatchTicks">The elapsed stopwatch ticks.</param>
     /// <returns>The elapsed time in milliseconds.</returns>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="window_title" xml:space="preserve"><value>Проверка документа</value></data>
+  <data name="checking_text" xml:space="preserve"><value>Проверяю «{0}».</value></data>
+  <data name="progress_line" xml:space="preserve"><value>Проверено {0} из {1} проверок.</value></data>
+  <data name="currentCheck_line" xml:space="preserve"><value>Сейчас: {0}.</value></data>
+  <data name="collecting_text" xml:space="preserve"><value>Собираю элементы, которые читают проверки.</value></data>
+  <data name="cancelling_text" xml:space="preserve"><value>Останавливаю после текущей проверки.</value></data>
+  <data name="cancel_text" xml:space="preserve"><value>Прервать</value></data>
+</root>

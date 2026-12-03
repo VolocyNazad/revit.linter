@@ -33,7 +33,7 @@ public sealed class UiModuleCouplingTests
         ["Revit.Linter.DiagnosticReportPresenter"] = ["DiagnosticReportViewModel"],
         ["Revit.Linter.FixReportPresenter"] = ["FixReportViewModel"],
         ["Revit.Linter.IgnoreListPresenter"] = ["IgnoreListViewModel"],
-        ["Revit.Linter.RunDiagnosticPresenter"] = ["RunDiagnosticViewModel"],
+        ["Revit.Linter.RunDiagnosticPresenter"] = ["RunDiagnosticViewModel", "RunProgressViewModel"],
         ["Revit.Linter.OpenedDocuments"] = ["OpenedDocumentsViewModel"],
         ["Revit.Linter.DialogPresenter"] = ["DialogViewModel", "ConfirmationDialogViewModel"],
         ["Revit.Linter.PracticalTourPresenter"] = ["PracticalTourViewModel"],
