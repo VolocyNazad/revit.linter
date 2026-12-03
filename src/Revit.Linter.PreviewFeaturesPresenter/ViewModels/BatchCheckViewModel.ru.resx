@@ -5,9 +5,20 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="window_title" xml:space="preserve"><value>Пакетная проверка семейств</value></data>
-  <data name="description" xml:space="preserve"><value>Revit открывает каждое выбранное семейство в памяти, проверяет его и закрывает без сохранения. Файлы на диске остаются как были.</value></data>
+  <data name="description" xml:space="preserve"><value>Добавьте файлы или папки семейств, затем запустите проверку. Revit открывает каждое семейство в памяти, проверяет его и закрывает без сохранения. Файлы на диске остаются как были.</value></data>
   <data name="openDialog_title" xml:space="preserve"><value>Выберите файлы семейств</value></data>
   <data name="openDialog_filter" xml:space="preserve"><value>Семейства Revit (*.rfa)|*.rfa</value></data>
+  <data name="addFiles_text" xml:space="preserve"><value>Добавить файлы…</value></data>
+  <data name="addFolder_text" xml:space="preserve"><value>Добавить папку…</value></data>
+  <data name="includeSubfolders_text" xml:space="preserve"><value>Включая вложенные папки</value></data>
+  <data name="folderDialog_title" xml:space="preserve"><value>Выберите папки с семействами</value></data>
+  <data name="searching_text" xml:space="preserve"><value>Ищу файлы семейств…</value></data>
+  <data name="addedFiles_line" xml:space="preserve"><value>Добавлено файлов: {0}.</value></data>
+  <data name="noFamilies_message" xml:space="preserve"><value>В выбранных папках нет файлов семейств.</value></data>
+  <data name="alreadyAdded_message" xml:space="preserve"><value>Эти файлы уже добавлены в пакет.</value></data>
+  <data name="folderFailed_message" xml:space="preserve"><value>Не удалось прочитать папки: {0}</value></data>
+  <data name="sources_line" xml:space="preserve"><value>Файлов: {0}. Папок: {1}.</value></data>
+  <data name="start_text" xml:space="preserve"><value>Проверить</value></data>
   <data name="previewWarning_message" xml:space="preserve"><value>Включены preview-проверки. Они ещё в разработке, и результат может быть неполным.</value></data>
   <data name="previewWarning_check" xml:space="preserve"><value>Проверить файлы</value></data>
   <data name="progress_line" xml:space="preserve"><value>Проверено {0} из {1} файлов.</value></data>
@@ -18,6 +29,7 @@
   <data name="status_completed" xml:space="preserve"><value>Проверено: находок {0}</value></data>
   <data name="status_failed" xml:space="preserve"><value>Ошибка: {0}</value></data>
   <data name="status_skipped_alreadyOpen" xml:space="preserve"><value>Пропущено: файл уже открыт в Revit</value></data>
+  <data name="status_skipped_sameName" xml:space="preserve"><value>Пропущено: документ с таким именем открыт в Revit</value></data>
   <data name="status_skipped_notFamily" xml:space="preserve"><value>Пропущено: это не документ семейства</value></data>
   <data name="status_skipped_cancelled" xml:space="preserve"><value>Пропущено: пакетная проверка отменена</value></data>
   <data name="savedReport_text" xml:space="preserve"><value>Отчёт сохранён: {0}</value></data>
@@ -27,7 +39,7 @@
   <data name="saveReport_text" xml:space="preserve"><value>Сохранить отчёт</value></data>
   <data name="close_text" xml:space="preserve"><value>Закрыть</value></data>
   <data name="reportTarget_title" xml:space="preserve"><value>Выбранные семейства</value></data>
-  <data name="reportColumn_severity" xml:space="preserve"><value>Важность</value></data>
+  <data name="reportColumn_severity" xml:space="preserve"><value>Серьезность</value></data>
   <data name="reportColumn_code" xml:space="preserve"><value>Код</value></data>
   <data name="reportColumn_message" xml:space="preserve"><value>Сообщение</value></data>
   <data name="reportColumn_document" xml:space="preserve"><value>Документ</value></data>

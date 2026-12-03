@@ -46,12 +46,6 @@ internal sealed class PreviewFeatures(
         if (Activate(_batchCheckWindow)) return;
 
         BatchCheckViewModel viewModel = services.GetRequiredService<BatchCheckViewModel>();
-        if (!viewModel.SelectFiles())
-        {
-            viewModel.Dispose();
-            return;
-        }
-
         Window window = windowFactory.CreateBatchCheck(viewModel);
         _batchCheckWindow = window;
         viewModel.CloseRequested += (_, _) => window.Close();
@@ -62,7 +56,6 @@ internal sealed class PreviewFeatures(
         };
         window.Show();
         window.Activate();
-        _ = viewModel.RunAsync();
     }
 
     /// <inheritdoc />

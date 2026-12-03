@@ -1,0 +1,1 @@
+Suppress the Revit warnings raised by the family files of a batch check, so no warning dialog stops the batch; a file that raises a Revit error is rolled back and reported as failed instead of blocking the run.

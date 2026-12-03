@@ -5,9 +5,20 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="window_title" xml:space="preserve"><value>Batch check of families</value></data>
-  <data name="description" xml:space="preserve"><value>Revit opens each selected family in memory, checks it and closes it without saving. The files on disk stay untouched.</value></data>
+  <data name="description" xml:space="preserve"><value>Add family files or folders, then check them. Revit opens each family in memory, checks it and closes it without saving. The files on disk stay untouched.</value></data>
   <data name="openDialog_title" xml:space="preserve"><value>Select family files</value></data>
   <data name="openDialog_filter" xml:space="preserve"><value>Revit families (*.rfa)|*.rfa</value></data>
+  <data name="addFiles_text" xml:space="preserve"><value>Add files…</value></data>
+  <data name="addFolder_text" xml:space="preserve"><value>Add folder…</value></data>
+  <data name="includeSubfolders_text" xml:space="preserve"><value>Include subfolders</value></data>
+  <data name="folderDialog_title" xml:space="preserve"><value>Select family folders</value></data>
+  <data name="searching_text" xml:space="preserve"><value>Looking for family files…</value></data>
+  <data name="addedFiles_line" xml:space="preserve"><value>Added {0} files.</value></data>
+  <data name="noFamilies_message" xml:space="preserve"><value>No family files were found in the selected folders.</value></data>
+  <data name="alreadyAdded_message" xml:space="preserve"><value>These files are already in the batch.</value></data>
+  <data name="folderFailed_message" xml:space="preserve"><value>The folders could not be read: {0}</value></data>
+  <data name="sources_line" xml:space="preserve"><value>Files: {0}. Folders: {1}.</value></data>
+  <data name="start_text" xml:space="preserve"><value>Check</value></data>
   <data name="previewWarning_message" xml:space="preserve"><value>Preview checks are enabled. They are still in development, and the result can be incomplete.</value></data>
   <data name="previewWarning_check" xml:space="preserve"><value>Check files</value></data>
   <data name="progress_line" xml:space="preserve"><value>Checked {0} of {1} files.</value></data>
@@ -18,6 +29,7 @@
   <data name="status_completed" xml:space="preserve"><value>Checked: {0} findings</value></data>
   <data name="status_failed" xml:space="preserve"><value>Failed: {0}</value></data>
   <data name="status_skipped_alreadyOpen" xml:space="preserve"><value>Skipped: the file is already open in Revit</value></data>
+  <data name="status_skipped_sameName" xml:space="preserve"><value>Skipped: a document with the same name is open in Revit</value></data>
   <data name="status_skipped_notFamily" xml:space="preserve"><value>Skipped: not a family document</value></data>
   <data name="status_skipped_cancelled" xml:space="preserve"><value>Skipped: the batch was cancelled</value></data>
   <data name="savedReport_text" xml:space="preserve"><value>Report saved: {0}</value></data>

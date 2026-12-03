@@ -47,7 +47,7 @@ public sealed class BatchCheckViewModelTests
         var export = new RecordingExportService();
         BatchCheckViewModel viewModel = Create(runner, export, [Door, Window]);
 
-        Assert.True(viewModel.SelectFiles());
+        viewModel.AddFilesCommand.Execute(null);
         Assert.Equal(2, viewModel.Files.Count);
 
         await viewModel.RunAsync();
@@ -80,7 +80,7 @@ public sealed class BatchCheckViewModelTests
         var export = new RecordingExportService();
         BatchCheckViewModel viewModel = Create(runner, export, [Door], featuresEnabled: false);
 
-        Assert.True(viewModel.SelectFiles());
+        viewModel.AddFilesCommand.Execute(null);
         await viewModel.RunAsync();
 
         Assert.Equal(BatchCheckFileStatus.Pending, viewModel.Files[0].Status);
@@ -94,7 +94,7 @@ public sealed class BatchCheckViewModelTests
         var export = new RecordingExportService();
         BatchCheckViewModel viewModel = Create(runner, export, [Door, Window]);
 
-        Assert.True(viewModel.SelectFiles());
+        viewModel.AddFilesCommand.Execute(null);
         await viewModel.RunAsync();
 
         Assert.All(viewModel.Files, file => Assert.Equal(BatchCheckFileStatus.Skipped, file.Status));
@@ -103,25 +103,93 @@ public sealed class BatchCheckViewModelTests
     }
 
     [Fact]
-    public void A_cancelled_file_dialog_selects_nothing()
+    public void An_empty_file_dialog_adds_nothing()
     {
         BatchCheckViewModel viewModel = Create(new FakeRunner([]), new RecordingExportService(), []);
 
-        Assert.False(viewModel.SelectFiles());
+        viewModel.AddFilesCommand.Execute(null);
+
         Assert.Empty(viewModel.Files);
         Assert.False(viewModel.CanSaveReport);
+    }
+
+    [Fact]
+    public async Task Adding_a_folder_adds_its_family_files()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "revit-linter-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(folder, "Door.rfa"), string.Empty);
+            await File.WriteAllTextAsync(Path.Combine(folder, "Window.RFA"), string.Empty);
+            await File.WriteAllTextAsync(Path.Combine(folder, "Note.txt"), string.Empty);
+            BatchCheckViewModel viewModel = Create(
+                new FakeRunner([]), new RecordingExportService(), [], folders: [folder]);
+
+            await viewModel.AddFolderCommand.ExecuteAsync(null);
+
+            Assert.Equal(2, viewModel.Files.Count);
+            Assert.NotEmpty(viewModel.SummaryText);
+            Assert.Contains("2", viewModel.SourcesText);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Two_files_with_the_same_name_show_their_folder()
+    {
+        string first = Path.Combine(Path.GetTempPath(), "A", "Door.rfa");
+        string second = Path.Combine(Path.GetTempPath(), "B", "Door.rfa");
+        BatchCheckViewModel viewModel = Create(
+            new FakeRunner([]), new RecordingExportService(), [first, second]);
+
+        viewModel.AddFilesCommand.Execute(null);
+
+        Assert.Equal(2, viewModel.Files.Count);
+        Assert.NotEqual(viewModel.Files[0].DisplayName, viewModel.Files[1].DisplayName);
+    }
+
+    [Fact]
+    public async Task Two_families_with_the_same_title_get_their_path_in_the_report()
+    {
+        string first = Path.Combine(Path.GetTempPath(), "A", "Door.rfa");
+        string second = Path.Combine(Path.GetTempPath(), "B", "Door-copy.rfa");
+        var firstFinding = new BatchCheckFinding(
+            "DOC001", DiagnosticSeverity.Warning, "First", DateTime.Now, false, null, null, [], []);
+        var secondFinding = new BatchCheckFinding(
+            "DOC001", DiagnosticSeverity.Warning, "Second", DateTime.Now, false, null, null, [], []);
+        var runner = new FakeRunner(
+        [
+            new BatchCheckFileResult(first, BatchCheckFileStatus.Completed, "Door", [firstFinding], BatchCheckSkipReason.None, null),
+            new BatchCheckFileResult(second, BatchCheckFileStatus.Completed, "Door", [secondFinding], BatchCheckSkipReason.None, null),
+        ]);
+        var export = new RecordingExportService();
+        BatchCheckViewModel viewModel = Create(runner, export, [first, second]);
+
+        viewModel.AddFilesCommand.Execute(null);
+        await viewModel.RunAsync();
+
+        Assert.NotNull(export.Request);
+        Assert.Equal(2, export.Request.Items.Count);
+        Assert.NotEqual(export.Request.Items[0].Document, export.Request.Items[1].Document);
+        Assert.Contains(first, export.Request.Items[0].Document);
+        Assert.Contains(second, export.Request.Items[1].Document);
     }
 
     private static BatchCheckViewModel Create(
         IBatchCheckRunner runner,
         RecordingExportService export,
         string[] files,
-        bool featuresEnabled = true)
+        bool featuresEnabled = true,
+        string[]? folders = null)
         => new(
             new FakePreviewFeaturesMode(featuresEnabled),
             new FakePreviewMode(isEnabled: false),
             runner,
-            new FixedFamilyFileDialog(files),
+            new FixedFamilyFileDialog(files) { Folders = folders ?? [] },
             export,
             new EmptyCatalog(),
             new FakeConfirmationDialog(),

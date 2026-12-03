@@ -1,9 +1,10 @@
 using Microsoft.Win32;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Services;
+using Revit.Linter.PreviewFeaturesPresenter.Infrastructure;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.Services;
 
-/// <summary>Shows the standard Windows open-file dialog for family files.</summary>
+/// <summary>Shows the standard Windows dialogs for family files and folders.</summary>
 internal sealed class FamilyFileDialogService : IFamilyFileDialogService
 {
     public IReadOnlyList<string> ShowOpenDialog(string title, string filter)
@@ -18,4 +19,6 @@ internal sealed class FamilyFileDialogService : IFamilyFileDialogService
 
         return dialog.ShowDialog() == true ? dialog.FileNames : [];
     }
+
+    public IReadOnlyList<string> ShowFolderDialog(string title) => ShellFolderDialog.Pick(title);
 }

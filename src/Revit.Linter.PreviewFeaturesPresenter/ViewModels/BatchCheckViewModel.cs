@@ -18,9 +18,9 @@ namespace Revit.Linter.PreviewFeaturesPresenter.ViewModels;
 
 /// <summary>Runs the batch check of family files and builds the report it ends with.</summary>
 /// <remarks>
-/// The window asks for files as soon as it opens, then checks them one by one. The modeless window stays
-/// usable while Revit works, shows progress, and offers to save one report when the batch ends. Nothing is
-/// written to the checked files: the batch opens each document in memory and closes it without a save.
+/// The window opens with no sources: the user adds family files or folders, then starts the batch. The modeless
+/// window stays usable while Revit works, shows progress, and offers to save one report when the batch ends.
+/// Nothing is written to the checked files: the batch opens each document in memory and closes it without a save.
 /// </remarks>
 [GenerateLocalizedProperties]
 internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposable
@@ -41,12 +41,14 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
     private CancellationTokenSource? _cancellation;
     private int _disposed;
     private bool _stopped;
+    private bool _hasStarted;
+    private int _folderCount;
 
     /// <summary>Initializes the batch-check view model.</summary>
     /// <param name="previewFeaturesMode">Tells whether the preview features may run.</param>
     /// <param name="previewMode">Tells whether the preview checks may run, so the user is warned about them.</param>
     /// <param name="runner">Opens, checks and closes the selected files.</param>
-    /// <param name="fileDialog">Asks the user for the family files.</param>
+    /// <param name="fileDialog">Asks the user for the family files and folders.</param>
     /// <param name="exportService">Writes the report file at the end.</param>
     /// <param name="diagnosticCatalog">Lists the enabled checks, so the preview warning is shown only when needed.</param>
     /// <param name="confirmationDialog">Asks the user to continue when preview checks are enabled.</param>
@@ -82,6 +84,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         {
             OnPropertyChanged(nameof(HasFiles));
             SaveReportCommand.NotifyCanExecuteChanged();
+            OnSelectionStateChanged();
         };
         ProgressText = GetLocalizedString("progress_line", 0, 0);
     }
@@ -94,6 +97,28 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
 
     /// <summary>Gets whether at least one file is selected.</summary>
     public bool HasFiles => Files.Count > 0;
+
+    /// <summary>Gets whether the batch has started; after that the sources stay as they are.</summary>
+    public bool HasStarted => _hasStarted;
+
+    /// <summary>Gets or sets whether a folder is being read.</summary>
+    [ObservableProperty]
+    public partial bool IsSelecting { get; set; }
+    partial void OnIsSelectingChanged(bool value) => OnSelectionStateChanged();
+
+    /// <summary>Gets or sets whether a folder brings its subfolders to the batch.</summary>
+    [ObservableProperty]
+    public partial bool IncludeSubfolders { get; set; }
+
+    /// <summary>Gets or sets the line that counts the selected files and folders.</summary>
+    [ObservableProperty]
+    public partial string SourcesText { get; set; } = string.Empty;
+
+    /// <summary>Gets whether the user can add sources now.</summary>
+    public bool CanSelect => !IsRunning && !_hasStarted && !IsSelecting;
+
+    /// <summary>Gets whether the user can start the batch now.</summary>
+    public bool CanStart => CanSelect && Files.Count > 0;
 
     /// <summary>Gets or sets how many files are done.</summary>
     [ObservableProperty]
@@ -116,6 +141,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         OnPropertyChanged(nameof(CanSaveReport));
         CancelCommand.NotifyCanExecuteChanged();
         SaveReportCommand.NotifyCanExecuteChanged();
+        OnSelectionStateChanged();
     }
 
     /// <summary>Gets or sets whether the user asked to stop the batch.</summary>
@@ -129,37 +155,147 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
     /// <summary>Gets whether the report can be saved now.</summary>
     public bool CanSaveReport => !IsRunning && Files.Any(file => file.Result is not null);
 
-    /// <summary>Asks the user for the family files to check.</summary>
-    /// <returns><see langword="true"/> when at least one file was selected.</returns>
-    public bool SelectFiles()
+    /// <summary>Asks the user for the family files to add to the batch.</summary>
+    [RelayCommand(CanExecute = nameof(CanSelect))]
+    private void AddFiles()
     {
         IReadOnlyList<string> filePaths = _fileDialog.ShowOpenDialog(OpenDialogTitle, OpenDialogFilter);
-        if (filePaths.Count == 0) return false;
+        if (filePaths.Count > 0) AddFiles(filePaths);
+    }
 
-        foreach (string filePath in filePaths.Distinct(StringComparer.OrdinalIgnoreCase))
+    private int AddFiles(IEnumerable<string> filePaths)
+    {
+        int added = 0;
+        foreach (string filePath in filePaths)
         {
-            Files.Add(new BatchCheckFileViewModel(filePath)
+            string path = NormalizePath(filePath);
+            if (path.Length == 0) continue;
+            if (Files.Any(file => string.Equals(file.FilePath, path, StringComparison.OrdinalIgnoreCase))) continue;
+
+            Files.Add(new BatchCheckFileViewModel(path)
             {
                 Status = BatchCheckFileStatus.Pending,
                 StatusText = StatusPending,
             });
+            added++;
         }
 
-        UpdateProgress();
-        return true;
+        if (added > 0)
+        {
+            UpdateDisplayNames();
+            UpdateProgress();
+            UpdateSources();
+        }
+
+        return added;
+    }
+
+    private void UpdateDisplayNames()
+    {
+        Dictionary<string, int> counts = Files
+            .GroupBy(file => file.FileName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
+        foreach (BatchCheckFileViewModel file in Files)
+        {
+            if (counts[file.FileName] == 1)
+            {
+                file.DisplayName = file.FileName;
+                continue;
+            }
+
+            string folder = Path.GetFileName(Path.GetDirectoryName(file.FilePath) ?? string.Empty);
+            file.DisplayName = string.IsNullOrEmpty(folder)
+                ? file.FilePath
+                : Path.Combine(folder, file.FileName);
+        }
+    }
+
+    /// <summary>Asks the user for the family folders to add to the batch.</summary>
+    [RelayCommand(CanExecute = nameof(CanSelect))]
+    private async Task AddFolder()
+    {
+        IReadOnlyList<string> folders = _fileDialog.ShowFolderDialog(FolderDialogTitle);
+        if (folders.Count == 0) return;
+
+        IsSelecting = true;
+        SummaryText = SearchingText;
+        try
+        {
+            bool includeSubfolders = IncludeSubfolders;
+            IReadOnlyList<string> files = await Task.Run(
+                () => folders
+                    .SelectMany(folder => FamilyFileCollector.Collect(folder, includeSubfolders))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray(),
+                CancellationToken.None);
+            _folderCount += folders.Count;
+            int added = AddFiles(files);
+            if (files.Count == 0) SummaryText = NoFamiliesMessage;
+            else if (added == 0) SummaryText = AlreadyAddedMessage;
+            else SummaryText = GetLocalizedString("addedFiles_line", added);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Failed to read the selected family folders");
+            SummaryText = GetLocalizedString("folderFailed_message", exception.Message);
+        }
+        finally
+        {
+            IsSelecting = false;
+            UpdateSources();
+        }
+    }
+
+    /// <summary>Starts the batch with the sources selected so far.</summary>
+    [RelayCommand(CanExecute = nameof(CanStart))]
+    private Task Start() => RunAsync();
+
+    private void OnSelectionStateChanged()
+    {
+        OnPropertyChanged(nameof(CanSelect));
+        OnPropertyChanged(nameof(CanStart));
+        AddFilesCommand.NotifyCanExecuteChanged();
+        AddFolderCommand.NotifyCanExecuteChanged();
+        StartCommand.NotifyCanExecuteChanged();
+    }
+
+    private void UpdateSources()
+    {
+        if (Files.Count == 0 && _folderCount == 0)
+        {
+            SourcesText = string.Empty;
+            return;
+        }
+
+        SourcesText = GetLocalizedString("sources_line", Files.Count, _folderCount);
+    }
+
+    private static string NormalizePath(string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath)) return string.Empty;
+
+        try
+        {
+            return Path.GetFullPath(filePath.Trim());
+        }
+        catch (Exception exception)
+            when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return filePath.Trim();
+        }
     }
 
     /// <summary>Checks the selected files and saves the report.</summary>
     /// <returns>A task that completes when the batch and the report are done.</returns>
     public async Task RunAsync()
     {
-        if (!_previewFeaturesMode.IsEnabled || Files.Count == 0 || IsRunning) return;
+        if (!_previewFeaturesMode.IsEnabled || Files.Count == 0 || IsRunning || _hasStarted) return;
 
-        if (!await ConfirmPreviewRunAsync())
-        {
-            CloseRequested?.Invoke(this, EventArgs.Empty);
-            return;
-        }
+        if (!await ConfirmPreviewRunAsync()) return;
+
+        _hasStarted = true;
+        OnPropertyChanged(nameof(HasStarted));
+        OnSelectionStateChanged();
 
         _cancellation = new CancellationTokenSource();
         IsRunning = true;
@@ -312,6 +448,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         BatchCheckFileStatus.Skipped => result.SkipReason switch
         {
             BatchCheckSkipReason.AlreadyOpen => StatusSkippedAlreadyOpen,
+            BatchCheckSkipReason.SameNameOpen => StatusSkippedSameName,
             BatchCheckSkipReason.NotFamilyDocument => StatusSkippedNotFamily,
             _ => StatusSkippedCancelled,
         },
@@ -351,7 +488,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
             ErrorText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Error.ToString()),
             WarningText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Warning.ToString()),
             MessageText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Message.ToString()),
-            AllDocumentsText = ReportAllDocuments,
+            AllDocumentsText = ReportAllDocuments
         };
 
         IReadOnlyList<DiagnosticReportExportItem> items = CreateExportItems();
@@ -371,14 +508,18 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
 
     private IReadOnlyList<DiagnosticReportExportItem> CreateExportItems()
     {
-        var items = new List<DiagnosticReportExportItem>();
-        foreach (BatchCheckFileViewModel file in Files)
-        {
-            if (file.Result is not { } result) continue;
+        BatchCheckFileResult[] results = [.. Files.Select(file => file.Result).OfType<BatchCheckFileResult>()];
+        Dictionary<string, int> documentCounts = results
+            .GroupBy(GetReportDocument, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
 
-            string document = string.IsNullOrWhiteSpace(result.DocumentTitle)
-                ? Path.GetFileNameWithoutExtension(result.FilePath)
-                : result.DocumentTitle;
+        var items = new List<DiagnosticReportExportItem>();
+        foreach (BatchCheckFileResult result in results)
+        {
+            string document = GetReportDocument(result);
+            // Two families can carry the same name in different files; the path keeps their report rows apart.
+            if (documentCounts[document] > 1) document = $"{document} ({result.FilePath})";
+
             foreach (BatchCheckFinding finding in result.Findings)
             {
                 items.Add(new DiagnosticReportExportItem(
@@ -398,6 +539,11 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
 
         return items;
     }
+
+    private static string GetReportDocument(BatchCheckFileResult result) =>
+        string.IsNullOrWhiteSpace(result.DocumentTitle)
+            ? Path.GetFileNameWithoutExtension(result.FilePath)
+            : result.DocumentTitle;
 
     // The progress callback runs on the thread of the finished Revit step; the rows belong to the window.
     private sealed class DispatcherProgress(IUiDispatcher dispatcher, Action<BatchCheckFileResult> apply)

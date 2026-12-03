@@ -38,9 +38,32 @@ public sealed class BatchCheckPlanTests
     {
         string door = Path("Door.rfa");
 
-        BatchCheckFilePlan entry = Assert.Single(BatchCheckPlan.Create([door], [door.ToUpperInvariant()]));
+        BatchCheckFilePlan entry = Assert.Single(
+            BatchCheckPlan.Create([door], [(door.ToUpperInvariant(), "Door")]));
 
         Assert.Equal(BatchCheckSkipReason.AlreadyOpen, entry.SkipReason);
+    }
+
+    [Fact]
+    public void Leaves_a_file_out_when_another_document_with_its_name_is_open()
+    {
+        string selected = Path(System.IO.Path.Combine("Batch", "Door.rfa"));
+        string open = Path("Door.rfa");
+
+        BatchCheckFilePlan entry = Assert.Single(BatchCheckPlan.Create([selected], [(open, "Door")]));
+
+        Assert.Equal(BatchCheckSkipReason.SameNameOpen, entry.SkipReason);
+    }
+
+    [Fact]
+    public void A_file_name_that_does_not_match_the_open_title_is_checked()
+    {
+        string selected = Path(System.IO.Path.Combine("Batch", "Window.rfa"));
+        string open = Path("Door.rfa");
+
+        BatchCheckFilePlan entry = Assert.Single(BatchCheckPlan.Create([selected], [(open, "Door")]));
+
+        Assert.Equal(BatchCheckSkipReason.None, entry.SkipReason);
     }
 
     [Fact]
