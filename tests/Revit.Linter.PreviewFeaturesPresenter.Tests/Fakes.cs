@@ -3,6 +3,7 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
+using Revit.Linter.Presentation.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Services;
 using Revit.Linter.PreviewFeaturesPresenter.Models;
@@ -25,6 +26,48 @@ internal sealed class TestStore : IValueStore<PreviewFeaturesSettings>
         {
         }
     }
+}
+
+/// <summary>Stands in for the stored report-export settings.</summary>
+internal sealed class TestReportExportSettingsStore(ReportExportSettings? settings = null)
+    : IValueStore<ReportExportSettings>
+{
+    public ReportExportSettings CurrentValue { get; } = settings ?? new ReportExportSettings();
+
+    public IDisposable OnChange(Action<ReportExportSettings> listener) => new NoSubscription();
+
+    public void Update(Action<ReportExportSettings> change) => change(CurrentValue);
+
+    private sealed class NoSubscription : IDisposable
+    {
+        public void Dispose()
+        {
+        }
+    }
+}
+
+/// <summary>Records the reports the product asked the shell to open.</summary>
+internal sealed class FakeShellLauncher : IShellLauncher
+{
+    public List<string> OpenedReports { get; } = [];
+
+    public bool Open(string path) => true;
+
+    public bool OpenReport(string path)
+    {
+        OpenedReports.Add(path);
+        return true;
+    }
+
+    public bool OpenFolder(string path) => true;
+
+    public bool OpenWith(string path) => true;
+
+    public bool OpenInNotepad(string path) => true;
+
+    public bool RevealInExplorer(string path) => true;
+
+    public bool OpenUrl(string url) => true;
 }
 
 /// <summary>Stands in for the preview-feature mode with an explicit state.</summary>

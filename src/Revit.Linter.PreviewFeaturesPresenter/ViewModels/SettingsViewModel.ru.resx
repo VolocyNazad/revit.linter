@@ -8,5 +8,10 @@
   <data name="experimentalFeaturesSection_title" xml:space="preserve"><value>В разработке</value></data>
   <data name="experimentalFeatures_label" xml:space="preserve"><value>Экспериментальные возможности</value></data>
   <data name="experimentalFeatures_description" xml:space="preserve"><value>Возможности, которые ещё в разработке. Они могут измениться или исчезнуть, а результат бывает неполным. Сюда входит пакетная проверка семейств: она открывает выбранные файлы .rfa, проверяет их и сохраняет один отчёт. Пробуйте экспериментальные возможности на копиях моделей.</value></data>
+  <data name="reportsSection_title" xml:space="preserve"><value>Отчёты</value></data>
+  <data name="openAfterExport_label" xml:space="preserve"><value>Открывать отчёт после экспорта</value></data>
+  <data name="openAfterExport_description" xml:space="preserve"><value>Открывать сохранённый отчёт в приложении, связанном с его типом. Действует для панели результатов и пакетной проверки.</value></data>
+  <data name="reset_text" xml:space="preserve"><value>Сбросить к значениям по умолчанию</value></data>
+  <data name="reset_description" xml:space="preserve"><value>Вернуть все настройки на этой странице к значениям по умолчанию.</value></data>
   <data name="close_text" xml:space="preserve"><value>Закрыть</value></data>
 </root>

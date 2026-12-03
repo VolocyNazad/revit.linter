@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Revit.Context.Abstractions.Services;
+using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.DiagnosticReportPresenter.Interactions.Abstractions.Services;
@@ -26,6 +27,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Threading;
+using Toolkit.ValueStore.Abstractions;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
@@ -150,6 +152,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly IConfirmationDialog _confirmationDialog;
     private readonly IDiagnosticReportExportService _exportService;
     private readonly IClipboardService _clipboardService;
+    private readonly IShellLauncher _shellLauncher;
+    private readonly IValueStore<ReportExportSettings> _reportExportSettings;
     private readonly IRevitIdlingScheduler _idlingScheduler;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
@@ -187,6 +191,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             IVisualizationViewProvider visualizationViewProvider,
             IElementHeatmapService heatmapService,
             IDiagnosticReportExportService exportService, IClipboardService clipboardService,
+            IShellLauncher shellLauncher, IValueStore<ReportExportSettings> reportExportSettings,
             IOpenedDocuments openedDocuments,
             ITableColumnsService tableColumnsService,
             ITableStateService tableState,
@@ -213,6 +218,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _confirmationDialog = confirmationDialog;
         _exportService = exportService;
         _clipboardService = clipboardService;
+        _shellLauncher = shellLauncher;
+        _reportExportSettings = reportExportSettings;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
         _refreshScheduler = refreshScheduler;
