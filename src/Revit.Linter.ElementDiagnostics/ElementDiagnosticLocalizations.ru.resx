@@ -34,9 +34,9 @@
   <data name="cut_show_and_select_visualization" xml:space="preserve"><value>Обрезать, показать и выбрать</value></data>
   <data name="SYST001_description" xml:space="preserve"><value>Проверяет экземпляры труб, воздуховодов, коробов, лотков и семейств на наличие неприсоединённых коннекторов.</value></data>
   <data name="SYST001_message" xml:space="preserve"><value>Элемент «{elementName}» ({elementId}) имеет неприсоединённые коннекторы.</value></data>
-  <data name="SHRD001_description" xml:space="preserve"><value>Проверяет использование семейств в документе.</value></data>
+  <data name="SHRD001_description" xml:space="preserve"><value>Проверяет использование семейств в проекте.</value></data>
   <data name="SHRD001_message" xml:space="preserve"><value>Семейство «{elementName}» ({elementId}) не используется.</value></data>
-  <data name="SHRD002_description" xml:space="preserve"><value>Проверяет использование типоразмеров семейств в документе.</value></data>
+  <data name="SHRD002_description" xml:space="preserve"><value>Проверяет использование типоразмеров семейств в проекте.</value></data>
   <data name="SHRD002_message" xml:space="preserve"><value>Типоразмер семейства «{elementName}» ({elementId}) не используется.</value></data>
   <data name="SHRD003_description" xml:space="preserve"><value>Проверяет наличие отзеркаленных экземпляров семейств.</value></data>
   <data name="SHRD003_message" xml:space="preserve"><value>Экземпляр семейства «{elementName}» ({elementId}) отзеркален.</value></data>

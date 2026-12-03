@@ -34,9 +34,9 @@
   <data name="cut_show_and_select_visualization" xml:space="preserve"><value>Cut, show and select</value></data>
   <data name="SYST001_description" xml:space="preserve"><value>Checks pipes, ducts, conduits, cable trays, and family instances for unconnected connectors.</value></data>
   <data name="SYST001_message" xml:space="preserve"><value>Element '{elementName}' ({elementId}) has unconnected connectors.</value></data>
-  <data name="SHRD001_description" xml:space="preserve"><value>Checks whether families are used in the document.</value></data>
+  <data name="SHRD001_description" xml:space="preserve"><value>Checks whether families are used in the project.</value></data>
   <data name="SHRD001_message" xml:space="preserve"><value>Family '{elementName}' ({elementId}) is not used.</value></data>
-  <data name="SHRD002_description" xml:space="preserve"><value>Checks whether family types are used in the document.</value></data>
+  <data name="SHRD002_description" xml:space="preserve"><value>Checks whether family types are used in the project.</value></data>
   <data name="SHRD002_message" xml:space="preserve"><value>Family type '{elementName}' ({elementId}) is not used.</value></data>
   <data name="SHRD003_description" xml:space="preserve"><value>Checks for mirrored family instances.</value></data>
   <data name="SHRD003_message" xml:space="preserve"><value>Family instance '{elementName}' ({elementId}) is mirrored.</value></data>
