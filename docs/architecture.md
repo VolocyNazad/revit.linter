@@ -163,6 +163,15 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   instead of publishing them, so a caller that owns the report, such as the batch check of saved documents,
   leaves the panes of the active document untouched. A collected run does not record the durations the checks
   pane shows, because those belong to the active document.
+- `IDiagnosticService.CreateRun` returns a stepped run: the caller executes one diagnostic or the element
+  collection per step in a Revit API context and can stop between steps. The shared run control uses the steps
+  to keep Revit idle between checks, show the progress window and let the user stop after the check that is
+  running; a stopped run keeps the findings it already published. The progress window lives on its own
+  user-interface thread, so its stop button stays clickable while a slow check runs. A step takes a
+  cancellation token; a diagnostic that runs for seconds implements `ICancellableElementDiagnostic` and
+  observes the token between its own probes, so the run stops there instead of waiting for the whole check.
+  A probe transaction is rolled back, so the host does not publish its document change as an edit and the
+  panes and the ignore list do not reload for every probe.
 - `Revit.Linter.SizeTableDiagnostics` keeps the family lookup table checks separate from the general
   document diagnostics. It owns their identities, message resources, filters, the unused-table fix and the
   formula reader, and registers its own provider through `AddSizeTableDiagnostics`; the host composes it

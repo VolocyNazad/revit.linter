@@ -28,12 +28,18 @@ internal sealed class FragileFamilyParametersDiagnostic(
     ILogger<FragileFamilyParametersDiagnostic> logger,
     IRevitTransactionMemoryCache? cache = null,
     IRevitTransactionMemoryCacheInitializer? cacheInitializer = null)
-    : IElementDiagnostic
+    : IElementDiagnostic, ICancellableElementDiagnostic
 {
     public ElementDiagnosticId Identity => ElementDiagnosticIdCollector.FragileFamilyParameters;
 
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
+        => Execute(document, view, targetElement, CancellationToken.None);
+
+    public IReadOnlyList<DiagnosticFeedback> Execute(
+        Document document, View? view, Element targetElement, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         // The check changes the document and reverts the change, so a document that cannot be
         // changed is not probed at all.
         FamilyManager? manager = document.FamilyManager;
@@ -62,13 +68,14 @@ internal sealed class FragileFamilyParametersDiagnostic(
                 lifecycle.Deinitialize();
                 try
                 {
-                    return Compute(document, manager);
+                    return Compute(document, manager, cancellationToken);
                 }
                 finally
                 {
                     lifecycle.Initialize();
                 }
             }) ?? DiagnosticFeedbacks.Valid;
+        cancellationToken.ThrowIfCancellationRequested();
         if (!computed)
         {
             logger.LogInformation("SHRD0043 cached result in {DocumentTitle}", document.Title);
@@ -84,8 +91,10 @@ internal sealed class FragileFamilyParametersDiagnostic(
     private static DocumentQueryKey CreateCacheKey(Document document) => DocumentQueryKey.Create(
         document, "fragile-family-parameters:result", elementId: document.OwnerFamily.Id);
 
-    private IReadOnlyList<DiagnosticFeedback> Compute(Document document, FamilyManager manager)
+    private IReadOnlyList<DiagnosticFeedback> Compute(
+        Document document, FamilyManager manager, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         bool wasModified = document.IsModified;
         LabeledParameterScan.Result scan = LabeledParameterScan.Collect(document);
         List<FamilyParameter> parameters = scan.Parameters;
@@ -108,7 +117,7 @@ internal sealed class FragileFamilyParametersDiagnostic(
         if (types.Count == 0) return DiagnosticFeedbacks.Valid;
 
         ProbeRun run = new();
-        List<DiagnosticFeedback> findings = ProbeTypes(document, manager, types, parameters, run);
+        List<DiagnosticFeedback> findings = ProbeTypes(document, manager, types, parameters, run, cancellationToken);
 
         logger.LogInformation(
             "SHRD0043 probe finished in {DocumentTitle}: {FindingCount} finding(s), {ProbeCount} probe(s), " +
@@ -137,7 +146,8 @@ internal sealed class FragileFamilyParametersDiagnostic(
         FamilyManager manager,
         List<FamilyType> types,
         List<FamilyParameter> parameters,
-        ProbeRun run)
+        ProbeRun run,
+        CancellationToken cancellationToken)
     {
         List<DiagnosticFeedback> findings = [];
         Units units = document.GetUnits();
@@ -147,6 +157,7 @@ internal sealed class FragileFamilyParametersDiagnostic(
         Dictionary<string, ProbeCacheEntry> probedByValues = [];
         foreach (FamilyType type in types)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             string signature = ProbeSignature.Build(type, parameters);
             if (probedByValues.TryGetValue(signature, out ProbeCacheEntry cached))
             {
@@ -158,7 +169,7 @@ internal sealed class FragileFamilyParametersDiagnostic(
             }
 
             Dictionary<ElementId, RegionSearch> results =
-                ProbeType(document, manager, type, parameters, findings, run, units);
+                ProbeType(document, manager, type, parameters, findings, run, units, cancellationToken);
             probedByValues[signature] = new ProbeCacheEntry(type.Name, results);
         }
 
@@ -172,7 +183,8 @@ internal sealed class FragileFamilyParametersDiagnostic(
         List<FamilyParameter> parameters,
         List<DiagnosticFeedback> findings,
         ProbeRun run,
-        Units units)
+        Units units,
+        CancellationToken cancellationToken)
     {
         Dictionary<ElementId, RegionSearch> results = [];
 
@@ -182,6 +194,7 @@ internal sealed class FragileFamilyParametersDiagnostic(
         {
             foreach (FamilyParameter parameter in parameters)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 if (!ProbeDomain.TryCreate(parameter, out ProbeDomain? domain) || domain is null)
                 {
                     logger.LogDebug(
@@ -195,7 +208,7 @@ internal sealed class FragileFamilyParametersDiagnostic(
 
                 // The probes of this parameter are rolled back before the next one starts, so a
                 // parameter left at a probed value cannot change how the next parameter behaves.
-                BoundarySearch search = new(session, parameter, domain);
+                BoundarySearch search = new(session, parameter, domain, cancellationToken);
                 long started = Stopwatch.GetTimestamp();
                 RegionSearch result;
                 using (session.BeginParameterProbes())

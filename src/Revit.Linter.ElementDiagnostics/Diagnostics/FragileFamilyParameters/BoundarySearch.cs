@@ -25,14 +25,20 @@ internal sealed class BoundarySearch
     private readonly TypeProbeSession _session;
     private readonly FamilyParameter _parameter;
     private readonly ProbeDomain _domain;
+    private readonly CancellationToken _cancellationToken;
     private readonly SortedDictionary<double, Sample> _samples = [];
     private double _firstOffset;
 
-    public BoundarySearch(TypeProbeSession session, FamilyParameter parameter, ProbeDomain domain)
+    public BoundarySearch(
+        TypeProbeSession session,
+        FamilyParameter parameter,
+        ProbeDomain domain,
+        CancellationToken cancellationToken)
     {
         _session = session;
         _parameter = parameter;
         _domain = domain;
+        _cancellationToken = cancellationToken;
     }
 
     public int Probes { get; private set; }
@@ -199,6 +205,7 @@ internal sealed class BoundarySearch
 
     private Sample Probe(double value)
     {
+        _cancellationToken.ThrowIfCancellationRequested();
         double normalized = _domain.Normalize(value);
         if (_samples.TryGetValue(normalized, out Sample cached)) return cached;
 

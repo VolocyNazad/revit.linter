@@ -1,12 +1,15 @@
 using Autodesk.Revit.DB;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using Revit.Context.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DiagnosticReportPresenter.Interactions.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
+using Revit.Linter.ElementChangesProvider.Abstractions.Models;
+using Revit.Linter.ElementChangesProvider.Abstractions.Services;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
@@ -36,11 +39,17 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     private readonly IPreviewFeaturesMode _previewFeaturesMode;
     private readonly IPreviewFeatures _previewFeatures;
     private readonly IConfirmationDialog _confirmationDialog;
+    private readonly IRunProgressPresenter _runProgressPresenter;
+    private readonly IElementChangesReceiver _elementChangesReceiver;
+    private readonly ILogger<RunDiagnosticViewModel> _logger;
     private readonly IDisposable _changeSubscription;
     private bool _applyingExternalChanges;
     private int _disposed;
 
     private const string PreviewRunWarningId = "preview-run-warning";
+
+    // A short run should not flash a window, so the progress appears only when the run is still going.
+    private static readonly TimeSpan ProgressWindowDelay = TimeSpan.FromMilliseconds(500);
 
     /// <summary>
     /// Initializes the diagnostic-run view model and subscribes it to persisted setting changes.
@@ -59,6 +68,9 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     /// <param name="previewFeaturesMode">Tells whether the preview features, such as the batch check, are available.</param>
     /// <param name="previewFeatures">Opens the windows of the preview features.</param>
     /// <param name="confirmationDialog">Asks the user to save or synchronize before the preview checks run.</param>
+    /// <param name="runProgressPresenter">Shows the progress of a run and turns its stop button into a stop request.</param>
+    /// <param name="elementChangesReceiver">Reports model changes that stop a run between its steps.</param>
+    /// <param name="logger">Records a run that stops unexpectedly.</param>
     public RunDiagnosticViewModel(
             IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
             IDiagnosticService diagnosticService,
@@ -71,7 +83,10 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
             IPreviewMode previewMode,
             IPreviewFeaturesMode previewFeaturesMode,
             IPreviewFeatures previewFeatures,
-            IConfirmationDialog confirmationDialog) : base(revitEventSource)
+            IConfirmationDialog confirmationDialog,
+            IRunProgressPresenter runProgressPresenter,
+            IElementChangesReceiver elementChangesReceiver,
+            ILogger<RunDiagnosticViewModel> logger) : base(revitEventSource)
     {
         _revitContext = revitContext;
         _idlingScheduler = idlingScheduler;
@@ -86,6 +101,9 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
         _previewFeaturesMode = previewFeaturesMode;
         _previewFeatures = previewFeatures;
         _confirmationDialog = confirmationDialog;
+        _runProgressPresenter = runProgressPresenter;
+        _elementChangesReceiver = elementChangesReceiver;
+        _logger = logger;
 
         OnActiveViewMode = _store.CurrentValue.OnActiveViewMode;
         IsPaused = _store.CurrentValue.IsPaused;
@@ -156,38 +174,110 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
         if (!await ConfirmPreviewRun(cancellationToken)) return;
 
         var stopwatch = Stopwatch.StartNew();
-
         bool onActiveView = OnActiveViewMode;
+        string[] enabledDiagnosticCodes = GetEnabledDiagnosticCodes();
         DiagnosticServiceResult diagnosticResult = DiagnosticServiceResult.Success;
+        IDiagnosticRun? run = null;
+        bool completed = false;
+        bool modelChanged = false;
 
-        // The command is raised by WPF, outside the Revit API context. Clearing the report restores an
-        // active visualization, which needs a transaction, and Revit refuses to start one there. The whole
-        // run therefore goes through the Idling scheduler: the visualization is restored first, so a run
-        // limited to the active view sees the view as the user left it, and the diagnostics read the
-        // model in a valid API context.
-        await _idlingScheduler.RunAsync(_ =>
+        using IRunProgress progress = _runProgressPresenter.Begin(targetDocument.Title);
+        using CancellationTokenSource linkedCancellation =
+            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, progress.CancellationToken);
+        CancellationToken token = linkedCancellation.Token;
+
+        try
         {
-            if (!targetDocument.IsValidObject) return;
+            // The command is raised by WPF, outside the Revit API context. Clearing the report restores an
+            // active visualization, which needs a transaction, and Revit refuses to start one there. The
+            // preparation therefore goes through the Idling scheduler: the visualization is restored first,
+            // so a run limited to the active view sees the view as the user left it.
+            await _idlingScheduler.RunAsync(_ =>
+            {
+                if (!targetDocument.IsValidObject) return;
 
-            _diagnosticReportPaneActivator.Activate();
+                _diagnosticReportPaneActivator.Activate();
+                View? targetView = onActiveView ? targetDocument.ActiveView : null;
+                _diagnosticReportPresenter.Clear(targetDocument.Title);
+                run = _diagnosticService.CreateRun(targetDocument, targetView);
+            }, token);
 
-            View? targetView = onActiveView ? targetDocument.ActiveView : null;
+            // One idle step per diagnostic keeps Revit responsive, lets the progress window repaint and
+            // leaves the check that is running untouched when the user stops the run.
+            void OnElementChanges(object? sender, ElementChangesSentEventArgs args)
+            {
+                if (ReferenceEquals(args.Changes.Document, targetDocument)) modelChanged = true;
+            }
 
-            _diagnosticReportPresenter.Clear(targetDocument.Title);
+            // A model change between steps would make the remaining checks read another model than the
+            // finished ones, so an edit stops the run in the same soft way as the stop button.
+            _elementChangesReceiver.Sent += OnElementChanges;
+            try
+            {
+                while (run is { IsCompleted: false } activeRun)
+                {
+                    if (token.IsCancellationRequested || modelChanged) break;
 
-            string[] enabledDiagnosticCodes = GetEnabledDiagnosticCodes();
-            diagnosticResult = _diagnosticService.Execute(targetDocument, targetView);
+                    if (!progress.IsVisible && stopwatch.Elapsed >= ProgressWindowDelay) progress.Show();
+                    progress.Update(activeRun.Progress);
+                    await _idlingScheduler.RunAsync(_ => activeRun.ExecuteNextStep(token), token);
+                }
+            }
+            finally
+            {
+                _elementChangesReceiver.Sent -= OnElementChanges;
+            }
 
-            int findingCount = _diagnosticReportPresenter.Refresh(targetDocument.Title);
-            _activityStream.Publish(new DiagnosticRunCompletedActivity(
-                targetDocument.Title, diagnosticResult, findingCount, enabledDiagnosticCodes));
-        }, cancellationToken);
+            if (run is not null) progress.Update(run.Progress);
+            completed = run is { IsCompleted: true };
+        }
+        catch (OperationCanceledException)
+        {
+            // The user stopped the run; the checks that finished are still refreshed and reported.
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception, "The diagnostic run of {DocumentTitle} stopped unexpectedly", targetDocument.Title);
+            diagnosticResult = DiagnosticServiceResult.Failed;
+        }
+        finally
+        {
+            // The final step runs without the stop token: a stopped run still refreshes the report with the
+            // findings it published and releases the catalog snapshot.
+            try
+            {
+                await _idlingScheduler.RunAsync(_ =>
+                {
+                    int findingCount = run is not null && targetDocument.IsValidObject
+                        ? _diagnosticReportPresenter.Refresh(targetDocument.Title)
+                        : 0;
+                    if (completed && run is not null)
+                        _activityStream.Publish(new DiagnosticRunCompletedActivity(
+                            targetDocument.Title, run.Result, findingCount, enabledDiagnosticCodes));
+                    run?.Dispose();
+                }, CancellationToken.None);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(
+                    exception, "The report of {DocumentTitle} was not refreshed", targetDocument.Title);
+                run?.Dispose();
+            }
+            finally
+            {
+                progress.Dispose();
+            }
+        }
 
+        diagnosticResult = completed && run is not null ? run.Result : diagnosticResult;
         DiagnosticTime = GetLocalizedString("diagnosticDuration_text", stopwatch.Elapsed.TotalSeconds);
         stopwatch.Stop();
 
-        if (diagnosticResult == DiagnosticServiceResult.Failed)
+        if (completed && diagnosticResult == DiagnosticServiceResult.Failed)
             await _dialog.Show(new DialogRequest(GetLocalizedString("diagnosticsFailed_message")), cancellationToken);
+        else if (modelChanged && !completed)
+            await _dialog.Show(new DialogRequest(GetLocalizedString("modelChanged_message")), cancellationToken);
     }
 
     // Family documents are allowed: per-diagnostic document filters already encode applicability

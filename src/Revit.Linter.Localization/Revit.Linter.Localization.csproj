@@ -47,6 +47,8 @@
 		<EmbeddedResource Include="..\Revit.Linter.IgnoreListPresenter\ViewModels\IgnoreListViewModel.ru.resx" LogicalName="Revit.Linter.Localization.IgnoreListPresenter.ViewModels.IgnoreListViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.RunDiagnosticPresenter\ViewModels\RunDiagnosticViewModel.resx" LogicalName="Revit.Linter.Localization.RunDiagnosticPresenter.ViewModels.RunDiagnosticViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.RunDiagnosticPresenter\ViewModels\RunDiagnosticViewModel.ru.resx" LogicalName="Revit.Linter.Localization.RunDiagnosticPresenter.ViewModels.RunDiagnosticViewModel.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.RunDiagnosticPresenter\ViewModels\RunProgressViewModel.resx" LogicalName="Revit.Linter.Localization.RunDiagnosticPresenter.ViewModels.RunProgressViewModel.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.RunDiagnosticPresenter\ViewModels\RunProgressViewModel.ru.resx" LogicalName="Revit.Linter.Localization.RunDiagnosticPresenter.ViewModels.RunProgressViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\ViewModels\SettingsViewModel.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.ViewModels.SettingsViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\ViewModels\SettingsViewModel.ru.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.ViewModels.SettingsViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\ViewModels\BatchCheckViewModel.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.ViewModels.BatchCheckViewModel.resources" />

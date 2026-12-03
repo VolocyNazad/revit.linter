@@ -198,6 +198,9 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
 
         public DiagnosticServiceResult ExecuteDocumentDiagnostics(Document document)
             => DiagnosticServiceResult.Success;
+
+        public IDiagnosticRun CreateRun(Document document, View? view = null)
+            => throw new NotSupportedException("The batch check only collects findings.");
     }
 
     private sealed class EmptyCatalog : IDiagnosticCatalog

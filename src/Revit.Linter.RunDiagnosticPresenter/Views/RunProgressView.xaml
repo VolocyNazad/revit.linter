@@ -1,0 +1,74 @@
+<Window
+    x:Class="Revit.Linter.RunDiagnosticPresenter.Views.RunProgressView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:designData="clr-namespace:Revit.Linter.RunDiagnosticPresenter.DesignData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
+    Title="{Binding WindowTitle}"
+    Width="460"
+    d:DataContext="{d:DesignInstance Type={x:Type designData:RunProgressDesignData}, IsDesignTimeCreatable=True}"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Height"
+    Style="{DynamicResource LinterViewRoot}"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <theme:SharedThemeResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Style="{StaticResource LinterDialogContent}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Margin="0,0,0,10"
+            Style="{StaticResource LinterParagraphText}"
+            Text="{Binding DocumentText}"
+            TextWrapping="Wrap" />
+
+        <ProgressBar
+            Grid.Row="1"
+            Height="8"
+            Maximum="100"
+            Background="{DynamicResource LinterSurfaceBrush}"
+            BorderBrush="{DynamicResource LinterBorderBrush}"
+            BorderThickness="1"
+            Foreground="{DynamicResource LinterAccentBrush}"
+            Value="{Binding ProgressPercent}" />
+
+        <TextBlock
+            Grid.Row="2"
+            Margin="0,8,0,0"
+            Style="{StaticResource LinterRemarkText}"
+            Text="{Binding ProgressText}" />
+
+        <TextBlock
+            Grid.Row="3"
+            Style="{StaticResource LinterRemarkText}"
+            Text="{Binding CurrentCheckText}"
+            TextTrimming="CharacterEllipsis" />
+
+        <StackPanel
+            Grid.Row="4"
+            Margin="0,14,0,0"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal">
+            <Button
+                AutomationProperties.Name="{Binding CancelText}"
+                Command="{Binding CancelCommand}"
+                Content="{Binding CancelText}"
+                Style="{StaticResource LinterDialogButton}" />
+        </StackPanel>
+    </Grid>
+</Window>
