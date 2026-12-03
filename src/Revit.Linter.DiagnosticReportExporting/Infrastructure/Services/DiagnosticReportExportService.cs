@@ -79,7 +79,18 @@ internal sealed class DiagnosticReportExportService : IDiagnosticReportExportSer
             NoResultsText = request.Labels.NoResultsText,
             ErrorText = request.Labels.ErrorText,
             WarningText = request.Labels.WarningText,
-            MessageText = request.Labels.MessageText
+            MessageText = request.Labels.MessageText,
+            SearchLabel = request.Labels.SearchLabel,
+            SearchPlaceholder = request.Labels.SearchPlaceholder,
+            SeverityFilterLabel = request.Labels.SeverityFilterLabel,
+            CodeFilterLabel = request.Labels.CodeFilterLabel,
+            DocumentFilterLabel = request.Labels.DocumentFilterLabel,
+            TagFilterLabel = request.Labels.TagFilterLabel,
+            GroupByLabel = request.Labels.GroupByLabel,
+            GroupNoneText = request.Labels.GroupNoneText,
+            AllText = request.Labels.AllText,
+            ClearFiltersText = request.Labels.ClearFiltersText,
+            FilteredCountFormat = request.Labels.FilteredCountFormat
         };
         exporter.Export(fileName, context, document);
         return new DiagnosticReportExportResult(true, fileName, exporter.Extension);

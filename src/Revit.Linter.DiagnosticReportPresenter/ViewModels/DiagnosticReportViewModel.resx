@@ -58,4 +58,15 @@
   <data name="heatmapNoGeometry_message" xml:space="preserve"><value>None of the findings belongs to an element with 3D geometry in the visualization view.</value></data>
   <data name="heatmapFailed_message" xml:space="preserve"><value>The findings heat map could not be applied: {0}</value></data>
   <data name="heatmapRestoreFailed_message" xml:space="preserve"><value>The findings heat map could not be removed: {0}</value></data>
+  <data name="reportSearch_label" xml:space="preserve"><value>Search</value></data>
+  <data name="reportSearch_placeholder" xml:space="preserve"><value>Search code, message, document or tag</value></data>
+  <data name="reportSeverityFilter_label" xml:space="preserve"><value>Severity</value></data>
+  <data name="reportCodeFilter_label" xml:space="preserve"><value>Code</value></data>
+  <data name="reportDocumentFilter_label" xml:space="preserve"><value>Document</value></data>
+  <data name="reportTagFilter_label" xml:space="preserve"><value>Tag</value></data>
+  <data name="reportGroupBy_label" xml:space="preserve"><value>Group by</value></data>
+  <data name="reportGroupNone_text" xml:space="preserve"><value>No grouping</value></data>
+  <data name="reportAll_text" xml:space="preserve"><value>All</value></data>
+  <data name="reportClearFilters_text" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="reportFilteredCount_text" xml:space="preserve"><value>{0} of {1} findings</value></data>
 </root>

@@ -67,4 +67,37 @@ public sealed class DiagnosticReportExportLabels
 
     /// <summary>Gets the text used as the document title when every open document is exported.</summary>
     public required string AllDocumentsText { get; init; }
+
+    /// <summary>Gets the label of the search box.</summary>
+    public required string SearchLabel { get; init; }
+
+    /// <summary>Gets the placeholder of the search box.</summary>
+    public required string SearchPlaceholder { get; init; }
+
+    /// <summary>Gets the label of the severity filter.</summary>
+    public required string SeverityFilterLabel { get; init; }
+
+    /// <summary>Gets the label of the diagnostic code filter.</summary>
+    public required string CodeFilterLabel { get; init; }
+
+    /// <summary>Gets the label of the document filter.</summary>
+    public required string DocumentFilterLabel { get; init; }
+
+    /// <summary>Gets the label of the tag filter.</summary>
+    public required string TagFilterLabel { get; init; }
+
+    /// <summary>Gets the label of the grouping choice.</summary>
+    public required string GroupByLabel { get; init; }
+
+    /// <summary>Gets the grouping choice that shows the rows without groups.</summary>
+    public required string GroupNoneText { get; init; }
+
+    /// <summary>Gets the text of the choice that clears a filter.</summary>
+    public required string AllText { get; init; }
+
+    /// <summary>Gets the text of the button that clears the filters.</summary>
+    public required string ClearFiltersText { get; init; }
+
+    /// <summary>Gets the format of the line that counts the displayed and total findings.</summary>
+    public required string FilteredCountFormat { get; init; }
 }

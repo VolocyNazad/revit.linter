@@ -118,7 +118,18 @@ public sealed class DiagnosticReportExporterTests : IDisposable
             NoResultsText = "No results",
             ErrorText = "Errors",
             WarningText = "Warnings",
-            MessageText = "Messages"
+            MessageText = "Messages",
+            SearchLabel = "Search",
+            SearchPlaceholder = "Search code, message, document or tag",
+            SeverityFilterLabel = "Severity",
+            CodeFilterLabel = "Code",
+            DocumentFilterLabel = "Document",
+            TagFilterLabel = "Tag",
+            GroupByLabel = "Group by",
+            GroupNoneText = "No grouping",
+            AllText = "All",
+            ClearFiltersText = "Clear filters",
+            FilteredCountFormat = "{0} of {1} findings"
         };
     }
 

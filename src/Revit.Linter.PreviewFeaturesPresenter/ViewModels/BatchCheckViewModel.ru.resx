@@ -53,4 +53,15 @@
   <data name="report_details" xml:space="preserve"><value>Находки</value></data>
   <data name="report_noResults" xml:space="preserve"><value>Находок нет.</value></data>
   <data name="report_allDocuments" xml:space="preserve"><value>Все документы</value></data>
+  <data name="reportSearch_label" xml:space="preserve"><value>Поиск</value></data>
+  <data name="reportSearch_placeholder" xml:space="preserve"><value>Искать по коду, сообщению, документу или тегу</value></data>
+  <data name="reportSeverityFilter_label" xml:space="preserve"><value>Серьезность</value></data>
+  <data name="reportCodeFilter_label" xml:space="preserve"><value>Код</value></data>
+  <data name="reportDocumentFilter_label" xml:space="preserve"><value>Документ</value></data>
+  <data name="reportTagFilter_label" xml:space="preserve"><value>Тег</value></data>
+  <data name="reportGroupBy_label" xml:space="preserve"><value>Группировать по</value></data>
+  <data name="reportGroupNone_text" xml:space="preserve"><value>Без группировки</value></data>
+  <data name="reportAll_text" xml:space="preserve"><value>Все</value></data>
+  <data name="reportClearFilters_text" xml:space="preserve"><value>Сбросить фильтры</value></data>
+  <data name="reportFilteredCount_text" xml:space="preserve"><value>Находок: {0} из {1}</value></data>
 </root>

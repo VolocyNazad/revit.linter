@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -45,8 +46,21 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
             .AppendLine(".table-wrap{overflow-x:auto;background:#fff;border:1px solid #dfe3eb;border-radius:8px}")
             .AppendLine("table{width:100%;border-collapse:collapse}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e6e9ef}th{background:#eef1f6;white-space:nowrap}tr:last-child td{border-bottom:0}.count{width:1%;text-align:right}.message-cell{white-space:pre-wrap;min-width:320px}")
             .AppendLine(".empty{padding:24px;text-align:center;color:#5d6678}")
+            .AppendLine(".report-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end;background:#fff;border:1px solid #dfe3eb;border-radius:8px;padding:12px;margin-bottom:12px}")
+            .AppendLine(".report-toolbar label{display:block;margin-bottom:4px;color:#5d6678;font-size:12px}")
+            .AppendLine(".report-toolbar input,.report-toolbar select{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #c9d0dc;border-radius:5px;background:#fff;color:inherit;font:inherit}")
+            .AppendLine(".report-toolbar .search-field{grid-column:1/-1}")
+            .AppendLine(".report-toolbar .search-field input{padding:10px 12px;font-size:15px}")
+            .AppendLine(".report-toolbar button{padding:7px 10px;border:1px solid #c9d0dc;border-radius:5px;background:#eef1f6;color:inherit;font:inherit;cursor:pointer}")
+            .AppendLine(".report-toolbar button:hover{background:#e2e7ef}")
+            .AppendLine(".report-count{grid-column:1/-1;color:#5d6678;font-size:12px}")
+            .AppendLine(".sort{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0;text-align:left}.sort-arrow{color:#5d6678}")
+            .AppendLine("tr.group td{padding:8px 12px;background:#eef1f6;font-weight:600;border-bottom:1px solid #dfe3eb}")
+            .AppendLine(".group-toggle{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0;text-align:left}")
+            .AppendLine(".group-toggle:before{content:'▾ '}.group-toggle.collapsed:before{content:'▸ '}")
+            .AppendLine("tr.hidden{display:none}")
             .AppendLine("@media(max-width:700px){main{padding:20px 12px}.cards{grid-template-columns:repeat(2,1fr)}}")
-            .AppendLine("@media print{body{background:#fff}main{max-width:none;padding:0}.card,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}}")
+            .AppendLine("@media print{body{background:#fff}main{max-width:none;padding:0}.card,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}.report-toolbar{display:none}}")
             .AppendLine("</style>")
             .AppendLine("</head>")
             .AppendLine("<body><main>")
@@ -109,15 +123,30 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
         DiagnosticReportExportContext context,
         IEnumerable<DiagnosticReportExportItem> items)
     {
-        content.AppendLine("<div class=\"table-wrap\"><table><thead><tr>")
-            .Append("<th>").Append(Encode(context.SeverityHeader)).Append("</th><th>").Append(Encode(context.CodeHeader))
-            .Append("</th><th>").Append(Encode(context.MessageHeader)).Append("</th><th>").Append(Encode(context.DocumentHeader))
-            .Append("</th><th>").Append(Encode(context.CreatedHeader))
-            .Append("</th><th>").Append(Encode(context.TagsHeader)).AppendLine("</th></tr></thead><tbody>");
+        AppendToolbar(content, context);
+        content.AppendLine("<div class=\"table-wrap\"><table id=\"details-table\"><thead><tr>")
+            .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"severity\">")
+            .Append(Encode(context.SeverityHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"code\">")
+            .Append(Encode(context.CodeHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"message\">")
+            .Append(Encode(context.MessageHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"document\">")
+            .Append(Encode(context.DocumentHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"created\">")
+            .Append(Encode(context.CreatedHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"tags\">")
+            .Append(Encode(context.TagsHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .AppendLine("</tr></thead><tbody id=\"details-body\">");
 
         foreach (DiagnosticReportExportItem item in items)
         {
-            content.Append("<tr><td>").Append(Encode(item.SeverityDisplayName)).Append("</td><td>")
+            content.Append("<tr data-severity=\"").Append(Encode(item.Severity))
+                .Append("\" data-code=\"").Append(Encode(item.Code))
+                .Append("\" data-document=\"").Append(Encode(item.Document))
+                .Append("\" data-created=\"").Append(Encode(item.Created.ToString("O", CultureInfo.InvariantCulture)))
+                .Append("\" data-tags=\"").Append(Encode(string.Join("|", item.Tags)))
+                .Append("\"><td>").Append(Encode(item.SeverityDisplayName)).Append("</td><td>")
                 .Append(Encode(item.Code)).Append("</td><td class=\"message-cell\">")
                 .Append(Encode(item.Message)).Append("</td><td>").Append(Encode(item.Document))
                 .Append("</td><td>").Append(Encode(item.Created.ToString("G", context.Culture)))
@@ -125,8 +154,243 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
                 .AppendLine("</td></tr>");
         }
 
-        content.AppendLine("</tbody></table></div>");
+        content.AppendLine("</tbody></table></div>")
+            .AppendLine(DetailsScript);
+    }
+
+    private static void AppendToolbar(StringBuilder content, DiagnosticReportExportContext context)
+    {
+        content.AppendLine("<div class=\"report-toolbar\">")
+            .Append("<div class=\"search-field\"><label for=\"report-search\">").Append(Encode(context.SearchLabel))
+            .Append("</label><input id=\"report-search\" type=\"search\" placeholder=\"")
+            .Append(Encode(context.SearchPlaceholder)).AppendLine("\"></div>")
+            .Append("<div><label for=\"report-severity\">").Append(Encode(context.SeverityFilterLabel))
+            .Append("</label><select id=\"report-severity\"><option value=\"\">").Append(Encode(context.AllText))
+            .Append("</option><option value=\"").Append(ErrorSeverity).Append("\">").Append(Encode(context.ErrorText))
+            .Append("</option><option value=\"").Append(WarningSeverity).Append("\">").Append(Encode(context.WarningText))
+            .Append("</option><option value=\"").Append(MessageSeverity).Append("\">").Append(Encode(context.MessageText))
+            .AppendLine("</option></select></div>")
+            .Append("<div><label for=\"report-code\">").Append(Encode(context.CodeFilterLabel))
+            .Append("</label><select id=\"report-code\"><option value=\"\">").Append(Encode(context.AllText))
+            .AppendLine("</option></select></div>")
+            .Append("<div><label for=\"report-document\">").Append(Encode(context.DocumentFilterLabel))
+            .Append("</label><select id=\"report-document\"><option value=\"\">").Append(Encode(context.AllText))
+            .AppendLine("</option></select></div>")
+            .Append("<div><label for=\"report-tag\">").Append(Encode(context.TagFilterLabel))
+            .Append("</label><select id=\"report-tag\"><option value=\"\">").Append(Encode(context.AllText))
+            .AppendLine("</option></select></div>")
+            .Append("<div><label for=\"report-group\">").Append(Encode(context.GroupByLabel))
+            .Append("</label><select id=\"report-group\"><option value=\"\">").Append(Encode(context.GroupNoneText))
+            .Append("</option><option value=\"severity\">").Append(Encode(context.SeverityHeader))
+            .Append("</option><option value=\"code\">").Append(Encode(context.CodeHeader))
+            .Append("</option><option value=\"document\">").Append(Encode(context.DocumentHeader))
+            .AppendLine("</option></select></div>")
+            .Append("<div><button type=\"button\" id=\"report-clear\">").Append(Encode(context.ClearFiltersText))
+            .AppendLine("</button></div>")
+            .Append("<div class=\"report-count\" id=\"report-count\" data-format=\"")
+            .Append(Encode(context.FilteredCountFormat)).AppendLine("\"></div>")
+            .AppendLine("</div>");
     }
 
     private static string Encode(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
+
+    private const string DetailsScript = """
+<script>
+(() => {
+  const body = document.getElementById('details-body');
+  if (!body) return;
+  const table = document.getElementById('details-table');
+  const search = document.getElementById('report-search');
+  const severity = document.getElementById('report-severity');
+  const code = document.getElementById('report-code');
+  const documentFilter = document.getElementById('report-document');
+  const tag = document.getElementById('report-tag');
+  const group = document.getElementById('report-group');
+  const clear = document.getElementById('report-clear');
+  const count = document.getElementById('report-count');
+  if (!table || !search || !severity || !code || !documentFilter || !tag || !group || !clear || !count) return;
+
+  const lang = document.documentElement.lang || 'en';
+  const collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
+  const severityRank = { Error: 0, Warning: 1, Message: 2 };
+  const severityLabels = {};
+  Array.from(severity.options).forEach(option => {
+    if (option.value) severityLabels[option.value] = option.textContent;
+  });
+
+  const rows = Array.from(body.querySelectorAll('tr')).map((tr, index) => ({
+    tr,
+    index,
+    severity: tr.dataset.severity || '',
+    code: tr.dataset.code || '',
+    document: tr.dataset.document || '',
+    created: tr.dataset.created || '',
+    tags: (tr.dataset.tags || '').split('|').filter(Boolean),
+    message: tr.cells[2] ? tr.cells[2].textContent : '',
+    tagsText: tr.cells[5] ? tr.cells[5].textContent : ''
+  }));
+  rows.forEach(row => {
+    row.search = (row.code + ' ' + row.message + ' ' + row.document + ' ' + row.tags.join(' '))
+      .toLocaleLowerCase(lang);
+  });
+
+  const collapsed = new Set();
+  let sortKey = '';
+  let sortDirection = 1;
+
+  function fillSelect(select, values) {
+    Array.from(new Set(values.filter(Boolean))).sort(collator.compare).forEach(value => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = value;
+      select.append(option);
+    });
+  }
+  fillSelect(code, rows.map(row => row.code));
+  fillSelect(documentFilter, rows.map(row => row.document));
+  fillSelect(tag, rows.flatMap(row => row.tags));
+
+  function matches(row) {
+    const query = search.value.trim().toLocaleLowerCase(lang);
+    if (query && !row.search.includes(query)) return false;
+    if (severity.value && row.severity !== severity.value) return false;
+    if (code.value && row.code !== code.value) return false;
+    if (documentFilter.value && row.document !== documentFilter.value) return false;
+    if (tag.value && !row.tags.includes(tag.value)) return false;
+    return true;
+  }
+
+  function compare(a, b) {
+    let result = 0;
+    switch (sortKey) {
+      case 'severity':
+        result = (severityRank[a.severity] ?? 99) - (severityRank[b.severity] ?? 99);
+        break;
+      case 'created':
+        result = Date.parse(a.created) - Date.parse(b.created);
+        if (Number.isNaN(result)) result = a.created.localeCompare(b.created);
+        break;
+      case 'message':
+        result = collator.compare(a.message, b.message);
+        break;
+      case 'tags':
+        result = collator.compare(a.tagsText, b.tagsText);
+        break;
+      default:
+        result = collator.compare(a[sortKey] || '', b[sortKey] || '');
+        break;
+    }
+    return result === 0 ? a.index - b.index : result;
+  }
+
+  function groupKey(row) {
+    switch (group.value) {
+      case 'severity': return row.severity;
+      case 'code': return row.code;
+      case 'document': return row.document;
+      default: return '';
+    }
+  }
+
+  function groupLabel(key) {
+    return group.value === 'severity' ? (severityLabels[key] || key) : key;
+  }
+
+  function render() {
+    const filtered = rows.filter(matches);
+    const sorted = filtered.slice().sort((a, b) =>
+      sortKey ? compare(a, b) * sortDirection : a.index - b.index);
+    body.textContent = '';
+    rows.forEach(row => row.tr.classList.remove('hidden'));
+
+    if (!group.value) {
+      sorted.forEach(row => body.append(row.tr));
+    } else {
+      const groups = new Map();
+      sorted.forEach(row => {
+        const key = groupKey(row);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(row);
+      });
+      const keys = Array.from(groups.keys()).sort((a, b) =>
+        group.value === 'severity'
+          ? (severityRank[a] ?? 99) - (severityRank[b] ?? 99)
+          : collator.compare(groupLabel(a), groupLabel(b)));
+      keys.forEach(key => {
+        const groupRow = document.createElement('tr');
+        groupRow.className = 'group';
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'group-toggle';
+        if (collapsed.has(key)) button.classList.add('collapsed');
+        button.textContent = groupLabel(key) + ' (' + groups.get(key).length + ')';
+        button.addEventListener('click', () => {
+          if (collapsed.has(key)) collapsed.delete(key);
+          else collapsed.add(key);
+          render();
+        });
+        cell.append(button);
+        groupRow.append(cell);
+        body.append(groupRow);
+        groups.get(key).forEach(row => {
+          if (collapsed.has(key)) row.tr.classList.add('hidden');
+          body.append(row.tr);
+        });
+      });
+    }
+
+    count.textContent = count.dataset.format
+      .replace('{0}', filtered.length)
+      .replace('{1}', rows.length);
+    updateSortIndicators();
+  }
+
+  function updateSortIndicators() {
+    document.querySelectorAll('.sort').forEach(button => {
+      const header = button.closest('th');
+      const arrow = button.querySelector('.sort-arrow');
+      const active = button.dataset.sort === sortKey;
+      header.setAttribute('aria-sort', active ? (sortDirection > 0 ? 'ascending' : 'descending') : 'none');
+      arrow.textContent = active ? (sortDirection > 0 ? ' ▲' : ' ▼') : '';
+    });
+  }
+
+  document.querySelectorAll('.sort').forEach(button => {
+    button.addEventListener('click', () => {
+      const key = button.dataset.sort;
+      if (sortKey === key) sortDirection = -sortDirection;
+      else {
+        sortKey = key;
+        sortDirection = 1;
+      }
+      render();
+    });
+  });
+
+  [search, severity, code, documentFilter, tag].forEach(element => {
+    element.addEventListener(element.tagName === 'INPUT' ? 'input' : 'change', render);
+  });
+  group.addEventListener('change', () => {
+    collapsed.clear();
+    render();
+  });
+  clear.addEventListener('click', () => {
+    search.value = '';
+    severity.value = '';
+    code.value = '';
+    documentFilter.value = '';
+    tag.value = '';
+    group.value = '';
+    sortKey = '';
+    sortDirection = 1;
+    collapsed.clear();
+    render();
+  });
+
+  render();
+})();
+</script>
+""";
 }
