@@ -120,9 +120,12 @@ public sealed class BatchCheckViewModelTests
         Directory.CreateDirectory(folder);
         try
         {
-            await File.WriteAllTextAsync(Path.Combine(folder, "Door.rfa"), string.Empty);
-            await File.WriteAllTextAsync(Path.Combine(folder, "Window.RFA"), string.Empty);
-            await File.WriteAllTextAsync(Path.Combine(folder, "Note.txt"), string.Empty);
+            // The test project also targets .NET Framework, which has no asynchronous file write.
+#pragma warning disable S6966
+            File.WriteAllText(Path.Combine(folder, "Door.rfa"), string.Empty);
+            File.WriteAllText(Path.Combine(folder, "Window.RFA"), string.Empty);
+            File.WriteAllText(Path.Combine(folder, "Note.txt"), string.Empty);
+#pragma warning restore S6966
             BatchCheckViewModel viewModel = Create(
                 new FakeRunner([]), new RecordingExportService(), [], folders: [folder]);
 
