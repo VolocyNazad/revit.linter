@@ -86,7 +86,7 @@ public sealed class UnusedFamilyAndSymbolTests : RevitApiTest
     }
 
     [Test]
-    public async Task Unused_checks_run_in_any_document()
+    public async Task Unused_checks_run_in_projects_only()
     {
         var familyFilter = new FamilyUnusedDiagnosticDocumentFilter();
         var symbolFilter = new FamilySymbolUnusedDiagnosticDocumentFilter();
@@ -96,8 +96,8 @@ public sealed class UnusedFamilyAndSymbolTests : RevitApiTest
         Document familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
         try
         {
-            await Assert.That(familyFilter.IsRelevantFor(familyDocument)).IsTrue();
-            await Assert.That(symbolFilter.IsRelevantFor(familyDocument)).IsTrue();
+            await Assert.That(familyFilter.IsRelevantFor(familyDocument)).IsFalse();
+            await Assert.That(symbolFilter.IsRelevantFor(familyDocument)).IsFalse();
         }
         finally
         {

@@ -21,8 +21,8 @@ lang: en
 | **ARCH002**  | Checks whether a room is enclosed (projects only).                                                              | ❌ Error    | `Room 'Комната 102' (ID:33445) is not enclosed. (7 ms)`                             |
 | **ARCH003**  | Checks whether a room is redundant (projects only).                                                             | ❌ Error    | `Room 'Комната 103' (ID:55667) is redundant. (5 ms)`                                |
 | **SYST001**  | Checks pipe, duct, cable tray, conduit, and family instances for unconnected connectors (projects only).       | 💬 Message | `Element 'Труба-01' (ID:12345) has unconnected connectors. (15 ms)`                 |
-| **SHRD001**  | Checks families for usage in the document.                                                      | 💬 Message | `Family 'Вентилятор_Старый' (ID:67890) is not used. (8 ms)`                         |
-| **SHRD002**  | Checks family types for usage in the document.                                                  | 💬 Message | `Family type 'Дверь_1200x2400' (ID:11223) is not used. (6 ms)`                      |
+| **SHRD001**  | Checks families for usage in the project (projects only).                                         | 💬 Message | `Family 'Вентилятор_Старый' (ID:67890) is not used. (8 ms)`                         |
+| **SHRD002**  | Checks family types for usage in the project (projects only).                                    | 💬 Message | `Family type 'Дверь_1200x2400' (ID:11223) is not used. (6 ms)`                      |
 | **SHRD0012** | Checks whether a family instance is associated with the nearest level (projects only).                          | 💬 Message | `Family instance 'Колонна_01' (ID:66778) is not associated with the nearest level. (9 ms)` |
 | **SHRD0013** | Checks for model lines.                                                                         | 💬 Message | `Model line 'Линия_01' (ID:99005) exists in the model. (5 ms)` |
 | **SHRD0014** | Checks for detail lines.                                                                        | 💬 Message | `Detail line 'Линия_02' (ID:99006) exists in the model. (5 ms)` |
@@ -61,6 +61,9 @@ lang: en
 | **SHRD0047** | Checks whether a family keeps types that its type catalog does not list (family documents only). | ⚠️ Warning | `Family 'Шкаф' (ID:99002) has types that its type catalog 'Шкаф.txt' does not list: T1. (6 ms)` |
 | **SHRD0048** | Checks whether a family stores its own types inside the family and in a type catalog at the same time (family documents only). | 💬 Message | `Family 'Шкаф' (ID:99002) uses its own types and the type catalog 'Шкаф.txt' at the same time (types of its own: 3, catalog types: 5). (6 ms)` |
 | **SHRD0049** | Checks whether the type catalog lists every family type parameter (family documents only). | ⚠️ Warning | `Family 'Шкаф' (ID:99002): type catalog 'Шкаф.txt' does not list parameters: Height, Depth. A type loaded from the catalog keeps the default values for them. (6 ms)` |
+
+
+> **Note:** **SHRD001** and **SHRD002** check projects only. In a family document a nested family or a family type is a definition, not a usage: it becomes available when the family is loaded into a project, and a Family Type parameter can select it. A type catalog keeps the types outside the family file, so the check cannot tell a type that nobody uses from one kept as a choice.
 
 
 > \* `SHRD009` is available in Revit 2022 and later (`AFTER2022`).

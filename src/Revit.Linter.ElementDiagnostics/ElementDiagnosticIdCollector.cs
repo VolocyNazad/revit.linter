@@ -11,8 +11,11 @@ internal static class ElementDiagnosticIdCollector
     private static readonly string[] ProjectAndFamily = [DiagnosticTags.Project, DiagnosticTags.Family];
 
     public static readonly ElementDiagnosticId AnyConnectorsNotConnected = Create("SYST001", DiagnosticSeverity.Message, DiagnosticTags.Project);
-    public static readonly ElementDiagnosticId FamilyUnused = Create("SHRD001", DiagnosticSeverity.Message, ProjectAndFamily);
-    public static readonly ElementDiagnosticId FamilySymbolUnused = Create("SHRD002", DiagnosticSeverity.Message, ProjectAndFamily);
+    // SHRD001 and SHRD002 are project questions. In a family document a nested family or a family type is a
+    // definition that a project can place or a Family Type parameter can select, and a type catalog keeps the
+    // types outside the family file, so "no instance" does not mean "not used".
+    public static readonly ElementDiagnosticId FamilyUnused = Create("SHRD001", DiagnosticSeverity.Message, DiagnosticTags.Project);
+    public static readonly ElementDiagnosticId FamilySymbolUnused = Create("SHRD002", DiagnosticSeverity.Message, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId FamilyInstanceMirrored = Create("SHRD003", DiagnosticSeverity.Warning, ProjectAndFamily);
     public static readonly ElementDiagnosticId ViewUnplaced = Create("SHRD004", DiagnosticSeverity.Warning, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId WallTopOffsetUnconnected = Create("SHRD005", DiagnosticSeverity.Warning, DiagnosticTags.Project);
