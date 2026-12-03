@@ -1,4 +1,5 @@
 using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.Exceptions;
 using Microsoft.Extensions.Logging;
 using Revit.Linter.Core.Abstractions.Models;
@@ -35,6 +36,8 @@ internal sealed class BatchCheckRunner(
     // The report row of a file the batch did not check: a skipped file is a message, an unreadable one an error.
     public const string Code = "BATCH";
 
+    private Document? _batchDocument;
+
     public async Task<IReadOnlyList<BatchCheckFileResult>> CheckAsync(
         IReadOnlyList<string> filePaths,
         IProgress<BatchCheckFileResult>? progress = null,
@@ -45,34 +48,72 @@ internal sealed class BatchCheckRunner(
         BatchCheckPreparation preparation = await PrepareAsync(filePaths, cancellationToken);
         var results = new List<BatchCheckFileResult>(preparation.Plan.Count);
 
-        foreach (BatchCheckFilePlan entry in preparation.Plan)
+        // Revit shows a warning dialog while a family opens and during the checks; a dialog blocks the
+        // batch until someone closes it, so the whole batch runs with the warnings of its own documents
+        // suppressed. The event belongs to the Revit application, so subscribing and unsubscribing happen
+        // in a Revit step, not on the thread that started the batch.
+        await SetFailureSuppressionAsync(subscribe: true, cancellationToken);
+        try
         {
-            if (cancellationToken.IsCancellationRequested) break;
-
-            BatchCheckFileResult result;
-            if (entry.SkipReason != BatchCheckSkipReason.None)
+            foreach (BatchCheckFilePlan entry in preparation.Plan)
             {
-                result = new BatchCheckFileResult(
-                    entry.FilePath,
-                    BatchCheckFileStatus.Skipped,
-                    string.Empty,
-                    [CreateSkipFinding(entry.SkipReason)],
-                    entry.SkipReason,
-                    null);
-            }
-            else
-            {
-                BatchCheckFileResult? fileResult = null;
-                await stepScheduler.RunAsync(() => fileResult = CheckFile(entry.FilePath, preparation.TagsByCode),
-                    cancellationToken);
-                result = fileResult!;
-            }
+                if (cancellationToken.IsCancellationRequested) break;
 
-            results.Add(result);
-            progress?.Report(result);
+                BatchCheckFileResult result;
+                if (entry.SkipReason != BatchCheckSkipReason.None)
+                {
+                    result = new BatchCheckFileResult(
+                        entry.FilePath,
+                        BatchCheckFileStatus.Skipped,
+                        string.Empty,
+                        [CreateSkipFinding(entry.SkipReason)],
+                        entry.SkipReason,
+                        null);
+                }
+                else
+                {
+                    BatchCheckFileResult? fileResult = null;
+                    await stepScheduler.RunAsync(() => fileResult = CheckFile(entry.FilePath, preparation.TagsByCode),
+                        cancellationToken);
+                    result = fileResult!;
+                }
+
+                results.Add(result);
+                progress?.Report(result);
+            }
+        }
+        finally
+        {
+            await SetFailureSuppressionAsync(subscribe: false, CancellationToken.None);
+            _batchDocument = null;
         }
 
         return results;
+    }
+
+    private async Task SetFailureSuppressionAsync(bool subscribe, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await stepScheduler.RunAsync(
+                () =>
+                {
+                    if (subscribe) documentHost.Application.FailuresProcessing += OnFailuresProcessing;
+                    else documentHost.Application.FailuresProcessing -= OnFailuresProcessing;
+                },
+                cancellationToken);
+        }
+        catch (System.OperationCanceledException)
+        {
+            // The user stopped the batch before the step ran; the final step still unsubscribes.
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(
+                exception,
+                "Failed to {Action} the batch-check failure suppression",
+                subscribe ? "start" : "stop");
+        }
     }
 
     // Both the open documents and the tag index belong to the Revit session, so they are read in one idle
@@ -80,21 +121,19 @@ internal sealed class BatchCheckRunner(
     private async Task<BatchCheckPreparation> PrepareAsync(
         IReadOnlyList<string> filePaths, CancellationToken cancellationToken)
     {
-        string[] openPaths = [];
+        (string PathName, string Title)[] openDocuments = [];
         Dictionary<string, IReadOnlyList<string>> tagsByCode = [];
         await stepScheduler.RunAsync(
             () =>
             {
-                openPaths = documentHost.Application.Documents
+                openDocuments = [.. documentHost.Application.Documents
                     .Cast<Document>()
-                    .Select(document => document.PathName)
-                    .Where(path => !string.IsNullOrWhiteSpace(path))
-                    .ToArray();
+                    .Select(document => (document.PathName, document.Title))];
                 tagsByCode = ReadTagsByCode();
             },
             cancellationToken);
 
-        return new BatchCheckPreparation([.. BatchCheckPlan.Create(filePaths, openPaths)], tagsByCode);
+        return new BatchCheckPreparation([.. BatchCheckPlan.Create(filePaths, openDocuments)], tagsByCode);
     }
 
     private Dictionary<string, IReadOnlyList<string>> ReadTagsByCode()
@@ -123,7 +162,9 @@ internal sealed class BatchCheckRunner(
         string documentTitle = string.Empty;
         try
         {
+            _batchDocument = null;
             document = documentHost.Application.OpenDocumentFile(filePath);
+            _batchDocument = document;
             documentTitle = document.Title;
 
             if (!document.IsFamilyDocument)
@@ -156,7 +197,29 @@ internal sealed class BatchCheckRunner(
         finally
         {
             Close(document, filePath);
+            _batchDocument = null;
         }
+    }
+
+    // Revit raises the event for the file that opens and for every transaction of its check. A warning would
+    // show a dialog that stops the batch until someone closes it; an error rolls the open or the transaction
+    // back, so the file is reported as failed instead. The user's own document is left alone.
+    private void OnFailuresProcessing(object? sender, FailuresProcessingEventArgs args)
+    {
+        FailuresAccessor accessor = args.GetFailuresAccessor();
+        if (_batchDocument is not null && !ReferenceEquals(accessor.GetDocument(), _batchDocument)) return;
+
+        accessor.DeleteAllWarnings();
+        if (accessor.GetSeverity() != FailureSeverity.Error)
+        {
+            args.SetProcessingResult(FailureProcessingResult.Continue);
+            return;
+        }
+
+        FailureHandlingOptions options = accessor.GetFailureHandlingOptions();
+        options.SetClearAfterRollback(true);
+        accessor.SetFailureHandlingOptions(options);
+        args.SetProcessingResult(FailureProcessingResult.ProceedWithRollBack);
     }
 
     // The document is opened only for the check, so a failed check must not leave it in the session either.
@@ -182,6 +245,7 @@ internal sealed class BatchCheckRunner(
             reason switch
             {
                 BatchCheckSkipReason.AlreadyOpen => BatchCheckLocalizations.GetString("reportSkippedAlreadyOpen_message"),
+                BatchCheckSkipReason.SameNameOpen => BatchCheckLocalizations.GetString("reportSkippedSameName_message"),
                 BatchCheckSkipReason.NotFamilyDocument => BatchCheckLocalizations.GetString("reportSkippedNotFamily_message"),
                 _ => string.Empty,
             },

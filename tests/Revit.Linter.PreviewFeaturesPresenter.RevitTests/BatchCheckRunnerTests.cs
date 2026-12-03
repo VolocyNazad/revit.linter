@@ -112,6 +112,35 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
     }
 
     [Test]
+    public async Task A_file_whose_name_matches_another_open_document_is_left_to_the_user()
+    {
+        BatchCheckRunner runner = CreateRunner();
+        string familyPath = _familyPath!;
+        string copyDirectory = Path.Combine(_directory!, "Copy");
+        Directory.CreateDirectory(copyDirectory);
+        string copyPath = Path.Combine(copyDirectory, Path.GetFileName(familyPath));
+        File.Copy(familyPath, copyPath);
+
+        Document opened = Application.OpenDocumentFile(familyPath);
+        try
+        {
+            IReadOnlyList<BatchCheckFileResult> results = await runner.CheckAsync([copyPath]);
+
+            BatchCheckFileResult result = results[0];
+            await Assert.That(result.Status).IsEqualTo(BatchCheckFileStatus.Skipped);
+            await Assert.That(result.SkipReason).IsEqualTo(BatchCheckSkipReason.SameNameOpen);
+            await Assert.That(result.Findings.Count).IsEqualTo(1);
+            await Assert.That(result.Findings[0].Severity).IsEqualTo(DiagnosticSeverity.Message);
+            await Assert.That(IsOpen(familyPath)).IsTrue();
+            await Assert.That(IsOpen(copyPath)).IsFalse();
+        }
+        finally
+        {
+            if (opened.IsValidObject) opened.Close(false);
+        }
+    }
+
+    [Test]
     public async Task A_file_that_is_not_a_family_is_refused_before_it_opens()
     {
         BatchCheckRunner runner = CreateRunner();

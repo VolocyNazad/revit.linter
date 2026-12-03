@@ -145,7 +145,11 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   settings or the batch window disposes the view model that window created. A batch check opens each family
   file in memory and closes it without saving in one Revit idle step per file; while a file is open, the
   `IDocumentEventSuppression` counter keeps the host from publishing its document events, so the panes, the
-  document selector and a guided session never treat the batch documents as documents the user opened.
+  document selector and a guided session never treat the batch documents as documents the user opened. The
+  batch handles the Revit failures of its own documents: it deletes their warnings, and a file that raises an
+  error is rolled back and reported as failed, so no failure dialog stops the batch. The window takes family
+  files and folders as sources; a folder becomes its distinct `.rfa` files before the run and the file dialog
+  stays the standard Windows one.
 
 ## Diagnostics and reports
 

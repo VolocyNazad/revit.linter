@@ -13,6 +13,10 @@ internal sealed partial class BatchCheckFileViewModel(string filePath) : Observa
     /// <summary>Gets the file name shown in the list.</summary>
     public string FileName => Path.GetFileName(FilePath);
 
+    /// <summary>Gets or sets the name the list shows; it adds the folder when two files share a file name.</summary>
+    [ObservableProperty]
+    public partial string DisplayName { get; set; } = Path.GetFileName(filePath);
+
     /// <summary>Gets or sets the processing state of the file.</summary>
     [ObservableProperty]
     public partial BatchCheckFileStatus Status { get; set; }

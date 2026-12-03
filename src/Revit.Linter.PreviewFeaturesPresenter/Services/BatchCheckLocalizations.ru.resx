@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="reportFailure_message" xml:space="preserve"><value>Файл не удалось проверить: {0}</value></data>
   <data name="reportSkippedAlreadyOpen_message" xml:space="preserve"><value>Файл не проверялся: он уже открыт в Revit.</value></data>
+  <data name="reportSkippedSameName_message" xml:space="preserve"><value>Файл не проверялся: документ с таким именем уже открыт в Revit.</value></data>
   <data name="reportSkippedNotFamily_message" xml:space="preserve"><value>Файл не проверялся: это не документ семейства.</value></data>
   <data name="unknownError_text" xml:space="preserve"><value>Неизвестная ошибка</value></data>
 </root>

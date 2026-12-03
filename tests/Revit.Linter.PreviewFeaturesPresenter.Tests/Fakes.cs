@@ -55,10 +55,14 @@ internal sealed class FakePreviewMode(bool isEnabled) : IPreviewMode
     }
 }
 
-/// <summary>Returns the selected files without a dialog.</summary>
+/// <summary>Returns the selected files and folders without a dialog.</summary>
 internal sealed class FixedFamilyFileDialog(params string[] files) : IFamilyFileDialogService
 {
+    public string[] Folders { get; init; } = [];
+
     public IReadOnlyList<string> ShowOpenDialog(string title, string filter) => files;
+
+    public IReadOnlyList<string> ShowFolderDialog(string title) => Folders;
 }
 
 /// <summary>Runs the batch updates on the calling thread, without a WPF message loop.</summary>
