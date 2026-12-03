@@ -1,0 +1,1 @@
+Make the Autodesk help references in the array, duplicate-material, render-appearance and workset diagnostic descriptions clickable, like the type-catalog references; the Russian duplicate-material description marks its English-only Autodesk Support article as English.
