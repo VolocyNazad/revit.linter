@@ -40,7 +40,7 @@ lang: en
 | **SHRD0026** | Checks whether family types duplicate each other (family documents only).                       | ⚠️ Warning | `Family 'Шкаф' (ID:99002) has duplicate types: T1 = T2. (6 ms)` |
 | **SHRD0027** | Checks whether groups exist in the document.                                        | 💬 Message | `Group 'Группа 1' (ID:99003) exists in the document. (5 ms)` |
 | **SHRD0028** | Checks whether family types duplicate each other in the same family.                                      | ⚠️ Warning | `Family type 'Дверь_1200' (ID:99004) has identical parameter values with 'Дверь_1200_2'. (6 ms)` |
-| **SHRD0029** | Checks whether reference lines carry locked or EQ dimensions (family documents only).                     | 💬 Message | `Reference line 'Опорная линия' (ID:99014) has no locked or EQ dimensions. (5 ms)` |
+| **SHRD0029** | Checks whether reference lines carry locked or EQ dimensions (family documents only).                     | 💬 Message | `Reference line 'Вспомогательная линия' (ID:99014) has no locked or EQ dimensions. (5 ms)` |
 | **RVT003** | Checks for unused elements that Purge Unused can delete. | 💬 Message | `Element 'Стена_01' (ID:99015) is not used and can be purged. (5 ms)` |
 | **SHRD0031** | Checks for associated arrays (Group And Associate). | ⚠️ Warning | `Array 'Массив 1' (ID:99016) is associated. (5 ms)` |
 | **SHRD0032** | Checks arrays for excessive member count (100+ projects, 50+ families). | ⚠️ Warning | `Array 'Массив 1' (ID:99016) has too many members. (5 ms)` |

@@ -20,7 +20,7 @@
   <data name="showAllHiddenViewElements_fix" xml:space="preserve"><value>Показать все скрытые элементы</value></data>
   <data name="deleteUnusedProfileSymbol_fix" xml:space="preserve"><value>Удалить неиспользуемый типоразмер профиля</value></data>
   <data name="deleteUnusedReferencePlane_fix" xml:space="preserve"><value>Удалить неиспользуемую опорную плоскость</value></data>
-  <data name="deleteUnusedReferenceLine_fix" xml:space="preserve"><value>Удалить неиспользуемую опорную линию</value></data>
+  <data name="deleteUnusedReferenceLine_fix" xml:space="preserve"><value>Удалить неиспользуемую вспомогательную линию</value></data>
   <data name="attachToNearestLevel_fix" xml:space="preserve"><value>Привязать к ближайшему уровню</value></data>
   <data name="keepFirstTitleBlock_fix" xml:space="preserve"><value>Удалить лишние основные надписи</value></data>
   <data name="keepFirstTitleBlock_confirmationMessage" xml:space="preserve"><value>На листе останется первая основная надпись, остальные будут удалены. Продолжить?</value></data>
@@ -100,8 +100,8 @@
   <data name="SHRD0027_message" xml:space="preserve"><value>Группа «{elementName}» ({elementId}) существует в документе.</value></data>
   <data name="SHRD0028_description" xml:space="preserve"><value>Проверяет типоразмеры семейств на полное совпадение значений в пределах одного семейства.</value></data>
   <data name="SHRD0028_message" xml:space="preserve"><value>Типоразмер семейства «{elementName}» ({elementId}) полностью совпадает с «{duplicateNames}».</value></data>
-  <data name="SHRD0029_description" xml:space="preserve"><value>Проверяет, зафиксированы ли опорные линии заблокированными размерами или связью равенства EQ в документах семейств.</value></data>
-  <data name="SHRD0029_message" xml:space="preserve"><value>Опорная линия «{elementName}» ({elementId}) не зафиксирована ни одним заблокированным размером или связью равенства EQ.</value></data>
+  <data name="SHRD0029_description" xml:space="preserve"><value>Проверяет, зафиксированы ли вспомогательные линии заблокированными размерами или связью равенства EQ в документах семейств.</value></data>
+  <data name="SHRD0029_message" xml:space="preserve"><value>Вспомогательная линия «{elementName}» ({elementId}) не зафиксирована ни одним заблокированным размером или связью равенства EQ.</value></data>
   <data name="RVT003_description" xml:space="preserve"><value>Проверяет наличие неиспользуемых элементов, которые можно удалить командой «Удалить неиспользуемое».</value></data>
   <data name="RVT003_message" xml:space="preserve"><value>Элемент «{elementName}» ({elementId}) не используется и может быть удалён при очистке.</value></data>
   <data name="SHRD0031_description" xml:space="preserve"><value>Проверяет наличие связанных массивов (Сгруппировать и связать). См. справку Autodesk Revit: оптимизация производительности; эффективное моделирование; массивы элементов.</value></data>
