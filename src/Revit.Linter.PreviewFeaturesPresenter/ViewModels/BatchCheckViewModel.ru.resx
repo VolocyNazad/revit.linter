@@ -63,5 +63,6 @@
   <data name="reportGroupNone_text" xml:space="preserve"><value>Без группировки</value></data>
   <data name="reportAll_text" xml:space="preserve"><value>Все</value></data>
   <data name="reportClearFilters_text" xml:space="preserve"><value>Сбросить фильтры</value></data>
+  <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Сбросить ширины</value></data>
   <data name="reportFilteredCount_text" xml:space="preserve"><value>Находок: {0} из {1}</value></data>
 </root>

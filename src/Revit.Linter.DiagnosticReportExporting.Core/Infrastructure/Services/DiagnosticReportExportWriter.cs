@@ -100,6 +100,7 @@ internal sealed class DiagnosticReportExportWriter : IDiagnosticReportExportWrit
             GroupNoneText = labels.GroupNoneText,
             AllText = labels.AllText,
             ClearFiltersText = labels.ClearFiltersText,
+            ResetColumnWidthsText = labels.ResetColumnWidthsText,
             FilteredCountFormat = labels.FilteredCountFormat
         };
 

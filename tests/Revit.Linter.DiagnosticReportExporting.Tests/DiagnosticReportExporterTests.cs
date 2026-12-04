@@ -162,6 +162,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
         GroupNoneText = "No grouping",
         AllText = "All",
         ClearFiltersText = "Clear filters",
+        ResetColumnWidthsText = "Reset widths",
         FilteredCountFormat = "{0} of {1} findings"
     };
 
@@ -201,6 +202,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
             GroupNoneText = "No grouping",
             AllText = "All",
             ClearFiltersText = "Clear filters",
+            ResetColumnWidthsText = "Reset widths",
             FilteredCountFormat = "{0} of {1} findings"
         };
     }
