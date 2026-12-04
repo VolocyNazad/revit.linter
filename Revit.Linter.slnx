@@ -47,6 +47,9 @@
     <Project Path="src/Revit.Linter.DiagnosticReportExporting/Revit.Linter.DiagnosticReportExporting.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.DiagnosticReportExporting.Core/Revit.Linter.DiagnosticReportExporting.Core.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.DiagnosticReportPresenter.Interactions/Revit.Linter.DiagnosticReportPresenter.Interactions.csproj" Id="82e25b80-70d3-4253-badb-6fbaf24e5721">
       <Platform Project="x64" />
     </Project>
