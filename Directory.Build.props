@@ -12,4 +12,8 @@
     <PolySharpExcludeGeneratedTypes>System.Index;System.Range</PolySharpExcludeGeneratedTypes>
     <WarningsAsErrors Condition="'$(EnforcePublicApiDocumentation)' == 'true'">$(WarningsAsErrors);CS1591</WarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- See the file: one lock type name for every target framework of the root solution. -->
+    <Compile Include="$(MSBuildThisFileDirectory)src\Shared\GlobalUsings.Lock.cs" Link="GlobalUsings.Lock.cs" />
+  </ItemGroup>
 </Project>

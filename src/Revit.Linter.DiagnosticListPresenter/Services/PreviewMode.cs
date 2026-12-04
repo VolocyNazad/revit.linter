@@ -12,7 +12,7 @@ namespace Revit.Linter.DiagnosticListPresenter.Services;
 internal sealed class PreviewMode(IValueStore<PreviewSettings> settingsStore)
     : IPreviewMode, IDiagnosticCatalogChangeSource
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private readonly List<Action> _listeners = [];
 
     /// <inheritdoc />

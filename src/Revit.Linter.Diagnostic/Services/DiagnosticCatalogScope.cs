@@ -9,7 +9,7 @@ namespace Revit.Linter.Diagnostic.Services;
 /// </remarks>
 internal sealed class DiagnosticCatalogScope : IDiagnosticCatalogScope
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private bool _isSessionActive;
     private string? _focusedDiagnosticCode;
 

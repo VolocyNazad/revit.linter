@@ -52,7 +52,7 @@ namespace Revit.Linter;
 
 internal sealed class Program
 {
-    private static readonly object _hostSync = new();
+    private static readonly Lock _hostSync = new();
     private static IHost? _host;
     private static bool _shutdown;
 

@@ -38,7 +38,7 @@ internal sealed class NewDiagnosticOffer(
     private const string PreviewWarningId = "new-preview-diagnostics-warning";
     private const string ResourceBaseName =
         "Revit.Linter.Localization.DiagnosticListPresenter.ViewModels.DiagnosticListViewModel";
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private string[] _pendingCodes = [];
     private string[] _pendingPreviewCodes = [];
     private string[] _newPreviewCodes = [];

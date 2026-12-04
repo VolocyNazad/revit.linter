@@ -17,7 +17,7 @@ namespace Revit.Linter.ConfigurationPath.Services;
 /// </remarks>
 public sealed class DiagnosticConfigurationService : IDiagnosticConfigurationService, IDiagnosticCatalogChangeSource, IDisposable
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private readonly DiagnosticConfigurationErrorState _errorState;
     private readonly IDiagnosticConfigurationRuleTextFormatter? _ruleTextFormatter;
     private readonly ConfigurationFileChangeSource _changeSource;
