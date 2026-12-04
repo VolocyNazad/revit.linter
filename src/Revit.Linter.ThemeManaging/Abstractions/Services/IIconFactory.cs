@@ -8,8 +8,9 @@ namespace Revit.Linter.ThemeManaging.Abstractions.Services;
 /// ribbon button.
 /// </summary>
 /// <remarks>
-/// The icon is drawn in the accent color of the current theme. A host that keeps the drawn icons must
-/// call <see cref="Create"/> again after the theme changes.
+/// The icon is drawn in the accent color of the current theme and in the physical pixels of the current
+/// display scale, so a high-DPI screen shows it without stretching the bitmap. A host that keeps the drawn
+/// icons must call <see cref="Create"/> again after the theme changes.
 /// </remarks>
 public interface IIconFactory
 {
