@@ -87,7 +87,18 @@ internal sealed partial class DiagnosticReportViewModel
             ErrorText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Error.ToString()),
             WarningText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Warning.ToString()),
             MessageText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Message.ToString()),
-            AllDocumentsText = HtmlAllDocumentsText
+            AllDocumentsText = HtmlAllDocumentsText,
+            SearchLabel = ReportSearchLabel,
+            SearchPlaceholder = ReportSearchPlaceholder,
+            SeverityFilterLabel = ReportSeverityFilterLabel,
+            CodeFilterLabel = ReportCodeFilterLabel,
+            DocumentFilterLabel = ReportDocumentFilterLabel,
+            TagFilterLabel = ReportTagFilterLabel,
+            GroupByLabel = ReportGroupByLabel,
+            GroupNoneText = ReportGroupNoneText,
+            AllText = ReportAllText,
+            ClearFiltersText = ReportClearFiltersText,
+            FilteredCountFormat = ReportFilteredCountText
         };
         DiagnosticReportExportRequest request = new(
             items,
