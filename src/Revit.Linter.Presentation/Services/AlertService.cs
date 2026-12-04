@@ -12,7 +12,7 @@ namespace Revit.Linter.Presentation.Services;
 /// </remarks>
 internal sealed class AlertService : IAlertService
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private readonly List<Entry> _entries = [];
 
     /// <inheritdoc />

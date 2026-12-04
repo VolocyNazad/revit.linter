@@ -27,7 +27,7 @@ internal sealed class TypeCatalogChangesMonitor : ITypeCatalogChangesMonitor
     private readonly IElementChangesSender _elementChangesSender;
     private readonly ILogger<TypeCatalogChangesMonitor> _logger;
     private readonly TypeCatalogFileWatcher _watcher = new();
-    private readonly object _pendingSync = new();
+    private readonly Lock _pendingSync = new();
     // A catalog write raises several file events: the paths are collected and checked together.
     private readonly HashSet<string> _pendingPaths = new(StringComparer.OrdinalIgnoreCase);
     private bool _idlingScheduled;

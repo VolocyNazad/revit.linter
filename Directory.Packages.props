@@ -8,10 +8,14 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.14" />
-    <PackageVersion Include="Polyfill" Version="11.4.5" />
     <PackageVersion Include="VolocyNazad.ResxAnalyzer" Version="1.2.0" />
     <PackageVersion Include="VolocyNazad.Wpf.DependencyPropertyGenerator" Version="1.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.9" />
+    <!--
+      Keep this version equal to the compiler shipped with the SDK in global.json. The localization
+      generator is loaded into that compiler, and a newer Microsoft.CodeAnalysis reference makes the
+      compiler skip the generator with warning CS9057, so every project that uses the generator fails.
+    -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
     <PackageVersion Include="System.Text.Json" Version="10.0.14" />
@@ -37,29 +41,24 @@
     <PackageVersion Include="VolocyNazad.Revit.Context" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="VolocyNazad.Revit.Events" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="VolocyNazad.ValueStore" Version="1.0.1" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Nice3point.TUnit.Revit" Version="$(MajorRevitVersion).*" Condition="'$(MajorRevitVersion)' != ''" />
-    <PackageVersion Include="XamlConstructor" Version="1.4.1" />
-    <PackageVersion Include="xunit.v3" Version="4.0.2" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <PackageVersion Include="ILRepack" Version="2.0.48" />
-    <PackageVersion Include="Serilog" Version="4.4.0" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
     <PackageVersion Include="Serilog.Extensions.Hosting" Version="10.0.0" />
-    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
-    <PackageVersion Include="Serilog.Sinks.Debug" Version="3.0.0" />
-    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
+    <PackageVersion Include="Serilog.Sinks.Debug" Version="3.0.1" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <GlobalPackageReference Include="PolySharp" Version="1.16.0">
+    <GlobalPackageReference Include="PolySharp" Version="1.17.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </GlobalPackageReference>
-    <GlobalPackageReference Include="AutoConstructor" Version="5.6.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </GlobalPackageReference>
-    <GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.35.0.4138">
+    <GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </GlobalPackageReference>

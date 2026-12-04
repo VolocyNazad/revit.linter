@@ -10,7 +10,7 @@ namespace Revit.Linter.TypeCatalogDiagnostics.Services;
 /// </remarks>
 internal sealed class TypeCatalogFileWatcher : IDisposable
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private readonly Dictionary<string, FileSystemWatcher> _watchers = new(StringComparer.OrdinalIgnoreCase);
     private bool _disposed;
 

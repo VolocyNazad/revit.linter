@@ -12,7 +12,7 @@ namespace Revit.Linter.Diagnostic.Services;
 internal sealed class DiagnosticRunDurationStore(ILogger<DiagnosticRunDurationStore> logger)
     : IDiagnosticRunDurationStore
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private readonly Dictionary<(string DocumentTitle, string DiagnosticCode), TimeSpan> _durations = [];
 
     public event EventHandler<DiagnosticRunDurationChangedEventArgs>? Changed;

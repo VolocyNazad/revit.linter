@@ -2,8 +2,6 @@
 	<ItemGroup>
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
-	</ItemGroup>
-	<ItemGroup>
 		<PackageReference Include="VolocyNazad.ValueStore" />
 	</ItemGroup>
 	<ItemGroup>

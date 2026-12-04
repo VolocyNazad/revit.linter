@@ -10,8 +10,7 @@ namespace Revit.Linter.Presentation.ViewModels;
 /// <see cref="IRevitEventSource"/>. A view model only observes that source while it is initialized, so it
 /// never needs a Revit API context to subscribe and its reaction can be tested without Revit.
 /// </remarks>
-[XamlConstructor]
-public abstract partial class RevitInteractionViewModel : InitializableObservableObject
+public abstract class RevitInteractionViewModel : InitializableObservableObject
 {
     private readonly IRevitEventSource _revitEventSource;
 
@@ -19,9 +18,6 @@ public abstract partial class RevitInteractionViewModel : InitializableObservabl
     /// Initializes the view model with the source of the Revit application events it observes.
     /// </summary>
     /// <param name="revitEventSource">Publishes the Revit application events the view model reacts to.</param>
-    // A derived view model built through AutoConstructor passes the event source here; without the
-    // attribute the generator would call the obsolete designer constructor instead.
-    [AutoConstructorDefaultBase]
     protected RevitInteractionViewModel(IRevitEventSource revitEventSource)
     {
         _revitEventSource = revitEventSource;

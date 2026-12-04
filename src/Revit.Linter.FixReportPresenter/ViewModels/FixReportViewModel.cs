@@ -17,7 +17,6 @@ using System.Windows.Threading;
 
 namespace Revit.Linter.FixReportPresenter.ViewModels;
 
-[XamlConstructor]
 [GenerateLocalizedProperties]
 internal sealed partial class FixReportViewModel : InitializableObservableObject
 {
@@ -66,7 +65,7 @@ internal sealed partial class FixReportViewModel : InitializableObservableObject
     private void OpenHelp() => _documentationLauncher.Open(PanePage);
 
     [ObservableProperty]
-    public partial ObservableCollection<FixReportItemViewModel> Collection { get; private set; }  = null!;
+    public partial ObservableCollection<FixReportItemViewModel> Collection { get; private set; }
     partial void OnCollectionChanged(ObservableCollection<FixReportItemViewModel> value)
     {
         Rows.Attach(value);

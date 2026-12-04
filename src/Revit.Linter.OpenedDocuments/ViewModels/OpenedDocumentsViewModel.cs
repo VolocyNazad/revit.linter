@@ -17,7 +17,6 @@ namespace Revit.Linter.OpenedDocuments.ViewModels;
 /// detail of the module and the composition root registers it under that contract.
 /// </remarks>
 [GenerateLocalizedProperties]
-[XamlConstructor]
 public sealed partial class OpenedDocumentsViewModel : RevitInteractionViewModel, IOpenedDocuments
 {
     private readonly IRevitContext _revitContext;

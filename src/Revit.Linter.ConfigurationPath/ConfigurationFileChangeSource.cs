@@ -5,7 +5,7 @@ namespace Revit.Linter.ConfigurationPath;
 /// </summary>
 public sealed class ConfigurationFileChangeSource : IDisposable
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private readonly List<Action> _listeners = [];
     private readonly FileSystemWatcher[] _watchers;
     private bool _disposed;

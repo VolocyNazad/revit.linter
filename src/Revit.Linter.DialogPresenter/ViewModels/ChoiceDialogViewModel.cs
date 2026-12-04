@@ -7,7 +7,6 @@ using System.Windows;
 
 namespace Revit.Linter.DialogPresenter.ViewModels;
 
-[XamlConstructor]
 [GenerateLocalizedProperties]
 internal sealed partial class ChoiceDialogViewModel : ObservableObject, IChoiceDialog
 {
