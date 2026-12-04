@@ -10,9 +10,7 @@
     <AssemblyName>Revit.Linter.DiagnosticReportExporting.Core</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>Revit.Linter.DiagnosticReportExporting.Tests</_Parameter1>
-    </AssemblyAttribute>
+    <InternalsVisibleTo Include="Revit.Linter.DiagnosticReportExporting.Tests" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />

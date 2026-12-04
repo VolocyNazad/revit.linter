@@ -56,6 +56,7 @@ The supported Revit version set is declared by the `Release_*` configurations in
 
 - Test MSBuild and SDK logic on a temporary project, as the [testing policy](testing.md) requires; do not infer the behaviour from the product build alone.
 - Keep shared build logic in the root `Directory.Build.props` and `Directory.Build.targets`. The updater repeats the settings it needs in its own props file instead of importing the root one.
+- Give a test project access to a project's internals with the SDK `InternalsVisibleTo` item, one element per friend assembly: `<InternalsVisibleTo Include="Revit.Linter.WelcomePresenter.Tests" />`. Do not write that attribute through `AssemblyAttribute`, and keep no `Properties/AssemblyInfo.cs` for it.
 - Build every solution affected by a shared MSBuild change: the root solution and the `updater/` solution at minimum, plus the build unit whose props, targets or SDK changed.
 - Fix a broken build in the shared file rather than masking it with a local property change.
 
