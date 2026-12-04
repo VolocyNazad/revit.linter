@@ -77,6 +77,26 @@ public sealed class DiagnosticReportExporterTests : IDisposable
         Verify("html", File.ReadAllText(path));
     }
 
+    [Fact]
+    public void Writer_saves_the_report_to_the_requested_path()
+    {
+        var writer = new DiagnosticReportExportWriter(
+        [
+            new CsvDiagnosticReportExporter(),
+            new JsonDiagnosticReportExporter(),
+            new YamlDiagnosticReportExporter(),
+            new HtmlDiagnosticReportExporter()
+        ]);
+        string path = Path.Combine(_outputDirectory, "report.json");
+
+        DiagnosticReportExportResult result = writer.Write(CreateExportRequest(), path);
+
+        Assert.True(result.Completed);
+        Assert.Equal(path, result.FilePath);
+        Assert.Equal(".json", result.Extension);
+        Assert.Contains("\"schemaVersion\": \"1.1\"", File.ReadAllText(path));
+    }
+
     private static void Verify(
         string extension,
         string actual,
@@ -92,6 +112,58 @@ public sealed class DiagnosticReportExporterTests : IDisposable
         exporter.Export(path, context, document);
         return path;
     }
+
+    private static DiagnosticReportExportRequest CreateExportRequest() => new(
+        [
+            new DiagnosticReportExportItem(
+                "Error", "Error", "ELM002", "Wall", "Project A",
+                new DateTimeOffset(2026, 10, 1, 9, 30, 0, TimeSpan.FromHours(5)),
+                false, null, "101", [], ["Project"])
+        ],
+        TotalItemCount: 1,
+        TargetDocumentTitle: "Project A",
+        SearchText: null,
+        Severities: ["Error"],
+        States: ["Active"],
+        Labels: CreateLabels(),
+        RevitVersion: "2025",
+        RevitBuild: "25.0.2.419",
+        AddInVersion: "1.8.0",
+        ExportedAt: new DateTimeOffset(2026, 10, 1, 10, 0, 0, TimeSpan.FromHours(5)));
+
+    private static DiagnosticReportExportLabels CreateLabels() => new()
+    {
+        Culture = CultureInfo.InvariantCulture,
+        UiCulture = new CultureInfo("en"),
+        SeverityHeader = "Severity",
+        CodeHeader = "Code",
+        MessageHeader = "Message",
+        DocumentHeader = "Document",
+        CreatedHeader = "Created",
+        TagsHeader = "Tags",
+        ReportTitle = "Diagnostic report",
+        GeneratedLabel = "Generated",
+        TotalLabel = "Total",
+        SummaryByCodeTitle = "Summary by code",
+        CountHeader = "Count",
+        DetailsTitle = "Details",
+        NoResultsText = "No results",
+        ErrorText = "Errors",
+        WarningText = "Warnings",
+        MessageText = "Messages",
+        AllDocumentsText = "All documents",
+        SearchLabel = "Search",
+        SearchPlaceholder = "Search code, message, document or tag",
+        SeverityFilterLabel = "Severity",
+        CodeFilterLabel = "Code",
+        DocumentFilterLabel = "Document",
+        TagFilterLabel = "Tag",
+        GroupByLabel = "Group by",
+        GroupNoneText = "No grouping",
+        AllText = "All",
+        ClearFiltersText = "Clear filters",
+        FilteredCountFormat = "{0} of {1} findings"
+    };
 
     // The invariant culture keeps date and number text identical on .NET Framework and .NET,
     // whose regional data differ.

@@ -215,13 +215,15 @@ path rule and the file watch live in `tests/Revit.Linter.TypeCatalogDiagnostics.
 and does not use `DocumentQueries`. Its Revit tests live in
 `tests/Revit.Linter.SizeTableDiagnostics.RevitTests`.
 
-`Revit.Linter.DiagnosticReportExporting` owns the diagnostic report export: the shared export document
-contract, the CSV/JSON/YAML/HTML exporters behind `IDiagnosticReportExporter`, and the
-`IDiagnosticReportExportService` orchestration (suggested file name, export document, exporter choice).
+`Revit.Linter.DiagnosticReportExporting.Core` owns the Revit-free and WPF-free report export: the shared
+export document contract, the CSV/JSON/YAML/HTML exporters behind `IDiagnosticReportExporter`, and
+`IDiagnosticReportExportWriter`, which writes a report to a caller-chosen path.
 
-The presenter supplies plain finding data with cultures and labels and keeps the
-`DiagnosticReportExportedActivity` publishing; the modal save-file dialog stays behind
-`ISaveFileDialogService`. The project has no Revit API dependency. The ownership rules are in
+`Revit.Linter.DiagnosticReportExporting` is the interactive adapter: `IDiagnosticReportExportService`
+suggests a file name, asks for the file through `ISaveFileDialogService` and hands the path to the
+writer. The presenter supplies plain finding data with cultures and labels and keeps the
+`DiagnosticReportExportedActivity` publishing. Neither project references the Revit API; only the
+interactive adapter uses WPF. The ownership rules are in
 [diagnostics and reports](../architecture.md#diagnostics-and-reports).
 
 `tests/Revit.Linter.CollisionDiagnostics.RevitTests` owns the collision fixture builder: it creates a
