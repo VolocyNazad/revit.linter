@@ -1,13 +1,9 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LocationLineElementWithTolerantCoordinates;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LocationLineElementWithTolerantLength;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LevelHeightIsTolerant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.WallHeightIsTolerant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.WallTopOffsetUnconnected;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

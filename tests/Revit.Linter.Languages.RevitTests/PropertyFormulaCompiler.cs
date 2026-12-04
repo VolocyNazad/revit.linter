@@ -1,4 +1,3 @@
-using Autodesk.Revit.DB;
 using Revit.Linter.Languages.Languages;
 using StringToExpression;
 using System.Linq.Expressions;

@@ -1,12 +1,8 @@
-using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomIsRedundant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomNotEnclosed;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomUnplaced;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

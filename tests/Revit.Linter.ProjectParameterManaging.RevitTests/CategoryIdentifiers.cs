@@ -1,5 +1,3 @@
-using Autodesk.Revit.DB;
-
 namespace Revit.Linter.ProjectParameterManaging.RevitTests;
 
 internal static class CategoryIdentifiers

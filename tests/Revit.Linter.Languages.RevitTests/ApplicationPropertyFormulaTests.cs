@@ -1,5 +1,4 @@
 using Autodesk.Revit.ApplicationServices;
-using Nice3point.TUnit.Revit;
 
 namespace Revit.Linter.Languages.RevitTests;
 

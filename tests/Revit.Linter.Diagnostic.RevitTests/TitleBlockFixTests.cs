@@ -1,9 +1,5 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.SheetWithMultipleTitleBlocks;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

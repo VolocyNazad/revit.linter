@@ -1,11 +1,7 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.DetailCurveExists;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ModelCurveExists;
 using Revit.Linter.ElementDiagnostics.Diagnostics.TextNoteExists;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

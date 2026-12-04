@@ -1,5 +1,4 @@
 using Autodesk.Revit.ApplicationServices;
-using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Structure;
 using Revit.Linter.Testing;
 

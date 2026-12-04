@@ -1,10 +1,7 @@
-using Autodesk.Revit.DB;
 #if !IS2021
 using Autodesk.Revit.DB.Structure;
 #endif
 using Microsoft.Extensions.Logging.Abstractions;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 using Revit.Linter.CollisionDiagnostics.Infrastructure.Spatial;
 using Revit.Linter.Core.Abstractions.Models;
@@ -12,7 +9,6 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.Languages.Factories;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 using CollisionElementDiagnostic = Revit.Linter.CollisionDiagnostics.ElementDiagnostic;
 
 namespace Revit.Linter.Diagnostic.RevitTests;

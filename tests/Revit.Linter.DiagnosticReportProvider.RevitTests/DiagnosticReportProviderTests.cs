@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Nice3point.TUnit.Revit;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Services;

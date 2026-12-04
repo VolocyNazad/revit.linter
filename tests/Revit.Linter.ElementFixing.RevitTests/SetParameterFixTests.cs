@@ -1,23 +1,13 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
-using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
-using Revit.Linter.ElementFixing.DI;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.ElementFixing.RevitTests;
 
-public sealed class SetParameterFixTests : RevitApiTest
+public sealed class SetParameterFixTests : ElementFixTestBase
 {
-    private Document? _document;
     private Wall? _wall;
     private Level? _level;
 
-    private Document CurrentDocument => _document!;
     private Wall TargetWall => _wall!;
     private Level TargetLevel => _level!;
 
@@ -25,13 +15,11 @@ public sealed class SetParameterFixTests : RevitApiTest
     [HookExecutor<RevitThreadExecutor>]
     public void CreateModel()
     {
-        _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-        using Transaction transaction = new(_document, "Seed set parameter tests");
+        using Transaction transaction = new(CurrentDocument, "Seed set parameter tests");
         transaction.Start();
-        _level = Level.Create(_document, 0);
+        _level = Level.Create(CurrentDocument, 0);
         _wall = Wall.Create(
-            _document,
+            CurrentDocument,
             Line.CreateBound(XYZ.Zero, new XYZ(10, 0, 0)),
             _level.Id,
             false);
@@ -39,16 +27,12 @@ public sealed class SetParameterFixTests : RevitApiTest
         transaction.Commit();
     }
 
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseModel() => _document?.Close(false);
-
     [Test]
     public async Task Execute_sets_string_parameter()
     {
         using ServiceProvider provider = CreateProvider();
         IElementFix fix = CreateFix(provider, [
-            new() { Type = "SetParameter", Parameter = "ALL_MODEL_INSTANCE_COMMENTS", Value = "'fixed'" },
+            SetParameter("ALL_MODEL_INSTANCE_COMMENTS", "'fixed'"),
         ]);
 
         bool result = Execute(fix, TargetWall);
@@ -71,12 +55,7 @@ public sealed class SetParameterFixTests : RevitApiTest
 
         using ServiceProvider provider = CreateProvider();
         IElementFix fix = CreateFix(provider, [
-            new()
-            {
-                Type = "SetParameter",
-                Parameter = "ALL_MODEL_INSTANCE_COMMENTS",
-                Value = "parameter(me, 'ALL_MODEL_MARK')",
-            },
+            SetParameter("ALL_MODEL_INSTANCE_COMMENTS", "parameter(me, 'ALL_MODEL_MARK')"),
         ]);
 
         bool result = Execute(fix, TargetWall);
@@ -92,12 +71,7 @@ public sealed class SetParameterFixTests : RevitApiTest
     {
         using ServiceProvider provider = CreateProvider();
         IElementFix fix = CreateFix(provider, [
-            new()
-            {
-                Type = "SetParameter",
-                Parameter = "WALL_BASE_CONSTRAINT",
-                Value = "property('LevelId')",
-            },
+            SetParameter("WALL_BASE_CONSTRAINT", "property('LevelId')"),
         ]);
 
         bool result = Execute(fix, TargetWall);
@@ -113,7 +87,7 @@ public sealed class SetParameterFixTests : RevitApiTest
     {
         using ServiceProvider provider = CreateProvider();
         IElementFix fix = CreateFix(provider, [
-            new() { Type = "SetParameter", Parameter = "LEVEL_IS_BUILDING_STORY", Value = "true" },
+            SetParameter("LEVEL_IS_BUILDING_STORY", "true"),
         ]);
 
         bool result = Execute(fix, TargetLevel);
@@ -130,12 +104,7 @@ public sealed class SetParameterFixTests : RevitApiTest
         ElementType wallType = (ElementType)CurrentDocument.GetElement(TargetWall.GetTypeId());
         using ServiceProvider provider = CreateProvider();
         IElementFix fix = CreateFix(provider, [
-            new()
-            {
-                Type = "SetParameter",
-                Parameter = "ALL_MODEL_TYPE_COMMENTS",
-                Value = "'type fixed'",
-            },
+            SetParameter("ALL_MODEL_TYPE_COMMENTS", "'type fixed'"),
         ]);
 
         bool result = Execute(fix, wallType);
@@ -151,7 +120,7 @@ public sealed class SetParameterFixTests : RevitApiTest
     {
         using ServiceProvider provider = CreateProvider();
         IElementFix fix = CreateFix(provider, [
-            new() { Type = "SetParameter", Parameter = "Missing parameter", Value = "'fixed'" },
+            SetParameter("Missing parameter", "'fixed'"),
         ]);
 
         bool result = Execute(fix, TargetWall);
@@ -167,7 +136,7 @@ public sealed class SetParameterFixTests : RevitApiTest
     {
         using ServiceProvider provider = CreateProvider();
         IElementFix fix = CreateFix(provider, [
-            new() { Type = "SetParameter", Parameter = "HOST_AREA_COMPUTED", Value = "0.5" },
+            SetParameter("HOST_AREA_COMPUTED", "0.5"),
         ]);
 
         bool result = Execute(fix, TargetWall);
@@ -180,8 +149,8 @@ public sealed class SetParameterFixTests : RevitApiTest
     {
         using ServiceProvider provider = CreateProvider();
         IElementFix fix = CreateFix(provider, [
-            new() { Type = "SetParameter", Parameter = "ALL_MODEL_INSTANCE_COMMENTS", Value = "'fixed'" },
-            new() { Type = "Delete" },
+            SetParameter("ALL_MODEL_INSTANCE_COMMENTS", "'fixed'"),
+            DeleteStep(),
         ]);
         ElementId wallId = TargetWall.Id;
 
@@ -197,7 +166,7 @@ public sealed class SetParameterFixTests : RevitApiTest
         using ServiceProvider provider = CreateProvider();
 
         ArgumentException exception = Assert.Throws<ArgumentException>(() => CreateFix(provider, [
-            new() { Type = "SetParameter", Parameter = "ALL_MODEL_INSTANCE_COMMENTS", Value = "'unterminated" },
+            SetParameter("ALL_MODEL_INSTANCE_COMMENTS", "'unterminated"),
         ]));
 
         await Assert.That(exception.Message.Contains("cannot be compiled", StringComparison.Ordinal)).IsTrue();
@@ -220,43 +189,5 @@ public sealed class SetParameterFixTests : RevitApiTest
         await Assert.That(
                 exception.Message.Contains("does not support the parameter or value fields", StringComparison.Ordinal))
             .IsTrue();
-    }
-
-    private static ServiceProvider CreateProvider()
-    {
-        ServiceCollection services = new();
-        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance)
-            .AddSingleton(typeof(ILogger<>), typeof(Logger<>))
-            .AddSingleton<IFormulaCompilationNotifier, NullFormulaCompilationNotifier>()
-            .AddElementFixing();
-        return services.BuildServiceProvider();
-    }
-
-    private static IElementFix CreateFix(ServiceProvider provider, ElementFixStepDefinition[] steps) =>
-        provider.GetRequiredService<IElementFixPipelineFactory>().Create(CreateIdentity(), "Set value", steps);
-
-    private bool Execute(IElementFix fix, Element target)
-    {
-        using Transaction transaction = new(CurrentDocument, "Apply set parameter fix");
-        transaction.Start();
-        bool result = ((IElementSetFix)fix).Execute(new ElementFixContext(
-            CurrentDocument,
-            new Dictionary<string, IReadOnlyCollection<ElementId>>
-            {
-                [ElementVisualizationSetKeys.Target] = [target.Id],
-                [ElementVisualizationSetKeys.Dependencies] = [],
-            }));
-        transaction.Commit();
-        return result;
-    }
-
-    private static ElementDiagnosticId CreateIdentity() => new(
-        "TEST", "Test", "Test", DiagnosticSeverity.Message, true, false, string.Empty);
-
-    private sealed class NullFormulaCompilationNotifier : IFormulaCompilationNotifier
-    {
-        public void Notify()
-        {
-        }
     }
 }
