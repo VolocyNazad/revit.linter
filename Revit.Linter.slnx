@@ -215,6 +215,9 @@
     <Project Path="tests/Revit.Linter.Presentation.Tests/Revit.Linter.Presentation.Tests.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="tests/Revit.Linter.Presentation.State.Tests/Revit.Linter.Presentation.State.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="tests/Revit.Linter.ProjectParameterManaging.RevitTests/Revit.Linter.ProjectParameterManaging.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
@@ -281,6 +284,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.Presentation/Revit.Linter.Presentation.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.Presentation.State/Revit.Linter.Presentation.State.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.PreviewFeaturesPresenter/Revit.Linter.PreviewFeaturesPresenter.csproj">

@@ -30,6 +30,7 @@
 	  <ProjectReference Include="..\Revit.Linter.ElementIgnoring\Revit.Linter.ElementIgnoring.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
+	  <ProjectReference Include="..\Revit.Linter.Presentation.State\Revit.Linter.Presentation.State.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.RunDiagnosticPresenter\Revit.Linter.RunDiagnosticPresenter.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.ThemeManaging\Revit.Linter.ThemeManaging.csproj" />
 	</ItemGroup>

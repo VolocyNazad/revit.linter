@@ -12,7 +12,8 @@
     xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
     xmlns:controls="clr-namespace:Revit.Linter.ThemeManaging.Controls;assembly=Revit.Linter.ThemeManaging"
     xmlns:composition="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation"
-    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation"
+    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
+    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
     xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
     d:DataContext="{d:DesignInstance Type={x:Type designData:IgnoreListDesignData}, IsDesignTimeCreatable=True}"
     d:DesignHeight="400"
@@ -116,7 +117,7 @@
                 x:Name="EntriesGrid"
                 AutoGenerateColumns="False"
                 CanUserAddRows="False"
-                composition:TableColumns.Source="{Binding Columns}"
+                state:TableColumns.Source="{Binding Columns}"
                 ItemsSource="{Binding CollectionViewSource.View}"
                 SelectedItem="{Binding SelectedEntry, Mode=TwoWay}">
                 <i:Interaction.Behaviors>
@@ -129,7 +130,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridCodeColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Code}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Code}"
                         Header="{Binding DataContext.CodeHeader, Source={StaticResource proxy}}"
                         SortMemberPath="CodeSortKey">
                         <DataGridTemplateColumn.CellTemplate>
@@ -141,7 +142,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridCodeColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Scope}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Scope}"
                         Header="{Binding DataContext.ScopeHeader, Source={StaticResource proxy}}"
                         SortMemberPath="ScopeText">
                         <DataGridTemplateColumn.CellTemplate>
@@ -153,7 +154,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridCodeColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.ElementId}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.ElementId}"
                         Header="{Binding DataContext.IdHeader, Source={StaticResource proxy}}"
                         SortMemberPath="ElementIdValue">
                         <DataGridTemplateColumn.CellTemplate>
@@ -165,7 +166,7 @@
                     <DataGridTemplateColumn
                         Width="*"
                         MinWidth="{StaticResource LinterStretchColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Target}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Target}"
                         Header="{Binding DataContext.TargetHeader, Source={StaticResource proxy}}"
                         SortMemberPath="TargetText">
                         <DataGridTemplateColumn.CellTemplate>

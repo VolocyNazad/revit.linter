@@ -32,6 +32,7 @@
 		<ProjectReference Include="..\Revit.Linter.DialogPresenter\Revit.Linter.DialogPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
+		<ProjectReference Include="..\Revit.Linter.Presentation.State\Revit.Linter.Presentation.State.csproj" />
 		<ProjectReference Include="..\Revit.Linter.PreviewFeaturesPresenter.Interactions\Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ReportMessaging\Revit.Linter.ReportMessaging.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ThemeManaging\Revit.Linter.ThemeManaging.csproj" />

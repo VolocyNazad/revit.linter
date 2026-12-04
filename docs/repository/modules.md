@@ -87,17 +87,33 @@ host-published `IRevitEventSource` events and reports them as `RevitEventType`),
 for the diagnostic and fix row state, `FilteredRowCollection` for the collection-view, sort and filter
 plumbing shared by the list panes, and `BindingProxy` for bindings outside the visual tree.
 
-The project also remembers which data columns of the four tables the user hides and how wide the user
-dragged each column: `Abstractions` and `Services` hold `ITableColumnsService`, which stores the
-`columns.yml` choice and widths and the temporary reveal of a guided step, `ViewModels` holds the popup
-of one table, `Models` holds the table and column keys and the stored settings, and the `TableColumns`
-attached properties at the project root apply the choice and the widths to a `DataGrid`. Only data
-columns carry a key, so the action icon columns always stay visible and keep their fixed width.
+`Revit.Linter.Presentation.State` owns the per-user presentation state of the linter: the table view
+and column state, the permanent notice suppressions and the report export setting. The presenters
+share one store, and `Revit.Linter.Presentation` keeps only the shared WPF infrastructure. Its
+`Abstractions` and `Services` hold
+`ITableColumnsService`, which stores the `columns.yml` choice and widths and the temporary reveal of a
+guided step, and `ITableStateService`, which stores the search text, the search switches, the disabled
+filters and the sort order of each table in `tables.yml`. `ViewModels` holds the column popup, `Models`
+holds the table and column keys and the stored settings, and the `TableColumns` attached properties
+apply the choice and the widths to a `DataGrid`. Only data columns carry a key, so the action icon
+columns always stay visible and keep their fixed width. The panes restore the table view when they
+initialize, and `FilteredRowCollection` in `Revit.Linter.Presentation` saves a column sort applied by
+the user and restores it when it attaches the rows.
 
-`ITableStateService` in the same `Abstractions` and `Services` folders stores the search text, the
-search switches, the disabled filters and the sort order of each table in `tables.yml`. The panes
-restore that view when they initialize, and `FilteredRowCollection` saves a column sort applied by the
-user and restores it when it attaches the rows.
+`SuppressedNotices` in the same project implements `ISuppressedNotices` from
+`Revit.Linter.Core.Abstractions/Services` and remembers the permanent **Don't show again** choice of
+a notice or a dialog in `suppressedNotices.yml`. The identity belongs to the caller, so an inline alert
+and a modal dialog share one store without knowing how the other is drawn. The dialog requests carry an
+optional `SuppressionId`: a suppressed informational dialog stays closed, and a suppressed confirmation
+counts as accepted.
+
+`ReportExportSettings` in the same project keeps whether a saved report opens at once in
+`reportExport.yml`; the report and batch-check presenters read it, and the Settings window writes it.
+
+`Revit.Linter.Presentation.State` also holds the samples that several presenters show at design time:
+`DesignData/` keeps `TableColumnsDesignData` and `TableColumnDesignData`, the designer counterpart of
+the shared column popup, so a presenter keeps only the samples of its own views. It references
+`Revit.Linter.Core.Abstractions` and `VolocyNazad.ValueStore` and does not use the Revit API.
 
 `Revit.Linter.Presentation` also owns the inline alerts. `IAlertService` in `Abstractions/Services` holds an
 alert with its `AlertPlacement` and the work of its action buttons and close button; `AlertService` in `Services`
@@ -106,27 +122,17 @@ the Info, Success, Warning and Error tones. A pane shows the first alert of its 
 and a counter for the ones waiting behind it; handling the first brings the next. Other panes use the same
 service when they need a status message instead of drawing their own banner.
 
-`ISuppressedNotices` in `Revit.Linter.Core.Abstractions/Services` and `SuppressedNotices` in
-`Revit.Linter.Presentation/Services` remember the permanent **Don't show again** choice of a notice or a
-dialog in `suppressedNotices.yml`. The identity belongs to the caller, so an inline alert and a modal dialog
-share one store without knowing how the other is drawn. The dialog requests carry an optional
-`SuppressionId`: a suppressed informational dialog stays closed, and a suppressed confirmation counts as
-accepted.
-
 It references `Revit.Linter.Core` and the Revit API for the row type's element identifiers,
-`Revit.Linter.ReportMessaging` for the shared message parser, and `VolocyNazad.ValueStore` for the
-per-user table view.
+`Revit.Linter.ReportMessaging` for the shared message parser, and `Revit.Linter.Presentation.State` for
+the table view the collection restores.
 
-The project also holds the samples that several presenters show at design time: `DesignData/` keeps
-`TableColumnsDesignData` and `TableColumnDesignData`, the designer counterpart of the shared column
-popup, so a presenter keeps only the samples of its own views.
-
-The dependency properties of this project, of `Revit.Linter.Behaviors` and of
-`Revit.Linter.ReportMessaging` are declared with the `VolocyNazad.Wpf.DependencyPropertyGenerator`
-package: the registration, the CLR property or the `Get`/`Set` accessors, the XML documentation and
-the callback wiring are generated from `[GenerateDependencyProperty<T>]` and
-`[GenerateAttachedDependencyProperty<T>]`. The projects that XAML compiles keep their registrations
-hand-written, as the [presentation policy](../policies/presentation.md) explains.
+The dependency properties of this project, of `Revit.Linter.Presentation.State`, of
+`Revit.Linter.Behaviors` and of `Revit.Linter.ReportMessaging` are declared with the
+`VolocyNazad.Wpf.DependencyPropertyGenerator` package: the registration, the CLR property or the
+`Get`/`Set` accessors, the XML documentation and the callback wiring are generated from
+`[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]`. The projects that
+XAML compiles keep their registrations hand-written, as the
+[presentation policy](../policies/presentation.md) explains.
 
 `Revit.Linter.OpenedDocuments` owns the shared opened-document selector of the report and fix panes. It
 exposes the selector through `IOpenedDocuments` and the stable `OpenedDocument` item model, so the panes

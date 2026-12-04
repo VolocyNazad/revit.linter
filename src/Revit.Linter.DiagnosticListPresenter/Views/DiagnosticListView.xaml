@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:behaviors="clr-namespace:Revit.Linter.Behaviors;assembly=Revit.Linter.Behaviors"
     xmlns:composition="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation"
+    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
     xmlns:controls="clr-namespace:Revit.Linter.ThemeManaging.Controls;assembly=Revit.Linter.ThemeManaging"
     xmlns:core="clr-namespace:Revit.Linter.Core.Abstractions.Models;assembly=Revit.Linter.Core.Abstractions"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -12,7 +13,7 @@
     xmlns:infrastructure="clr-namespace:Revit.Linter.DiagnosticListPresenter.Infrastructure"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:messaging="clr-namespace:Revit.Linter.ReportMessaging;assembly=Revit.Linter.ReportMessaging"
-    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation"
+    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
     xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
@@ -162,7 +163,7 @@
             <Rectangle DockPanel.Dock="Top" Style="{StaticResource LinterHorizontalDivider}" />
             <!--  The configuration button column stays frozen so row refreshes on a narrow pane never scroll it partially out of view.  -->
             <DataGrid
-                composition:TableColumns.Source="{Binding Columns}"
+                state:TableColumns.Source="{Binding Columns}"
                 AutoGenerateColumns="False"
                 CanUserAddRows="False"
                 FrozenColumnCount="1"
@@ -265,7 +266,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridToggleColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.IsActive}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.IsActive}"
                         CanUserResize="False"
                         Header="{Binding DataContext.IsActiveHeader, Source={StaticResource proxy}}"
                         SortMemberPath="IsActive">
@@ -294,7 +295,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridCodeColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Code}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Code}"
                         CanUserResize="False"
                         Header="{Binding DataContext.CodeHeader, Source={StaticResource proxy}}"
                         SortMemberPath="CodeSortKey">
@@ -321,7 +322,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridSeverityColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Severity}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Severity}"
                         CanUserResize="False"
                         Header="{Binding DataContext.SeverityHeader, Source={StaticResource proxy}}"
                         SortMemberPath="Severity">
@@ -346,7 +347,7 @@
                     <DataGridTemplateColumn
                         Width="*"
                         MinWidth="{StaticResource LinterStretchColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Description}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Description}"
                         Header="{Binding DataContext.DescriptionHeader, Source={StaticResource proxy}}"
                         SortMemberPath="Description">
                         <DataGridTemplateColumn.CellTemplate>
@@ -382,7 +383,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridTagsColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Tags}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Tags}"
                         Header="{Binding DataContext.TagsHeader, Source={StaticResource proxy}}"
                         SortMemberPath="TagsText">
                         <DataGridTemplateColumn.HeaderStyle>
@@ -416,7 +417,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridLastRunColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.LastRun}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.LastRun}"
                         Header="{Binding DataContext.LastRunHeader, Source={StaticResource proxy}}"
                         SortMemberPath="LastRunDurationSortKey">
                         <DataGridTemplateColumn.HeaderStyle>

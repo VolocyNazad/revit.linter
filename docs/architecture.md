@@ -123,6 +123,11 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   Error tones. A pane shows the first alert of its placement above the tool bar and a counter for the alerts
   waiting behind it; handling the first one brings the next. A message raised by any module looks the same and
   no presenter draws its own banner.
+- Per-user presentation state is owned by `Revit.Linter.Presentation.State`: `ITableColumnsService` keeps
+  the `columns.yml` choice and widths, `ITableStateService` keeps the search, filters and sort in
+  `tables.yml`, `SuppressedNotices` implements `ISuppressedNotices` over `suppressedNotices.yml`, and
+  `ReportExportSettings` keeps whether a saved report opens at once in `reportExport.yml`. The presenters
+  bind to those contracts, and the module has no Revit API dependency.
 - A built-in diagnostic that appeared after the user's last start stays disabled: `NewDiagnosticOffer`
   remembers the codes the user has seen, writes `isActive: false` for the new ones before the panes read the
   catalog, marks their rows as new and raises the inline alert that enables them. The first start records the
@@ -190,9 +195,9 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   `IDiagnosticReportExportService` suggests a file name and asks for it through `ISaveFileDialogService`,
   then hands the path to the writer. The presenter supplies plain finding data with cultures and labels
   and keeps activity publishing; neither project has a Revit API dependency, so the formats stay
-  headless-testable. `ReportExportSettings` in `Revit.Linter.Presentation` keeps whether a saved report
-  opens at once; `IShellLauncher.OpenReport` opens it, and the Settings window resets the setting with the
-  rest of the page.
+  headless-testable. `ReportExportSettings` in `Revit.Linter.Presentation.State` keeps whether a saved
+  report opens at once; `IShellLauncher.OpenReport` opens it, and the Settings window resets the setting
+  with the rest of the page.
 - `Revit.Linter.ReportMessaging` owns the shared message-template contract and typed message view. Feature
   modules supply data and element-link adapters rather than duplicating parsing or rendering.
 - Configuration is validated when it is loaded, not when a diagnostic runs:
