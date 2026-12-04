@@ -24,6 +24,10 @@ updates:
         patterns:
           - '*'
     ignore:
+      # The localization generator is loaded into the compiler shipped with the SDK selected by
+      # global.json. A newer Microsoft.CodeAnalysis reference makes that compiler skip the generator
+      # with warning CS9057, so the package moves only together with the SDK.
+      - dependency-name: 'Microsoft.CodeAnalysis.CSharp'
       # The Revit-year-bound packages are declared through $(MajorRevitVersion) in
       # Directory.Packages.props: a bump must name the Revit year it targets, so an automated update
       # would propose a version that does not belong to the configuration being built.

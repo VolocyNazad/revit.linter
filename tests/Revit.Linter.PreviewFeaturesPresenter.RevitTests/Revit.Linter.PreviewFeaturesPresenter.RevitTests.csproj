@@ -12,9 +12,4 @@
     <ProjectReference Include="..\..\src\Revit.Linter.PreviewFeaturesPresenter\Revit.Linter.PreviewFeaturesPresenter.csproj" />
     <ProjectReference Include="..\Revit.Linter.Testing\Revit.Linter.Testing.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Update="Polyfill">
-      <VersionOverride>11.4.5</VersionOverride>
-    </PackageReference>
-  </ItemGroup>
 </Project>

@@ -7,10 +7,6 @@
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
 		<PackageReference Include="CommunityToolkit.Mvvm" />
-		<PackageReference Include="XamlConstructor">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
 		<PackageReference Include="VolocyNazad.Revit.Context" />
 		<PackageReference Include="VolocyNazad.Revit.Events" />
 		<PackageReference Include="VolocyNazad.Revit.Async" />

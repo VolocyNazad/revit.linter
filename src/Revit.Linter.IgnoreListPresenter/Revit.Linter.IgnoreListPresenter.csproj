@@ -14,10 +14,6 @@
 		<PackageReference Include="VolocyNazad.MVVM.DependencyInjection" />
 		<PackageReference Include="VolocyNazad.Revit.Async" />
 		<PackageReference Include="VolocyNazad.Revit.Context" />
-		<PackageReference Include="XamlConstructor">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\Revit.Linter.Localization.Generator\Revit.Linter.Localization.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

@@ -28,7 +28,7 @@ The supported Revit version set is declared by the `Release_*` configurations in
 
 - Pin every package version in the nearest `Directory.Packages.props`. The root file serves the root solution; `installer/`, `build/`, `benchmark/`, `sandbox/` and `updater/` have their own and use only those.
 - Keep central package management enabled (`ManagePackageVersionsCentrally=true`); a `PackageReference` in a project carries no `Version`.
-- Add repository-wide analyzer and generator packages through `GlobalPackageReference` with private assets, as `AutoConstructor`, `PolySharp` and `SonarAnalyzer.CSharp` are. Do not repeat them per project.
+- Add repository-wide analyzer and generator packages through `GlobalPackageReference` with private assets, as `PolySharp` and `SonarAnalyzer.CSharp` are. Do not repeat them per project.
 - Write Revit-versioned versions with `$(MajorRevitVersion)` and make them conditional on that property being defined.
 - Change a package version in one place only. When a project resolves a version you did not expect, look for a nearer props file before editing the project.
 

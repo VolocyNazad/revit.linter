@@ -22,8 +22,6 @@ using System.Windows.Threading;
 
 namespace Revit.Linter.DiagnosticListPresenter.ViewModels;
 
-[XamlConstructor]
-[AutoConstructor]
 [GenerateLocalizedProperties]
 internal sealed partial class DiagnosticListViewModel : RevitInteractionViewModel, IDiagnosticListFilterReset
 {
@@ -53,6 +51,64 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private bool _isResettingFilters;
     private bool _isRestoringView;
     private Dispatcher? _dispatcher;
+
+    /// <summary>Initializes the diagnostic-list view model and subscribes it to the catalog and alert changes.</summary>
+    /// <param name="serviceProvider">Creates the view model of each diagnostic row.</param>
+    /// <param name="revitContext">Provides the active document title that the rows show.</param>
+    /// <param name="diagnosticCatalog">Provides the catalog snapshot that lists the diagnostics.</param>
+    /// <param name="documentationLauncher">Opens the documentation pages of the pane and its diagnostics.</param>
+    /// <param name="activityStream">Publishes completed UI workflow facts to optional observers.</param>
+    /// <param name="dialog">Displays failures of the commands.</param>
+    /// <param name="confirmationDialog">Asks the user to confirm resetting the settings.</param>
+    /// <param name="logger">Records the failures of the commands.</param>
+    /// <param name="configurationWriter">Persists the state of the diagnostics.</param>
+    /// <param name="configurationPaths">Provides the configuration folder of the running Revit version.</param>
+    /// <param name="shellLauncher">Opens the configuration folder in the file explorer.</param>
+    /// <param name="tableColumnsService">Provides the visibility of the table columns.</param>
+    /// <param name="tableState">Persists the table view, the search and the filters.</param>
+    /// <param name="runDurationStore">Provides the recorded duration of every diagnostic.</param>
+    /// <param name="alertService">Provides the inline alerts of the pane.</param>
+    /// <param name="newDiagnosticOffer">Tracks the diagnostics the user has not seen yet.</param>
+    /// <param name="previewMode">Tells whether the checks that are still in preview are shown.</param>
+    /// <param name="revitEventSource">Publishes the Revit application events the view model reacts to.</param>
+    public DiagnosticListViewModel(
+        IServiceProvider serviceProvider,
+        IRevitContext revitContext,
+        IDiagnosticCatalog diagnosticCatalog,
+        IDocumentationLauncher documentationLauncher,
+        IUserInterfaceActivityStream activityStream,
+        IDialog dialog,
+        IConfirmationDialog confirmationDialog,
+        ILogger<DiagnosticListViewModel> logger,
+        IDiagnosticConfigurationWriter configurationWriter,
+        IConfigurationPaths configurationPaths,
+        IShellLauncher shellLauncher,
+        ITableColumnsService tableColumnsService,
+        ITableStateService tableState,
+        IDiagnosticRunDurationStore runDurationStore,
+        IAlertService alertService,
+        INewDiagnosticOffer newDiagnosticOffer,
+        IPreviewMode previewMode,
+        IRevitEventSource revitEventSource) : base(revitEventSource)
+    {
+        _serviceProvider = serviceProvider;
+        _revitContext = revitContext;
+        _diagnosticCatalog = diagnosticCatalog;
+        _documentationLauncher = documentationLauncher;
+        _activityStream = activityStream;
+        _dialog = dialog;
+        _confirmationDialog = confirmationDialog;
+        _logger = logger;
+        _configurationWriter = configurationWriter;
+        _configurationPaths = configurationPaths;
+        _shellLauncher = shellLauncher;
+        _tableColumnsService = tableColumnsService;
+        _tableState = tableState;
+        _runDurationStore = runDurationStore;
+        _alertService = alertService;
+        _newDiagnosticOffer = newDiagnosticOffer;
+        _previewMode = previewMode;
+    }
 
     [ObservableProperty]
     public partial ObservableCollection<DiagnosticItemViewModel> Collection { get; private set; } = null!;

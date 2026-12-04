@@ -22,7 +22,6 @@ namespace Revit.Linter.RunDiagnosticPresenter.ViewModels;
 /// <summary>
 /// Coordinates diagnostic execution, persisted run options, and report presentation for the current document.
 /// </summary>
-[XamlConstructor]
 [GenerateLocalizedProperties]
 public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, IDisposable
 {

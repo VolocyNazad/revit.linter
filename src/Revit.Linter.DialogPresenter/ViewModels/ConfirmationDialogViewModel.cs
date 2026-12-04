@@ -8,7 +8,6 @@ using System.Windows;
 
 namespace Revit.Linter.DialogPresenter.ViewModels;
 
-[XamlConstructor]
 [GenerateLocalizedProperties]
 internal sealed partial class ConfirmationDialogViewModel : ObservableObject, IConfirmationDialog
 {
