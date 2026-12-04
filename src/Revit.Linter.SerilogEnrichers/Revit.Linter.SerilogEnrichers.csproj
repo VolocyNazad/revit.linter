@@ -1,9 +1,7 @@
-﻿<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
+<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
 
 	<ItemGroup>
-		<AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-			<_Parameter1>Revit.Linter.SerilogEnrichers.Tests</_Parameter1>
-		</AssemblyAttribute>
+		<InternalsVisibleTo Include="Revit.Linter.SerilogEnrichers.Tests" />
 	</ItemGroup>
 
 	<ItemGroup>

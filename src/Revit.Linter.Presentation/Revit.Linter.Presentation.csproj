@@ -1,8 +1,6 @@
 <Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
   <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>Revit.Linter.Presentation.Tests</_Parameter1>
-    </AssemblyAttribute>
+    <InternalsVisibleTo Include="Revit.Linter.Presentation.Tests" />
   </ItemGroup>
   <PropertyGroup>
     <UseWPF>true</UseWPF>
