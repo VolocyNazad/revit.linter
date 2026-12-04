@@ -1,10 +1,6 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.DependencyInjection;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.ProjectParameterManaging.Abstractions.Services;
 using Revit.Linter.ProjectParameterManaging.DI;
-using TUnit.Core.Executors;
 #if !AFTER2024
 using Revit.Sugar;
 #endif

@@ -1,10 +1,6 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.ElementDependencyDefiners.Abstractions;
 using Revit.Linter.ElementDependencyDefiners.Infrastructure;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.ElementDependencyDefiners.RevitTests;
 

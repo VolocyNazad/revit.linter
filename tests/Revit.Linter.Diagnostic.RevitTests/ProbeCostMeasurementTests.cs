@@ -1,11 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

@@ -1,4 +1,3 @@
-using Autodesk.Revit.DB;
 using Revit.Linter.ConfigurationPath;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.Core.Abstractions.Models;

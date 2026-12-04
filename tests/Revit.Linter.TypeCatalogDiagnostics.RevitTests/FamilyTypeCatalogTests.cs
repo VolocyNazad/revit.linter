@@ -1,8 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Testing;
@@ -11,7 +8,6 @@ using Revit.Linter.TypeCatalogDiagnostics.Diagnostics.FamilyTypeCatalogInUse;
 using Revit.Linter.TypeCatalogDiagnostics.Diagnostics.FamilyTypeCatalogMissingParameters;
 using Revit.Linter.TypeCatalogDiagnostics.Diagnostics.FamilyTypesMissingFromCatalog;
 using Revit.Linter.TypeCatalogDiagnostics.Diagnostics.ManyFamilyTypes;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.TypeCatalogDiagnostics.RevitTests;
 

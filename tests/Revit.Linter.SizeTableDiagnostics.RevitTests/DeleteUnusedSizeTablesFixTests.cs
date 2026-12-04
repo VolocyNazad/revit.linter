@@ -1,9 +1,5 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.SizeTableDiagnostics.Diagnostics.UnusedSizeTables;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.SizeTableDiagnostics.RevitTests;
 

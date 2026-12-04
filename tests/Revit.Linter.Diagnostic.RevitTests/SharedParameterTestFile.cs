@@ -1,5 +1,4 @@
 using Autodesk.Revit.ApplicationServices;
-using Autodesk.Revit.DB;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

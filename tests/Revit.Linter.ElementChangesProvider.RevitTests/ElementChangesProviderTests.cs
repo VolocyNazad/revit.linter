@@ -1,7 +1,5 @@
-using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Events;
 using Microsoft.Extensions.DependencyInjection;
-using Nice3point.TUnit.Revit;
 using Revit.Linter.ElementChangesProvider.Abstractions.Models;
 using Revit.Linter.ElementChangesProvider.Abstractions.Services;
 using Revit.Linter.ElementChangesProvider.DI;

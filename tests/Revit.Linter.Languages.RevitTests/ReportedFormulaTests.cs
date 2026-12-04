@@ -1,6 +1,4 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nice3point.TUnit.Revit;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Languages.Factories;
 

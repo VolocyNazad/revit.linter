@@ -1,7 +1,4 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Models;
@@ -11,7 +8,6 @@ using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Services;
 using Revit.Linter.PreviewFeaturesPresenter.Services;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.RevitTests;
 

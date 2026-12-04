@@ -1,5 +1,3 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
 using System.Globalization;
 
 namespace Revit.Linter.Languages.RevitTests;

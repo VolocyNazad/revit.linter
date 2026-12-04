@@ -1,7 +1,4 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.DependencyInjection;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ParameterElementUnused;
 using Revit.Linter.ParameterElementDiagnostics;
@@ -9,7 +6,6 @@ using Revit.Linter.ParameterElementDiagnostics.Models;
 using Revit.Linter.ProjectParameterManaging.Abstractions.Services;
 using Revit.Linter.ProjectParameterManaging.DI;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.ProjectParameterManaging.RevitTests;
 

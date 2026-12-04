@@ -1,17 +1,13 @@
-using Autodesk.Revit.DB;
 #if !IS2021
 using Autodesk.Revit.DB.Electrical;
 using Autodesk.Revit.DB.Mechanical;
 using Autodesk.Revit.DB.Plumbing;
 #endif
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DocumentQueries;
 using Revit.Linter.ElementDiagnostics.Diagnostics.AllConnectorsConnected;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
