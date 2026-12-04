@@ -24,14 +24,16 @@ The choice is remembered for the current user. While the mode is off, the contro
 
 With the mode on, the tool bar of every results pane shows a second run button with a checklist, next to **Run diagnostics**.
 
-1. Click the button.
-2. Select the family files (`.rfa`) in the file dialog.
-3. Watch the progress. Revit opens each family in memory, checks it and closes it without saving, so the files on disk stay as they are.
+1. Click the button. The batch-check window opens with **Add files** and **Add folder**; no file dialog opens by itself.
+2. Press **Add folder** to add the families of a folder, and **Add files** to add files. **Include subfolders** makes a folder bring the families of its subfolders too. The window shows the family files the sources produced.
+3. Press **Check**. Revit opens each family in memory, checks it and closes it without saving, so the files on disk stay as they are.
 4. When the batch ends, the save dialog offers one report with the findings of every file. The formats are the same as in the [[Diagnostic reports pane|diagnostic results]]: HTML, CSV, JSON and YAML.
 
-A file that is already open in Revit is skipped, because checking it would touch the family you are editing. A file that is not a family document is skipped before it opens. A file that cannot be read becomes a row in the report instead of stopping the batch.
+A file that is already open in Revit is skipped, because checking it would touch the family you are editing. A file whose name matches another open Revit document is skipped too, because Revit cannot open two documents with the same name at once; close that document to check the file. A file that is not a family document is skipped before it opens. A file that cannot be read becomes a row in the report instead of stopping the batch. When two selected files share a name, the list adds the folder and the report adds the full path.
 
 Press **Cancel** to stop the batch after the current file, or close the window; the report covers the files that finished.
+
+Revit warnings that the opened files raise are suppressed, so no warning dialog stops the batch. A file that raises a Revit error is rolled back and reported as failed instead of blocking the run.
 
 When preview checks are enabled, as described in [[Diagnostics pane|Diagnostics]], the batch asks you to continue before it starts.
 
