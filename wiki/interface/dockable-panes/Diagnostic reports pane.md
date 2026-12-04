@@ -8,8 +8,9 @@ The panel shows diagnostic findings for the selected document. Search and filter
 problem elements, run available fixes, and export the currently displayed results to CSV, JSON, YAML, or a
 self-contained HTML report. The HTML report includes a severity summary, counts by diagnostic code, and the
 detailed findings table. Its table has a search box, filters by severity, code, document and tag, sortable
-columns, and grouping by severity, code or document. Styles and script sit inside the file, so it also works
-without an internet connection.
+columns, and grouping by severity, code or document. You can change a column width by dragging the border
+between two headers; **Reset widths** brings the default widths back, and the widths last while the
+report is open. Styles and script sit inside the file, so it also works without an internet connection.
 
 Revit shows this pane as **Warnings** in English and **Предупреждения** in Russian.
 

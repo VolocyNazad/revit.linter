@@ -44,7 +44,7 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
             .AppendLine(".card{background:#fff;border:1px solid #dfe3eb;border-radius:8px;padding:16px}.card strong{display:block;font-size:26px;margin-bottom:4px}")
             .AppendLine(".error{border-top:4px solid #c62828}.warning{border-top:4px solid #ef8c00}.message{border-top:4px solid #1976d2}.total{border-top:4px solid #48566a}")
             .AppendLine(".table-wrap{overflow-x:auto;background:#fff;border:1px solid #dfe3eb;border-radius:8px}")
-            .AppendLine("table{width:100%;border-collapse:collapse}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e6e9ef}th{background:#eef1f6;white-space:nowrap}tr:last-child td{border-bottom:0}.count{width:1%;text-align:right}.message-cell{white-space:pre-wrap;min-width:320px}")
+            .AppendLine("table{width:100%;border-collapse:collapse}th,td{box-sizing:border-box;padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e6e9ef}th{background:#eef1f6;white-space:nowrap}tr:last-child td{border-bottom:0}.count{width:1%;text-align:right}.message-cell{white-space:pre-wrap;min-width:320px}")
             .AppendLine(".empty{padding:24px;text-align:center;color:#5d6678}")
             .AppendLine(".report-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end;background:#fff;border:1px solid #dfe3eb;border-radius:8px;padding:12px;margin-bottom:12px}")
             .AppendLine(".report-toolbar label{display:block;margin-bottom:4px;color:#5d6678;font-size:12px}")
@@ -58,6 +58,11 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
             .AppendLine("tr.group td{padding:8px 12px;background:#eef1f6;font-weight:600;border-bottom:1px solid #dfe3eb}")
             .AppendLine(".group-toggle{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0;text-align:left}")
             .AppendLine(".group-toggle:before{content:'▾ '}.group-toggle.collapsed:before{content:'▸ '}")
+            .AppendLine("#details-table th{position:relative;overflow:hidden}#details-table td{overflow-wrap:anywhere}")
+            .AppendLine(".col-resizer{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;touch-action:none}")
+            .AppendLine(".col-resizer:before{content:'';position:absolute;top:50%;right:2px;width:3px;height:18px;margin-top:-9px;border-radius:2px;background:#b6bfcd}")
+            .AppendLine(".col-resizer:hover{background:#c9d0dc}.col-resizer:hover:before{top:0;right:3px;width:2px;height:100%;margin-top:0;border-radius:0;background:#5d6678}")
+            .AppendLine("body.resizing{cursor:col-resize;user-select:none}")
             .AppendLine("tr.hidden{display:none}")
             .AppendLine("@media(max-width:700px){main{padding:20px 12px}.cards{grid-template-columns:repeat(2,1fr)}}")
             .AppendLine("@media print{body{background:#fff}main{max-width:none;padding:0}.card,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}.report-toolbar{display:none}}")
@@ -185,6 +190,8 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
             .Append("</option><option value=\"code\">").Append(Encode(context.CodeHeader))
             .Append("</option><option value=\"document\">").Append(Encode(context.DocumentHeader))
             .AppendLine("</option></select></div>")
+            .Append("<div><button type=\"button\" id=\"report-reset-columns\">").Append(Encode(context.ResetColumnWidthsText))
+            .AppendLine("</button></div>")
             .Append("<div><button type=\"button\" id=\"report-clear\">").Append(Encode(context.ClearFiltersText))
             .AppendLine("</button></div>")
             .Append("<div class=\"report-count\" id=\"report-count\" data-format=\"")
@@ -206,9 +213,10 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
   const documentFilter = document.getElementById('report-document');
   const tag = document.getElementById('report-tag');
   const group = document.getElementById('report-group');
+  const resetColumns = document.getElementById('report-reset-columns');
   const clear = document.getElementById('report-clear');
   const count = document.getElementById('report-count');
-  if (!table || !search || !severity || !code || !documentFilter || !tag || !group || !clear || !count) return;
+  if (!table || !search || !severity || !code || !documentFilter || !tag || !group || !resetColumns || !clear || !count) return;
 
   const lang = document.documentElement.lang || 'en';
   const collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
@@ -387,6 +395,65 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
     sortDirection = 1;
     collapsed.clear();
     render();
+  });
+
+  const headerCells = Array.from(table.querySelectorAll('thead th'));
+  const minimumColumnWidth = 80;
+  let columnWidths = null;
+
+  function applyColumnWidths() {
+    headerCells.forEach((cell, index) => {
+      cell.style.width = columnWidths[index] + 'px';
+    });
+  }
+
+  function startColumnResize(event, index) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    if (!columnWidths) {
+      columnWidths = headerCells.map(cell => cell.getBoundingClientRect().width);
+      table.style.tableLayout = 'fixed';
+      applyColumnWidths();
+    }
+    const startX = event.clientX;
+    const startWidth = columnWidths[index];
+    const pairWidth = startWidth + columnWidths[index + 1];
+    const limit = Math.min(minimumColumnWidth, pairWidth / 2);
+
+    function move(moveEvent) {
+      const width = Math.min(
+        Math.max(startWidth + moveEvent.clientX - startX, limit),
+        pairWidth - limit);
+      columnWidths[index] = width;
+      columnWidths[index + 1] = pairWidth - width;
+      applyColumnWidths();
+    }
+    function stop() {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', stop);
+      document.removeEventListener('pointercancel', stop);
+      document.body.classList.remove('resizing');
+    }
+    document.body.classList.add('resizing');
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', stop);
+    document.addEventListener('pointercancel', stop);
+  }
+
+  headerCells.slice(0, -1).forEach((cell, index) => {
+    const resizer = document.createElement('span');
+    resizer.className = 'col-resizer';
+    resizer.setAttribute('aria-hidden', 'true');
+    resizer.addEventListener('pointerdown', event => startColumnResize(event, index));
+    cell.append(resizer);
+  });
+
+  resetColumns.addEventListener('click', () => {
+    columnWidths = null;
+    table.style.tableLayout = '';
+    headerCells.forEach(cell => {
+      cell.style.width = '';
+    });
   });
 
   render();

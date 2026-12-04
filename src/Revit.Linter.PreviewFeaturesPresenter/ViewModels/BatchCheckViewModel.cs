@@ -514,6 +514,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
             GroupNoneText = ReportGroupNoneText,
             AllText = ReportAllText,
             ClearFiltersText = ReportClearFiltersText,
+            ResetColumnWidthsText = ReportResetColumnWidthsText,
             FilteredCountFormat = ReportFilteredCountText
         };
 

@@ -68,5 +68,6 @@
   <data name="reportGroupNone_text" xml:space="preserve"><value>No grouping</value></data>
   <data name="reportAll_text" xml:space="preserve"><value>All</value></data>
   <data name="reportClearFilters_text" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Reset widths</value></data>
   <data name="reportFilteredCount_text" xml:space="preserve"><value>{0} of {1} findings</value></data>
 </root>

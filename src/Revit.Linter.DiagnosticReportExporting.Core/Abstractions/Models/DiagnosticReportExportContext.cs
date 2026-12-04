@@ -91,6 +91,9 @@ public sealed class DiagnosticReportExportContext
     /// <summary>Gets the text of the button that clears the filters.</summary>
     public required string ClearFiltersText { get; init; }
 
+    /// <summary>Gets the text of the button that restores the default column widths.</summary>
+    public required string ResetColumnWidthsText { get; init; }
+
     /// <summary>Gets the format of the line that counts the displayed and total findings.</summary>
     public required string FilteredCountFormat { get; init; }
 }

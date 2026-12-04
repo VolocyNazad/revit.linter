@@ -98,6 +98,7 @@ internal sealed partial class DiagnosticReportViewModel
             GroupNoneText = ReportGroupNoneText,
             AllText = ReportAllText,
             ClearFiltersText = ReportClearFiltersText,
+            ResetColumnWidthsText = ReportResetColumnWidthsText,
             FilteredCountFormat = ReportFilteredCountText
         };
         DiagnosticReportExportRequest request = new(
