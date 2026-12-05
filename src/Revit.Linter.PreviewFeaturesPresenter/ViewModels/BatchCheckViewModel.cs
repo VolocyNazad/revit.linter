@@ -387,21 +387,11 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
 
     private async Task<bool> ConfirmPreviewRunAsync()
     {
-        if (!_previewMode.IsEnabled || !HasEnabledPreviewChecks()) return true;
+        if (!_previewMode.IsEnabled || !_diagnosticCatalog.HasEnabledPreviewChecks()) return true;
 
         return await _confirmationDialog.Show(
             new ConfirmationDialogRequest(PreviewWarningMessage, PreviewWarningCheck, PreviewRunWarningId),
             CancellationToken.None);
-    }
-
-    private bool HasEnabledPreviewChecks()
-    {
-        using IDiagnosticCatalogSnapshotLease lease = _diagnosticCatalog.AcquireSnapshot();
-        DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
-        return snapshot.ElementDiagnostics.Any(registration =>
-                   registration.Identity.IsPreview && registration.State.IsEnabled)
-               || snapshot.DocumentDiagnostics.Any(registration =>
-                   registration.Identity.IsPreview && registration.State.IsEnabled);
     }
 
     private void CompleteRun(IReadOnlyList<BatchCheckFileResult> results, Exception? failure)

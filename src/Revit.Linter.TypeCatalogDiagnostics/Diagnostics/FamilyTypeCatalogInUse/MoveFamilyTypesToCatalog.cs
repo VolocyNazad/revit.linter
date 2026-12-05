@@ -17,26 +17,10 @@ internal sealed class MoveFamilyTypesToCatalog : IElementFix, IElementFixConfirm
 
     public bool Execute(Element targetElement)
     {
-        Document document = targetElement.Document;
-        if (!document.IsFamilyDocument || targetElement.Id != document.OwnerFamily.Id) return false;
-        if (FamilyTypeCatalogReader.ReadCatalogPath(document) is not { } path) return false;
-        if (FamilyTypeCatalogReader.TryRead(document) is not { TypeNames.Count: > 0 } catalog) return false;
-
-        List<string> lines;
-        try
-        {
-            lines = File.ReadAllLines(path).ToList();
-        }
-        catch (IOException)
-        {
-            return false;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return false;
-        }
-
-        IReadOnlyList<FamilyTypeCatalogColumn> columns = FamilyTypeCatalogWriter.ReadColumns(lines);
+        if (FamilyTypeCatalogSource.TryOpen(targetElement) is not { } source) return false;
+        Document document = source.Document;
+        FamilyTypeCatalogFile catalog = source.Catalog;
+        IReadOnlyList<FamilyTypeCatalogColumn> columns = FamilyTypeCatalogWriter.ReadColumns(source.Lines);
         List<FamilyType> missing = document.FamilyManager.Types.Cast<FamilyType>()
             .Where(type => !string.IsNullOrWhiteSpace(type.Name) && !catalog.Contains(type.Name))
             .ToList();
@@ -46,6 +30,6 @@ internal sealed class MoveFamilyTypesToCatalog : IElementFix, IElementFixConfirm
         if (keep is null) return false;
         FamilyTypeCatalogWriter.DeleteTypesExcept(document, keep);
 
-        return rows.Count == 0 || FamilyTypeCatalogWriter.TryWrite(path, [.. lines, .. rows]);
+        return rows.Count == 0 || FamilyTypeCatalogWriter.TryWrite(source.Path, [.. source.Lines, .. rows]);
     }
 }
