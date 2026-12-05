@@ -8,18 +8,8 @@ using Revit.Linter.ElementVisualization.Abstractions.Services;
 
 namespace Revit.Linter.ElementVisualization.RevitTests;
 
-public sealed class ElementVisualizationPipelineTests : RevitApiTest
+public sealed class ElementVisualizationPipelineTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Restore_runs_completed_steps_in_reverse_order_once()
     {

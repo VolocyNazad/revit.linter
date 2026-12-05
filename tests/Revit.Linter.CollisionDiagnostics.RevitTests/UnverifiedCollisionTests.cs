@@ -91,33 +91,10 @@ public sealed class UnverifiedCollisionTests : RevitApiTest
         (T)feedback.AdditionalMessageArguments![name];
 
     private static CollisionElementDiagnostic CreateDiagnostic(
-        Func<Solid, Solid, double?> intersectionVolume)
-    {
-        // A new query service per diagnostic: the test cache never invalidates on transactions.
-        IDocumentQueryService queries = TestDocumentQueries.Create();
-        FormulaCompilationNotifier notifier = new();
-        return new CollisionElementDiagnostic(
-            new ElementFilterFactory(NullLogger<ElementFilterFactory>.Instance, notifier),
-            new ElementFunctionFactory(NullLogger<ElementFunctionFactory>.Instance, notifier),
-            new GetElementBoundingBoxService(queries),
-            new GetElementGeometryService(queries),
-            new GetConnectedElementIdsService(queries),
-            queries,
-            NullLogger<CollisionElementDiagnostic>.Instance)
-        {
-            Identity = new ElementDiagnosticId(
-                "CLSN-TEST", "Description", RuleMessage, DiagnosticSeverity.Warning, true, false, ""),
-            TakeFormula = "instance and (builtincategory('OST_Walls'))",
-            GroupByFormula = "'all'",
-            IntersectionVolume = intersectionVolume,
-        };
-    }
-
-    private sealed class FormulaCompilationNotifier : IFormulaCompilationNotifier
-    {
-        public void Notify()
-        {
-            // Compilation failures are not part of what these tests assert.
-        }
-    }
+        Func<Solid, Solid, double?> intersectionVolume) =>
+        CollisionDiagnosticFactory.Create(
+            "instance and (builtincategory('OST_Walls'))",
+            "'all'",
+            intersectionVolume: intersectionVolume,
+            identityMessage: RuleMessage);
 }

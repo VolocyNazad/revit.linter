@@ -2,18 +2,8 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.SheetEmpty;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class SheetEmptyFixTests : RevitApiTest
+public sealed class SheetEmptyFixTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Delete_empty_sheet_removes_sheet()
     {

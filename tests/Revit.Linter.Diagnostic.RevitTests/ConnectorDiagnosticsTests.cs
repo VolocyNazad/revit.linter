@@ -8,22 +8,12 @@ using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DocumentQueries;
 using Revit.Linter.ElementDiagnostics.Diagnostics.AllConnectorsConnected;
 using Revit.Linter.Testing;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ConnectorDiagnosticsTests : RevitApiTest
+public sealed class ConnectorDiagnosticsTests : ProjectDocumentTestBase
 {
-    private const double MmInFeet = 1.0 / 304.8;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Only_end_and_physical_connectors_are_checked()
@@ -246,7 +236,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
 
         FamilyInstance first = PlaceConnectorInstance(Application, document, CreateElectricalConnector);
         FamilyInstance second = PlaceConnectorInstance(
-            Application, document, CreateElectricalConnector, new XYZ(3000 * MmInFeet, 0, 0));
+            Application, document, CreateElectricalConnector, new XYZ(3000 * MillimetersInFoot, 0, 0));
         Wire wire;
         using (Transaction transaction = new(document, "Create test wire"))
         {
@@ -277,7 +267,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
             transaction.Start();
             first = FamilyTestDocuments.PlaceInstance(document, symbol, level, XYZ.Zero);
             second = FamilyTestDocuments.PlaceInstance(
-                document, symbol, level, new XYZ(0, 0, 1000 * MmInFeet));
+                document, symbol, level, new XYZ(0, 0, 1000 * MillimetersInFoot));
             transaction.Commit();
         }
         // The instance MEP models materialize on commit: connecting inside the
@@ -373,7 +363,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
     {
         Plane plane = Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero);
         SketchPlane sketchPlane = SketchPlane.Create(familyDocument, plane);
-        double half = 250 * MmInFeet;
+        double half = 250 * MillimetersInFoot;
         CurveArray rectangle = new();
         rectangle.Append(Line.CreateBound(new XYZ(-half, -half, 0), new XYZ(half, -half, 0)));
         rectangle.Append(Line.CreateBound(new XYZ(half, -half, 0), new XYZ(half, half, 0)));
@@ -381,7 +371,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
         rectangle.Append(Line.CreateBound(new XYZ(-half, half, 0), new XYZ(-half, -half, 0)));
         CurveArrArray profile = new();
         profile.Append(rectangle);
-        return familyDocument.FamilyCreate.NewExtrusion(true, profile, sketchPlane, 500 * MmInFeet);
+        return familyDocument.FamilyCreate.NewExtrusion(true, profile, sketchPlane, 500 * MillimetersInFoot);
     }
 
     private static Reference FindTopFaceReference(Extrusion cube) =>
@@ -404,12 +394,4 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
             .Cast<FamilySymbol>()
             .First(candidate => candidate.Family.Id == family.Id);
 
-    private static Level CreateLevel(Document document, double elevationMillimeters)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, elevationMillimeters * MmInFeet);
-        transaction.Commit();
-        return level;
-    }
 }

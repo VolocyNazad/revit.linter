@@ -1,24 +1,12 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.MaterialUnused;
 using Revit.Linter.Testing;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class MaterialUnusedTests : RevitApiTest
+public sealed class MaterialUnusedTests : ProjectDocumentTestBase
 {
-    // Millimetres to Revit internal feet.
-    private const double MmInFeet = 1.0 / 304.8;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Unused_material_is_reported()
     {
@@ -70,41 +58,6 @@ public sealed class MaterialUnusedTests : RevitApiTest
         ElementId materialId = Material.Create(document, name);
         transaction.Commit();
         return (Material)document.GetElement(materialId);
-    }
-
-    private static Level CreateLevel(Document document, double elevationMillimeters)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, elevationMillimeters * MmInFeet);
-        transaction.Commit();
-        return level;
-    }
-
-    private static Wall CreateWall(Document document, double baseMillimeters, double heightMillimeters)
-    {
-        Level level = CreateLevel(document, baseMillimeters);
-        using Transaction transaction = new(document, "Create test wall");
-        transaction.Start();
-        Wall wall = Wall.Create(
-            document,
-            Line.CreateBound(new XYZ(0, 0, baseMillimeters * MmInFeet), new XYZ(10, 0, baseMillimeters * MmInFeet)),
-            level.Id,
-            false);
-        wall.get_Parameter(BuiltInParameter.WALL_USER_HEIGHT_PARAM).Set(heightMillimeters * MmInFeet);
-        transaction.Commit();
-        return wall;
-    }
-
-    private static void AssignSingleLayerMaterial(Document document, Wall wall, ElementId materialId)
-    {
-        using Transaction transaction = new(document, "Assign test wall material");
-        transaction.Start();
-        WallType wallType = (WallType)document.GetElement(wall.GetTypeId());
-        CompoundStructure structure = CompoundStructure.CreateSingleLayerCompoundStructure(
-            MaterialFunctionAssignment.Structure, 200 * MmInFeet, materialId);
-        wallType.SetCompoundStructure(structure);
-        transaction.Commit();
     }
 
     private static void PaintFirstSolidFace(Document document, Wall wall, ElementId materialId)

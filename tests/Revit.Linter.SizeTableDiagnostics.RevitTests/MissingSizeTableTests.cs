@@ -4,66 +4,31 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.SizeTableDiagnostics.RevitTests;
 
-public sealed class MissingSizeTableTests : RevitApiTest
+public sealed class MissingSizeTableTests : SizeTableDocumentTestBase
 {
-    private Document? _projectDocument;
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocuments()
-    {
-        _projectDocument = Application.NewProjectDocument(UnitSystem.Metric);
-        _familyDocument = TestFamilyDocuments.OpenTemplateFamily(Application);
-    }
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocuments()
-    {
-        _projectDocument?.Close(false);
-        _familyDocument?.Close(false);
-    }
-
     [Test]
     public async Task Project_document_is_not_relevant()
     {
         var filter = new MissingSizeTableDiagnosticFilter();
 
-        await Assert.That(filter.IsRelevantFor(_projectDocument!)).IsFalse();
+        await Assert.That(filter.IsRelevantFor(ProjectDocument!)).IsFalse();
     }
 
     [Test]
     public async Task Family_with_valid_table_reference_has_no_findings()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
-        string tableName = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
-        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
-        SizeTableTestDocuments.SetFormula(
-            familyDocument, result, $"size_lookup(\"{tableName}\", \"Length\", Width, Length)");
+        await AssertLiteralTableReferenceIsClean(CreateDiagnostic());
 
-        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(familyDocument).ToArray();
-
-        await Assert.That(feedback).IsEmpty();
     }
 
     [Test]
     public async Task Formula_referencing_removed_table_is_reported()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
-        string tableName = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
-        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
-        SizeTableTestDocuments.SetFormula(
-            familyDocument, result, $"size_lookup(\"{tableName}\", \"Length\", Width, Length)");
-        SizeTableTestDocuments.RemoveTable(familyDocument, tableName);
+        await Assert.That(FamilyDocument).IsNotNull();
+        string tableName = CreateLiteralTableReference();
+        SizeTableTestDocuments.RemoveTable(FamilyDocument!, tableName);
 
-        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(familyDocument).ToArray();
+        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(FamilyDocument!).ToArray();
 
         await Assert.That(feedback.Count()).IsEqualTo(1);
         await Assert.That(feedback[0].Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
@@ -75,19 +40,11 @@ public sealed class MissingSizeTableTests : RevitApiTest
     [Test]
     public async Task Formula_using_text_parameter_with_removed_table_is_reported()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
-        string tableName = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
-        FamilyParameter table = SizeTableTestDocuments.AddTextParameter(familyDocument, "Table");
-        SizeTableTestDocuments.SetText(familyDocument, table, tableName);
-        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
-        SizeTableTestDocuments.SetFormula(
-            familyDocument, result, "size_lookup(Table, \"Length\", Width, Length)");
-        SizeTableTestDocuments.RemoveTable(familyDocument, tableName);
+        await Assert.That(FamilyDocument).IsNotNull();
+        var (tableName, _) = CreateTableParameterReference();
+        SizeTableTestDocuments.RemoveTable(FamilyDocument!, tableName);
 
-        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(familyDocument).ToArray();
+        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(FamilyDocument!).ToArray();
 
         await Assert.That(feedback.Count()).IsEqualTo(1);
         await Assert.That((string)feedback[0].AdditionalMessageArguments!["parameterName"]).IsEqualTo("L");
@@ -97,18 +54,10 @@ public sealed class MissingSizeTableTests : RevitApiTest
     [Test]
     public async Task Formula_using_text_parameter_with_existing_table_has_no_findings()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
-        string tableName = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
-        FamilyParameter table = SizeTableTestDocuments.AddTextParameter(familyDocument, "Table");
-        SizeTableTestDocuments.SetText(familyDocument, table, tableName);
-        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
-        SizeTableTestDocuments.SetFormula(
-            familyDocument, result, "size_lookup(Table, \"Length\", Width, Length)");
+        await Assert.That(FamilyDocument).IsNotNull();
+        CreateTableParameterReference();
 
-        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(familyDocument).ToArray();
+        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(FamilyDocument!).ToArray();
 
         await Assert.That(feedback).IsEmpty();
     }
@@ -116,8 +65,8 @@ public sealed class MissingSizeTableTests : RevitApiTest
     [Test]
     public async Task Formula_using_text_parameter_reports_the_missing_value_of_one_type()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
+        await Assert.That(FamilyDocument).IsNotNull();
+        Document familyDocument = FamilyDocument!;
         string existingTable = SizeTableTestDocuments.ImportTable(
             familyDocument, SizeTableTestDocuments.ProbeTableCsv);
         string missingTable = SizeTableTestDocuments.ImportTable(
@@ -143,8 +92,8 @@ public sealed class MissingSizeTableTests : RevitApiTest
     [Test]
     public async Task Text_parameter_without_a_formula_is_not_reported()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
+        await Assert.That(FamilyDocument).IsNotNull();
+        Document familyDocument = FamilyDocument!;
         string tableName = SizeTableTestDocuments.ImportTable(
             familyDocument, SizeTableTestDocuments.ProbeTableCsv);
         SizeTableTestDocuments.EnsureCurrentType(familyDocument);
@@ -160,8 +109,8 @@ public sealed class MissingSizeTableTests : RevitApiTest
     [Test]
     public async Task Instance_table_parameter_default_is_checked()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
+        await Assert.That(FamilyDocument).IsNotNull();
+        Document familyDocument = FamilyDocument!;
         string tableName = SizeTableTestDocuments.ImportTable(
             familyDocument, SizeTableTestDocuments.ProbeTableCsv);
         SizeTableTestDocuments.EnsureCurrentType(familyDocument);

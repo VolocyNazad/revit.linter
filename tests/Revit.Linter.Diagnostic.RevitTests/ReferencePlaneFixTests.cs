@@ -2,19 +2,8 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.ReferencePlaneUnused;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ReferencePlaneFixTests : RevitApiTest
+public sealed class ReferencePlaneFixTests : TemplateFamilyDocumentTestBase
 {
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() =>
-        _familyDocument = FamilyTestDocuments.OpenTemplateFamily(Application);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _familyDocument?.Close(false);
-
     [Test]
     public async Task Delete_unused_plane_removes_plane()
     {
