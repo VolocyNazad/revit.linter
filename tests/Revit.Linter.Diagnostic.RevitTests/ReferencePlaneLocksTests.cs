@@ -4,19 +4,8 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ReferencePlaneLocksTests : RevitApiTest
+public sealed class ReferencePlaneLocksTests : TemplateFamilyDocumentTestBase
 {
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() =>
-        _familyDocument = FamilyTestDocuments.OpenTemplateFamily(Application);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _familyDocument?.Close(false);
-
     [Test]
     public async Task Plane_without_locks_is_reported()
     {

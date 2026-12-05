@@ -122,16 +122,7 @@ public sealed class PracticalTourStateMachineTests
     [Fact]
     public void Skips_visualization_selection_when_the_finding_has_only_one_option()
     {
-        PracticalTourStateMachine tour = new();
-        tour.Start(hasOpenDocument: true);
-        // The search-and-filters step needs typed text as well as a filter change.
-        Assert.False(tour.ObserveSearchText("TOUR001"));
-        Assert.True(tour.Observe(PracticalTourStep.SearchAndFilters));
-        Assert.True(tour.Observe(PracticalTourStep.OpenConfigurationFolder));
-        Assert.True(tour.Observe(PracticalTourStep.SelectDiagnostic));
-        Assert.True(tour.Observe(PracticalTourStep.RunDiagnostics));
-        Assert.True(tour.Observe(PracticalTourStep.InspectFinding));
-        Assert.True(tour.Observe(PracticalTourStep.OpenHelp));
+        PracticalTourStateMachine tour = StartTourPastHelp();
 
         Assert.True(tour.ObserveVisualization(selectedFromMenu: false, availableOptionCount: 1));
 
@@ -142,16 +133,7 @@ public sealed class PracticalTourStateMachineTests
     [Fact]
     public void Advances_through_finding_navigation_only_on_the_expected_step()
     {
-        PracticalTourStateMachine tour = new();
-        tour.Start(hasOpenDocument: true);
-        // The search-and-filters step needs typed text as well as a filter change.
-        Assert.False(tour.ObserveSearchText("TOUR001"));
-        Assert.True(tour.Observe(PracticalTourStep.SearchAndFilters));
-        Assert.True(tour.Observe(PracticalTourStep.OpenConfigurationFolder));
-        Assert.True(tour.Observe(PracticalTourStep.SelectDiagnostic));
-        Assert.True(tour.Observe(PracticalTourStep.RunDiagnostics));
-        Assert.True(tour.Observe(PracticalTourStep.InspectFinding));
-        Assert.True(tour.Observe(PracticalTourStep.OpenHelp));
+        PracticalTourStateMachine tour = StartTourPastHelp();
         Assert.True(tour.ObserveVisualization(selectedFromMenu: false, availableOptionCount: 2));
         Assert.True(tour.ObserveVisualization(selectedFromMenu: true, availableOptionCount: 2));
 
@@ -179,16 +161,7 @@ public sealed class PracticalTourStateMachineTests
     [Fact]
     public void Advances_through_the_fix_list_only_on_the_expected_step()
     {
-        PracticalTourStateMachine tour = new();
-        tour.Start(hasOpenDocument: true);
-        // The search-and-filters step needs typed text as well as a filter change.
-        Assert.False(tour.ObserveSearchText("TOUR001"));
-        Assert.True(tour.Observe(PracticalTourStep.SearchAndFilters));
-        Assert.True(tour.Observe(PracticalTourStep.OpenConfigurationFolder));
-        Assert.True(tour.Observe(PracticalTourStep.SelectDiagnostic));
-        Assert.True(tour.Observe(PracticalTourStep.RunDiagnostics));
-        Assert.True(tour.Observe(PracticalTourStep.InspectFinding));
-        Assert.True(tour.Observe(PracticalTourStep.OpenHelp));
+        PracticalTourStateMachine tour = StartTourPastHelp();
         Assert.True(tour.ObserveVisualization(selectedFromMenu: false, availableOptionCount: 2));
         Assert.True(tour.ObserveVisualization(selectedFromMenu: true, availableOptionCount: 2));
         Assert.True(tour.Observe(PracticalTourStep.NavigateFindings));
@@ -229,16 +202,7 @@ public sealed class PracticalTourStateMachineTests
     [Fact]
     public void Advances_through_ignore_steps_only_on_the_expected_step()
     {
-        PracticalTourStateMachine tour = new();
-        tour.Start(hasOpenDocument: true);
-        // The search-and-filters step needs typed text as well as a filter change.
-        Assert.False(tour.ObserveSearchText("TOUR001"));
-        Assert.True(tour.Observe(PracticalTourStep.SearchAndFilters));
-        Assert.True(tour.Observe(PracticalTourStep.OpenConfigurationFolder));
-        Assert.True(tour.Observe(PracticalTourStep.SelectDiagnostic));
-        Assert.True(tour.Observe(PracticalTourStep.RunDiagnostics));
-        Assert.True(tour.Observe(PracticalTourStep.InspectFinding));
-        Assert.True(tour.Observe(PracticalTourStep.OpenHelp));
+        PracticalTourStateMachine tour = StartTourPastHelp();
         Assert.True(tour.ObserveVisualization(selectedFromMenu: false, availableOptionCount: 2));
         Assert.True(tour.ObserveVisualization(selectedFromMenu: true, availableOptionCount: 2));
         Assert.True(tour.Observe(PracticalTourStep.NavigateFindings));
@@ -306,5 +270,21 @@ public sealed class PracticalTourStateMachineTests
         Assert.True(tour.Observe(PracticalTourStep.OpenConfigurationFolder));
 
         Assert.Equal(PracticalTourStep.SelectDiagnostic, tour.CurrentStep);
+    }
+
+    /// <summary>Starts the tour and advances it past the help step.</summary>
+    private static PracticalTourStateMachine StartTourPastHelp()
+    {
+        PracticalTourStateMachine tour = new();
+        tour.Start(hasOpenDocument: true);
+        // The search-and-filters step needs typed text as well as a filter change.
+        Assert.False(tour.ObserveSearchText("TOUR001"));
+        Assert.True(tour.Observe(PracticalTourStep.SearchAndFilters));
+        Assert.True(tour.Observe(PracticalTourStep.OpenConfigurationFolder));
+        Assert.True(tour.Observe(PracticalTourStep.SelectDiagnostic));
+        Assert.True(tour.Observe(PracticalTourStep.RunDiagnostics));
+        Assert.True(tour.Observe(PracticalTourStep.InspectFinding));
+        Assert.True(tour.Observe(PracticalTourStep.OpenHelp));
+        return tour;
     }
 }

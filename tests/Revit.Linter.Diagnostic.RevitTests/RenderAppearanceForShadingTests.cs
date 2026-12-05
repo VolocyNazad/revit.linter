@@ -5,7 +5,7 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class RenderAppearanceForShadingTests : RevitApiTest
+public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
 {
     private const string TextureAssetName = "UnifiedBitmap";
 
@@ -16,16 +16,6 @@ public sealed class RenderAppearanceForShadingTests : RevitApiTest
         Generic.GenericTransparency,
         Generic.GenericGlossiness,
     ];
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Bitmap_render_appearance_used_for_shading_is_reported()

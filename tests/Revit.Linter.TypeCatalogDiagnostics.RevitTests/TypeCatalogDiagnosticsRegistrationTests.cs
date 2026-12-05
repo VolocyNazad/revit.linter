@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.TypeCatalogDiagnostics.DI;
+using Revit.Linter.Testing;
 
 namespace Revit.Linter.TypeCatalogDiagnostics.RevitTests;
 
@@ -39,23 +40,4 @@ public sealed class TypeCatalogDiagnosticsRegistrationTests
             new(defaultIsActive, defaultSeverity, false);
     }
 
-    private sealed class TestElementVisualizationPipelineFactory : IElementVisualizationPipelineFactory
-    {
-        public IElementVisualizationPipeline Create(
-            ElementDiagnosticId identity,
-            string name,
-            IReadOnlyList<ElementVisualizationStepDefinition> steps) =>
-            new TestElementVisualizationPipeline(identity, name);
-    }
-
-    private sealed class TestElementVisualizationPipeline(ElementDiagnosticId identity, string value)
-        : IElementVisualizationPipeline
-    {
-        public ElementDiagnosticId Identity { get; } = identity;
-        public string Value { get; } = value;
-        public bool IsRestored { get; private set; }
-        public bool Apply(ElementVisualizationContext context) => true;
-        public void Restore() => IsRestored = true;
-        public void Dispose() => Restore();
-    }
 }

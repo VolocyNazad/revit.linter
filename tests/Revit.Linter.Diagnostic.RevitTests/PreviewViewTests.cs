@@ -3,18 +3,8 @@ using Revit.Linter.DocumentDiagnostics.Diagnostics.PreviewNotSet;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class PreviewViewTests : RevitApiTest
+public sealed class PreviewViewTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Missing_preview_view_is_reported()
     {
