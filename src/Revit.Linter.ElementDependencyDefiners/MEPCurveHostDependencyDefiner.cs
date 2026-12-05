@@ -11,33 +11,14 @@ namespace Revit.Linter.ElementDependencyDefiners;
 [SuppressMessage("SonarAnalyzer", "S101", Justification = "MEP is a standard abbreviation")]
 public class MEPCurveHostDependencyDefiner : IElementsDependencyDefiner
 {
-/// <inheritdoc />
-public IElementsDependencyDefiner Inversed => DefinerInstance<InsulationsDependencyDefiner>.Value;
+    /// <inheritdoc />
+    public IElementsDependencyDefiner Inversed => DefinerInstance<InsulationsDependencyDefiner>.Value;
 
-	/// <inheritdoc />
-	public IEnumerable<Element> All(Element element)
-	{
-		var collection = new List<Element>();
+    /// <inheritdoc />
+    public IEnumerable<Element> All(Element element) =>
+        MepCurveHostResolver.TryGet(element, out Element? host) ? [host] : [];
 
-		if (element is not InsulationLiningBase insulation) return collection;
-
-		ElementId hostId = insulation.HostElementId;
-		if (hostId is null) return collection;
-
-		Element? host = element.GetElementHere(hostId);
-		if (host is null) return collection;
-
-		collection.Add(host);
-		return collection;
-	}
-
-	/// <inheritdoc />
-	public Element? FirstOrDefault(Element element)
-	{
-		if (element is not InsulationLiningBase insulation) return null;
-		ElementId hostId = insulation.HostElementId;
-		if (hostId is null) return null;
-
-		return element.GetElementHere(hostId);
-	}
+    /// <inheritdoc />
+    public Element? FirstOrDefault(Element element) =>
+        MepCurveHostResolver.TryGet(element, out Element? host) ? host : null;
 }

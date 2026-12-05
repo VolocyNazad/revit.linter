@@ -13,7 +13,7 @@ using System.Windows.Input;
 namespace Revit.Linter.FixReportPresenter.DesignData;
 
 /// <summary>Provides representative sample values for <see cref="Views.FixReportView"/> in the XAML designer.</summary>
-internal sealed class FixReportDesignData
+internal sealed class FixReportDesignData : PaneDesignDataBase
 {
     private const string ResourceBaseName = "Revit.Linter.Localization.FixReportPresenter.ViewModels.FixReportViewModel";
     private const string SampleDocumentTitle = "Sample Project - Architecture.rvt";
@@ -79,30 +79,6 @@ internal sealed class FixReportDesignData
     /// <summary>Gets or sets the document the table is filtered to; the sample title selects the first document.</summary>
     public string? TargetDocumentTitle { get; set; }
 
-    /// <summary>Gets or sets the search query of the pane; empty shows the search hint.</summary>
-    public string SearchField { get; set; } = string.Empty;
-
-    /// <summary>Gets the search switches shown next to the search box.</summary>
-    public SearchOptionsViewModel SearchOptions { get; } = new();
-
-    /// <summary>Gets the localized search hint and tooltip title.</summary>
-    public string SearchText => Localized("search_text");
-
-    /// <summary>Gets the localized search tooltip description.</summary>
-    public string SearchDescription => Localized("search_description");
-
-    /// <summary>Gets the localized title of the match case button.</summary>
-    public string MatchCaseText => Localized("matchCase_text");
-
-    /// <summary>Gets the localized tooltip description of the match case button.</summary>
-    public string MatchCaseDescription => Localized("matchCase_description");
-
-    /// <summary>Gets the localized title of the whole word button.</summary>
-    public string MatchWholeWordText => Localized("matchWholeWord_text");
-
-    /// <summary>Gets the localized tooltip description of the whole word button.</summary>
-    public string MatchWholeWordDescription => Localized("matchWholeWord_description");
-
     /// <summary>Gets the localized fix-count label of the toolbar.</summary>
     public string FixesText => Localized("fixes_text");
 
@@ -124,18 +100,6 @@ internal sealed class FixReportDesignData
     /// <summary>Gets the localized additional-filters tooltip description.</summary>
     public string MoreFiltersDescription => Localized("moreFilters_description");
 
-    /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
-    public TableColumnsDesignData Columns { get; }
-
-    /// <summary>Gets the localized column popup tooltip title.</summary>
-    public string ColumnsTitle => Localized("columns_title");
-
-    /// <summary>Gets the localized column popup tooltip description.</summary>
-    public string ColumnsDescription => Localized("columns_description");
-
-    /// <summary>Gets the localized text of the show-all-columns action.</summary>
-    public string ResetColumnsText => Localized("resetColumns_text");
-
     /// <summary>Gets the localized code column header.</summary>
     public string CodeHeader => Localized("code_header");
 
@@ -154,7 +118,8 @@ internal sealed class FixReportDesignData
     /// <summary>Gets the command that opens the pane documentation.</summary>
     public ICommand OpenHelpCommand { get; } = new RelayCommand(() => { });
 
-    private static string Localized(string key) => LocalizationResourceReader.GetString(ResourceBaseName, key);
+    protected override string Localized(string key) =>
+        LocalizationResourceReader.GetString(ResourceBaseName, key);
 }
 
 /// <summary>Provides one representative fix-report row for the XAML designer.</summary>

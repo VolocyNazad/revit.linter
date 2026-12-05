@@ -20,7 +20,7 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
 
     public void Export(
         string fileName,
-        DiagnosticReportExportContext context,
+        DiagnosticReportExportLabels labels,
         DiagnosticReportExportDocument document)
     {
         IReadOnlyCollection<DiagnosticReportExportItem> items = document.Items;
@@ -30,11 +30,11 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
 
         StringBuilder content = new();
         content.AppendLine("<!DOCTYPE html>")
-            .Append("<html lang=\"").Append(Encode(context.UiCulture.TwoLetterISOLanguageName)).AppendLine("\">")
+            .Append("<html lang=\"").Append(Encode(labels.UiCulture.TwoLetterISOLanguageName)).AppendLine("\">")
             .AppendLine("<head>")
             .AppendLine("<meta charset=\"utf-8\">")
             .AppendLine("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
-            .Append("<title>").Append(Encode(context.ReportTitle)).AppendLine("</title>")
+            .Append("<title>").Append(Encode(labels.ReportTitle)).AppendLine("</title>")
             .AppendLine("<style>")
             .AppendLine("body{margin:0;background:#f5f7fa;color:#172033;font-family:Segoe UI,Arial,sans-serif;font-size:14px}")
             .AppendLine("main{max-width:1200px;margin:0 auto;padding:32px 24px 48px}")
@@ -69,22 +69,22 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
             .AppendLine("</style>")
             .AppendLine("</head>")
             .AppendLine("<body><main>")
-            .Append("<h1>").Append(Encode(context.ReportTitle)).AppendLine("</h1>")
-            .Append("<div class=\"meta\"><span>").Append(Encode(context.DocumentHeader)).Append(": ")
-            .Append(Encode(document.Metadata.DocumentTitle)).Append("</span><span>").Append(Encode(context.GeneratedLabel)).Append(": ")
-            .Append(Encode(document.Metadata.ExportedAt.ToString("G", context.Culture))).AppendLine("</span></div>")
+            .Append("<h1>").Append(Encode(labels.ReportTitle)).AppendLine("</h1>")
+            .Append("<div class=\"meta\"><span>").Append(Encode(labels.DocumentHeader)).Append(": ")
+            .Append(Encode(document.Metadata.DocumentTitle)).Append("</span><span>").Append(Encode(labels.GeneratedLabel)).Append(": ")
+            .Append(Encode(document.Metadata.ExportedAt.ToString("G", labels.Culture))).AppendLine("</span></div>")
             .AppendLine("<section class=\"cards\">");
 
-        AppendSummaryCard(content, context, "total", context.TotalLabel, items.Count);
-        AppendSummaryCard(content, context, "error", context.ErrorText, errorCount);
-        AppendSummaryCard(content, context, "warning", context.WarningText, warningCount);
-        AppendSummaryCard(content, context, "message", context.MessageText, messageCount);
+        AppendSummaryCard(content, labels, "total", labels.TotalLabel, items.Count);
+        AppendSummaryCard(content, labels, "error", labels.ErrorText, errorCount);
+        AppendSummaryCard(content, labels, "warning", labels.WarningText, warningCount);
+        AppendSummaryCard(content, labels, "message", labels.MessageText, messageCount);
 
         content.AppendLine("</section>")
-            .Append("<h2>").Append(Encode(context.SummaryByCodeTitle)).AppendLine("</h2>")
+            .Append("<h2>").Append(Encode(labels.SummaryByCodeTitle)).AppendLine("</h2>")
             .AppendLine("<div class=\"table-wrap\"><table><thead><tr>")
-            .Append("<th>").Append(Encode(context.CodeHeader)).Append("</th><th class=\"count\">")
-            .Append(Encode(context.CountHeader)).AppendLine("</th></tr></thead><tbody>");
+            .Append("<th>").Append(Encode(labels.CodeHeader)).Append("</th><th class=\"count\">")
+            .Append(Encode(labels.CountHeader)).AppendLine("</th></tr></thead><tbody>");
 
         foreach (IGrouping<string, DiagnosticReportExportItem> group in items
                      .GroupBy(item => item.Code)
@@ -92,19 +92,19 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
                      .ThenBy(group => group.Key, StringComparer.CurrentCulture))
         {
             content.Append("<tr><td>").Append(Encode(group.Key)).Append("</td><td class=\"count\">")
-                .Append(group.Count().ToString(context.Culture)).AppendLine("</td></tr>");
+                .Append(group.Count().ToString(labels.Culture)).AppendLine("</td></tr>");
         }
 
         content.AppendLine("</tbody></table></div>")
-            .Append("<h2>").Append(Encode(context.DetailsTitle)).AppendLine("</h2>");
+            .Append("<h2>").Append(Encode(labels.DetailsTitle)).AppendLine("</h2>");
 
         if (items.Count == 0)
         {
-            content.Append("<div class=\"table-wrap empty\">").Append(Encode(context.NoResultsText)).AppendLine("</div>");
+            content.Append("<div class=\"table-wrap empty\">").Append(Encode(labels.NoResultsText)).AppendLine("</div>");
         }
         else
         {
-            AppendDetailsTable(content, context, items);
+            AppendDetailsTable(content, labels, items);
         }
 
         content.AppendLine("</main></body></html>");
@@ -113,35 +113,35 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
 
     private static void AppendSummaryCard(
         StringBuilder content,
-        DiagnosticReportExportContext context,
+        DiagnosticReportExportLabels labels,
         string style,
         string title,
         int count)
     {
         content.Append("<div class=\"card ").Append(style).Append("\"><strong>")
-            .Append(count.ToString(context.Culture)).Append("</strong><span>")
+            .Append(count.ToString(labels.Culture)).Append("</strong><span>")
             .Append(Encode(title)).AppendLine("</span></div>");
     }
 
     private static void AppendDetailsTable(
         StringBuilder content,
-        DiagnosticReportExportContext context,
+        DiagnosticReportExportLabels labels,
         IEnumerable<DiagnosticReportExportItem> items)
     {
-        AppendToolbar(content, context);
+        AppendToolbar(content, labels);
         content.AppendLine("<div class=\"table-wrap\"><table id=\"details-table\"><thead><tr>")
             .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"severity\">")
-            .Append(Encode(context.SeverityHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append(Encode(labels.SeverityHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
             .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"code\">")
-            .Append(Encode(context.CodeHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append(Encode(labels.CodeHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
             .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"message\">")
-            .Append(Encode(context.MessageHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append(Encode(labels.MessageHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
             .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"document\">")
-            .Append(Encode(context.DocumentHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append(Encode(labels.DocumentHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
             .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"created\">")
-            .Append(Encode(context.CreatedHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append(Encode(labels.CreatedHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
             .Append("<th><button type=\"button\" class=\"sort\" data-sort=\"tags\">")
-            .Append(Encode(context.TagsHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
+            .Append(Encode(labels.TagsHeader)).Append("<span class=\"sort-arrow\" aria-hidden=\"true\"></span></button></th>")
             .AppendLine("</tr></thead><tbody id=\"details-body\">");
 
         foreach (DiagnosticReportExportItem item in items)
@@ -154,7 +154,7 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
                 .Append("\"><td>").Append(Encode(item.SeverityDisplayName)).Append("</td><td>")
                 .Append(Encode(item.Code)).Append("</td><td class=\"message-cell\">")
                 .Append(Encode(item.Message)).Append("</td><td>").Append(Encode(item.Document))
-                .Append("</td><td>").Append(Encode(item.Created.ToString("G", context.Culture)))
+                .Append("</td><td>").Append(Encode(item.Created.ToString("G", labels.Culture)))
                 .Append("</td><td>").Append(Encode(string.Join("; ", item.Tags)))
                 .AppendLine("</td></tr>");
         }
@@ -163,39 +163,39 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
             .AppendLine(DetailsScript);
     }
 
-    private static void AppendToolbar(StringBuilder content, DiagnosticReportExportContext context)
+    private static void AppendToolbar(StringBuilder content, DiagnosticReportExportLabels labels)
     {
         content.AppendLine("<div class=\"report-toolbar\">")
-            .Append("<div class=\"search-field\"><label for=\"report-search\">").Append(Encode(context.SearchLabel))
+            .Append("<div class=\"search-field\"><label for=\"report-search\">").Append(Encode(labels.SearchLabel))
             .Append("</label><input id=\"report-search\" type=\"search\" placeholder=\"")
-            .Append(Encode(context.SearchPlaceholder)).AppendLine("\"></div>")
-            .Append("<div><label for=\"report-severity\">").Append(Encode(context.SeverityFilterLabel))
-            .Append("</label><select id=\"report-severity\"><option value=\"\">").Append(Encode(context.AllText))
-            .Append("</option><option value=\"").Append(ErrorSeverity).Append("\">").Append(Encode(context.ErrorText))
-            .Append("</option><option value=\"").Append(WarningSeverity).Append("\">").Append(Encode(context.WarningText))
-            .Append("</option><option value=\"").Append(MessageSeverity).Append("\">").Append(Encode(context.MessageText))
+            .Append(Encode(labels.SearchPlaceholder)).AppendLine("\"></div>")
+            .Append("<div><label for=\"report-severity\">").Append(Encode(labels.SeverityFilterLabel))
+            .Append("</label><select id=\"report-severity\"><option value=\"\">").Append(Encode(labels.AllText))
+            .Append("</option><option value=\"").Append(ErrorSeverity).Append("\">").Append(Encode(labels.ErrorText))
+            .Append("</option><option value=\"").Append(WarningSeverity).Append("\">").Append(Encode(labels.WarningText))
+            .Append("</option><option value=\"").Append(MessageSeverity).Append("\">").Append(Encode(labels.MessageText))
             .AppendLine("</option></select></div>")
-            .Append("<div><label for=\"report-code\">").Append(Encode(context.CodeFilterLabel))
-            .Append("</label><select id=\"report-code\"><option value=\"\">").Append(Encode(context.AllText))
+            .Append("<div><label for=\"report-code\">").Append(Encode(labels.CodeFilterLabel))
+            .Append("</label><select id=\"report-code\"><option value=\"\">").Append(Encode(labels.AllText))
             .AppendLine("</option></select></div>")
-            .Append("<div><label for=\"report-document\">").Append(Encode(context.DocumentFilterLabel))
-            .Append("</label><select id=\"report-document\"><option value=\"\">").Append(Encode(context.AllText))
+            .Append("<div><label for=\"report-document\">").Append(Encode(labels.DocumentFilterLabel))
+            .Append("</label><select id=\"report-document\"><option value=\"\">").Append(Encode(labels.AllText))
             .AppendLine("</option></select></div>")
-            .Append("<div><label for=\"report-tag\">").Append(Encode(context.TagFilterLabel))
-            .Append("</label><select id=\"report-tag\"><option value=\"\">").Append(Encode(context.AllText))
+            .Append("<div><label for=\"report-tag\">").Append(Encode(labels.TagFilterLabel))
+            .Append("</label><select id=\"report-tag\"><option value=\"\">").Append(Encode(labels.AllText))
             .AppendLine("</option></select></div>")
-            .Append("<div><label for=\"report-group\">").Append(Encode(context.GroupByLabel))
-            .Append("</label><select id=\"report-group\"><option value=\"\">").Append(Encode(context.GroupNoneText))
-            .Append("</option><option value=\"severity\">").Append(Encode(context.SeverityHeader))
-            .Append("</option><option value=\"code\">").Append(Encode(context.CodeHeader))
-            .Append("</option><option value=\"document\">").Append(Encode(context.DocumentHeader))
+            .Append("<div><label for=\"report-group\">").Append(Encode(labels.GroupByLabel))
+            .Append("</label><select id=\"report-group\"><option value=\"\">").Append(Encode(labels.GroupNoneText))
+            .Append("</option><option value=\"severity\">").Append(Encode(labels.SeverityHeader))
+            .Append("</option><option value=\"code\">").Append(Encode(labels.CodeHeader))
+            .Append("</option><option value=\"document\">").Append(Encode(labels.DocumentHeader))
             .AppendLine("</option></select></div>")
-            .Append("<div><button type=\"button\" id=\"report-reset-columns\">").Append(Encode(context.ResetColumnWidthsText))
+            .Append("<div><button type=\"button\" id=\"report-reset-columns\">").Append(Encode(labels.ResetColumnWidthsText))
             .AppendLine("</button></div>")
-            .Append("<div><button type=\"button\" id=\"report-clear\">").Append(Encode(context.ClearFiltersText))
+            .Append("<div><button type=\"button\" id=\"report-clear\">").Append(Encode(labels.ClearFiltersText))
             .AppendLine("</button></div>")
             .Append("<div class=\"report-count\" id=\"report-count\" data-format=\"")
-            .Append(Encode(context.FilteredCountFormat)).AppendLine("\"></div>")
+            .Append(Encode(labels.FilteredCountFormat)).AppendLine("\"></div>")
             .AppendLine("</div>");
     }
 

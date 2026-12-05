@@ -20,7 +20,7 @@ internal sealed class JsonDiagnosticReportExporter : IDiagnosticReportExporter
 
     public void Export(
         string fileName,
-        DiagnosticReportExportContext context,
+        DiagnosticReportExportLabels labels,
         DiagnosticReportExportDocument document)
     {
         File.WriteAllText(fileName, JsonSerializer.Serialize(document, Options), new UTF8Encoding(false));

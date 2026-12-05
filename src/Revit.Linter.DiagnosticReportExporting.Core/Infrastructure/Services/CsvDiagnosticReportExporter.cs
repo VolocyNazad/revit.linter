@@ -12,19 +12,19 @@ internal sealed class CsvDiagnosticReportExporter : IDiagnosticReportExporter
 
     public void Export(
         string fileName,
-        DiagnosticReportExportContext context,
+        DiagnosticReportExportLabels labels,
         DiagnosticReportExportDocument document)
     {
-        string listSeparator = context.Culture.TextInfo.ListSeparator;
+        string listSeparator = labels.Culture.TextInfo.ListSeparator;
         char delimiter = listSeparator.Length > 0 ? listSeparator[0] : ',';
         StringBuilder content = new();
         AppendRow(content, delimiter,
-            context.SeverityHeader,
-            context.CodeHeader,
-            context.MessageHeader,
-            context.DocumentHeader,
-            context.CreatedHeader,
-            context.TagsHeader);
+            labels.SeverityHeader,
+            labels.CodeHeader,
+            labels.MessageHeader,
+            labels.DocumentHeader,
+            labels.CreatedHeader,
+            labels.TagsHeader);
 
         foreach (DiagnosticReportExportItem item in document.Items)
             AppendRow(content, delimiter,
@@ -32,7 +32,7 @@ internal sealed class CsvDiagnosticReportExporter : IDiagnosticReportExporter
                 item.Code,
                 item.Message,
                 item.Document,
-                item.Created.ToString("G", context.Culture),
+                item.Created.ToString("G", labels.Culture),
                 string.Join("; ", item.Tags));
 
         File.WriteAllText(fileName, content.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));

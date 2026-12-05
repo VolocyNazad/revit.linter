@@ -17,7 +17,7 @@ public interface IDiagnosticReportExporter
     /// Writes the report document to the specified file.
     /// </summary>
     /// <param name="fileName">The file path to write.</param>
-    /// <param name="context">The cultures and localized texts the report is rendered with.</param>
+    /// <param name="labels">The cultures and localized texts the report is rendered with.</param>
     /// <param name="document">The versioned report document.</param>
     /// <remarks>
     /// The call writes to the file system; the caller picks the file name. JSON and YAML are a versioned
@@ -25,6 +25,6 @@ public interface IDiagnosticReportExporter
     /// </remarks>
     void Export(
         string fileName,
-        DiagnosticReportExportContext context,
+        DiagnosticReportExportLabels labels,
         DiagnosticReportExportDocument document);
 }

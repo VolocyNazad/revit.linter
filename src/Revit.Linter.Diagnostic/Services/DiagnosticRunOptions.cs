@@ -9,7 +9,7 @@ namespace Revit.Linter.Diagnostic.Services;
 /// A full run logs durations, batches findings because it can produce tens of thousands of rows, and
 /// records the durations the checks pane shows. An incremental run happens after ordinary edits, so it
 /// keeps logging, batching and recorded durations off, and skips every diagnostic whose
-/// <see cref="Revit.Linter.Core.Abstractions.Models.ElementDiagnosticId.RunsOnDemand"/> flag is set:
+/// <see cref="Revit.Linter.Core.Abstractions.Models.DiagnosticIdentity.RunsOnDemand"/> flag is set:
 /// such a check costs seconds or changes the document, and the report refreshes itself after every click.
 /// </remarks>
 internal sealed record DiagnosticRunOptions(bool LogDurations, bool BatchReports, bool RecordRunDurations, bool SkipOnDemand)

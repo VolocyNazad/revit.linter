@@ -45,64 +45,19 @@ internal static class SizeLookupFormulaParser
 
     private static bool TryFindFunction(string text, int searchFrom, out int openParenthesis)
     {
-        openParenthesis = -1;
-        bool inString = false;
-        bool inBracket = false;
-        int index = searchFrom;
-        while (index < text.Length)
+        FormulaScanner scanner = new(text, searchFrom);
+        while (scanner.TryRead(out int index, out _))
         {
-            char current = text[index];
-            if (inString)
-            {
-                if (current != '"')
-                {
-                    index++;
-                    continue;
-                }
-                if (index + 1 < text.Length && text[index + 1] == '"')
-                {
-                    index += 2;
-                    continue;
-                }
-                inString = false;
-                index++;
-                continue;
-            }
-            if (inBracket)
-            {
-                if (current == ']') inBracket = false;
-                index++;
-                continue;
-            }
-            if (current == '"')
-            {
-                inString = true;
-                index++;
-                continue;
-            }
-            if (current == '[')
-            {
-                inBracket = true;
-                index++;
-                continue;
-            }
-            if (!MatchesFunctionName(text, index))
-            {
-                index++;
-                continue;
-            }
+            if (!MatchesFunctionName(text, index)) continue;
 
             int next = index + FunctionName.Length;
             while (next < text.Length && char.IsWhiteSpace(text[next])) next++;
-            if (next >= text.Length || text[next] != '(')
-            {
-                index++;
-                continue;
-            }
+            if (next >= text.Length || text[next] != '(') continue;
 
             openParenthesis = next;
             return true;
         }
+        openParenthesis = -1;
         return false;
     }
 
@@ -116,65 +71,24 @@ internal static class SizeLookupFormulaParser
 
     private static bool TryFindClosingParenthesis(string text, int openParenthesis, out int closeParenthesis)
     {
-        closeParenthesis = -1;
         int depth = 1;
-        bool inString = false;
-        bool inBracket = false;
-        int index = openParenthesis + 1;
-        while (index < text.Length)
+        FormulaScanner scanner = new(text, openParenthesis + 1);
+        while (scanner.TryRead(out int index, out char current))
         {
-            char current = text[index];
-            if (inString)
-            {
-                if (current != '"')
-                {
-                    index++;
-                    continue;
-                }
-                if (index + 1 < text.Length && text[index + 1] == '"')
-                {
-                    index += 2;
-                    continue;
-                }
-                inString = false;
-                index++;
-                continue;
-            }
-            if (inBracket)
-            {
-                if (current == ']') inBracket = false;
-                index++;
-                continue;
-            }
-            if (current == '"')
-            {
-                inString = true;
-                index++;
-                continue;
-            }
-            if (current == '[')
-            {
-                inBracket = true;
-                index++;
-                continue;
-            }
             if (current == '(')
             {
                 depth++;
-                index++;
                 continue;
             }
-            if (current == ')')
-            {
-                depth--;
-                if (depth == 0)
-                {
-                    closeParenthesis = index;
-                    return true;
-                }
-            }
-            index++;
+            if (current != ')') continue;
+
+            depth--;
+            if (depth != 0) continue;
+
+            closeParenthesis = index;
+            return true;
         }
+        closeParenthesis = -1;
         return false;
     }
 
@@ -183,64 +97,23 @@ internal static class SizeLookupFormulaParser
         List<string> parts = [];
         int depth = 0;
         int start = 0;
-        bool inString = false;
-        bool inBracket = false;
-        int index = 0;
-        while (index < text.Length)
+        FormulaScanner scanner = new(text, 0);
+        while (scanner.TryRead(out int index, out char current))
         {
-            char current = text[index];
-            if (inString)
-            {
-                if (current != '"')
-                {
-                    index++;
-                    continue;
-                }
-                if (index + 1 < text.Length && text[index + 1] == '"')
-                {
-                    index += 2;
-                    continue;
-                }
-                inString = false;
-                index++;
-                continue;
-            }
-            if (inBracket)
-            {
-                if (current == ']') inBracket = false;
-                index++;
-                continue;
-            }
-            if (current == '"')
-            {
-                inString = true;
-                index++;
-                continue;
-            }
-            if (current == '[')
-            {
-                inBracket = true;
-                index++;
-                continue;
-            }
             if (current == '(')
             {
                 depth++;
-                index++;
                 continue;
             }
             if (current == ')')
             {
                 if (depth > 0) depth--;
-                index++;
                 continue;
             }
-            if (current == ',' && depth == 0)
-            {
-                parts.Add(text.Substring(start, index - start));
-                start = index + 1;
-            }
-            index++;
+            if (current != ',' || depth != 0) continue;
+
+            parts.Add(text.Substring(start, index - start));
+            start = index + 1;
         }
         parts.Add(text.Substring(start));
         return parts;
@@ -315,5 +188,75 @@ internal static class SizeLookupFormulaParser
             return true;
         }
         return false;
+    }
+
+    /// <summary>Reads the formula outside string literals and bracketed parameter names.</summary>
+    private struct FormulaScanner
+    {
+        private readonly string _text;
+        private int _index;
+        private bool _inString;
+        private bool _inBracket;
+
+        public FormulaScanner(string text, int index)
+        {
+            _text = text;
+            _index = index;
+        }
+
+        /// <summary>Returns the next character that is not inside a string or brackets.</summary>
+        /// <param name="index">The position of the returned character.</param>
+        /// <param name="current">The character at <paramref name="index"/>.</param>
+        /// <returns><see langword="true"/> when a character was read; otherwise the text is exhausted.</returns>
+        public bool TryRead(out int index, out char current)
+        {
+            while (_index < _text.Length)
+            {
+                char value = _text[_index];
+                if (_inString)
+                {
+                    if (value != '"')
+                    {
+                        _index++;
+                        continue;
+                    }
+                    if (_index + 1 < _text.Length && _text[_index + 1] == '"')
+                    {
+                        _index += 2;
+                        continue;
+                    }
+                    _inString = false;
+                    _index++;
+                    continue;
+                }
+                if (_inBracket)
+                {
+                    if (value == ']') _inBracket = false;
+                    _index++;
+                    continue;
+                }
+                if (value == '"')
+                {
+                    _inString = true;
+                    _index++;
+                    continue;
+                }
+                if (value == '[')
+                {
+                    _inBracket = true;
+                    _index++;
+                    continue;
+                }
+
+                index = _index;
+                current = value;
+                _index++;
+                return true;
+            }
+
+            index = -1;
+            current = '\0';
+            return false;
+        }
     }
 }
