@@ -228,28 +228,4 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
             => throw new NotSupportedException("The batch check only collects findings.");
     }
 
-    private sealed class EmptyCatalog : IDiagnosticCatalog
-    {
-#pragma warning disable CS0067 // The batch only reads the snapshot; nobody subscribes in these tests.
-        public event EventHandler<DiagnosticCatalogChangedEventArgs>? Changed;
-        public event EventHandler<DiagnosticCatalogRefreshFailedEventArgs>? RefreshFailed;
-#pragma warning restore CS0067
-
-        public IDiagnosticCatalogSnapshotLease AcquireSnapshot() => new EmptyLease();
-
-        public void Refresh()
-        {
-        }
-
-        private sealed class EmptyLease : IDiagnosticCatalogSnapshotLease
-        {
-            public long Version => 0;
-
-            public DiagnosticCatalogSnapshot Snapshot { get; } = new([], []);
-
-            public void Dispose()
-            {
-            }
-        }
-    }
 }

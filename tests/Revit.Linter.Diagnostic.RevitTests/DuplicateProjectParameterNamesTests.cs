@@ -4,19 +4,9 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class DuplicateProjectParameterNamesTests : RevitApiTest
+public sealed class DuplicateProjectParameterNamesTests : ProjectDocumentTestBase
 {
     private const string DuplicateName = "LinterDuplicateProjectParameter";
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Two_shared_parameters_with_one_name_are_reported()

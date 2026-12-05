@@ -3,21 +3,12 @@ using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomIsRedundant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomNotEnclosed;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomUnplaced;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class RoomDiagnosticsTests : RevitApiTest
+public sealed class RoomDiagnosticsTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Unplaced_room_is_reported()
     {
@@ -135,15 +126,6 @@ public sealed class RoomDiagnosticsTests : RevitApiTest
         {
             familyDocument.Close(false);
         }
-    }
-
-    private static Level CreateLevel(Document document)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, 0);
-        transaction.Commit();
-        return level;
     }
 
     private static void CreateRoomEnclosure(Document document, Level level)

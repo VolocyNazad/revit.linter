@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.ElementAccentor.Abstractions.Models;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
 using Revit.Linter.ElementAccentor.DI;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.ElementVisualization.RevitTests;
 
@@ -15,42 +16,8 @@ namespace Revit.Linter.ElementVisualization.RevitTests;
 /// <remarks>
 /// Runs inside live Revit like the other accentor tests; verify locally with the bridge.
 /// </remarks>
-public sealed class SetCategoryVisibilityServiceTests : RevitApiTest
+public sealed class SetCategoryVisibilityServiceTests : ElementVisualizationTestBase
 {
-    private Document? _document;
-    private Wall? _wall;
-    private View3D? _view;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument()
-    {
-        _document = Application.NewProjectDocument(UnitSystem.Metric);
-        using Transaction transaction = new(_document, "Create category visibility test model");
-        transaction.Start();
-        Level level = Level.Create(_document, 0);
-        _wall = Wall.Create(
-            _document,
-            Line.CreateBound(XYZ.Zero, new XYZ(10, 0, 0)),
-            level.Id,
-            false);
-        _ = CreateBox(_document, 20, 0, 2, 2);
-        ViewFamilyType viewFamilyType = new FilteredElementCollector(_document)
-            .OfClass(typeof(ViewFamilyType))
-            .Cast<ViewFamilyType>()
-            .First(type => type.ViewFamily == ViewFamily.ThreeDimensional);
-        _view = View3D.CreateIsometric(_document, viewFamilyType.Id);
-        transaction.Commit();
-    }
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument()
-    {
-        _view?.Dispose();
-        _document?.Close(false);
-    }
-
     [Test]
     public async Task Only_listed_categories_stay_visible()
     {
@@ -78,13 +45,7 @@ public sealed class SetCategoryVisibilityServiceTests : RevitApiTest
     {
         Document document = _document!;
         View3D view = _view!;
-        using (Transaction transaction = new(document, "Hide the categories before the test"))
-        {
-            transaction.Start();
-            view.SetCategoryHidden(GetCategoryId(BuiltInCategory.OST_Walls), true);
-            view.SetCategoryHidden(GetCategoryId(BuiltInCategory.OST_GenericModel), true);
-            transaction.Commit();
-        }
+        HideBeforeTest(BuiltInCategory.OST_Walls, BuiltInCategory.OST_GenericModel);
 
         using ServiceProvider services = CreateServices();
         ISetCategoryVisibilityService service = services.GetRequiredService<ISetCategoryVisibilityService>();
@@ -105,12 +66,7 @@ public sealed class SetCategoryVisibilityServiceTests : RevitApiTest
     {
         Document document = _document!;
         View3D view = _view!;
-        using (Transaction transaction = new(document, "Hide generic models before the test"))
-        {
-            transaction.Start();
-            view.SetCategoryHidden(GetCategoryId(BuiltInCategory.OST_GenericModel), true);
-            transaction.Commit();
-        }
+        HideBeforeTest(BuiltInCategory.OST_GenericModel);
 
         using ServiceProvider services = CreateServices();
         ISetCategoryVisibilityService service = services.GetRequiredService<ISetCategoryVisibilityService>();
@@ -150,12 +106,7 @@ public sealed class SetCategoryVisibilityServiceTests : RevitApiTest
     {
         Document document = _document!;
         View3D view = _view!;
-        using (Transaction transaction = new(document, "Hide generic models before the test"))
-        {
-            transaction.Start();
-            view.SetCategoryHidden(GetCategoryId(BuiltInCategory.OST_GenericModel), true);
-            transaction.Commit();
-        }
+        HideBeforeTest(BuiltInCategory.OST_GenericModel);
 
         using ServiceProvider services = CreateServices();
         ISetCategoryVisibilityService service = services.GetRequiredService<ISetCategoryVisibilityService>();
@@ -181,12 +132,7 @@ public sealed class SetCategoryVisibilityServiceTests : RevitApiTest
         // shows a category the view was hiding before.
         Document document = _document!;
         View3D view = _view!;
-        using (Transaction transaction = new(document, "Hide walls before the test"))
-        {
-            transaction.Start();
-            view.SetCategoryHidden(GetCategoryId(BuiltInCategory.OST_Walls), true);
-            transaction.Commit();
-        }
+        HideBeforeTest(BuiltInCategory.OST_Walls);
 
         using ServiceProvider services = CreateServices();
         ISetCategoryVisibilityService service = services.GetRequiredService<ISetCategoryVisibilityService>();
@@ -206,12 +152,7 @@ public sealed class SetCategoryVisibilityServiceTests : RevitApiTest
     {
         Document document = _document!;
         View3D view = _view!;
-        using (Transaction transaction = new(document, "Hide generic models before the test"))
-        {
-            transaction.Start();
-            view.SetCategoryHidden(GetCategoryId(BuiltInCategory.OST_GenericModel), true);
-            transaction.Commit();
-        }
+        HideBeforeTest(BuiltInCategory.OST_GenericModel);
 
         using ServiceProvider services = CreateServices();
         ISetCategoryVisibilityService service = services.GetRequiredService<ISetCategoryVisibilityService>();
@@ -247,6 +188,20 @@ public sealed class SetCategoryVisibilityServiceTests : RevitApiTest
         await Assert.That(_view.IsTemporaryHideIsolateActive()).IsTrue();
     }
 
+    private protected override void CreateAdditionalElements()
+    {
+        CreateBox(_document!, 20, 0, 2, 2);
+    }
+
+    private void HideBeforeTest(params BuiltInCategory[] categories)
+    {
+        using Transaction transaction = new(_document!, "Hide categories before the test");
+        transaction.Start();
+        foreach (BuiltInCategory category in categories)
+            _view!.SetCategoryHidden(GetCategoryId(category), true);
+        transaction.Commit();
+    }
+
     private ElementId GetCategoryId(BuiltInCategory category) =>
         Category.GetCategory(_document!, category)!.Id;
 
@@ -261,26 +216,4 @@ public sealed class SetCategoryVisibilityServiceTests : RevitApiTest
         return services.BuildServiceProvider();
     }
 
-    // A direct shape keeps exactly the solid it is given, unlike walls, which Revit joins and trims.
-    private static DirectShape CreateBox(Document document, double minX, double minY, double sizeX, double sizeY)
-    {
-        XYZ corner0 = new(minX, minY, 0);
-        XYZ corner1 = new(minX + sizeX, minY, 0);
-        XYZ corner2 = new(minX + sizeX, minY + sizeY, 0);
-        XYZ corner3 = new(minX, minY + sizeY, 0);
-        List<Curve> edges =
-        [
-            Line.CreateBound(corner0, corner1),
-            Line.CreateBound(corner1, corner2),
-            Line.CreateBound(corner2, corner3),
-            Line.CreateBound(corner3, corner0),
-        ];
-        Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(
-            new List<CurveLoop> { CurveLoop.Create(edges) }, XYZ.BasisZ, 2);
-
-        DirectShape shape = DirectShape.CreateElement(
-            document, new ElementId(BuiltInCategory.OST_GenericModel));
-        shape.SetShape(new List<GeometryObject> { solid });
-        return shape;
-    }
 }

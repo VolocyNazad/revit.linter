@@ -4,52 +4,23 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.SizeTableDiagnostics.RevitTests;
 
-public sealed class UnresolvedSizeTableArgumentTests : RevitApiTest
+public sealed class UnresolvedSizeTableArgumentTests : SizeTableDocumentTestBase
 {
-    private Document? _projectDocument;
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocuments()
-    {
-        _projectDocument = Application.NewProjectDocument(UnitSystem.Metric);
-        _familyDocument = TestFamilyDocuments.OpenTemplateFamily(Application);
-    }
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocuments()
-    {
-        _projectDocument?.Close(false);
-        _familyDocument?.Close(false);
-    }
-
     [Test]
     public async Task Project_document_is_not_relevant()
     {
         var filter = new UnresolvedSizeTableArgumentDiagnosticFilter();
 
-        await Assert.That(filter.IsRelevantFor(_projectDocument!)).IsFalse();
+        await Assert.That(filter.IsRelevantFor(ProjectDocument!)).IsFalse();
     }
 
     [Test]
     public async Task Expression_table_argument_is_reported()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
-        string firstTable = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        string secondTable = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
-        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
-        SizeTableTestDocuments.SetFormula(
-            familyDocument,
-            result,
-            $"size_lookup(if(Length > 0 mm, \"{firstTable}\", \"{secondTable}\"), \"Length\", Width, Length)");
+        await Assert.That(FamilyDocument).IsNotNull();
+        CreateTwoTablesWithExpressionFormula();
 
-        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(familyDocument).ToArray();
+        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(FamilyDocument!).ToArray();
 
         await Assert.That(feedback.Count()).IsEqualTo(1);
         await Assert.That((string)feedback[0].AdditionalMessageArguments!["parameterName"]).IsEqualTo("L");
@@ -60,8 +31,8 @@ public sealed class UnresolvedSizeTableArgumentTests : RevitApiTest
     [Test]
     public async Task Expression_column_argument_is_reported()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
+        await Assert.That(FamilyDocument).IsNotNull();
+        Document familyDocument = FamilyDocument!;
         string tableName = SizeTableTestDocuments.ImportTable(
             familyDocument, SizeTableTestDocuments.ProbeTableCsv);
         SizeTableTestDocuments.EnsureCurrentType(familyDocument);
@@ -82,20 +53,10 @@ public sealed class UnresolvedSizeTableArgumentTests : RevitApiTest
     [Test]
     public async Task Both_complex_arguments_are_reported_twice()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
-        string firstTable = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        string secondTable = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
-        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
-        SizeTableTestDocuments.SetFormula(
-            familyDocument,
-            result,
-            $"size_lookup(if(Length > 0 mm, \"{firstTable}\", \"{secondTable}\"), if(Length > 0 mm, \"Length\", \"Width\"), Width, Length)");
+        await Assert.That(FamilyDocument).IsNotNull();
+        CreateTwoTablesWithExpressionFormula("if(Length > 0 mm, \"Length\", \"Width\")");
 
-        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(familyDocument).ToArray();
+        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(FamilyDocument!).ToArray();
 
         await Assert.That(feedback.Count()).IsEqualTo(2);
         await Assert.That(feedback.Select(item =>
@@ -109,8 +70,8 @@ public sealed class UnresolvedSizeTableArgumentTests : RevitApiTest
     [Test]
     public async Task Text_parameter_with_a_formula_is_resolved()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
+        await Assert.That(FamilyDocument).IsNotNull();
+        Document familyDocument = FamilyDocument!;
         string tableName = SizeTableTestDocuments.ImportTable(
             familyDocument, SizeTableTestDocuments.ProbeTableCsv);
         SizeTableTestDocuments.EnsureCurrentType(familyDocument);
@@ -132,18 +93,8 @@ public sealed class UnresolvedSizeTableArgumentTests : RevitApiTest
     [Test]
     public async Task Simple_arguments_are_not_reported()
     {
-        await Assert.That(_familyDocument).IsNotNull();
-        Document familyDocument = _familyDocument!;
-        string tableName = SizeTableTestDocuments.ImportTable(
-            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
-        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
-        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
-        SizeTableTestDocuments.SetFormula(
-            familyDocument, result, $"size_lookup(\"{tableName}\", \"Length\", Width, Length)");
+        await AssertLiteralTableReferenceIsClean(CreateDiagnostic());
 
-        IReadOnlyList<DiagnosticFeedback> feedback = CreateDiagnostic().Execute(familyDocument).ToArray();
-
-        await Assert.That(feedback).IsEmpty();
     }
 
     private static UnresolvedSizeTableArgumentDiagnostic CreateDiagnostic() => new();

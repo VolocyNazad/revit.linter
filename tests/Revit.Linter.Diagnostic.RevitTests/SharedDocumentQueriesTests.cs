@@ -7,19 +7,8 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class SharedDocumentQueriesTests : RevitApiTest
+public sealed class SharedDocumentQueriesTests : ModelFamilyDocumentTestBase
 {
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() =>
-        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _familyDocument?.Close(false);
-
     [Test]
     public async Task Reference_diagnostics_share_one_dimension_map()
     {

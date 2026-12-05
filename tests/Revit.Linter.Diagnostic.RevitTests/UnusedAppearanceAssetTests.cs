@@ -5,18 +5,8 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class UnusedAppearanceAssetTests : RevitApiTest
+public sealed class UnusedAppearanceAssetTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Unused_appearance_asset_is_reported()
     {

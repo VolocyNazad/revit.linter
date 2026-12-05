@@ -14,7 +14,7 @@ public sealed class TableColumnsViewModelTests
     [Fact]
     public void The_last_visible_column_cannot_be_hidden()
     {
-        using TableColumnsService service = new(new TestStore());
+        using TableColumnsService service = new(new TestValueStore<TableColumnsSettings>());
         using TableColumnsViewModel viewModel = new(
             TableColumnIds.Diagnostics,
             service,
@@ -31,7 +31,7 @@ public sealed class TableColumnsViewModelTests
     [Fact]
     public void Hiding_a_column_is_published_to_the_table_and_the_popup()
     {
-        using TableColumnsService service = new(new TestStore());
+        using TableColumnsService service = new(new TestValueStore<TableColumnsSettings>());
         using TableColumnsViewModel viewModel = new(
             TableColumnIds.Diagnostics,
             service,
@@ -49,7 +49,7 @@ public sealed class TableColumnsViewModelTests
     [Fact]
     public void A_change_made_elsewhere_updates_the_popup()
     {
-        using TableColumnsService service = new(new TestStore());
+        using TableColumnsService service = new(new TestValueStore<TableColumnsSettings>());
         using TableColumnsViewModel viewModel = new(
             TableColumnIds.Diagnostics,
             service,
@@ -63,7 +63,7 @@ public sealed class TableColumnsViewModelTests
     [Fact]
     public void ShowAll_shows_every_column_again()
     {
-        using TableColumnsService service = new(new TestStore());
+        using TableColumnsService service = new(new TestValueStore<TableColumnsSettings>());
         using TableColumnsViewModel viewModel = new(
             TableColumnIds.Diagnostics,
             service,
@@ -78,7 +78,7 @@ public sealed class TableColumnsViewModelTests
     [Fact]
     public void A_table_whose_saved_columns_are_all_hidden_shows_every_column()
     {
-        TestStore store = new()
+        TestValueStore<TableColumnsSettings> store = new()
         {
             CurrentValue = new TableColumnsSettings
             {
@@ -103,7 +103,7 @@ public sealed class TableColumnsViewModelTests
     [Fact]
     public void A_popup_ignores_the_changes_of_another_table()
     {
-        using TableColumnsService service = new(new TestStore());
+        using TableColumnsService service = new(new TestValueStore<TableColumnsSettings>());
         using TableColumnsViewModel viewModel = new(
             TableColumnIds.Diagnostics,
             service,
@@ -117,7 +117,7 @@ public sealed class TableColumnsViewModelTests
     [Fact]
     public void The_title_follows_the_current_culture()
     {
-        using TableColumnsService service = new(new TestStore());
+        using TableColumnsService service = new(new TestValueStore<TableColumnsSettings>());
         string title = "Code";
         using TableColumnsViewModel viewModel = new(
             TableColumnIds.Diagnostics,
@@ -132,7 +132,7 @@ public sealed class TableColumnsViewModelTests
     [Fact]
     public void A_width_set_through_the_popup_is_stored_for_its_table()
     {
-        TestStore store = new();
+        TestValueStore<TableColumnsSettings> store = new();
         using TableColumnsService service = new(store);
         using TableColumnsViewModel viewModel = new(
             TableColumnIds.Diagnostics,
@@ -146,28 +146,4 @@ public sealed class TableColumnsViewModelTests
         Assert.Null(service.GetWidth(TableColumnIds.FixReport, TableColumnKeys.Code));
     }
 
-    private sealed class TestStore : IValueStore<TableColumnsSettings>
-    {
-        private readonly List<Action<TableColumnsSettings>> _listeners = [];
-
-        public TableColumnsSettings CurrentValue { get; set; } = new();
-
-        public IDisposable OnChange(Action<TableColumnsSettings> listener)
-        {
-            _listeners.Add(listener);
-            return new Subscription(_listeners, listener);
-        }
-
-        public void Update(Action<TableColumnsSettings> change)
-        {
-            change(CurrentValue);
-            foreach (Action<TableColumnsSettings> listener in _listeners) listener(CurrentValue);
-        }
-
-        private sealed class Subscription(List<Action<TableColumnsSettings>> listeners, Action<TableColumnsSettings> listener)
-            : IDisposable
-        {
-            public void Dispose() => listeners.Remove(listener);
-        }
-    }
 }

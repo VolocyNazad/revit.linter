@@ -2,23 +2,12 @@ using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ViewHasHiddenElements;
 using Revit.Linter.ElementDiagnostics.Infrastructure.Extensions;
 using Revit.Linter.Testing;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ViewHiddenElementsTests : RevitApiTest
+public sealed class ViewHiddenElementsTests : ProjectDocumentTestBase
 {
-    // Millimetres to Revit internal feet.
-    private const double MmInFeet = 1.0 / 304.8;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task View_with_hidden_element_is_reported()
@@ -256,7 +245,7 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
 
     private static Wall CreateWall(Document document, Level level, double offsetMillimeters)
     {
-        double offset = offsetMillimeters * MmInFeet;
+        double offset = offsetMillimeters * MillimetersInFoot;
         using Transaction transaction = new(document, "Create test wall");
         transaction.Start();
         Wall wall = Wall.Create(

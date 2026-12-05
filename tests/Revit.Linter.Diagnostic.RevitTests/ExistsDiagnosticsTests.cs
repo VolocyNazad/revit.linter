@@ -5,18 +5,8 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.TextNoteExists;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ExistsDiagnosticsTests : RevitApiTest
+public sealed class ExistsDiagnosticsTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Model_curve_is_reported()
     {
@@ -58,41 +48,14 @@ public sealed class ExistsDiagnosticsTests : RevitApiTest
     }
 
     [Test]
-    public async Task Text_note_in_family_is_reported()
+    public Task Text_note_in_family_is_reported() => WithTextNoteFamily(async (familyDocument, _, note) =>
     {
-        // An empty project document has no text note types, so TextNote.Create has
-        // nothing to use: the note is created in a family document, whose template
-        // brings its own text types and a plan view.
-        Document familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
-        try
-        {
-            ViewPlan view = new FilteredElementCollector(familyDocument)
-                .OfClass(typeof(ViewPlan))
-                .Cast<ViewPlan>()
-                .First();
-            TextNoteType type = new FilteredElementCollector(familyDocument)
-                .OfClass(typeof(TextNoteType))
-                .Cast<TextNoteType>()
-                .First();
-            TextNote note;
-            using (Transaction transaction = new(familyDocument, "Create test text note"))
-            {
-                transaction.Start();
-                note = TextNote.Create(
-                    familyDocument, view.Id, XYZ.Zero, "Linter", new TextNoteOptions(type.Id));
-                transaction.Commit();
-            }
-            var diagnostic = new TextNoteExistsDiagnostic();
+        var diagnostic = new TextNoteExistsDiagnostic();
 
-            DiagnosticFeedback feedback = diagnostic.Execute(familyDocument, null, note).Single();
+        DiagnosticFeedback feedback = diagnostic.Execute(familyDocument, null, note).Single();
 
-            await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
-        }
-        finally
-        {
-            familyDocument.Close(false);
-        }
-    }
+        await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+    });
 
     [Test]
     public async Task Detail_curve_is_checked_by_filter()
@@ -201,10 +164,36 @@ public sealed class ExistsDiagnosticsTests : RevitApiTest
     }
 
     [Test]
-    public async Task Text_note_is_checked_by_filter()
+    public Task Text_note_is_checked_by_filter() =>
+        WithTextNoteFamily(async (familyDocument, view, note) =>
+        {
+            var filter = new TextNoteExistsDiagnosticFilter();
+
+            await Assert.That(filter.IsRelevantFor(familyDocument, note)).IsTrue();
+            await Assert.That(filter.IsRelevantFor(familyDocument, view)).IsFalse();
+        });
+
+    [Test]
+    public async Task Text_note_check_runs_in_projects_only()
     {
-        // Same reason as Text_note_in_family_is_reported: an empty project has
-        // no text types, so the note is built in a family document.
+        var filter = new TextNoteExistsDiagnosticDocumentFilter();
+        await Assert.That(filter.IsRelevantFor(_document!)).IsTrue();
+
+        Document familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
+        try
+        {
+            await Assert.That(filter.IsRelevantFor(familyDocument)).IsFalse();
+        }
+        finally
+        {
+            familyDocument.Close(false);
+        }
+    }
+
+    // An empty project document has no text note types, so TextNote.Create has nothing to use: the
+    // note is created in a family document, whose template brings its own text types and a plan view.
+    private static async Task WithTextNoteFamily(Func<Document, ViewPlan, TextNote, Task> assertion)
+    {
         Document familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
         try
         {
@@ -224,27 +213,8 @@ public sealed class ExistsDiagnosticsTests : RevitApiTest
                     familyDocument, view.Id, XYZ.Zero, "Linter", new TextNoteOptions(type.Id));
                 transaction.Commit();
             }
-            var filter = new TextNoteExistsDiagnosticFilter();
 
-            await Assert.That(filter.IsRelevantFor(familyDocument, note)).IsTrue();
-            await Assert.That(filter.IsRelevantFor(familyDocument, view)).IsFalse();
-        }
-        finally
-        {
-            familyDocument.Close(false);
-        }
-    }
-
-    [Test]
-    public async Task Text_note_check_runs_in_projects_only()
-    {
-        var filter = new TextNoteExistsDiagnosticDocumentFilter();
-        await Assert.That(filter.IsRelevantFor(_document!)).IsTrue();
-
-        Document familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
-        try
-        {
-            await Assert.That(filter.IsRelevantFor(familyDocument)).IsFalse();
+            await assertion(familyDocument, view, note);
         }
         finally
         {

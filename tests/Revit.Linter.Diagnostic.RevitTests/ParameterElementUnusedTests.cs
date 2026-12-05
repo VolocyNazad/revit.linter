@@ -1,21 +1,12 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ParameterElementUnused;
 using Revit.Linter.Testing;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ParameterElementUnusedTests : RevitApiTest
+public sealed class ParameterElementUnusedTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Unreferenced_global_parameter_is_reported()
     {
@@ -70,12 +61,4 @@ public sealed class ParameterElementUnusedTests : RevitApiTest
         return parameter;
     }
 
-    private static Level CreateLevel(Document document)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, 0);
-        transaction.Commit();
-        return level;
-    }
 }

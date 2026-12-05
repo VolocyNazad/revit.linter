@@ -1,21 +1,11 @@
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceLevelIsNearest;
 using Revit.Linter.Testing;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class LevelAttachFixTests : RevitApiTest
+public sealed class LevelAttachFixTests : ProjectDocumentTestBase
 {
-    private const double MmInFeet = 1.0 / 304.8;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Attach_to_nearest_level_reassigns_instance()
@@ -30,7 +20,7 @@ public sealed class LevelAttachFixTests : RevitApiTest
         {
             transaction.Start();
             instance.get_Parameter(BuiltInParameter.FAMILY_LEVEL_PARAM).Set(upper.Id);
-            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-3000 * MmInFeet);
+            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-3000 * MillimetersInFoot);
             transaction.Commit();
         }
         var fix = new AttachToNearestLevel(TestDocumentQueries.Create());
@@ -75,27 +65,4 @@ public sealed class LevelAttachFixTests : RevitApiTest
         await Assert.That(levelId).IsEqualTo(lower.Id);
     }
 
-    private static Level CreateLevel(Document document, double elevationMillimeters)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, elevationMillimeters * MmInFeet);
-        transaction.Commit();
-        return level;
-    }
-
-    private static FamilyInstance PlaceInstance(
-        Autodesk.Revit.ApplicationServices.Application application, Document document, Level level)
-    {
-        Family family = FamilyTestDocuments.LoadFamilyWithType(application, document, "LinterT1");
-        FamilySymbol symbol = new FilteredElementCollector(document)
-            .OfClass(typeof(FamilySymbol))
-            .Cast<FamilySymbol>()
-            .First(candidate => candidate.Family.Id == family.Id);
-        using Transaction transaction = new(document, "Place test family instance");
-        transaction.Start();
-        FamilyInstance instance = FamilyTestDocuments.PlaceInstance(document, symbol, level, XYZ.Zero);
-        transaction.Commit();
-        return instance;
-    }
 }

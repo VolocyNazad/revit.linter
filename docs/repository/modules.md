@@ -242,7 +242,9 @@ restores their sessions in reverse order; the session and reversal rules are in
 filters the report targets to the model elements that the visualization view displays, groups them by the
 fixed severity and count colours, colours them through reversible per-element overrides, makes every other
 model element 99% transparent through its own reversible override, and hides the levels, scope boxes, grids
-and untargeted linked models while the map is applied.
+and untargeted linked models while the map is applied. It also assembles the element diagnostic
+registrations of a module from that module's implementation types, so the built-in and type catalog checks
+share one registration path.
 
 The diagnostic report presenter obtains the persistent `Revit Linter — Visualization` isometric view
 and passes it to the pipeline. The host owns creation, preparation and activation behind

@@ -21,7 +21,7 @@ internal sealed class YamlDiagnosticReportExporter : IDiagnosticReportExporter
 
     public void Export(
         string fileName,
-        DiagnosticReportExportContext context,
+        DiagnosticReportExportLabels labels,
         DiagnosticReportExportDocument document)
     {
         File.WriteAllText(fileName, Serializer.Serialize(document), new UTF8Encoding(false));

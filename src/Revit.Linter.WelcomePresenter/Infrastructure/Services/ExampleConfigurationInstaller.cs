@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Revit.Linter.ConfigurationPath;
+using Revit.Linter.ConfigurationPath.Abstractions;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.Linter.WelcomePresenter.Abstractions.Models;
 using Revit.Linter.WelcomePresenter.Abstractions.Services;
@@ -113,7 +114,7 @@ internal sealed class ExampleConfigurationInstaller(
 
             if (!string.IsNullOrWhiteSpace(existing))
             {
-                backupPath = CreateUniquePath($"{path}.bak-{DateTime.Now:yyyyMMdd-HHmmss}");
+                backupPath = UniqueFilePath.Create($"{path}.bak-{DateTime.Now:yyyyMMdd-HHmmss}");
                 File.Copy(path, backupPath, overwrite: false);
                 outcome = ExampleInstallationOutcome.Replaced;
             }
@@ -128,25 +129,6 @@ internal sealed class ExampleConfigurationInstaller(
                 BackupPath = backupPath,
             },
         ]);
-    }
-
-    private static string CreateUniquePath(string candidate)
-    {
-        if (!File.Exists(candidate)) return candidate;
-
-        string? directory = Path.GetDirectoryName(candidate);
-        string name = Path.GetFileNameWithoutExtension(candidate);
-        string extension = Path.GetExtension(candidate);
-        int index = 2;
-        string next;
-        do
-        {
-            next = Path.Combine(directory ?? string.Empty, $"{name}-{index}{extension}");
-            index++;
-        }
-        while (File.Exists(next));
-
-        return next;
     }
 
     private static string ToSectionName(ExampleDiscipline discipline) => discipline switch

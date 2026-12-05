@@ -10,6 +10,7 @@ using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.Languages.Factories;
 using Revit.Linter.Testing;
 using CollisionElementDiagnostic = Revit.Linter.CollisionDiagnostics.ElementDiagnostic;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
@@ -320,57 +321,10 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
         element => element.get_BoundingBox(null));
 
     private static CollisionElementDiagnostic CreateDiagnostic(
-        bool includeLinks = false, bool ignoreNestedFamilies = false)
-    {
-        // A new query service per diagnostic: the test cache never invalidates on transactions.
-        IDocumentQueryService queries = TestDocumentQueries.Create();
-        FormulaCompilationNotifier notifier = new();
-        return new CollisionElementDiagnostic(
-            new ElementFilterFactory(NullLogger<ElementFilterFactory>.Instance, notifier),
-            new ElementFunctionFactory(NullLogger<ElementFunctionFactory>.Instance, notifier),
-            new GetElementBoundingBoxService(queries),
-            new GetElementGeometryService(queries),
-            new GetConnectedElementIdsService(queries),
-            queries,
-            NullLogger<CollisionElementDiagnostic>.Instance)
-        {
-            Identity = new ElementDiagnosticId(
-                "CLSN-TEST", "Description", "Message", DiagnosticSeverity.Warning, true, false, ""),
-            TakeFormula = "builtincategory('OST_GenericModel')",
-            GroupByFormula = "property('ViewSpecific')",
-            IncludeLinks = includeLinks,
-            IgnoreNestedFamilies = ignoreNestedFamilies,
-        };
-    }
-
-    // A direct shape keeps exactly the solid it is given, unlike walls, which Revit joins and trims.
-    private static DirectShape CreateBox(Document document, double minX, double minY, double sizeX, double sizeY)
-    {
-        XYZ corner0 = new(minX, minY, 0);
-        XYZ corner1 = new(minX + sizeX, minY, 0);
-        XYZ corner2 = new(minX + sizeX, minY + sizeY, 0);
-        XYZ corner3 = new(minX, minY + sizeY, 0);
-        List<Curve> edges =
-        [
-            Line.CreateBound(corner0, corner1),
-            Line.CreateBound(corner1, corner2),
-            Line.CreateBound(corner2, corner3),
-            Line.CreateBound(corner3, corner0),
-        ];
-        Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(
-            new List<CurveLoop> { CurveLoop.Create(edges) }, XYZ.BasisZ, 2);
-
-        DirectShape shape = DirectShape.CreateElement(
-            document, new ElementId(BuiltInCategory.OST_GenericModel));
-        shape.SetShape(new List<GeometryObject> { solid });
-        return shape;
-    }
-
-    private sealed class FormulaCompilationNotifier : IFormulaCompilationNotifier
-    {
-        public void Notify()
-        {
-            // Compilation failures are not part of what these tests assert.
-        }
-    }
+        bool includeLinks = false, bool ignoreNestedFamilies = false) =>
+        CollisionDiagnosticFactory.Create(
+            "builtincategory('OST_GenericModel')",
+            "property('ViewSpecific')",
+            includeLinks: includeLinks,
+            ignoreNestedFamilies: ignoreNestedFamilies);
 }

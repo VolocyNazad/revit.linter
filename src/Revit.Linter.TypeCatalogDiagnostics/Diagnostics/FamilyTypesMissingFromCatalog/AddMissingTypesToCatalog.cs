@@ -17,26 +17,10 @@ internal sealed class AddMissingTypesToCatalog : IElementFix, IElementFixConfirm
 
     public bool Execute(Element targetElement)
     {
-        Document document = targetElement.Document;
-        if (!document.IsFamilyDocument || targetElement.Id != document.OwnerFamily.Id) return false;
-        if (FamilyTypeCatalogReader.ReadCatalogPath(document) is not { } path) return false;
-        if (FamilyTypeCatalogReader.TryRead(document) is not { TypeNames.Count: > 0 } catalog) return false;
-
-        List<string> lines;
-        try
-        {
-            lines = File.ReadAllLines(path).ToList();
-        }
-        catch (IOException)
-        {
-            return false;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return false;
-        }
-
-        IReadOnlyList<FamilyTypeCatalogColumn> columns = FamilyTypeCatalogWriter.ReadColumns(lines);
+        if (FamilyTypeCatalogSource.TryOpen(targetElement) is not { } source) return false;
+        Document document = source.Document;
+        FamilyTypeCatalogFile catalog = source.Catalog;
+        IReadOnlyList<FamilyTypeCatalogColumn> columns = FamilyTypeCatalogWriter.ReadColumns(source.Lines);
         List<string> missing = FamilyTypeCatalogReader.ReadTypeNames(document)
             .Where(name => !catalog.Contains(name))
             .ToList();
@@ -50,7 +34,7 @@ internal sealed class AddMissingTypesToCatalog : IElementFix, IElementFixConfirm
         if (rows.Count == 0) return false;
 
         DeleteMissingTypes(document, missing);
-        return FamilyTypeCatalogWriter.TryWrite(path, [.. lines, .. rows]);
+        return FamilyTypeCatalogWriter.TryWrite(source.Path, [.. source.Lines, .. rows]);
     }
 
     // The one type Revit always keeps stays in the family even when its row is added to the catalog.
