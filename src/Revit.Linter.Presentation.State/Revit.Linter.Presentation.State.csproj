@@ -9,6 +9,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" VersionOverride="11.0.0" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
 		<PackageReference Include="VolocyNazad.ValueStore" />
 		<PackageReference Include="VolocyNazad.Wpf.DependencyPropertyGenerator">
