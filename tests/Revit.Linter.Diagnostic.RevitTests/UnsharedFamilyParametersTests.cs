@@ -3,8 +3,19 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.UnsharedFamilyParameters;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class UnsharedFamilyParametersTests : ModelFamilyDocumentTestBase
+public sealed class UnsharedFamilyParametersTests : RevitApiTest
 {
+    private Document? _familyDocument;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() =>
+        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _familyDocument?.Close(false);
+
     [Test]
     public async Task Family_parameter_that_is_not_shared_is_reported()
     {

@@ -12,7 +12,6 @@
     <PackageReference Include="VolocyNazad.Revit.TransactionMemoryCache" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Revit.Linter.Core\Revit.Linter.Core.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.DocumentQueries\Revit.Linter.DocumentQueries.csproj" />
   </ItemGroup>
 </Project>

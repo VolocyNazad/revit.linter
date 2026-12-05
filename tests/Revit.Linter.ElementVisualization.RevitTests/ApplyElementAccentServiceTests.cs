@@ -10,8 +10,41 @@ using Revit.Linter.ElementVisualization.Abstractions.Services;
 
 namespace Revit.Linter.ElementVisualization.RevitTests;
 
-public sealed class ApplyElementAccentServiceTests : ElementVisualizationTestBase
+public sealed class ApplyElementAccentServiceTests : RevitApiTest
 {
+    private Document? _document;
+    private Wall? _wall;
+    private View3D? _view;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument()
+    {
+        _document = Application.NewProjectDocument(UnitSystem.Metric);
+        using Transaction transaction = new(_document, "Create visualization test model");
+        transaction.Start();
+        Level level = Level.Create(_document, 0);
+        _wall = Wall.Create(
+            _document,
+            Line.CreateBound(XYZ.Zero, new XYZ(10, 0, 0)),
+            level.Id,
+            false);
+        ViewFamilyType viewFamilyType = new FilteredElementCollector(_document)
+            .OfClass(typeof(ViewFamilyType))
+            .Cast<ViewFamilyType>()
+            .First(type => type.ViewFamily == ViewFamily.ThreeDimensional);
+        _view = View3D.CreateIsometric(_document, viewFamilyType.Id);
+        transaction.Commit();
+    }
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument()
+    {
+        _view?.Dispose();
+        _document?.Close(false);
+    }
+
     [Test]
     public async Task Isolation_is_applied_and_restored()
     {

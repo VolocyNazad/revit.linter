@@ -2,8 +2,19 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.ReferenceLineUnused;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ReferenceLineFixTests : ModelFamilyDocumentTestBase
+public sealed class ReferenceLineFixTests : RevitApiTest
 {
+    private Document? _familyDocument;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() =>
+        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _familyDocument?.Close(false);
+
     [Test]
     public async Task Delete_unused_line_removes_line()
     {

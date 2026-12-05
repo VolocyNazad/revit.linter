@@ -5,7 +5,6 @@ using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
 using Revit.Linter.Presentation.ViewModels;
 using Toolkit.ValueStore.Abstractions;
-using Revit.Linter.Testing;
 
 namespace Revit.Linter.Presentation.Tests;
 
@@ -19,9 +18,9 @@ public sealed class TableColumnsBehaviorTests
     [Fact]
     public void A_table_opens_with_the_saved_width_and_stores_a_dragged_width()
     {
-        StaTest.Run(() =>
+        RunInSta(() =>
         {
-            TestValueStore<TableColumnsSettings> store = new()
+            TestStore store = new()
             {
                 CurrentValue = new TableColumnsSettings
                 {
@@ -42,7 +41,18 @@ public sealed class TableColumnsBehaviorTests
                 service,
                 [new(TableColumnKeys.Code, () => "Code")]);
 
-            (DataGrid grid, DataGridTemplateColumn code, _) = CreateGrid(viewModel);
+            DataGrid grid = new() { AutoGenerateColumns = false };
+            DataGridTemplateColumn code = new() { Width = DataGridLength.Auto };
+            TableColumns.SetKey(code, TableColumnKeys.Code);
+            DataGridTemplateColumn description = new()
+            {
+                Width = new DataGridLength(1, DataGridLengthUnitType.Star),
+            };
+            TableColumns.SetKey(description, TableColumnKeys.Description);
+            grid.Columns.Add(code);
+            grid.Columns.Add(description);
+
+            TableColumns.SetSource(grid, viewModel);
 
             Assert.True(code.Width.IsAbsolute);
             Assert.Equal(180d, code.Width.Value);
@@ -60,36 +70,77 @@ public sealed class TableColumnsBehaviorTests
     [Fact]
     public void A_table_without_saved_widths_keeps_the_widths_it_declares()
     {
-        StaTest.Run(() =>
+        RunInSta(() =>
         {
-            using TableColumnsService service = new(new TestValueStore<TableColumnsSettings>());
+            using TableColumnsService service = new(new TestStore());
             using TableColumnsViewModel viewModel = new(
                 TableColumnIds.Diagnostics,
                 service,
                 [new(TableColumnKeys.Code, () => "Code")]);
 
-            (DataGrid _, DataGridTemplateColumn code, DataGridTemplateColumn description) = CreateGrid(viewModel);
+            DataGrid grid = new() { AutoGenerateColumns = false };
+            DataGridTemplateColumn code = new() { Width = DataGridLength.Auto };
+            TableColumns.SetKey(code, TableColumnKeys.Code);
+            DataGridTemplateColumn description = new()
+            {
+                Width = new DataGridLength(1, DataGridLengthUnitType.Star),
+            };
+            TableColumns.SetKey(description, TableColumnKeys.Description);
+            grid.Columns.Add(code);
+            grid.Columns.Add(description);
+
+            TableColumns.SetSource(grid, viewModel);
 
             Assert.True(code.Width.IsAuto);
             Assert.True(description.Width.IsStar);
         });
     }
 
-    private static (DataGrid Grid, DataGridTemplateColumn Code, DataGridTemplateColumn Description) CreateGrid(
-        TableColumnsViewModel viewModel)
+    private static void RunInSta(Action action)
     {
-        DataGrid grid = new() { AutoGenerateColumns = false };
-        DataGridTemplateColumn code = new() { Width = DataGridLength.Auto };
-        TableColumns.SetKey(code, TableColumnKeys.Code);
-        DataGridTemplateColumn description = new()
+        Exception? exception = null;
+        Thread thread = new(() =>
         {
-            Width = new DataGridLength(1, DataGridLengthUnitType.Star),
-        };
-        TableColumns.SetKey(description, TableColumnKeys.Description);
-        grid.Columns.Add(code);
-        grid.Columns.Add(description);
+            try
+            {
+                action();
+            }
+            catch (Exception caught)
+            {
+                exception = caught;
+            }
+        });
 
-        TableColumns.SetSource(grid, viewModel);
-        return (grid, code, description);
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        if (exception is not null)
+            ExceptionDispatchInfo.Capture(exception).Throw();
+    }
+
+    private sealed class TestStore : IValueStore<TableColumnsSettings>
+    {
+        private readonly List<Action<TableColumnsSettings>> _listeners = [];
+
+        public TableColumnsSettings CurrentValue { get; set; } = new();
+
+        public IDisposable OnChange(Action<TableColumnsSettings> listener)
+        {
+            _listeners.Add(listener);
+            return new Subscription(_listeners, listener);
+        }
+
+        public void Update(Action<TableColumnsSettings> change)
+        {
+            change(CurrentValue);
+            foreach (Action<TableColumnsSettings> listener in _listeners) listener(CurrentValue);
+        }
+
+        private sealed class Subscription(List<Action<TableColumnsSettings>> listeners, Action<TableColumnsSettings> listener)
+            : IDisposable
+        {
+            public void Dispose() => listeners.Remove(listener);
+        }
     }
 }

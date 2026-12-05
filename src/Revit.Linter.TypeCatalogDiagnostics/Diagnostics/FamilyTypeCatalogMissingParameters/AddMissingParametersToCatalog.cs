@@ -17,9 +17,25 @@ internal sealed class AddMissingParametersToCatalog : IElementFix, IElementFixCo
 
     public bool Execute(Element targetElement)
     {
-        if (FamilyTypeCatalogSource.TryOpen(targetElement) is not { } source) return false;
-        Document document = source.Document;
-        FamilyTypeCatalogFile catalog = source.Catalog;
+        Document document = targetElement.Document;
+        if (!document.IsFamilyDocument || targetElement.Id != document.OwnerFamily.Id) return false;
+        if (FamilyTypeCatalogReader.ReadCatalogPath(document) is not { } path) return false;
+        if (FamilyTypeCatalogReader.TryRead(document) is not { TypeNames.Count: > 0 } catalog) return false;
+
+        List<string> lines;
+        try
+        {
+            lines = File.ReadAllLines(path).ToList();
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+
         List<FamilyTypeCatalogColumn> columns = document.FamilyManager.Parameters
             .Cast<FamilyParameter>()
             .Where(FamilyTypeCatalogParameters.IsSetByCatalog)
@@ -29,8 +45,8 @@ internal sealed class AddMissingParametersToCatalog : IElementFix, IElementFixCo
             .ToList();
         if (columns.Count == 0) return false;
 
-        if (Rewrite(document, source.Lines, columns) is not { } output) return false;
-        return FamilyTypeCatalogWriter.TryWrite(source.Path, output);
+        if (Rewrite(document, lines, columns) is not { } output) return false;
+        return FamilyTypeCatalogWriter.TryWrite(path, output);
     }
 
     private static List<string>? Rewrite(

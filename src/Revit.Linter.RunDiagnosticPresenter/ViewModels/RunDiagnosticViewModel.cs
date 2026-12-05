@@ -287,7 +287,7 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     /// <returns><see langword="true"/> when the run can start.</returns>
     private async Task<bool> ConfirmPreviewRun(CancellationToken cancellationToken)
     {
-        if (!_previewMode.IsEnabled || !_diagnosticCatalog.HasEnabledPreviewChecks()) return true;
+        if (!_previewMode.IsEnabled || !HasEnabledPreviewChecks()) return true;
 
         return await _confirmationDialog.Show(
             new ConfirmationDialogRequest(
@@ -295,6 +295,16 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
                 GetLocalizedString("previewRunWarning_run"),
                 PreviewRunWarningId),
             cancellationToken);
+    }
+
+    private bool HasEnabledPreviewChecks()
+    {
+        using IDiagnosticCatalogSnapshotLease lease = _diagnosticCatalog.AcquireSnapshot();
+        DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
+        return snapshot.ElementDiagnostics.Any(registration =>
+                   registration.Identity.IsPreview && registration.State.IsEnabled)
+               || snapshot.DocumentDiagnostics.Any(registration =>
+                   registration.Identity.IsPreview && registration.State.IsEnabled);
     }
 
     // The published run fact carries the enabled codes in catalog order so observers

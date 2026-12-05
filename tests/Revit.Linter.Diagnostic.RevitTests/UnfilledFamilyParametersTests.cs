@@ -3,8 +3,19 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.UnfilledFamilyParameters;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class UnfilledFamilyParametersTests : ModelFamilyDocumentTestBase
+public sealed class UnfilledFamilyParametersTests : RevitApiTest
 {
+    private Document? _familyDocument;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() =>
+        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _familyDocument?.Close(false);
+
     [Test]
     public async Task Family_with_empty_text_parameter_is_reported()
     {

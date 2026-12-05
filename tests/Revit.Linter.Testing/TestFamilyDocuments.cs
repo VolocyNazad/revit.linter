@@ -62,16 +62,11 @@ public static class TestFamilyDocuments
 #pragma warning disable S3267 // The loop opens and closes candidate documents: not a pure filter.
         foreach (string path in candidates.Take(40))
         {
-            string templateName = Path.GetFileNameWithoutExtension(path);
             tried.Add(Path.GetFileName(path));
-            if (IsAdaptiveTemplate(templateName)) continue;
-
             Document candidate = application.NewFamilyDocument(path);
             try
             {
-                Category? category = candidate.OwnerFamily?.FamilyCategory;
-                if (category?.CategoryType == CategoryType.Model
-                    && category.Id != new ElementId(BuiltInCategory.OST_ProfileFamilies))
+                if (candidate.OwnerFamily?.FamilyCategory?.CategoryType == CategoryType.Model)
                 {
                     _modelFamilyTemplatePath = path;
                     return candidate;
@@ -89,26 +84,16 @@ public static class TestFamilyDocuments
             $"Tried: {string.Join(", ", tried)}.");
     }
 
-    // Plain generic models across locales; hosted ("based") and adaptive variants cannot build
-    // the extrusions and alignments the type tests need.
+    // Plain generic models across locales; hosted ("based") variants are useless for type tests.
     private static bool IsLikelyGenericModel(string templateName) =>
         (templateName.Contains("generic model", StringComparison.OrdinalIgnoreCase)
             || templateName.Contains("常规模型", StringComparison.Ordinal)
             || templateName.Contains("обычная модель", StringComparison.OrdinalIgnoreCase))
         && !templateName.Contains("based", StringComparison.OrdinalIgnoreCase)
         && !templateName.Contains("основан", StringComparison.OrdinalIgnoreCase)
-        && !templateName.Contains("基于", StringComparison.Ordinal)
-        && !IsAdaptiveTemplate(templateName);
+        && !templateName.Contains("基于", StringComparison.Ordinal);
 
-    private static bool IsAdaptiveTemplate(string templateName) =>
-        templateName.Contains("adaptive", StringComparison.OrdinalIgnoreCase)
-        || templateName.Contains("адаптив", StringComparison.OrdinalIgnoreCase)
-        || templateName.Contains("自适应", StringComparison.Ordinal);
-
-    /// <summary>Lists the family templates the installed Revit exposes, cached per template folder.</summary>
-    /// <param name="application">The Revit application whose template folder is read.</param>
-    /// <returns>The template file paths.</returns>
-    public static string[] GetTemplateFiles(Application application)
+    private static string[] GetTemplateFiles(Application application)
     {
         string templateRoot = application.FamilyTemplatePath;
         string[]? cachedFiles = _templateFiles;

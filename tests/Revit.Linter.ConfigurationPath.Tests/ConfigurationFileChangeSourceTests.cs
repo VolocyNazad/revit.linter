@@ -1,5 +1,4 @@
 #pragma warning disable S6966 // Asynchronous file APIs are unavailable in .NET Framework 4.8.
-using static Revit.Linter.Testing.FileWatcherTest;
 
 namespace Revit.Linter.ConfigurationPath.Tests;
 
@@ -110,6 +109,13 @@ public sealed class ConfigurationFileChangeSourceTests : IDisposable
     }
 
     private string GetPath(params string[] parts) => parts.Aggregate(_tempDirectory, Path.Combine);
+
+    private static async Task WaitOrThrowAsync(Task task, CancellationToken cancellationToken)
+    {
+        if (task != await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(5), cancellationToken)))
+            throw new TimeoutException("The notification was not received within the timeout.");
+        await task;
+    }
 
     private static async Task AssertNotification(
         ConfigurationFileChangeSource source, Func<Task> change)

@@ -4,8 +4,18 @@ using Revit.Linter.Core.Abstractions.Services;
 
 namespace Revit.Linter.ElementVisualization.RevitTests;
 
-public sealed class OpenViewVisualizationPipelineTests : ProjectDocumentTestBase
+public sealed class OpenViewVisualizationPipelineTests : RevitApiTest
 {
+    private Document? _document;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _document?.Close(false);
+
     [Test]
     public async Task Apply_opens_the_target_view()
     {

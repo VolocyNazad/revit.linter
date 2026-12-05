@@ -2,12 +2,21 @@ using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.GridNotPinned;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LevelNotPinned;
-using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
+public sealed class PinnedDiagnosticsTests : RevitApiTest
 {
+    private Document? _document;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _document?.Close(false);
+
     [Test]
     public async Task Unpinned_level_is_reported()
     {
@@ -199,6 +208,15 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
         await Assert.That(pinnedChain.Pinned).IsTrue();
     }
 
+    private static Level CreateLevel(Document document)
+    {
+        using Transaction transaction = new(document, "Create test level");
+        transaction.Start();
+        Level level = Level.Create(document, 0);
+        transaction.Commit();
+        return level;
+    }
+
     private static Grid CreateGrid(Document document)
     {
         using Transaction transaction = new(document, "Create test grid");
@@ -228,4 +246,20 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
             ?? throw new InvalidOperationException("The created multi-segment grid was not found.");
     }
 
+    private static void Pin(Document document, Element element)
+    {
+        using Transaction transaction = new(document, "Pin test element");
+        transaction.Start();
+        element.Pinned = true;
+        transaction.Commit();
+    }
+
+    private static bool ApplyFix(Document document, IElementFix fix, Element element)
+    {
+        using Transaction transaction = new(document, "Apply test fix");
+        transaction.Start();
+        bool result = fix.Execute(element);
+        transaction.Commit();
+        return result;
+    }
 }

@@ -14,7 +14,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void Hiding_a_column_stores_only_that_column()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
 
         service.SetVisibility(TableColumnIds.Diagnostics, TableColumnKeys.Code, isVisible: false);
@@ -27,7 +27,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void Showing_a_column_forgets_its_stored_key()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
         service.SetVisibility(TableColumnIds.Diagnostics, TableColumnKeys.Code, isVisible: false);
 
@@ -40,7 +40,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void ShowAll_forgets_only_the_columns_of_its_own_table()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
         service.SetVisibility(TableColumnIds.Diagnostics, TableColumnKeys.Code, isVisible: false);
         service.SetVisibility(TableColumnIds.FixReport, TableColumnKeys.Created, isVisible: false);
@@ -55,7 +55,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void A_saved_hidden_column_stays_hidden_across_a_new_service()
     {
-        TestValueStore<TableColumnsSettings> store = new()
+        TestStore store = new()
         {
             CurrentValue = new TableColumnsSettings { Hidden = [$"{TableColumnIds.IgnoreList}/{TableColumnKeys.Scope}"] },
         };
@@ -68,7 +68,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void A_saved_width_is_read_by_a_new_service()
     {
-        TestValueStore<TableColumnsSettings> store = new()
+        TestStore store = new()
         {
             CurrentValue = new TableColumnsSettings
             {
@@ -93,7 +93,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void Setting_a_width_stores_only_that_column()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
 
         service.SetWidth(TableColumnIds.Diagnostics, TableColumnKeys.Description, 320);
@@ -108,7 +108,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void Setting_a_width_keeps_the_stored_hidden_columns()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
         service.SetVisibility(TableColumnIds.Diagnostics, TableColumnKeys.Code, isVisible: false);
 
@@ -122,7 +122,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void A_width_change_made_elsewhere_updates_the_service()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
         List<string?> reported = [];
         service.Changed += (_, args) => reported.Add(args.TableId);
@@ -144,7 +144,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void A_width_that_is_not_a_positive_number_is_ignored()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
 
         service.SetWidth(TableColumnIds.Diagnostics, TableColumnKeys.Description, double.NaN);
@@ -157,7 +157,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void Reveal_shows_a_hidden_column_without_storing_it_and_restores_it_afterwards()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
         service.SetVisibility(TableColumnIds.Diagnostics, TableColumnKeys.IsActive, isVisible: false);
 
@@ -173,7 +173,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void Reveal_of_a_visible_column_changes_nothing_when_it_ends()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
 
         using (service.Reveal(TableColumnIds.Diagnostics, TableColumnKeys.IsActive))
@@ -188,7 +188,7 @@ public sealed class TableColumnsServiceTests
     [Fact]
     public void A_change_reports_its_table()
     {
-        TestValueStore<TableColumnsSettings> store = new();
+        TestStore store = new();
         using TableColumnsService service = new(store);
         List<string?> reported = [];
         service.Changed += (_, args) => reported.Add(args.TableId);
@@ -198,5 +198,29 @@ public sealed class TableColumnsServiceTests
         Assert.Equal(new[] { TableColumnIds.Diagnostics }, reported);
     }
 
+    private sealed class TestStore : IValueStore<TableColumnsSettings>
+    {
+        private readonly List<Action<TableColumnsSettings>> _listeners = [];
+
+        public TableColumnsSettings CurrentValue { get; set; } = new();
+
+        public IDisposable OnChange(Action<TableColumnsSettings> listener)
+        {
+            _listeners.Add(listener);
+            return new Subscription(_listeners, listener);
+        }
+
+        public void Update(Action<TableColumnsSettings> change)
+        {
+            change(CurrentValue);
+            foreach (Action<TableColumnsSettings> listener in _listeners) listener(CurrentValue);
+        }
+
+        private sealed class Subscription(List<Action<TableColumnsSettings>> listeners, Action<TableColumnsSettings> listener)
+            : IDisposable
+        {
+            public void Dispose() => listeners.Remove(listener);
+        }
+    }
 }
 

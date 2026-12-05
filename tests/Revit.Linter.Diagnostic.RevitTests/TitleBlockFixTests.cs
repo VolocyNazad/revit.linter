@@ -3,8 +3,18 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.SheetWithMultipleTitleBlocks;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class TitleBlockFixTests : ProjectDocumentTestBase
+public sealed class TitleBlockFixTests : RevitApiTest
 {
+    private Document? _document;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _document?.Close(false);
+
     [Test]
     public async Task Keep_first_title_block_deletes_extras()
     {

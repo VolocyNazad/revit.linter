@@ -136,7 +136,23 @@ public sealed class FilteredRowCollectionTests
     [Fact]
     public void ResetSort_does_not_replace_the_sort_the_user_saved()
     {
-        using FilteredRowCollection<Row> rows = CreateRowsWithSavedCodeSort(out TableStateService service);
+        TestStore store = new()
+        {
+            CurrentValue = new TableStateSettings
+            {
+                Sorts =
+                [
+                    new TableSortPreference
+                    {
+                        Table = TableColumnIds.Diagnostics,
+                        Column = TableColumnKeys.Code,
+                        Descending = true,
+                    },
+                ],
+            },
+        };
+        TableStateService service = new(store);
+        using FilteredRowCollection<Row> rows = CreateRows(service);
         rows.Attach(new ObservableCollection<Row> { new("a"), new("b") });
 
         rows.ResetSort();
@@ -150,7 +166,23 @@ public sealed class FilteredRowCollectionTests
     [Fact]
     public void A_reset_order_survives_attaching_a_new_collection()
     {
-        using FilteredRowCollection<Row> rows = CreateRowsWithSavedCodeSort(out TableStateService service);
+        TestStore store = new()
+        {
+            CurrentValue = new TableStateSettings
+            {
+                Sorts =
+                [
+                    new TableSortPreference
+                    {
+                        Table = TableColumnIds.Diagnostics,
+                        Column = TableColumnKeys.Code,
+                        Descending = true,
+                    },
+                ],
+            },
+        };
+        TableStateService service = new(store);
+        using FilteredRowCollection<Row> rows = CreateRows(service);
         rows.Attach(new ObservableCollection<Row> { new("a"), new("b") });
         Assert.Equal(new[] { "b", "a" }, Codes(rows));
 
@@ -201,27 +233,6 @@ public sealed class FilteredRowCollectionTests
         rows.Attach(new ObservableCollection<Row> { new("b"), new("a") });
 
         Assert.Equal(new[] { "a", "b" }, Codes(rows));
-    }
-
-    private static FilteredRowCollection<Row> CreateRowsWithSavedCodeSort(out TableStateService service)
-    {
-        TestStore store = new()
-        {
-            CurrentValue = new TableStateSettings
-            {
-                Sorts =
-                [
-                    new TableSortPreference
-                    {
-                        Table = TableColumnIds.Diagnostics,
-                        Column = TableColumnKeys.Code,
-                        Descending = true,
-                    },
-                ],
-            },
-        };
-        service = new TableStateService(store);
-        return CreateRows(service);
     }
 
     private static FilteredRowCollection<Row> CreateRows(TableStateService service) =>

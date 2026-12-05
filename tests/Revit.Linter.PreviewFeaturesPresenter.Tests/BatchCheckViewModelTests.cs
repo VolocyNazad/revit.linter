@@ -5,7 +5,6 @@ using Revit.Linter.Presentation.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Services;
 using Revit.Linter.PreviewFeaturesPresenter.ViewModels;
-using Revit.Linter.Testing;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.Tests;
 

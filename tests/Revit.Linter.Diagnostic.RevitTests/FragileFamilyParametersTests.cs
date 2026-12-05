@@ -6,9 +6,20 @@ using Revit.TransactionMemoryCache.Abstractions.Services;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class FragileFamilyParametersTests : ModelFamilyDocumentTestBase
+public sealed class FragileFamilyParametersTests : RevitApiTest
 {
     private const double Width = 5.0;
+
+    private Document? _familyDocument;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() =>
+        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _familyDocument?.Close(false);
 
     [Test]
     public async Task Length_parameter_uses_the_length_domain()

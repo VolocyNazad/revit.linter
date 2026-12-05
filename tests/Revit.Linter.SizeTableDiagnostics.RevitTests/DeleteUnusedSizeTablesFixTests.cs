@@ -3,13 +3,29 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.SizeTableDiagnostics.RevitTests;
 
-public sealed class DeleteUnusedSizeTablesFixTests : SizeTableDocumentTestBase
+public sealed class DeleteUnusedSizeTablesFixTests : RevitApiTest
 {
+    private Document? _familyDocument;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument()
+    {
+        _familyDocument = TestFamilyDocuments.OpenTemplateFamily(Application);
+    }
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument()
+    {
+        _familyDocument?.Close(false);
+    }
+
     [Test]
     public async Task Removes_unused_tables_and_keeps_referenced_ones()
     {
-        await Assert.That(FamilyDocument).IsNotNull();
-        Document familyDocument = FamilyDocument!;
+        await Assert.That(_familyDocument).IsNotNull();
+        Document familyDocument = _familyDocument!;
         string usedTable = SizeTableTestDocuments.ImportTable(
             familyDocument, SizeTableTestDocuments.ProbeTableCsv);
         string unusedTable = SizeTableTestDocuments.ImportTable(
@@ -33,9 +49,14 @@ public sealed class DeleteUnusedSizeTablesFixTests : SizeTableDocumentTestBase
     [Test]
     public async Task Returns_false_when_every_table_is_referenced()
     {
-        await Assert.That(FamilyDocument).IsNotNull();
-        Document familyDocument = FamilyDocument!;
-        string tableName = CreateLiteralTableReference();
+        await Assert.That(_familyDocument).IsNotNull();
+        Document familyDocument = _familyDocument!;
+        string tableName = SizeTableTestDocuments.ImportTable(
+            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
+        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
+        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
+        SizeTableTestDocuments.SetFormula(
+            familyDocument, result, $"size_lookup(\"{tableName}\", \"Length\", Width, Length)");
         var fix = new DeleteUnusedSizeTablesFix();
 
         bool applied = Execute(familyDocument, fix);
@@ -50,9 +71,14 @@ public sealed class DeleteUnusedSizeTablesFixTests : SizeTableDocumentTestBase
     [Test]
     public async Task Is_available_when_all_table_names_are_literal()
     {
-        await Assert.That(FamilyDocument).IsNotNull();
-        Document familyDocument = FamilyDocument!;
-        CreateLiteralTableReference();
+        await Assert.That(_familyDocument).IsNotNull();
+        Document familyDocument = _familyDocument!;
+        string tableName = SizeTableTestDocuments.ImportTable(
+            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
+        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
+        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
+        SizeTableTestDocuments.SetFormula(
+            familyDocument, result, $"size_lookup(\"{tableName}\", \"Length\", Width, Length)");
         var fix = new DeleteUnusedSizeTablesFix();
 
         bool available = fix.IsAvailable(familyDocument);
@@ -63,9 +89,16 @@ public sealed class DeleteUnusedSizeTablesFixTests : SizeTableDocumentTestBase
     [Test]
     public async Task Is_unavailable_when_a_table_name_comes_from_a_parameter()
     {
-        await Assert.That(FamilyDocument).IsNotNull();
-        Document familyDocument = FamilyDocument!;
-        CreateTableParameterReference();
+        await Assert.That(_familyDocument).IsNotNull();
+        Document familyDocument = _familyDocument!;
+        string tableName = SizeTableTestDocuments.ImportTable(
+            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
+        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
+        FamilyParameter table = SizeTableTestDocuments.AddTextParameter(familyDocument, "Table");
+        SizeTableTestDocuments.SetText(familyDocument, table, tableName);
+        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
+        SizeTableTestDocuments.SetFormula(
+            familyDocument, result, "size_lookup(Table, \"Length\", Width, Length)");
         var fix = new DeleteUnusedSizeTablesFix();
 
         bool available = fix.IsAvailable(familyDocument);
@@ -78,9 +111,18 @@ public sealed class DeleteUnusedSizeTablesFixTests : SizeTableDocumentTestBase
     [Test]
     public async Task Is_unavailable_when_a_table_name_is_an_expression()
     {
-        await Assert.That(FamilyDocument).IsNotNull();
-        Document familyDocument = FamilyDocument!;
-        CreateTwoTablesWithExpressionFormula();
+        await Assert.That(_familyDocument).IsNotNull();
+        Document familyDocument = _familyDocument!;
+        string firstTable = SizeTableTestDocuments.ImportTable(
+            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
+        string secondTable = SizeTableTestDocuments.ImportTable(
+            familyDocument, SizeTableTestDocuments.ProbeTableCsv);
+        SizeTableTestDocuments.EnsureCurrentType(familyDocument);
+        FamilyParameter result = SizeTableTestDocuments.AddLengthParameter(familyDocument, "L");
+        SizeTableTestDocuments.SetFormula(
+            familyDocument,
+            result,
+            $"size_lookup(if(Length > 0 mm, \"{firstTable}\", \"{secondTable}\"), \"Length\", Width, Length)");
         var fix = new DeleteUnusedSizeTablesFix();
 
         bool available = fix.IsAvailable(familyDocument);
