@@ -15,8 +15,7 @@ namespace Revit.Linter.Architecture.Tests;
 /// <remarks>
 /// The checks read the repository sources rather than the built assemblies, so a broken designer preview fails
 /// the build before anybody opens Visual Studio. A binding root is matched against the union of the members
-/// that the design data of one presenter project provides, including the rows of its item templates and the
-/// members inherited from a shared design data base class.
+/// that the design data of one presenter project provides, including the rows of its item templates.
 /// </remarks>
 public sealed class DesignDataTests
 {
@@ -55,7 +54,6 @@ public sealed class DesignDataTests
     private static readonly Lazy<IReadOnlyList<ViewFile>> Views = new(LoadViews);
     private static readonly Lazy<IReadOnlyDictionary<string, ProjectDesignData>> Projects = new(LoadProjects);
     private static readonly Lazy<IReadOnlyDictionary<string, HashSet<string>>> ResourceKeys = new(LoadResourceKeys);
-    private static readonly Lazy<IReadOnlyDictionary<string, HashSet<string>>> DesignDataBaseMembers = new(LoadDesignDataBaseMembers);
 
     [Fact]
     public void EveryView_DeclaresDesignerDataThatTheViewLocatorCanFind()
@@ -324,39 +322,6 @@ public sealed class DesignDataTests
         return views;
     }
 
-    /// <summary>Reads the members of the shared design data base classes under <c>src/</c>.</summary>
-    private static IReadOnlyDictionary<string, HashSet<string>> LoadDesignDataBaseMembers()
-    {
-        var members = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        string sourceRoot = Path.Combine(RepositoryRoot, "src");
-        foreach (string file in Directory.EnumerateFiles(sourceRoot, "*.cs", SearchOption.AllDirectories))
-        {
-            if (IsBuildOutput(file)) continue;
-
-            SyntaxTree tree = CSharpSyntaxTree.ParseText(File.ReadAllText(file), path: file);
-            foreach (TypeDeclarationSyntax type in tree.GetRoot().DescendantNodes().OfType<TypeDeclarationSyntax>())
-            {
-                if (!type.Identifier.ValueText.EndsWith("DesignDataBase", StringComparison.Ordinal)) continue;
-                members[type.Identifier.ValueText] = [.. MemberNames(type)];
-            }
-        }
-        return members;
-    }
-
-    /// <summary>Adds the members a design data type inherits from a shared base class.</summary>
-    private static void AddInheritedMembers(ProjectDesignData data, TypeDeclarationSyntax type)
-    {
-        if (type.BaseList is null) return;
-        foreach (BaseTypeSyntax baseType in type.BaseList.Types)
-        {
-            string name = baseType.Type.ToString();
-            int separator = name.LastIndexOf('.');
-            string simpleName = separator >= 0 ? name.Substring(separator + 1) : name;
-            if (DesignDataBaseMembers.Value.TryGetValue(simpleName, out HashSet<string>? members))
-                data.Members.UnionWith(members);
-        }
-    }
-
     private static IReadOnlyDictionary<string, ProjectDesignData> LoadProjects()
     {
         var projects = new Dictionary<string, ProjectDesignData>(StringComparer.Ordinal);
@@ -375,7 +340,6 @@ public sealed class DesignDataTests
             {
                 data.Types[FullName(type)] = designFile;
                 data.Members.UnionWith(MemberNames(type));
-                AddInheritedMembers(data, type);
                 declared.Add(type);
             }
 
@@ -397,7 +361,6 @@ public sealed class DesignDataTests
                 {
                     if (!mentioned.Contains(type.Identifier.ValueText)) continue;
                     data.Members.UnionWith(MemberNames(type));
-                    AddInheritedMembers(data, type);
                 }
             }
         }

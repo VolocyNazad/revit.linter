@@ -14,7 +14,7 @@ public sealed class TableStateServiceTests
     [Fact]
     public void A_table_without_a_saved_state_keeps_its_defaults()
     {
-        TableStateService service = new(new TestValueStore<TableStateSettings>());
+        TableStateService service = new(new TestStore());
 
         Assert.Null(service.GetSort(TableColumnIds.Diagnostics));
         Assert.Null(service.GetSearch(TableColumnIds.Diagnostics));
@@ -25,7 +25,7 @@ public sealed class TableStateServiceTests
     [Fact]
     public void A_sort_is_stored_with_its_column_and_direction()
     {
-        TestValueStore<TableStateSettings> store = new();
+        TestStore store = new();
         TableStateService service = new(store);
 
         service.SetSort(TableColumnIds.DiagnosticReport, TableColumnKeys.Message, ListSortDirection.Descending);
@@ -40,7 +40,7 @@ public sealed class TableStateServiceTests
     [Fact]
     public void A_second_sort_replaces_the_sort_of_the_same_table_and_keeps_another_table_apart()
     {
-        TestValueStore<TableStateSettings> store = new();
+        TestStore store = new();
         TableStateService service = new(store);
         service.SetSort(TableColumnIds.Diagnostics, TableColumnKeys.Code, ListSortDirection.Ascending);
         service.SetSort(TableColumnIds.FixReport, TableColumnKeys.Created, ListSortDirection.Descending);
@@ -55,7 +55,7 @@ public sealed class TableStateServiceTests
     [Fact]
     public void A_search_is_stored_with_its_switches_and_an_empty_default_search_forgets_it()
     {
-        TestValueStore<TableStateSettings> store = new();
+        TestStore store = new();
         TableStateService service = new(store);
 
         service.SetSearch(TableColumnIds.IgnoreList, "wall", matchCase: true, matchWholeWord: true);
@@ -75,7 +75,7 @@ public sealed class TableStateServiceTests
     [Fact]
     public void A_disabled_filter_is_remembered_per_table_and_group()
     {
-        TestValueStore<TableStateSettings> store = new();
+        TestStore store = new();
         TableStateService service = new(store);
 
         service.SetFilterActive(
@@ -93,7 +93,7 @@ public sealed class TableStateServiceTests
     [Fact]
     public void Enabling_a_filter_forgets_its_stored_key()
     {
-        TestValueStore<TableStateSettings> store = new();
+        TestStore store = new();
         TableStateService service = new(store);
         service.SetFilterActive(
             TableColumnIds.Diagnostics, TableFilterGroups.TargetType, "Document", isActive: false);
@@ -106,4 +106,19 @@ public sealed class TableStateServiceTests
         Assert.Empty(store.CurrentValue.InactiveFilters);
     }
 
+    private sealed class TestStore : IValueStore<TableStateSettings>
+    {
+        public TableStateSettings CurrentValue { get; set; } = new();
+
+        public IDisposable OnChange(Action<TableStateSettings> listener) => new Subscription();
+
+        public void Update(Action<TableStateSettings> change) => change(CurrentValue);
+
+        private sealed class Subscription : IDisposable
+        {
+            public void Dispose()
+            {
+            }
+        }
+    }
 }

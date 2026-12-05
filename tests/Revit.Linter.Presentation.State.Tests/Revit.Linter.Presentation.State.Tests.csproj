@@ -7,9 +7,6 @@
 		<RootNamespace>Revit.Linter.Presentation.Tests</RootNamespace>
 	</PropertyGroup>
 	<ItemGroup>
-		<Compile Include="..\Shared\StaTest.cs" Link="StaTest.cs" />
-	</ItemGroup>
-	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="xunit.v3" />
 		<PackageReference Include="xunit.runner.visualstudio">

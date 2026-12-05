@@ -3,15 +3,27 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyUnused;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class OwnFamilyFilterTests : ModelFamilyDocumentTestBase
+public sealed class OwnFamilyFilterTests : RevitApiTest
 {
-    [Test]
-    public async Task Edited_family_document_is_excluded_from_unused_family_check()
-    {
-        Document familyDocument = _familyDocument!;
-        var filter = new FamilyUnusedDiagnosticDocumentFilter();
+    private Document? _familyDocument;
 
-        bool relevant = filter.IsRelevantFor(familyDocument);
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() =>
+        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _familyDocument?.Close(false);
+
+    [Test]
+    public async Task Edited_family_is_excluded_from_unused_family_check()
+    {
+        Document document = _familyDocument!;
+        Family owner = document.OwnerFamily!;
+        var filter = new FamilyUnusedDiagnosticFilter();
+
+        bool relevant = filter.IsRelevantFor(document, owner);
 
         await Assert.That(relevant).IsFalse();
     }

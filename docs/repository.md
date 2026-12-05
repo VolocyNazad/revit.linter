@@ -106,7 +106,7 @@ The projects, their responsibilities and the updater and installer mechanics are
   missing culture files, and satellites without a neutral resource (`RESX001`-`RESX007`) — see the
   [localization policy](policies/localization.md)
 - Central package management via `Directory.Packages.props` (`installer/`, `build/`, `benchmark/`,
-  `sandbox/` and `updater/` have their own); PolySharp and SonarAnalyzer.CSharp are
+  `sandbox/` and `updater/` have their own); AutoConstructor, PolySharp and SonarAnalyzer.CSharp are
   wired in globally via `GlobalPackageReference`. Package version rules: [build and toolchain
   policy](policies/build.md).
 - The SDK defines the `BEFORE<year>` and `AFTER<year>` conditional-compilation constants; their
@@ -205,11 +205,6 @@ a library, not a test project: it has no test framework reference and its name d
 `.Tests` or `.RevitTests`, so CI does not try to run it. Put a helper there only when a second test
 project needs it; fixtures used by one project stay in that project, such as `DiagnosticTestBase` in
 `Revit.Linter.Diagnostic.RevitTests`.
-
-`tests/Shared` holds source files that several test projects compile directly, when a project
-reference would pull the wrong framework into a headless test or a test double belongs to neither
-project. The projects list them with an explicit `<Compile Include>`; `TestsConfiguration.cs` is
-added to every `*.RevitTests` project by `tests/Directory.Build.props`.
 
 Generated report formats are pinned with snapshot tests in
 `Revit.Linter.DiagnosticReportExporting.Tests`. `Snapshot.Match` from `Revit.Linter.Testing` compares

@@ -4,12 +4,22 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceLevelIsNearest;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceMirrored;
 using Revit.Linter.Testing;
 using Revit.TransactionMemoryCache.Services;
-using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class FamilyInstanceDiagnosticsTests : ProjectDocumentTestBase
+public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
 {
+    private const double MmInFeet = 1.0 / 304.8;
+
+    private Document? _document;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Instance_with_exact_elevation_is_valid()
@@ -33,7 +43,7 @@ public sealed class FamilyInstanceDiagnosticsTests : ProjectDocumentTestBase
         using (Transaction transaction = new(document, "Offset test instance elevation"))
         {
             transaction.Start();
-            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(0.3 * MillimetersInFoot);
+            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(0.3 * MmInFeet);
             transaction.Commit();
         }
         var diagnostic = new FamilyInstanceElevationIsTolerantDiagnostic();
@@ -70,7 +80,7 @@ public sealed class FamilyInstanceDiagnosticsTests : ProjectDocumentTestBase
         {
             transaction.Start();
             instance.get_Parameter(BuiltInParameter.FAMILY_LEVEL_PARAM).Set(upper.Id);
-            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-2900 * MillimetersInFoot);
+            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-2900 * MmInFeet);
             transaction.Commit();
         }
         var diagnostic = new FamilyInstanceLevelIsNearestDiagnostic(TestDocumentQueries.Create());
@@ -97,7 +107,7 @@ public sealed class FamilyInstanceDiagnosticsTests : ProjectDocumentTestBase
         {
             transaction.Start();
             instance.get_Parameter(BuiltInParameter.FAMILY_LEVEL_PARAM).Set(upper.Id);
-            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-2900 * MillimetersInFoot);
+            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-2900 * MmInFeet);
             transaction.Commit();
         }
         var diagnostic = new FamilyInstanceLevelIsNearestDiagnostic(
@@ -108,7 +118,7 @@ public sealed class FamilyInstanceDiagnosticsTests : ProjectDocumentTestBase
         using (Transaction transaction = new(document, "Move test level elevation"))
         {
             transaction.Start();
-            lower.Elevation = 70000 * MillimetersInFoot;
+            lower.Elevation = 70000 * MmInFeet;
             transaction.Commit();
         }
         DiagnosticFeedback after = diagnostic.Execute(document, null, instance).Single();
@@ -207,4 +217,27 @@ public sealed class FamilyInstanceDiagnosticsTests : ProjectDocumentTestBase
         }
     }
 
+    private static Level CreateLevel(Document document, double elevationMillimeters)
+    {
+        using Transaction transaction = new(document, "Create test level");
+        transaction.Start();
+        Level level = Level.Create(document, elevationMillimeters * MmInFeet);
+        transaction.Commit();
+        return level;
+    }
+
+    private static FamilyInstance PlaceInstance(
+        Autodesk.Revit.ApplicationServices.Application application, Document document, Level level)
+    {
+        Family family = FamilyTestDocuments.LoadFamilyWithType(application, document, "LinterT1");
+        FamilySymbol symbol = new FilteredElementCollector(document)
+            .OfClass(typeof(FamilySymbol))
+            .Cast<FamilySymbol>()
+            .First(candidate => candidate.Family.Id == family.Id);
+        using Transaction transaction = new(document, "Place test family instance");
+        transaction.Start();
+        FamilyInstance instance = FamilyTestDocuments.PlaceInstance(document, symbol, level, XYZ.Zero);
+        transaction.Commit();
+        return instance;
+    }
 }

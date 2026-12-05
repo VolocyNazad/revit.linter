@@ -1,11 +1,20 @@
 using Revit.Linter.ElementDiagnostics.Diagnostics.GroupExists;
 using Revit.Linter.ElementDiagnostics.Diagnostics.GroupNested;
-using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class GroupFixTests : ProjectDocumentTestBase
+public sealed class GroupFixTests : RevitApiTest
 {
+    private Document? _document;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _document?.Close(false);
+
     [Test]
     public async Task Ungroup_dissolves_group_and_keeps_members()
     {
@@ -34,11 +43,22 @@ public sealed class GroupFixTests : ProjectDocumentTestBase
     {
         Document document = _document!;
         Group inner = CreateGroup(document);
-        Group outer = CreateOuterGroup(document, inner);
+        using (Transaction transaction = new(document, "Create test outer group"))
+        {
+            transaction.Start();
+            ElementId categoryId = Category.GetCategory(document, BuiltInCategory.OST_GenericModel).Id;
+            DirectShape shape = DirectShape.CreateElement(document, categoryId);
+            document.Regenerate();
+            document.Create.NewGroup([shape.Id, inner.Id]);
+            transaction.Commit();
+        }
         inner = (Group)document.GetElement(inner.Id)
             ?? throw new InvalidOperationException("The test inner group was not found.");
         ElementId innerId = inner.Id;
-        ElementId outerId = outer.Id;
+        ElementId outerId = new FilteredElementCollector(document)
+            .OfClass(typeof(Group))
+            .Cast<Group>()
+            .First(candidate => candidate.Id != innerId).Id;
         var fix = new UngroupNestedGroup();
 
         await Assert.That(inner.GroupId).IsNotEqualTo(ElementId.InvalidElementId);
@@ -81,6 +101,27 @@ public sealed class GroupFixTests : ProjectDocumentTestBase
         }
 
         await Assert.That(result).IsFalse();
+    }
+
+    private static Group CreateGroup(Document document)
+    {
+        using (Transaction transaction = new(document, "Create test group"))
+        {
+            transaction.Start();
+            ElementId categoryId = Category.GetCategory(document, BuiltInCategory.OST_GenericModel).Id;
+            DirectShape first = DirectShape.CreateElement(document, categoryId);
+            DirectShape second = DirectShape.CreateElement(document, categoryId);
+            // Newly created members must be regenerated before grouping: otherwise
+            // the grouping is rolled back and the returned reference is not valid.
+            // The group is collected afresh after the commit instead of trusting it.
+            document.Regenerate();
+            document.Create.NewGroup([first.Id, second.Id]);
+            transaction.Commit();
+        }
+        return new FilteredElementCollector(document)
+            .OfClass(typeof(Group))
+            .Cast<Group>()
+            .Single();
     }
 
     private static int CountGroups(Document document) =>

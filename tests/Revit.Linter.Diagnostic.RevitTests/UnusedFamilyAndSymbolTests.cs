@@ -1,12 +1,21 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyUnused;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyTypeUnused;
-using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class UnusedFamilyAndSymbolTests : ProjectDocumentTestBase
+public sealed class UnusedFamilyAndSymbolTests : RevitApiTest
 {
+    private Document? _document;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _document?.Close(false);
+
     [Test]
     public async Task Family_without_instances_is_reported()
     {
@@ -95,4 +104,12 @@ public sealed class UnusedFamilyAndSymbolTests : ProjectDocumentTestBase
     private static FamilySymbol FindSymbol(Document document, string typeName) =>
         FamilyTestDocuments.FindSymbolByTypeName(document, typeName);
 
+    private static Level CreateLevel(Document document)
+    {
+        using Transaction transaction = new(document, "Create test level");
+        transaction.Start();
+        Level level = Level.Create(document, 0);
+        transaction.Commit();
+        return level;
+    }
 }

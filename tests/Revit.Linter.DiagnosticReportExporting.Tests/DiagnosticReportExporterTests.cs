@@ -24,7 +24,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     [Fact]
     public void Csv_export_escapes_delimiters_quotes_and_line_breaks()
     {
-        string path = Export(new CsvDiagnosticReportExporter(), CreateLabels(listSeparator: ","), CreateDocument());
+        string path = Export(new CsvDiagnosticReportExporter(), CreateContext(listSeparator: ","), CreateDocument());
 
         Verify("csv", File.ReadAllText(path));
     }
@@ -32,7 +32,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     [Fact]
     public void Csv_export_uses_the_culture_list_separator()
     {
-        string path = Export(new CsvDiagnosticReportExporter(), CreateLabels(listSeparator: ";"), CreateDocument());
+        string path = Export(new CsvDiagnosticReportExporter(), CreateContext(listSeparator: ";"), CreateDocument());
 
         Verify("csv", File.ReadAllText(path));
     }
@@ -40,7 +40,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     [Fact]
     public void Csv_export_starts_with_a_byte_order_mark()
     {
-        string path = Export(new CsvDiagnosticReportExporter(), CreateLabels(listSeparator: ","), CreateDocument());
+        string path = Export(new CsvDiagnosticReportExporter(), CreateContext(listSeparator: ","), CreateDocument());
 
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF }, File.ReadAllBytes(path).Take(3));
     }
@@ -48,7 +48,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     [Fact]
     public void Json_export_writes_the_versioned_document()
     {
-        string path = Export(new JsonDiagnosticReportExporter(), CreateLabels(), CreateDocument());
+        string path = Export(new JsonDiagnosticReportExporter(), CreateContext(), CreateDocument());
 
         Verify("json", File.ReadAllText(path));
     }
@@ -56,7 +56,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     [Fact]
     public void Yaml_export_writes_the_versioned_document()
     {
-        string path = Export(new YamlDiagnosticReportExporter(), CreateLabels(), CreateDocument());
+        string path = Export(new YamlDiagnosticReportExporter(), CreateContext(), CreateDocument());
 
         Verify("yaml", File.ReadAllText(path));
     }
@@ -64,7 +64,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     [Fact]
     public void Html_export_writes_summary_and_details()
     {
-        string path = Export(new HtmlDiagnosticReportExporter(), CreateLabels(), CreateDocument());
+        string path = Export(new HtmlDiagnosticReportExporter(), CreateContext(), CreateDocument());
 
         Verify("html", File.ReadAllText(path));
     }
@@ -72,7 +72,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     [Fact]
     public void Html_export_states_that_there_are_no_results()
     {
-        string path = Export(new HtmlDiagnosticReportExporter(), CreateLabels(), CreateDocument(withItems: false));
+        string path = Export(new HtmlDiagnosticReportExporter(), CreateContext(), CreateDocument(withItems: false));
 
         Verify("html", File.ReadAllText(path));
     }
@@ -105,11 +105,11 @@ public sealed class DiagnosticReportExporterTests : IDisposable
 
     private string Export(
         IDiagnosticReportExporter exporter,
-        DiagnosticReportExportLabels labels,
+        DiagnosticReportExportContext context,
         DiagnosticReportExportDocument document)
     {
         string path = Path.Combine(_outputDirectory, "report" + exporter.Extension);
-        exporter.Export(path, labels, document);
+        exporter.Export(path, context, document);
         return path;
     }
 
@@ -131,13 +131,48 @@ public sealed class DiagnosticReportExporterTests : IDisposable
         AddInVersion: "1.8.0",
         ExportedAt: new DateTimeOffset(2026, 10, 1, 10, 0, 0, TimeSpan.FromHours(5)));
 
-    private static DiagnosticReportExportLabels CreateLabels(string listSeparator = ",")
+    private static DiagnosticReportExportLabels CreateLabels() => new()
     {
-        // The invariant culture keeps date and number text identical on .NET Framework and .NET,
-        // whose regional data differ.
+        Culture = CultureInfo.InvariantCulture,
+        UiCulture = new CultureInfo("en"),
+        SeverityHeader = "Severity",
+        CodeHeader = "Code",
+        MessageHeader = "Message",
+        DocumentHeader = "Document",
+        CreatedHeader = "Created",
+        TagsHeader = "Tags",
+        ReportTitle = "Diagnostic report",
+        GeneratedLabel = "Generated",
+        TotalLabel = "Total",
+        SummaryByCodeTitle = "Summary by code",
+        CountHeader = "Count",
+        DetailsTitle = "Details",
+        NoResultsText = "No results",
+        ErrorText = "Errors",
+        WarningText = "Warnings",
+        MessageText = "Messages",
+        AllDocumentsText = "All documents",
+        SearchLabel = "Search",
+        SearchPlaceholder = "Search code, message, document or tag",
+        SeverityFilterLabel = "Severity",
+        CodeFilterLabel = "Code",
+        DocumentFilterLabel = "Document",
+        TagFilterLabel = "Tag",
+        GroupByLabel = "Group by",
+        GroupNoneText = "No grouping",
+        AllText = "All",
+        ClearFiltersText = "Clear filters",
+        ResetColumnWidthsText = "Reset widths",
+        FilteredCountFormat = "{0} of {1} findings"
+    };
+
+    // The invariant culture keeps date and number text identical on .NET Framework and .NET,
+    // whose regional data differ.
+    private static DiagnosticReportExportContext CreateContext(string listSeparator = ",")
+    {
         CultureInfo culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
         culture.TextInfo.ListSeparator = listSeparator;
-        return new()
+        return new DiagnosticReportExportContext
         {
             Culture = culture,
             UiCulture = new CultureInfo("en"),
@@ -157,7 +192,6 @@ public sealed class DiagnosticReportExporterTests : IDisposable
             ErrorText = "Errors",
             WarningText = "Warnings",
             MessageText = "Messages",
-            AllDocumentsText = "All documents",
             SearchLabel = "Search",
             SearchPlaceholder = "Search code, message, document or tag",
             SeverityFilterLabel = "Severity",
@@ -169,7 +203,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
             AllText = "All",
             ClearFiltersText = "Clear filters",
             ResetColumnWidthsText = "Reset widths",
-                FilteredCountFormat = "{0} of {1} findings"
+            FilteredCountFormat = "{0} of {1} findings"
         };
     }
 

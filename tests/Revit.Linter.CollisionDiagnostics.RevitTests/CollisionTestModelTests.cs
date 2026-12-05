@@ -442,11 +442,34 @@ public sealed class CollisionTestModelTests : RevitApiTest
         return type;
     }
 
-    private static CollisionElementDiagnostic CreateDiagnostic(
-        string take, bool includeLinks, bool ignoreConnectedElements = false) =>
-        CollisionDiagnosticFactory.Create(
-            take,
-            "'all'",
-            includeLinks: includeLinks,
-            ignoreConnectedElements: ignoreConnectedElements);
+    private static CollisionElementDiagnostic CreateDiagnostic(string take, bool includeLinks, bool ignoreConnectedElements = false)
+    {
+        // A new query service per diagnostic: the test cache never invalidates on transactions.
+        IDocumentQueryService queries = TestDocumentQueries.Create();
+        FormulaCompilationNotifier notifier = new();
+        return new CollisionElementDiagnostic(
+            new ElementFilterFactory(NullLogger<ElementFilterFactory>.Instance, notifier),
+            new ElementFunctionFactory(NullLogger<ElementFunctionFactory>.Instance, notifier),
+            new GetElementBoundingBoxService(queries),
+            new GetElementGeometryService(queries),
+            new GetConnectedElementIdsService(queries),
+            queries,
+            NullLogger<CollisionElementDiagnostic>.Instance)
+        {
+            Identity = new ElementDiagnosticId(
+                "CLSN-TEST", "Description", "Message", DiagnosticSeverity.Warning, true, false, ""),
+            TakeFormula = take,
+            GroupByFormula = "'all'",
+            IncludeLinks = includeLinks,
+            IgnoreConnectedElements = ignoreConnectedElements,
+        };
+    }
+
+    private sealed class FormulaCompilationNotifier : IFormulaCompilationNotifier
+    {
+        public void Notify()
+        {
+            // Compilation failures are not part of what these tests assert.
+        }
+    }
 }

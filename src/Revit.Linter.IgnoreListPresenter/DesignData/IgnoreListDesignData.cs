@@ -11,7 +11,7 @@ using System.Windows.Input;
 namespace Revit.Linter.IgnoreListPresenter.DesignData;
 
 /// <summary>Provides representative sample values for <see cref="Views.IgnoreListView"/> in the XAML designer.</summary>
-internal sealed class IgnoreListDesignData : PaneDesignDataBase
+internal sealed class IgnoreListDesignData
 {
     private const string ResourceBaseName = "Revit.Linter.Localization.IgnoreListPresenter.ViewModels.IgnoreListViewModel";
     private const string SampleDocumentTitle = "Sample Project - Architecture.rvt";
@@ -67,8 +67,44 @@ internal sealed class IgnoreListDesignData : PaneDesignDataBase
     /// <summary>Gets the document whose ignore list the pane shows.</summary>
     public string ActiveDocumentTitle => SampleDocumentTitle;
 
+    /// <summary>Gets or sets the search query of the pane; empty shows the search hint.</summary>
+    public string SearchField { get; set; } = string.Empty;
+
+    /// <summary>Gets the search switches shown next to the search box.</summary>
+    public SearchOptionsViewModel SearchOptions { get; } = new();
+
+    /// <summary>Gets the localized search hint and tooltip title.</summary>
+    public string SearchText => Localized("search_text");
+
+    /// <summary>Gets the localized search tooltip description.</summary>
+    public string SearchDescription => Localized("search_description");
+
+    /// <summary>Gets the localized title of the match case button.</summary>
+    public string MatchCaseText => Localized("matchCase_text");
+
+    /// <summary>Gets the localized tooltip description of the match case button.</summary>
+    public string MatchCaseDescription => Localized("matchCase_description");
+
+    /// <summary>Gets the localized title of the whole word button.</summary>
+    public string MatchWholeWordText => Localized("matchWholeWord_text");
+
+    /// <summary>Gets the localized tooltip description of the whole word button.</summary>
+    public string MatchWholeWordDescription => Localized("matchWholeWord_description");
+
     /// <summary>Gets the localized entry-count label of the toolbar.</summary>
     public string EntriesText => Localized("entries_text");
+
+    /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
+    public TableColumnsDesignData Columns { get; }
+
+    /// <summary>Gets the localized column popup tooltip title.</summary>
+    public string ColumnsTitle => Localized("columns_title");
+
+    /// <summary>Gets the localized column popup tooltip description.</summary>
+    public string ColumnsDescription => Localized("columns_description");
+
+    /// <summary>Gets the localized text of the show-all-columns action.</summary>
+    public string ResetColumnsText => Localized("resetColumns_text");
 
     /// <summary>Gets the localized refresh button text.</summary>
     public string RefreshText => Localized("refresh_text");
@@ -124,6 +160,5 @@ internal sealed class IgnoreListDesignData : PaneDesignDataBase
     /// <summary>Gets the command that stops ignoring a row target.</summary>
     public ICommand RemoveSelectedCommand { get; } = new RelayCommand<object?>(_ => { });
 
-    protected override string Localized(string key) =>
-        LocalizationResourceReader.GetString(ResourceBaseName, key);
+    private static string Localized(string key) => LocalizationResourceReader.GetString(ResourceBaseName, key);
 }

@@ -4,9 +4,19 @@ using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class DuplicateParameterNamesTests : ProjectDocumentTestBase
+public sealed class DuplicateParameterNamesTests : RevitApiTest
 {
     private const string DuplicateName = "LinterDuplicateElementParameter";
+
+    private Document? _document;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Family_type_parameter_with_project_parameter_is_reported()

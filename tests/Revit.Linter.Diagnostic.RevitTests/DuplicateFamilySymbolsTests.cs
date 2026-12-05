@@ -5,8 +5,18 @@ using Revit.TransactionMemoryCache.Services;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class DuplicateFamilySymbolsTests : ProjectDocumentTestBase
+public sealed class DuplicateFamilySymbolsTests : RevitApiTest
 {
+    private Document? _document;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _document?.Close(false);
+
     [Test]
     public async Task Identical_symbols_are_reported()
     {

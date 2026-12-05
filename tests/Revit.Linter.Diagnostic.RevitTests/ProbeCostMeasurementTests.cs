@@ -16,12 +16,23 @@ namespace Revit.Linter.Diagnostic.RevitTests;
 /// difference, the probe route minus the plain set route, is the part the check itself owns and does
 /// not depend on the document.
 /// </remarks>
-public sealed class ProbeCostMeasurementTests : ModelFamilyDocumentTestBase
+public sealed class ProbeCostMeasurementTests : RevitApiTest
 {
     private const int WarmupCount = 3;
     private const int MeasuredCount = 20;
     private const double FirstValue = 2.0;
     private const double ValueStep = 0.01;
+
+    private Document? _familyDocument;
+
+    [Before(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CreateDocument() =>
+        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
+
+    [After(Test)]
+    [HookExecutor<RevitThreadExecutor>]
+    public void CloseDocument() => _familyDocument?.Close(false);
 
     [Test]
     public async Task Probe_cost_is_measured_apart_from_the_revit_commit()

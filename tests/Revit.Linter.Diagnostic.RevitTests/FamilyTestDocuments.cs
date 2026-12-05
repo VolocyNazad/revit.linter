@@ -6,6 +6,12 @@ namespace Revit.Linter.Diagnostic.RevitTests;
 
 internal static class FamilyTestDocuments
 {
+    // Resolving a template means enumerating the whole family-template library and opening
+    // candidate family documents until one fits. The result depends only on the installation, so
+    // it is remembered for the lifetime of the test assembly; every caller runs its Revit API calls
+    // on the single Revit thread of that assembly, one test at a time.
+    private static string[]? _templateFiles;
+    private static string? _templateRoot;
     private static string? _titleBlockTemplatePath;
 
     public static Document OpenTemplateFamily(Application application) =>
@@ -95,7 +101,7 @@ internal static class FamilyTestDocuments
                 return cachedSymbol;
         }
 
-        string[] candidates = TestFamilyDocuments.GetTemplateFiles(application)
+        string[] candidates = GetTemplateFiles(application)
             .OrderByDescending(path => IsLikelyAnnotation(Path.GetFileNameWithoutExtension(path)))
             .Take(40)
             .ToArray();
@@ -169,6 +175,22 @@ internal static class FamilyTestDocuments
         {
             familyDocument.Close(false);
         }
+    }
+
+    private static string[] GetTemplateFiles(Application application)
+    {
+        string templateRoot = application.FamilyTemplatePath;
+        string[]? cachedFiles = _templateFiles;
+        if (cachedFiles is not null
+            && string.Equals(_templateRoot, templateRoot, StringComparison.OrdinalIgnoreCase))
+            return cachedFiles;
+
+        string[] files = Directory
+            .EnumerateFiles(templateRoot, "*.rft", SearchOption.AllDirectories)
+            .ToArray();
+        _templateRoot = templateRoot;
+        _templateFiles = files;
+        return files;
     }
 
     private static bool IsLikelyAnnotation(string templateName) =>

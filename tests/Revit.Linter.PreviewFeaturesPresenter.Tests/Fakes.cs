@@ -8,7 +8,6 @@ using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Models;
 using Revit.Linter.PreviewFeaturesPresenter.Abstractions.Services;
 using Revit.Linter.PreviewFeaturesPresenter.Models;
 using Toolkit.ValueStore.Abstractions;
-using Revit.Linter.Testing;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.Tests;
 
@@ -186,4 +185,30 @@ internal sealed class FakeReportEnvironment : IReportEnvironment
     public string RevitBuild => "20250101_0000(x64)";
 
     public string AddInVersion => "1.0.0-test";
+}
+
+/// <summary>Publishes an empty catalog and no change events.</summary>
+internal sealed class EmptyCatalog : IDiagnosticCatalog
+{
+#pragma warning disable CS0067 // The batch only reads the snapshot; nobody subscribes in these tests.
+    public event EventHandler<DiagnosticCatalogChangedEventArgs>? Changed;
+    public event EventHandler<DiagnosticCatalogRefreshFailedEventArgs>? RefreshFailed;
+#pragma warning restore CS0067
+
+    public IDiagnosticCatalogSnapshotLease AcquireSnapshot() => new EmptyLease();
+
+    public void Refresh()
+    {
+    }
+
+    private sealed class EmptyLease : IDiagnosticCatalogSnapshotLease
+    {
+        public long Version => 0;
+
+        public DiagnosticCatalogSnapshot Snapshot { get; } = new([], []);
+
+        public void Dispose()
+        {
+        }
+    }
 }
