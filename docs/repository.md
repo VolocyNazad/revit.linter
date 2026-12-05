@@ -106,7 +106,7 @@ The projects, their responsibilities and the updater and installer mechanics are
   missing culture files, and satellites without a neutral resource (`RESX001`-`RESX007`) — see the
   [localization policy](policies/localization.md)
 - Central package management via `Directory.Packages.props` (`installer/`, `build/`, `benchmark/`,
-  `sandbox/` and `updater/` have their own); AutoConstructor, PolySharp and SonarAnalyzer.CSharp are
+  `sandbox/` and `updater/` have their own); PolySharp and SonarAnalyzer.CSharp are
   wired in globally via `GlobalPackageReference`. Package version rules: [build and toolchain
   policy](policies/build.md).
 - The SDK defines the `BEFORE<year>` and `AFTER<year>` conditional-compilation constants; their
