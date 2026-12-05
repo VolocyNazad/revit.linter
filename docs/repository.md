@@ -206,6 +206,11 @@ a library, not a test project: it has no test framework reference and its name d
 project needs it; fixtures used by one project stay in that project, such as `DiagnosticTestBase` in
 `Revit.Linter.Diagnostic.RevitTests`.
 
+`tests/Shared` holds source files that several test projects compile directly, when a project
+reference would pull the wrong framework into a headless test or a test double belongs to neither
+project. The projects list them with an explicit `<Compile Include>`; `TestsConfiguration.cs` is
+added to every `*.RevitTests` project by `tests/Directory.Build.props`.
+
 Generated report formats are pinned with snapshot tests in
 `Revit.Linter.DiagnosticReportExporting.Tests`. `Snapshot.Match` from `Revit.Linter.Testing` compares
 the output with `Snapshots/<Class>.<Test>.verified.<ext>`; on a difference it writes a
