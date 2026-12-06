@@ -32,8 +32,8 @@ public sealed class PracticalTourViewModelTests
     {
         PracticalTourViewModel viewModel = Start(hasOpenDocument: true);
 
-        Assert.Equal(PracticalTourStep.OpenConfigurationFolder, viewModel.CurrentStep);
-        int currentIndex = IndexOfVisibleStep(PracticalTourStep.OpenConfigurationFolder);
+        Assert.Equal(PracticalTourStep.SearchAndFilters, viewModel.CurrentStep);
+        int currentIndex = IndexOfVisibleStep(PracticalTourStep.SearchAndFilters);
 
         for (int index = 0; index < viewModel.Steps.Count; index++)
         {
@@ -152,9 +152,9 @@ public sealed class PracticalTourViewModelTests
 
     private static void ReachSelection(PracticalTourViewModel viewModel)
     {
-        viewModel.Observe(PracticalTourStep.OpenConfigurationFolder);
         viewModel.ObserveSearchText("TOUR001");
         viewModel.Observe(PracticalTourStep.SearchAndFilters);
+        viewModel.Observe(PracticalTourStep.OpenConfigurationFolder);
         viewModel.Observe(PracticalTourStep.SelectDiagnostic);
     }
 

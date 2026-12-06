@@ -11,38 +11,18 @@ namespace Revit.Linter.ElementDependencyDefiners;
 [SuppressMessage("SonarAnalyzer", "S101", Justification = "MEP is a standard abbreviation")]
 public class MEPCurveHostTypeDependencyDefiner : IElementsDependencyDefiner
 {
-/// <inheritdoc />
-public IElementsDependencyDefiner Inversed => DefinerInstance<InstanceInsulationsDependencyDefiner>.Value;
+    /// <inheritdoc />
+    public IElementsDependencyDefiner Inversed => DefinerInstance<InstanceInsulationsDependencyDefiner>.Value;
 
-	/// <inheritdoc />
-	public IEnumerable<Element> All(Element element)
-	{
-		var collection = new List<Element>();
+    /// <inheritdoc />
+    public IEnumerable<Element> All(Element element)
+    {
+        if (!MepCurveHostResolver.TryGet(element, out Element? host)) return [];
+        ElementType? type = host.FindElementType();
+        return type is null ? [] : [type];
+    }
 
-		if (element is not InsulationLiningBase insulation) return collection;
-
-		ElementId hostId = insulation.HostElementId;
-		if (hostId is null) return collection;
-
-		Element? host = element.GetElementHere(hostId);
-		if (host is null) return collection;
-
-		ElementType? type = host.FindElementType();
-		if (type is null) return collection;
-
-		collection.Add(type);
-		return collection;
-	}
-
-	/// <inheritdoc />
-	public Element? FirstOrDefault(Element element)
-	{
-		if (element is not InsulationLiningBase insulation) return null;
-		ElementId hostId = insulation.HostElementId;
-		if (hostId is null) return null;
-
-		Element? host = element.GetElementHere(hostId);
-
-		return host?.FindElementType();
-	}
+    /// <inheritdoc />
+    public Element? FirstOrDefault(Element element) =>
+        MepCurveHostResolver.TryGet(element, out Element? host) ? host.FindElementType() : null;
 }

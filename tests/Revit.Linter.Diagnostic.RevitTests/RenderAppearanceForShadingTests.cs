@@ -1,15 +1,11 @@
-using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Visual;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RenderAppearanceForShading;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class RenderAppearanceForShadingTests : RevitApiTest
+public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
 {
     private const string TextureAssetName = "UnifiedBitmap";
 
@@ -21,16 +17,6 @@ public sealed class RenderAppearanceForShadingTests : RevitApiTest
         Generic.GenericGlossiness,
     ];
 
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Bitmap_render_appearance_used_for_shading_is_reported()
     {
@@ -41,7 +27,7 @@ public sealed class RenderAppearanceForShadingTests : RevitApiTest
         // document change so the asset classification is built over the final state.
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -57,7 +43,7 @@ public sealed class RenderAppearanceForShadingTests : RevitApiTest
         Material material = CreateMaterial(document, "LinterShadedProceduralMaterial", appearanceAsset.Id, true);
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -70,7 +56,7 @@ public sealed class RenderAppearanceForShadingTests : RevitApiTest
         Material material = CreateMaterial(document, "LinterTextureNotShadedMaterial", appearanceAsset.Id, false);
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -83,7 +69,7 @@ public sealed class RenderAppearanceForShadingTests : RevitApiTest
             document, "LinterShadingWithoutAssetMaterial", ElementId.InvalidElementId, true);
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -97,7 +83,7 @@ public sealed class RenderAppearanceForShadingTests : RevitApiTest
         Material material = CreateMaterial(document, "LinterUntexturedShadingMaterial", appearanceAsset.Id, true);
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -121,7 +107,7 @@ public sealed class RenderAppearanceForShadingTests : RevitApiTest
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
         await Assert.That(result).IsTrue();
         await Assert.That(material.UseRenderAppearanceForShading).IsFalse();
-        await Assert.That(diagnostic.Execute(document, null, material).Verdict)
+        await Assert.That(diagnostic.Execute(document, null, material)[0].Verdict)
             .IsEqualTo(DiagnosticVerdict.Valid);
     }
 

@@ -15,6 +15,11 @@ public interface IShellLauncher
     /// <returns><see langword="true"/> when the file was handed to the shell; otherwise <see langword="false"/>.</returns>
     bool Open(string path);
 
+    /// <summary>Opens an exported report with the application associated with its type.</summary>
+    /// <param name="path">The report file path.</param>
+    /// <returns><see langword="true"/> when the report was handed to the shell; otherwise <see langword="false"/>.</returns>
+    bool OpenReport(string path);
+
     /// <summary>Opens the folder in File Explorer.</summary>
     /// <param name="path">The folder path.</param>
     /// <returns><see langword="true"/> when the folder was handed to the shell; otherwise <see langword="false"/>.</returns>

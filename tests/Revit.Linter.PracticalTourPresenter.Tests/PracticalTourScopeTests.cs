@@ -42,9 +42,9 @@ public sealed class PracticalTourScopeTests
 
         Assert.False(PracticalTourStepCatalog.RequiresTrainingScope(tour.CurrentStep));
 
-        Assert.True(tour.Observe(PracticalTourStep.OpenConfigurationFolder));
         Assert.False(tour.ObserveSearchText("TOUR001"));
         Assert.True(tour.Observe(PracticalTourStep.SearchAndFilters));
+        Assert.True(tour.Observe(PracticalTourStep.OpenConfigurationFolder));
 
         Assert.Equal(PracticalTourStep.SelectDiagnostic, tour.CurrentStep);
         Assert.True(PracticalTourStepCatalog.RequiresTrainingScope(tour.CurrentStep));

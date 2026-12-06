@@ -5,7 +5,7 @@ using System.IO;
 /// <summary>Stores one disposable tutorial copy until its dedicated Revit command consumes it.</summary>
 internal sealed class TutorialSampleOpenRequest
 {
-    private readonly object _syncRoot = new();
+    private readonly Lock _syncRoot = new();
     private string? _path;
     private string? _openedPath;
     private int? _closingDocumentId;

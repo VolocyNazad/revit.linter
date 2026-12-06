@@ -12,11 +12,14 @@ internal sealed class RunDiagnosticDesignData
 {
     private const string ResourceBaseName = "Revit.Linter.Localization.RunDiagnosticPresenter.ViewModels.RunDiagnosticViewModel";
 
-    /// <summary>Gets the localized pause button text.</summary>
-    public string PauseTitle => Localized("pause_title");
+    /// <summary>Gets the localized pause button text for the current state.</summary>
+    public string PauseToggleTitle => Localized("pause_title");
 
-    /// <summary>Gets the localized pause tooltip description.</summary>
-    public string PauseDescription => Localized("pause_description");
+    /// <summary>Gets the localized pause button tooltip description for the current state.</summary>
+    public string PauseToggleDescription => Localized("pause_description");
+
+    /// <summary>Gets or sets whether the report list keeps its rows while the document changes.</summary>
+    public bool IsPaused { get; set; }
 
     /// <summary>Gets the localized run button text.</summary>
     public string RunTitle => Localized("run_title");
@@ -36,6 +39,15 @@ internal sealed class RunDiagnosticDesignData
     /// <summary>Gets the localized active-view option tooltip description.</summary>
     public string OnActiveViewDescription => Localized("onActiveView_description");
 
+    /// <summary>Gets or sets whether the batch-check button is offered.</summary>
+    public bool IsBatchCheckAvailable { get; set; } = true;
+
+    /// <summary>Gets the localized batch-check button text.</summary>
+    public string BatchCheckTitle => Localized("batchCheck_title");
+
+    /// <summary>Gets the localized batch-check tooltip description.</summary>
+    public string BatchCheckDescription => Localized("batchCheck_description");
+
     /// <summary>Gets or sets whether diagnostics are restricted to the active view.</summary>
     public bool OnActiveViewMode { get; set; }
 
@@ -44,6 +56,9 @@ internal sealed class RunDiagnosticDesignData
 
     /// <summary>Gets the command that runs the enabled diagnostics.</summary>
     public ICommand RunDiagnosticCommand { get; } = new RelayCommand(() => { });
+
+    /// <summary>Gets the command that opens the batch check of family files.</summary>
+    public ICommand OpenBatchCheckCommand { get; } = new RelayCommand(() => { });
 
     private static string Localized(string key) => LocalizationResourceReader.GetString(ResourceBaseName, key);
 }

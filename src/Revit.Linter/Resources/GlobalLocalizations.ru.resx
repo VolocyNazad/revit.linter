@@ -180,6 +180,9 @@
   <data name="diagnosticConfiguration_ruleUnsupportedType_message" xml:space="preserve">
     <value>неподдерживаемый тип «{0}»</value>
   </data>
+  <data name="diagnosticConfiguration_ruleReservedCode_message" xml:space="preserve">
+    <value>префикс кода «{0}» зарезервирован за практическим обучением; переименуйте правило</value>
+  </data>
   <data name="diagnosticConfiguration_ruleUnknown_message" xml:space="preserve">
     <value>правило некорректно: {0}</value>
   </data>
@@ -198,12 +201,14 @@
   <data name="formulaCompilation_failed_message" xml:space="preserve">
     <value>Ошибка компиляции формулы. Исправьте файл конфигурации и перезапустите Revit.</value>
   </data>
-  <data name="ribbonPanel_diagnostics_name" xml:space="preserve"><value>Проверки</value></data>
+  <data name="ribbonPanel_gettingStarted_name" xml:space="preserve"><value>Начало работы</value></data>
+  <data name="ribbonPanel_help_name" xml:space="preserve"><value>Справка</value></data>
+  <data name="ribbonPanel_panes_name" xml:space="preserve"><value>Панели</value></data>
   <data name="ribbonTab_name" xml:space="preserve"><value>Диагностика</value></data>
   <data name="showAllPanes_buttonText" xml:space="preserve"><value>Показать/Скрыть
 проверки</value></data>
   <data name="showAllPanes_toolTip" xml:space="preserve"><value>Показать или скрыть все панели Revit Linter</value></data>
-  <data name="showAllPanes_longDescription" xml:space="preserve"><value>Показывает или скрывает сразу панели отчётов диагностики, исправлений, списка проверок и игнорирования.</value></data>
+  <data name="showAllPanes_longDescription" xml:space="preserve"><value>Показывает или скрывает сразу панели «Предупреждения», «Исправления», «Проверки» и «Игнорирования».</value></data>
   <data name="support_buttonText" xml:space="preserve"><value>Поддержка</value></data>
   <data name="support_toolTip" xml:space="preserve"><value>Получить поддержку</value></data>
   <data name="support_longDescription" xml:space="preserve"><value>Открывает трекер Revit Linter, где можно сообщить о проблеме или попросить помощи.</value></data>
@@ -231,7 +236,12 @@
 
 {0}</value></data>
   <data name="configuration_openFailed_message" xml:space="preserve"><value>Не удалось открыть файл конфигурации.&#xA;&#xA;{0}</value></data>
+ <data name="report_openFailed_message" xml:space="preserve"><value>Не удалось открыть отчёт.&#xA;&#xA;{0}</value></data>
   <data name="configurationFolder_openFailed_message" xml:space="preserve"><value>Не удалось открыть папку конфигурации.&#xA;&#xA;{0}</value></data>
   <data name="visualizationView_create_transaction" xml:space="preserve"><value>Создание вида визуализации Revit Linter</value></data>
   <data name="visualizationView_prepare_transaction" xml:space="preserve"><value>Подготовка вида визуализации Revit Linter</value></data>
+  <data name="settings_buttonText" xml:space="preserve"><value>Настройки</value></data>
+  <data name="settings_toolTip" xml:space="preserve"><value>Настройки</value></data>
+  <data name="settings_longDescription" xml:space="preserve"><value>Открывает настройки Revit Linter. Здесь можно включить экспериментальные возможности, которые ещё в разработке.</value></data>
+  <data name="settings_showFailed_message" xml:space="preserve"><value>Не удалось открыть настройки.&#xA;&#xA;{0}</value></data>
 </root>

@@ -11,15 +11,18 @@ internal static class ElementDiagnosticIdCollector
     private static readonly string[] ProjectAndFamily = [DiagnosticTags.Project, DiagnosticTags.Family];
 
     public static readonly ElementDiagnosticId AnyConnectorsNotConnected = Create("SYST001", DiagnosticSeverity.Message, DiagnosticTags.Project);
-    public static readonly ElementDiagnosticId FamilyUnused = Create("SHRD001", DiagnosticSeverity.Message, ProjectAndFamily);
-    public static readonly ElementDiagnosticId FamilySymbolUnused = Create("SHRD002", DiagnosticSeverity.Message, ProjectAndFamily);
+    // SHRD001 and SHRD002 are project questions. In a family document a nested family or a family type is a
+    // definition that a project can place or a Family Type parameter can select, and a type catalog keeps the
+    // types outside the family file, so "no instance" does not mean "not used".
+    public static readonly ElementDiagnosticId FamilyUnused = Create("SHRD001", DiagnosticSeverity.Message, DiagnosticTags.Project);
+    public static readonly ElementDiagnosticId FamilySymbolUnused = Create("SHRD002", DiagnosticSeverity.Message, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId FamilyInstanceMirrored = Create("SHRD003", DiagnosticSeverity.Warning, ProjectAndFamily);
     public static readonly ElementDiagnosticId ViewUnplaced = Create("SHRD004", DiagnosticSeverity.Warning, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId WallTopOffsetUnconnected = Create("SHRD005", DiagnosticSeverity.Warning, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId LocationLineElementWithTolerantCoordinates = Create("SHRD006", DiagnosticSeverity.Warning, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId LocationLineElementWithTolerantLength = Create("SHRD007", DiagnosticSeverity.Warning, DiagnosticTags.Project);
     public static readonly ElementDiagnosticId LevelHeightIsTolerant = Create("SHRD008", DiagnosticSeverity.Warning, DiagnosticTags.Project);
-#if AFTER2023
+#if AFTER2022
     public static readonly ElementDiagnosticId FloorWithTolerantSketchCoordinates = Create("SHRD009", DiagnosticSeverity.Warning, DiagnosticTags.Project);
 #endif
     public static readonly ElementDiagnosticId FamilyInstanceElevationIsTolerant = Create("SHRD0010", DiagnosticSeverity.Warning, DiagnosticTags.Project);
@@ -59,6 +62,15 @@ internal static class ElementDiagnosticIdCollector
     public static readonly ElementDiagnosticId UnusedAppearanceAsset = Create("SHRD0039", DiagnosticSeverity.Message, ProjectAndFamily);
     public static readonly ElementDiagnosticId RenderAppearanceForShading = Create("SHRD0040", DiagnosticSeverity.Message, ProjectAndFamily);
     public static readonly ElementDiagnosticId ViewHasHiddenElements = Create("SHRD0041", DiagnosticSeverity.Warning, DiagnosticTags.Project);
+    public static readonly ElementDiagnosticId LinkOnSharedWorkset = Create("SHRD0042", DiagnosticSeverity.Warning, DiagnosticTags.Project);
+    // Probes change the family and rebuild its geometry, so the check runs only when the user
+    // starts the checks and never during a live refresh. The result is a report about the parameter
+    // values, not a defect, so it is a message. The search does not find every fragile case yet, so
+    // the check is a preview check as well: an unfinished search must not pass for a complete answer.
+    public static readonly ElementDiagnosticId FragileFamilyParameters =
+        CreatePreviewOnDemand("SHRD0043", DiagnosticSeverity.Message, DiagnosticTags.Family);
+    public static readonly ElementDiagnosticId DuplicateParameterNames = Create("SHRD0044", DiagnosticSeverity.Warning, DiagnosticTags.Project);
+    public static readonly ElementDiagnosticId UnsharedFamilyParameters = Create("SHRD0045", DiagnosticSeverity.Message, DiagnosticTags.Family);
 
     private static readonly Lazy<IReadOnlyList<ElementDiagnosticId>> _allDiagnosticIds =
         new(typeof(ElementDiagnosticIdCollector)
@@ -69,7 +81,30 @@ internal static class ElementDiagnosticIdCollector
 
     internal static IReadOnlyList<ElementDiagnosticId> GetAllDiagnosticIds() => _allDiagnosticIds.Value;
 
-    private static ElementDiagnosticId Create(string code, DiagnosticSeverity severity, params string[] systemTags)
+    /// <summary>Creates the identity of a built-in element check that is still in preview.</summary>
+    /// <param name="code">The stable diagnostic code.</param>
+    /// <param name="severity">The default severity.</param>
+    /// <param name="systemTags">The applicability tags the check declares.</param>
+    /// <returns>The identity with the preview flag set and the derived preview tag.</returns>
+    internal static ElementDiagnosticId CreatePreview(
+        string code, DiagnosticSeverity severity, params string[] systemTags) =>
+        Create(code, severity, isActive: true, isPreview: true, runsOnDemand: false, systemTags);
+
+    /// <summary>Creates the identity of a preview element check that runs only on an explicit request.</summary>
+    /// <param name="code">The stable diagnostic code.</param>
+    /// <param name="severity">The default severity.</param>
+    /// <param name="systemTags">The applicability tags the check declares.</param>
+    /// <returns>The identity with the preview flag set, the derived preview tag and the on-demand run.</returns>
+    internal static ElementDiagnosticId CreatePreviewOnDemand(
+        string code, DiagnosticSeverity severity, params string[] systemTags) =>
+        Create(code, severity, isActive: true, isPreview: true, runsOnDemand: true, systemTags);
+
+    private static ElementDiagnosticId Create(string code, DiagnosticSeverity severity, params string[] systemTags) =>
+        Create(code, severity, isActive: true, isPreview: false, runsOnDemand: false, systemTags);
+
+    private static ElementDiagnosticId Create(
+        string code, DiagnosticSeverity severity,
+        bool isActive, bool isPreview, bool runsOnDemand, string[] systemTags)
     {
         List<string> tags = [DiagnosticTags.BuiltIn];
         if (DiagnosticTags.DisciplineForCode(code) is { } discipline) tags.Add(discipline);
@@ -80,9 +115,11 @@ internal static class ElementDiagnosticIdCollector
             ElementDiagnosticLocalizations.GetString($"{code}_description"),
             ElementDiagnosticLocalizations.GetString($"{code}_message"),
             severity,
-            true,
+            isActive,
             false,
             string.Empty,
-            systemTags: tags);
+            systemTags: tags,
+            isPreview: isPreview,
+            runsOnDemand: runsOnDemand);
     }
 }

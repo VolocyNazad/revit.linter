@@ -19,7 +19,7 @@ Revit.Linter is an extension for Autodesk Revit that lets users keep projects an
 - `updater/` - the standalone updater (`src/`, `tests/`) with its own
   `Directory.Build.props`, `Directory.Packages.props` and `Revit.Linter.Updater.slnx`; it is not part of the root solution
 - `build/` - solution building, compilation, package
-- `scripts/` - repository validation, changelog composition, release verification and CI helper scripts
+- `scripts/` - repository validation, changelog composition, release verification, local code signing and CI helper scripts
 - `changelog.d/` - pending changelog fragments, one per change, composed into `CHANGELOG.md` when a
   release is prepared; Git does not track empty directories, so the folder exists only while a
   fragment is pending
@@ -106,11 +106,38 @@ The projects, their responsibilities and the updater and installer mechanics are
   missing culture files, and satellites without a neutral resource (`RESX001`-`RESX007`) — see the
   [localization policy](policies/localization.md)
 - Central package management via `Directory.Packages.props` (`installer/`, `build/`, `benchmark/`,
-  `sandbox/` and `updater/` have their own); AutoConstructor, PolySharp and SonarAnalyzer.CSharp are
+  `sandbox/` and `updater/` have their own); PolySharp and SonarAnalyzer.CSharp are
   wired in globally via `GlobalPackageReference`. Package version rules: [build and toolchain
   policy](policies/build.md).
 - The SDK defines the `BEFORE<year>` and `AFTER<year>` conditional-compilation constants; their
   inclusive semantics and the boundary rule are in the [build and toolchain policy](policies/build.md).
+
+## Code signing in local builds
+
+Revit asks for permission to load an unsigned add-in on every start. A Debug build signs the add-in
+assembly when a development code signing certificate exists, so Revit trusts the publisher and stops
+asking after a rebuild.
+
+1. Run `./scripts/Install-CodeSigningCertificate.ps1` once. It creates the self-signed certificate
+   `CN=Revit Linter Development`, adds it to the current user's trusted root and trusted publisher
+   stores, and prints the thumbprint. Windows may ask once to confirm adding the certificate to the
+   trusted root store. The private key stays in the current user's certificate store and cannot be
+   exported.
+   The script reuses an already installed certificate. If that certificate was created before the key
+   became non-exportable, remove it from the current user's certificate stores and rerun the script.
+2. Build any `Debug_*` configuration. The `SignAddinOutput` target in
+   `Directory.Build.targets` runs `./scripts/Set-AddinAssemblySignature.ps1` after ILRepack.
+
+The build leaves the assembly unsigned and continues when no certificate exists, so a fresh clone and
+CI need no setup. `Get-AuthenticodeSignature <path to Revit.Linter.dll>` reports `Valid` for a signed
+build.
+
+To undo the setup, run `./scripts/Remove-CodeSigningCertificate.ps1`. It removes the certificate from
+the current user's personal, trusted root and trusted publisher stores, and the next build leaves the
+add-in unsigned.
+
+The shared subject, certificate lookup and store lists live in `scripts/CodeSigningCertificate.psm1`,
+so one edit there reaches install, build signing and removal together.
 
 ## Documentation layout
 
@@ -136,7 +163,7 @@ The projects, their responsibilities and the updater and installer mechanics are
   guarantees and the cleanup checklist with the release that removes the transition.
 - `wiki/Home.md` is the entry point for user documentation. Wiki pages use Obsidian-compatible links and are published to GitHub Wiki by `.github/workflows/publish-wiki.yml`.
 - `wiki/getting-started/` contains installation, quick-start, and configuration setup.
-- `wiki/diagnostics/` contains diagnostic modules and their configuration.
+- `wiki/checks/` contains the check modules and their configuration.
 - `wiki/reference/` contains diagnostic and formula reference material.
 - `wiki/interface/` contains the UI, panes, and ribbon-button documentation.
 - `wiki/examples/` contains configuration files users can copy and edit; the welcome wizard installs the same single `diagnostics.config.yaml`. Keep the discipline `section` comment markers in pairs, and keep the English file and its `ru/` counterpart in step.
@@ -199,11 +226,17 @@ add stricter C# or analyzer-specific settings. See the
 ## Testing
 
 `tests/Revit.Linter.Testing` holds test doubles and helpers shared by several test projects (the
-in-memory transaction cache, the document query service built over it, repository-root lookup). It is
+in-memory transaction cache, the document query service built over it, repository-root lookup, the
+family template opening and the size table test documents). It is
 a library, not a test project: it has no test framework reference and its name does not end in
 `.Tests` or `.RevitTests`, so CI does not try to run it. Put a helper there only when a second test
 project needs it; fixtures used by one project stay in that project, such as `DiagnosticTestBase` in
 `Revit.Linter.Diagnostic.RevitTests`.
+
+`tests/Shared` holds source files that several test projects compile directly, when a project
+reference would pull the wrong framework into a headless test or a test double belongs to neither
+project. The projects list them with an explicit `<Compile Include>`; `TestsConfiguration.cs` is
+added to every `*.RevitTests` project by `tests/Directory.Build.props`.
 
 Generated report formats are pinned with snapshot tests in
 `Revit.Linter.DiagnosticReportExporting.Tests`. `Snapshot.Match` from `Revit.Linter.Testing` compares

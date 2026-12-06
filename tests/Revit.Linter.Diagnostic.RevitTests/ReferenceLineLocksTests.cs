@@ -1,26 +1,11 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ReferenceLineUnused;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ReferenceLineLocksTests : RevitApiTest
+public sealed class ReferenceLineLocksTests : ModelFamilyDocumentTestBase
 {
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() =>
-        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _familyDocument?.Close(false);
-
     [Test]
     public async Task Line_without_locks_is_reported()
     {
@@ -34,7 +19,7 @@ public sealed class ReferenceLineLocksTests : RevitApiTest
         }
         var diagnostic = new ReferenceLineUnusedDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, line);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, line).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -63,8 +48,8 @@ public sealed class ReferenceLineLocksTests : RevitApiTest
         }
         var diagnostic = new ReferenceLineUnusedDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback firstFeedback = diagnostic.Execute(document, null, first);
-        DiagnosticFeedback secondFeedback = diagnostic.Execute(document, null, second);
+        DiagnosticFeedback firstFeedback = diagnostic.Execute(document, null, first).Single();
+        DiagnosticFeedback secondFeedback = diagnostic.Execute(document, null, second).Single();
 
         await Assert.That(firstFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
         await Assert.That(secondFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
@@ -97,9 +82,9 @@ public sealed class ReferenceLineLocksTests : RevitApiTest
         }
         var diagnostic = new ReferenceLineUnusedDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback firstFeedback = diagnostic.Execute(document, null, first);
-        DiagnosticFeedback middleFeedback = diagnostic.Execute(document, null, middle);
-        DiagnosticFeedback lastFeedback = diagnostic.Execute(document, null, last);
+        DiagnosticFeedback firstFeedback = diagnostic.Execute(document, null, first).Single();
+        DiagnosticFeedback middleFeedback = diagnostic.Execute(document, null, middle).Single();
+        DiagnosticFeedback lastFeedback = diagnostic.Execute(document, null, last).Single();
 
         await Assert.That(firstFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
         await Assert.That(middleFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);

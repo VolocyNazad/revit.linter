@@ -1,27 +1,14 @@
-using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomIsRedundant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomNotEnclosed;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RoomUnplaced;
-using TUnit.Core.Executors;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class RoomDiagnosticsTests : RevitApiTest
+public sealed class RoomDiagnosticsTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Unplaced_room_is_reported()
     {
@@ -37,7 +24,7 @@ public sealed class RoomDiagnosticsTests : RevitApiTest
         }
         var diagnostic = new RoomUnplacedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, room);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, room).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -51,7 +38,7 @@ public sealed class RoomDiagnosticsTests : RevitApiTest
         Room room = PlaceRoom(document, level, new UV(5, 5));
         var diagnostic = new RoomUnplacedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, room);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, room).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -73,7 +60,7 @@ public sealed class RoomDiagnosticsTests : RevitApiTest
         }
         var diagnostic = new RoomNotEnclosedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, room);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, room).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -87,7 +74,7 @@ public sealed class RoomDiagnosticsTests : RevitApiTest
         Room room = PlaceRoom(document, level, new UV(5, 5));
         var diagnostic = new RoomNotEnclosedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, room);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, room).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -139,15 +126,6 @@ public sealed class RoomDiagnosticsTests : RevitApiTest
         {
             familyDocument.Close(false);
         }
-    }
-
-    private static Level CreateLevel(Document document)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, 0);
-        transaction.Commit();
-        return level;
     }
 
     private static void CreateRoomEnclosure(Document document, Level level)

@@ -1,10 +1,7 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RevitLinkNotPinned;
-using TUnit.Core.Executors;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
@@ -66,7 +63,7 @@ public sealed class RevitLinkPinnedDiagnosticsTests : RevitApiTest
         Document document = _document!;
         var diagnostic = new RevitLinkNotPinnedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, _link!);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, _link!).Single();
 
         await Assert.That(diagnostic.Identity.Code).IsEqualTo("SHRD0037");
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
@@ -81,7 +78,7 @@ public sealed class RevitLinkPinnedDiagnosticsTests : RevitApiTest
             ?? throw new InvalidOperationException("The test link instance was not found after pinning.");
         var diagnostic = new RevitLinkNotPinnedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, pinnedLink);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, pinnedLink).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -96,7 +93,7 @@ public sealed class RevitLinkPinnedDiagnosticsTests : RevitApiTest
 
         await Assert.That(filter.IsRelevantFor(document, _link!)).IsTrue();
         await Assert.That(filter.IsRelevantFor(document, level)).IsFalse();
-        await Assert.That(diagnostic.Execute(document, null, level).Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        await Assert.That(diagnostic.Execute(document, null, level)[0].Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
 
     [Test]
@@ -132,29 +129,4 @@ public sealed class RevitLinkPinnedDiagnosticsTests : RevitApiTest
         await Assert.That(pinnedLink.Pinned).IsTrue();
     }
 
-    private static Level CreateLevel(Document document)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, 0);
-        transaction.Commit();
-        return level;
-    }
-
-    private static void Pin(Document document, Element element)
-    {
-        using Transaction transaction = new(document, "Pin test element");
-        transaction.Start();
-        element.Pinned = true;
-        transaction.Commit();
-    }
-
-    private static bool ApplyFix(Document document, IElementFix fix, Element element)
-    {
-        using Transaction transaction = new(document, "Apply test fix");
-        transaction.Start();
-        bool result = fix.Execute(element);
-        transaction.Commit();
-        return result;
-    }
 }

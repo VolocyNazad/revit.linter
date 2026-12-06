@@ -1,5 +1,3 @@
-using Revit.Linter.Core.Abstractions.Services;
-
 namespace Revit.Linter.Diagnostic.Services;
 
 /// <summary>Narrows the published diagnostics to one check for a guided session.</summary>
@@ -11,7 +9,7 @@ namespace Revit.Linter.Diagnostic.Services;
 /// </remarks>
 internal sealed class DiagnosticCatalogScope : IDiagnosticCatalogScope
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private bool _isSessionActive;
     private string? _focusedDiagnosticCode;
 

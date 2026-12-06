@@ -1,28 +1,13 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ViewHasHiddenElements;
 using Revit.Linter.ElementDiagnostics.Infrastructure.Extensions;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ViewHiddenElementsTests : RevitApiTest
+public sealed class ViewHiddenElementsTests : ProjectDocumentTestBase
 {
-    // Millimetres to Revit internal feet.
-    private const double MmInFeet = 1.0 / 304.8;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task View_with_hidden_element_is_reported()
@@ -35,7 +20,7 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
         Hide(document, view, wallIds);
         var diagnostic = new ViewHasHiddenElementsDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, view);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, view).Single();
 
         Dictionary<string, object> arguments = feedback.AdditionalMessageArguments!;
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
@@ -64,7 +49,7 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
         long[] expectedIds = wallIds.Select(id => id.IdValue()).OrderBy(value => value).ToArray();
         var diagnostic = new ViewHasHiddenElementsDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, view);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, view).Single();
 
         Dictionary<string, object> arguments = feedback.AdditionalMessageArguments!;
         long[] messageIds = ((ElementId[])arguments["hidden.elementIds"])
@@ -89,7 +74,7 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
         CreateWall(document, level, 0);
         var diagnostic = new ViewHasHiddenElementsDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, view);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, view).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -105,8 +90,8 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
         Hide(document, hiddenView, GetWallIds(document, 1));
         var diagnostic = new ViewHasHiddenElementsDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback hiddenFeedback = diagnostic.Execute(document, null, hiddenView);
-        DiagnosticFeedback visibleFeedback = diagnostic.Execute(document, null, visibleView);
+        DiagnosticFeedback hiddenFeedback = diagnostic.Execute(document, null, hiddenView).Single();
+        DiagnosticFeedback visibleFeedback = diagnostic.Execute(document, null, visibleView).Single();
 
         await Assert.That(hiddenFeedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         await Assert.That(visibleFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
@@ -130,7 +115,7 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
         }
         var diagnostic = new ViewHasHiddenElementsDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, view);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, view).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -199,7 +184,7 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
         ElementId[] wallIds = GetWallIds(document, 2);
         Hide(document, view, wallIds);
         var diagnostic = new ViewHasHiddenElementsDiagnostic(TestDocumentQueries.Create());
-        await Assert.That(diagnostic.Execute(document, null, view).Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+        await Assert.That(diagnostic.Execute(document, null, view)[0].Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         var fix = new ShowAllHiddenViewElements(TestDocumentQueries.Create());
 
         bool applied;
@@ -218,7 +203,7 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
         }
 
         var afterFix = new ViewHasHiddenElementsDiagnostic(TestDocumentQueries.Create());
-        await Assert.That(afterFix.Execute(document, null, view).Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        await Assert.That(afterFix.Execute(document, null, view)[0].Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
 
     [Test]
@@ -260,7 +245,7 @@ public sealed class ViewHiddenElementsTests : RevitApiTest
 
     private static Wall CreateWall(Document document, Level level, double offsetMillimeters)
     {
-        double offset = offsetMillimeters * MmInFeet;
+        double offset = offsetMillimeters * MillimetersInFoot;
         using Transaction transaction = new(document, "Create test wall");
         transaction.Start();
         Wall wall = Wall.Create(

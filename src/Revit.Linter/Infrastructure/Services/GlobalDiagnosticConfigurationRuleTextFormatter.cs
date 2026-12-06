@@ -23,6 +23,7 @@ internal sealed class GlobalDiagnosticConfigurationRuleTextFormatter : IDiagnost
         "UnsupportedField" => _localizer[
             "diagnosticConfiguration_ruleUnsupportedField_message", arguments[0], arguments[1]],
         "UnsupportedType" => _localizer["diagnosticConfiguration_ruleUnsupportedType_message", arguments[0]],
+        "ReservedCode" => _localizer["diagnosticConfiguration_ruleReservedCode_message", arguments[0]],
         _ => _localizer["diagnosticConfiguration_ruleUnknown_message", issueCode],
     };
 }

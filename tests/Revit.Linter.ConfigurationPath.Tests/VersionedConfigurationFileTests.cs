@@ -105,6 +105,55 @@ public sealed class VersionedConfigurationFileTests : IDisposable
     }
 
     [Fact]
+    public void Service_skips_a_user_rule_with_the_reserved_tour_prefix()
+    {
+        string user = WriteFile("diagnostics.config.yaml", """
+            version: 2
+            rules:
+              - type: custom
+                code: "TOUR001"
+                takeDocument: "!property('IsFamilyDocument')"
+                take: "instance"
+                check: "true"
+              - type: custom
+                code: "CSTM001"
+                takeDocument: "!property('IsFamilyDocument')"
+                take: "instance"
+                check: "true"
+            """);
+        var errors = new DiagnosticConfigurationErrorState();
+        using var service = CreateService(errors, user);
+
+        DiagnosticRuleSource rule = Assert.Single(service.GetRules());
+        Assert.Equal("CSTM001", rule.Rule.Code);
+        Assert.Contains("reserved", errors.CurrentError, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("TOUR", errors.CurrentError, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Service_keeps_the_tour_rule_with_the_reserved_prefix()
+    {
+        string tour = WriteFile(
+            Path.Combine(ConfigurationPathUtils.TourFolderName, ConfigurationPathUtils.PracticalTourFileName),
+            """
+            version: 2
+            rules:
+              - type: collision
+                code: "TOUR001"
+                takeDocument: "!property('IsFamilyDocument')"
+                take: "instance"
+                andTake: "instance"
+                groupBy: "'all'"
+            """);
+        var errors = new DiagnosticConfigurationErrorState();
+        using var service = CreateService(errors, tour);
+
+        DiagnosticRule rule = Assert.Single(service.GetRules()).Rule;
+        Assert.Equal("TOUR001", rule.Code);
+        Assert.Null(errors.CurrentError);
+    }
+
+    [Fact]
     public void Service_skips_missing_debug_and_example_files_without_creating_them()
     {
         string user = WriteFile("diagnostics.config.yaml", "version: 2\nrules: []\n");
@@ -181,8 +230,11 @@ public sealed class VersionedConfigurationFileTests : IDisposable
             bool isDebug = path.Contains(
                 $"{Path.DirectorySeparatorChar}{ConfigurationPathUtils.DebugFolderName}{Path.DirectorySeparatorChar}",
                 StringComparison.OrdinalIgnoreCase);
+            bool isTour = path.Contains(
+                $"{Path.DirectorySeparatorChar}{ConfigurationPathUtils.TourFolderName}{Path.DirectorySeparatorChar}",
+                StringComparison.OrdinalIgnoreCase);
             files.Add(new DiagnosticConfigurationFileDescriptor(
-                path, IsExample: isExample, IsDebug: isDebug, IsTour: false, IsTopLevel: files.Count == 0));
+                path, IsExample: isExample, IsDebug: isDebug, IsTour: isTour, IsTopLevel: files.Count == 0));
         }
 
         return new DiagnosticConfigurationService(files, errors);

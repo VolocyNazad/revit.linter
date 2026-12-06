@@ -1,26 +1,13 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.GridNotPinned;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LevelNotPinned;
-using TUnit.Core.Executors;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class PinnedDiagnosticsTests : RevitApiTest
+public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Unpinned_level_is_reported()
     {
@@ -28,7 +15,7 @@ public sealed class PinnedDiagnosticsTests : RevitApiTest
         Level level = CreateLevel(document);
         var diagnostic = new LevelNotPinnedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, level);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, level).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -41,7 +28,7 @@ public sealed class PinnedDiagnosticsTests : RevitApiTest
         Pin(document, level);
         var diagnostic = new LevelNotPinnedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, level);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, level).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -53,7 +40,7 @@ public sealed class PinnedDiagnosticsTests : RevitApiTest
         Grid grid = CreateGrid(document);
         var diagnostic = new GridNotPinnedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, grid);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, grid).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -66,7 +53,7 @@ public sealed class PinnedDiagnosticsTests : RevitApiTest
         Pin(document, grid);
         var diagnostic = new GridNotPinnedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, grid);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, grid).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -83,13 +70,13 @@ public sealed class PinnedDiagnosticsTests : RevitApiTest
             ?? throw new InvalidOperationException("The test multi-segment grid was not found.");
         var diagnostic = new GridNotPinnedDiagnostic();
 
-        DiagnosticFeedback chainFeedback = diagnostic.Execute(document, null, chain);
+        DiagnosticFeedback chainFeedback = diagnostic.Execute(document, null, chain).Single();
         List<DiagnosticVerdict> segmentVerdicts = [];
         foreach (ElementId gridId in gridIds)
         {
             Element segment = document.GetElement(gridId)
                 ?? throw new InvalidOperationException($"The multi-segment grid segment '{gridId}' was not found.");
-            segmentVerdicts.Add(diagnostic.Execute(document, null, segment).Verdict);
+            segmentVerdicts.Add(diagnostic.Execute(document, null, segment)[0].Verdict);
         }
 
         await Assert.That(chainFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
@@ -105,13 +92,13 @@ public sealed class PinnedDiagnosticsTests : RevitApiTest
         await Assert.That(gridIds.Length).IsGreaterThan(0);
         var diagnostic = new GridNotPinnedDiagnostic();
 
-        DiagnosticFeedback chainFeedback = diagnostic.Execute(document, null, chain);
+        DiagnosticFeedback chainFeedback = diagnostic.Execute(document, null, chain).Single();
         List<DiagnosticVerdict> segmentVerdicts = [];
         foreach (ElementId gridId in gridIds)
         {
             Element segment = document.GetElement(gridId)
                 ?? throw new InvalidOperationException($"The multi-segment grid segment '{gridId}' was not found.");
-            segmentVerdicts.Add(diagnostic.Execute(document, null, segment).Verdict);
+            segmentVerdicts.Add(diagnostic.Execute(document, null, segment)[0].Verdict);
         }
 
         await Assert.That(chainFeedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
@@ -212,15 +199,6 @@ public sealed class PinnedDiagnosticsTests : RevitApiTest
         await Assert.That(pinnedChain.Pinned).IsTrue();
     }
 
-    private static Level CreateLevel(Document document)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, 0);
-        transaction.Commit();
-        return level;
-    }
-
     private static Grid CreateGrid(Document document)
     {
         using Transaction transaction = new(document, "Create test grid");
@@ -250,20 +228,4 @@ public sealed class PinnedDiagnosticsTests : RevitApiTest
             ?? throw new InvalidOperationException("The created multi-segment grid was not found.");
     }
 
-    private static void Pin(Document document, Element element)
-    {
-        using Transaction transaction = new(document, "Pin test element");
-        transaction.Start();
-        element.Pinned = true;
-        transaction.Commit();
-    }
-
-    private static bool ApplyFix(Document document, IElementFix fix, Element element)
-    {
-        using Transaction transaction = new(document, "Apply test fix");
-        transaction.Start();
-        bool result = fix.Execute(element);
-        transaction.Commit();
-        return result;
-    }
 }

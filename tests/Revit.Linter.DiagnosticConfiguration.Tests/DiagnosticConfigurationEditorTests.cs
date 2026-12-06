@@ -314,6 +314,30 @@ public sealed class DiagnosticConfigurationEditorTests
     }
 
     [Fact]
+    public void AppendRule_writes_an_empty_rule_list_for_a_rule_list_without_a_value()
+    {
+        const string text = "version: 2\nrules: \n# Built-in overrides\n";
+
+        string updated = DiagnosticConfigurationEditor.Parse(text)
+            .AppendRule("- type: builtIn\n  code: \"SHRD003\"", "# Built-in overrides");
+
+        Assert.Contains("# Built-in overrides", updated, StringComparison.Ordinal);
+        Assert.Equal("SHRD003", Assert.Single(DiagnosticConfigurationReader.Read(updated)!.Rules).Code);
+    }
+
+    [Fact]
+    public void AppendRule_adds_the_rule_list_when_the_document_has_none()
+    {
+        const string text = "version: 2\n";
+
+        string updated = DiagnosticConfigurationEditor.Parse(text)
+            .AppendRule("- type: builtIn\n  code: \"SHRD003\"");
+
+        Assert.Contains("rules:", updated, StringComparison.Ordinal);
+        Assert.Equal("SHRD003", Assert.Single(DiagnosticConfigurationReader.Read(updated)!.Rules).Code);
+    }
+
+    [Fact]
     public void Editor_preserves_crlf_newlines()
     {
         const string text = "version: 2\r\nrules:\r\n  - type: custom\r\n    code: \"CSTM001\"\r\n";

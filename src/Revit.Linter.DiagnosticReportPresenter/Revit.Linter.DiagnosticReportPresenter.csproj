@@ -13,10 +13,6 @@
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
 		<PackageReference Include="CommunityToolkit.Mvvm" />
 		<PackageReference Include="VolocyNazad.MVVM.DependencyInjection" />
-		<PackageReference Include="XamlConstructor">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
 		<PackageReference Include="VolocyNazad.Revit.Context" />
 		<PackageReference Include="VolocyNazad.Revit.Events" />
 	</ItemGroup>
@@ -39,6 +35,7 @@
 		<ProjectReference Include="..\Revit.Linter.FixReportProvider\Revit.Linter.FixReportProvider.csproj" />
 		<ProjectReference Include="..\Revit.Linter.OpenedDocuments\Revit.Linter.OpenedDocuments.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
+		<ProjectReference Include="..\Revit.Linter.Presentation.State\Revit.Linter.Presentation.State.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ReportMessaging\Revit.Linter.ReportMessaging.csproj" />
 		<ProjectReference Include="..\Revit.Linter.RunDiagnosticPresenter\Revit.Linter.RunDiagnosticPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ThemeManaging\Revit.Linter.ThemeManaging.csproj" />

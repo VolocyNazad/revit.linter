@@ -1,24 +1,10 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DocumentDiagnostics.Diagnostics.PreviewNotSet;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class PreviewViewTests : RevitApiTest
+public sealed class PreviewViewTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Missing_preview_view_is_reported()
     {
@@ -101,26 +87,57 @@ public sealed class PreviewViewTests : RevitApiTest
     }
 
     [Test]
-    [HookExecutor<RevitThreadExecutor>]
-    public async Task Fix_sets_the_active_view_as_preview()
+    public async Task Preview_fix_offers_only_views_valid_for_preview()
     {
         Document document = _document!;
+        ElementId templateId = ViewTestDocuments.CreateViewTemplate(document);
+        var fix = new ChoosePreviewViewFix();
+
+        IReadOnlyList<ElementId> viewIds = fix.GetViewIds(document);
+
+        using DocumentPreviewSettings settings = document.GetDocumentPreviewSettings();
+        await Assert.That(viewIds).IsNotEmpty();
+        foreach (ElementId viewId in viewIds)
+        {
+            await Assert.That(settings.IsViewIdValidForPreview(viewId)).IsTrue();
+            await Assert.That(viewId).IsNotEqualTo(templateId);
+        }
+        await Assert.That(fix.IsAvailable(document)).IsTrue();
+    }
+
+    [Test]
+    public async Task Preview_fix_sets_the_chosen_view()
+    {
+        Document document = _document!;
+        var fix = new ChoosePreviewViewFix();
+        ElementId viewId = fix.GetViewIds(document)[0];
         bool applied;
         using (Transaction transaction = new(document, "Apply test preview fix"))
         {
             transaction.Start();
-            applied = new SetActiveViewAsPreviewFix().Execute(document);
+            applied = fix.Execute(document, viewId);
             transaction.Commit();
         }
 
-        // Without a user interface the document may have no active view: then the fix refuses.
-        // Otherwise it points the preview at the active view.
-        await Assert.That(applied).IsEqualTo(document.ActiveView is not null);
-        if (document.ActiveView is not null)
+        using DocumentPreviewSettings settings = document.GetDocumentPreviewSettings();
+        await Assert.That(applied).IsTrue();
+        await Assert.That(settings.PreviewViewId).IsEqualTo(viewId);
+    }
+
+    [Test]
+    public async Task Preview_fix_refuses_a_view_that_cannot_be_preview()
+    {
+        Document document = _document!;
+        ElementId templateId = ViewTestDocuments.CreateViewTemplate(document);
+        bool applied;
+        using (Transaction transaction = new(document, "Apply test preview fix"))
         {
-            await Assert.That(document.GetDocumentPreviewSettings().PreviewViewId)
-                .IsEqualTo(document.ActiveView.Id);
+            transaction.Start();
+            applied = new ChoosePreviewViewFix().Execute(document, templateId);
+            transaction.Commit();
         }
+
+        await Assert.That(applied).IsFalse();
     }
 
     private static View FindPreviewView(Document document)

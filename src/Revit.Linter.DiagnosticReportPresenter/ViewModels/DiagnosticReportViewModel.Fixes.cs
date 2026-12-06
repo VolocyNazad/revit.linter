@@ -62,7 +62,7 @@ internal sealed partial class DiagnosticReportViewModel
                         ReportIgnoreApplied(report.Code);
                         // The ignore guarantees the next run will not report this finding, and the
                         // ignored element itself is untouched, so no change event removes the stale row.
-                        RemoveIgnoredRows(report.Code, doc.Title, [elementId]);
+                        RemoveIgnoredRows(doc, report.Code, [elementId]);
                     }
 
                     if (!success)
@@ -129,7 +129,7 @@ internal sealed partial class DiagnosticReportViewModel
                 {
                     ReportIgnoreApplied(report.Code);
                     RemoveIgnoredRows(
-                        report.Code, doc.Title, targets.Select(target => target.Id));
+                        doc, report.Code, targets.Select(target => target.Id));
                 }
 
                 if (hasErrors)
@@ -168,6 +168,18 @@ internal sealed partial class DiagnosticReportViewModel
 
                             if (!element.IsValidObject) return;
 
+                            if (i is IElementFixConfirmation confirmation
+                                && !await _confirmationDialog.Show(
+                                    new ConfirmationDialogRequest(
+                                        i is IElementFixConfirmationDetails details
+                                            ? details.GetConfirmationMessage(element)
+                                            : confirmation.ConfirmationMessage,
+                                        confirmation.ConfirmationButtonText),
+                                    cancellationToken))
+                            {
+                                return;
+                            }
+
                             string transactionName = i.Value;
                             (bool success, string? error) = await ExecuteTransactionWithError(
                                 doc, transactionName, () => ExecuteFix(
@@ -198,6 +210,16 @@ internal sealed partial class DiagnosticReportViewModel
                     async Task RunFixAll(CancellationToken cancellationToken)
                     {
                         if (doc is null or { IsValidObject: false }) return;
+
+                        if (i is IElementFixConfirmation confirmation
+                            && !await _confirmationDialog.Show(
+                                new ConfirmationDialogRequest(
+                                    confirmation.ConfirmationMessage,
+                                    confirmation.ConfirmationButtonText),
+                                cancellationToken))
+                        {
+                            return;
+                        }
 
                         StringBuilder errors = new();
                         bool hasErrors = false;
@@ -276,6 +298,8 @@ internal sealed partial class DiagnosticReportViewModel
             string documentTitle = document.Title;
             return GetCatalogSnapshot().DocumentDiagnostics.SelectMany(registration => registration.Fixes)
                 .Where(i => i.Identity.Code == report.Code)
+                .Where(i => i is not IDocumentFixAvailability availability
+                    || availability.IsAvailable(document))
                 .Select(i =>
                 {
                     PathIcon icon = CreateLightbulbIcon();
@@ -285,9 +309,49 @@ internal sealed partial class DiagnosticReportViewModel
                         FixDelegate = async (cancellationToken) => {
                             if (document is null or { IsValidObject: false }) return;
 
+                            Func<bool> execute;
+                            if (i is IDocumentFixViewChoice viewChoice)
+                            {
+                                (ElementId Id, string Name)[] views = GetViewChoices(document, viewChoice);
+                                if (views.Length == 0) return;
+
+                                ElementId? activeViewId = TryGetActiveViewId(document);
+                                int selectedIndex = activeViewId is { } id
+                                    ? Array.FindIndex(views, view => view.Id.Equals(id))
+                                    : -1;
+                                if (selectedIndex < 0) selectedIndex = 0;
+
+                                int? chosenIndex = await _choiceDialog.Show(
+                                    new ChoiceDialogRequest(
+                                        viewChoice.ChoiceMessage,
+                                        viewChoice.ChoiceSelectLabel,
+                                        viewChoice.ChoiceButtonText,
+                                        views.Select(view => view.Name).ToArray(),
+                                        selectedIndex),
+                                    cancellationToken);
+                                if (chosenIndex is null) return;
+
+                                ElementId chosenViewId = views[chosenIndex.Value].Id;
+                                execute = () => viewChoice.Execute(document, chosenViewId);
+                            }
+                            else
+                            {
+                                if (i is IDocumentFixConfirmation confirmation
+                                    && !await _confirmationDialog.Show(
+                                        new ConfirmationDialogRequest(
+                                            confirmation.ConfirmationMessage,
+                                            confirmation.ConfirmationButtonText),
+                                        cancellationToken))
+                                {
+                                    return;
+                                }
+
+                                execute = () => i.Execute(document);
+                            }
+
                             string transactionName = i.Value;
                             (bool success, string? error) = await ExecuteTransactionWithError(
-                                document, transactionName, () => i.Execute(document), cancellationToken);
+                                document, transactionName, execute, cancellationToken);
 
                             string message = GetLocalizedString(success
                                 ? "fixDocumentSucceeded_message"
@@ -359,7 +423,7 @@ internal sealed partial class DiagnosticReportViewModel
                     ReportIgnoreApplied(report.Code);
                     // A document-level ignore suppresses every finding of the code in this document,
                     // so all of its rows are stale, and no change event removes them.
-                    RemoveIgnoredDocumentRows(report.Code, documentTitle);
+                    RemoveIgnoredDocumentRows(document, report.Code);
                 }
 
                 if (!success)
@@ -380,12 +444,17 @@ internal sealed partial class DiagnosticReportViewModel
     /// <summary>
     /// Removes the report rows the ignore just made stale: their findings will no longer be produced.
     /// </summary>
+    /// <param name="document">The document the ignore was written to.</param>
     /// <param name="code">The ignored diagnostic code.</param>
-    /// <param name="documentTitle">The title of the document the ignore was written to.</param>
     /// <param name="ignoredIds">The ignored element identifiers.</param>
-    private void RemoveIgnoredRows(string code, string documentTitle, IEnumerable<ElementId> ignoredIds)
+    private void RemoveIgnoredRows(Document document, string code, IEnumerable<ElementId> ignoredIds)
     {
+        string documentTitle = document.Title;
         HashSet<ElementId> ids = [.. ignoredIds];
+        // The identifiers are remembered for an undo: the storage change that reverts an ignore never
+        // names the affected elements, so the rows could otherwise not be restored.
+        _refreshScheduler.RememberIgnoredElements(document, ids);
+
         List<DiagnosticReportItemViewModel> stale = Collection
             .Where(item => string.Equals(item.Code, code, StringComparison.Ordinal)
                 && string.Equals(item.DocumentTitle, documentTitle, StringComparison.Ordinal)
@@ -403,20 +472,67 @@ internal sealed partial class DiagnosticReportViewModel
     /// <summary>
     /// Removes every report row of a document-level ignore: the whole code is suppressed in the document.
     /// </summary>
+    /// <param name="document">The ignored document.</param>
     /// <param name="code">The ignored diagnostic code.</param>
-    /// <param name="documentTitle">The title of the ignored document.</param>
-    private void RemoveIgnoredDocumentRows(string code, string documentTitle)
+    private void RemoveIgnoredDocumentRows(Document document, string code)
     {
+        string documentTitle = document.Title;
         List<DiagnosticReportItemViewModel> stale = Collection
             .Where(item => string.Equals(item.Code, code, StringComparison.Ordinal)
                 && string.Equals(item.DocumentTitle, documentTitle, StringComparison.Ordinal))
             .ToList();
+
+        HashSet<ElementId> removedIds = [];
         foreach (DiagnosticReportItemViewModel row in stale)
+        {
+            if (row.TargetElementId is { } targetId) removedIds.Add(targetId);
             Collection.Remove(row);
+        }
+
+        _refreshScheduler.RememberIgnoredElements(document, removedIds);
         if (stale.Count > 0)
             _logger.LogDebug(
                 "Removed {RowCount} ignored rows of diagnostic {DiagnosticCode}",
                 stale.Count, code);
+    }
+
+    /// <summary>
+    /// Resolves the views a document fix offers to the names shown in the choice dialog.
+    /// </summary>
+    /// <param name="document">The document the fix belongs to.</param>
+    /// <param name="viewChoice">The fix that asks for a view.</param>
+    /// <returns>The view identifiers with their names, in the order the fix returned them.</returns>
+    private static (ElementId Id, string Name)[] GetViewChoices(
+        Document document, IDocumentFixViewChoice viewChoice)
+    {
+        List<(ElementId Id, string Name)> views = [];
+        foreach (ElementId viewId in viewChoice.GetViewIds(document))
+        {
+            try
+            {
+                if (document.GetElement(viewId) is View view)
+                    views.Add((view.Id, view.Name));
+            }
+            catch (Exception)
+            {
+                // A view deleted after the list was collected cannot be shown or chosen.
+            }
+        }
+
+        return [.. views];
+    }
+
+    /// <summary>Reads the active view identifier, treating an unreadable active view as absent.</summary>
+    private static ElementId? TryGetActiveViewId(Document document)
+    {
+        try
+        {
+            return document.ActiveView?.Id;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static ElementFixContext CreateFixContext(

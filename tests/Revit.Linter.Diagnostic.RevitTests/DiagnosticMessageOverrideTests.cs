@@ -1,4 +1,3 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.DependencyInjection;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Diagnostic.Abstractions.Services;

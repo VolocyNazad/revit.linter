@@ -5,6 +5,12 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\CollisionDiagnosticFactory.cs" Link="CollisionDiagnosticFactory.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\TestElementVisualizationPipeline.cs" Link="TestElementVisualizationPipeline.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Nice3point.TUnit.Revit" />
   </ItemGroup>
@@ -20,10 +26,5 @@
     <ProjectReference Include="..\..\src\Revit.Linter.ParameterElementDiagnostics\Revit.Linter.ParameterElementDiagnostics.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.UserDiagnostics\Revit.Linter.UserDiagnostics.csproj" />
     <ProjectReference Include="..\Revit.Linter.Testing\Revit.Linter.Testing.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Update="Polyfill">
-      <VersionOverride>11.4.5</VersionOverride>
-    </PackageReference>
   </ItemGroup>
 </Project>

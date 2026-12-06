@@ -1,6 +1,4 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nice3point.TUnit.Revit;
 using Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
@@ -54,7 +52,7 @@ public sealed class UnverifiedCollisionTests : RevitApiTest
     {
         CollisionElementDiagnostic diagnostic = CreateDiagnostic((_, _) => null);
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _target!);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _target!).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         await Assert.That(feedback.MessageFormat)
@@ -71,7 +69,7 @@ public sealed class UnverifiedCollisionTests : RevitApiTest
     {
         CollisionElementDiagnostic diagnostic = CreateDiagnostic((_, _) => OverlapVolume);
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _target!);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _target!).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         await Assert.That(feedback.MessageFormat).IsNull();
@@ -84,7 +82,7 @@ public sealed class UnverifiedCollisionTests : RevitApiTest
     {
         CollisionElementDiagnostic diagnostic = CreateDiagnostic((_, _) => 0);
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _target!);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _target!).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -93,33 +91,10 @@ public sealed class UnverifiedCollisionTests : RevitApiTest
         (T)feedback.AdditionalMessageArguments![name];
 
     private static CollisionElementDiagnostic CreateDiagnostic(
-        Func<Solid, Solid, double?> intersectionVolume)
-    {
-        // A new query service per diagnostic: the test cache never invalidates on transactions.
-        IDocumentQueryService queries = TestDocumentQueries.Create();
-        FormulaCompilationNotifier notifier = new();
-        return new CollisionElementDiagnostic(
-            new ElementFilterFactory(NullLogger<ElementFilterFactory>.Instance, notifier),
-            new ElementFunctionFactory(NullLogger<ElementFunctionFactory>.Instance, notifier),
-            new GetElementBoundingBoxService(queries),
-            new GetElementGeometryService(queries),
-            new GetConnectedElementIdsService(queries),
-            queries,
-            NullLogger<CollisionElementDiagnostic>.Instance)
-        {
-            Identity = new ElementDiagnosticId(
-                "CLSN-TEST", "Description", RuleMessage, DiagnosticSeverity.Warning, true, false, ""),
-            TakeFormula = "instance and (builtincategory('OST_Walls'))",
-            GroupByFormula = "'all'",
-            IntersectionVolume = intersectionVolume,
-        };
-    }
-
-    private sealed class FormulaCompilationNotifier : IFormulaCompilationNotifier
-    {
-        public void Notify()
-        {
-            // Compilation failures are not part of what these tests assert.
-        }
-    }
+        Func<Solid, Solid, double?> intersectionVolume) =>
+        CollisionDiagnosticFactory.Create(
+            "instance and (builtincategory('OST_Walls'))",
+            "'all'",
+            intersectionVolume: intersectionVolume,
+            identityMessage: RuleMessage);
 }

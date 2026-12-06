@@ -1,0 +1,22 @@
+<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
+	<PropertyGroup>
+		<UseWPF>true</UseWPF>
+		<RootNamespace>Revit.Linter.Presentation</RootNamespace>
+		<AssemblyName>Revit.Linter.Presentation.State</AssemblyName>
+	</PropertyGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="Revit.Linter.Presentation.State.Tests" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Mvvm" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+		<PackageReference Include="VolocyNazad.ValueStore" />
+		<PackageReference Include="VolocyNazad.Wpf.DependencyPropertyGenerator">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Revit.Linter.Core.Abstractions\Revit.Linter.Core.Abstractions.csproj" />
+	</ItemGroup>
+</Project>

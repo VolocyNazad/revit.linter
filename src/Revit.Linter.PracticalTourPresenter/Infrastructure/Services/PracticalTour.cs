@@ -1,3 +1,4 @@
+using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Behaviors;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
@@ -29,7 +30,7 @@ internal sealed partial class PracticalTour(
     IDiagnosticCatalogScope catalogScope,
     ILogger<PracticalTour> logger) : IPracticalTour
 {
-    internal const string DiagnosticCode = "TOUR001";
+    internal const string DiagnosticCode = ReservedDiagnosticCodes.TourCheck;
 
     private PracticalTourViewModel? _viewModel;
     private OnboardingHighlightSession? _highlightSession;

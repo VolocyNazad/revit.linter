@@ -7,9 +7,9 @@ tags:
 lang: en
 ---
 
-> Language: **English** · [[Функции формул|Русский]]
+> [[Documentation|Documentation index]] · Language: **English** · [[Функции формул|Русский]]
 
-These functions are available in document and element formulas: `takeDocument`, `check`, `groupBy`, and also `take` in the project parameter diagnostics module.
+These functions are available in document and element formulas: `takeDocument`, `check`, `groupBy`, and also `take` in the project parameter checks module.
 
 ## Logical functions
 
@@ -33,7 +33,7 @@ isnullorempty(null)     // true
 ```
 
 > [!note]
-> `if` returns one of the two values as a generic result. Boolean positions accept a boxed `bool` as well: an element `check`, a `takeDocument` condition, and the document `take` of a [[Project parameter diagnostics|project parameter diagnostic]] may therefore be a conditional with boolean branches, for example `if(contains(property('Name'), 'Лоджия'), parameter(me, 'ADSK_Тип помещения') == 3, true)`. Nested `if` calls work at every level, and a `bool` value returned by `parameter(...)` is accepted too. A value of any other type fails when the condition runs.
+> `if` returns one of the two values as a generic result. Boolean positions accept a boxed `bool` as well: an element `check`, a `takeDocument` condition, and the document `take` of a [[Project parameter checks|project parameter check]] may therefore be a conditional with boolean branches, for example `if(contains(property('Name'), 'Лоджия'), parameter(me, 'ADSK_Тип помещения') == 3, true)`. Nested `if` calls work at every level, and a `bool` value returned by `parameter(...)` is accepted too. A value of any other type fails when the condition runs.
 
 ## String functions
 
@@ -83,4 +83,6 @@ now('yyyy-MM-dd')
 'Checked: ' + now('dd.MM.yyyy HH:mm')
 ```
 
-Formula usage: [[User diagnostics|user diagnostics]], [[Collision diagnostics|collision diagnostics]], [[Project parameter diagnostics|project parameter diagnostics]]. See also: [[Formula syntax|Syntax]], [[Formula Revit|Revit objects]].
+Formula usage: [[User checks|user checks]], [[Collision checks|collision checks]], [[Project parameter checks|project parameter checks]]. See also: [[Formula syntax|Syntax]], [[Formula Revit|Revit objects]].
+
+[[Documentation|← Documentation index]]

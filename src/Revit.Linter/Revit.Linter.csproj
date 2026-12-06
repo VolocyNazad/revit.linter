@@ -8,6 +8,7 @@
 	<PropertyGroup>
 		<LaunchRevit>true</LaunchRevit>
 		<GenerateAddinOnBuild Condition="'$(IsDebug)' == 'true'">true</GenerateAddinOnBuild>
+		<SignAddinAssembly Condition="'$(IsDebug)' == 'true'">true</SignAddinAssembly>
 		<AddinOutputDirectory>$(AppData)\Autodesk\Revit</AddinOutputDirectory>
 		<IsRepackable>true</IsRepackable>
 		<RepackBinariesExcludes>Microsoft.Xaml.Behaviors.dll;Revit.Linter.Localization.dll</RepackBinariesExcludes>
@@ -41,9 +42,6 @@
 
 	<ItemGroup>
 	  <EmbeddedResource Include="required-revit-project-parameters.txt">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	  </EmbeddedResource>
-	  <EmbeddedResource Include="Resources\None Icon.tiff">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </EmbeddedResource>
 	</ItemGroup>
@@ -96,12 +94,21 @@
 		<ProjectReference Include="..\Revit.Linter.PracticalTourPresenter.Interactions\Revit.Linter.PracticalTourPresenter.Interactions.csproj" />
 		<ProjectReference Include="..\Revit.Linter.PracticalTourPresenter\Revit.Linter.PracticalTourPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
+		<ProjectReference Include="..\Revit.Linter.Presentation.State\Revit.Linter.Presentation.State.csproj" />
+		<ProjectReference Include="..\Revit.Linter.PreviewFeaturesPresenter.Interactions\Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj" />
+		<ProjectReference Include="..\Revit.Linter.PreviewFeaturesPresenter\Revit.Linter.PreviewFeaturesPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ProjectParameterManaging\Revit.Linter.ProjectParameterManaging.csproj" />
 		<ProjectReference Include="..\Revit.Linter.SerilogEnrichers\Revit.Linter.SerilogEnrichers.csproj" />
+		<ProjectReference Include="..\Revit.Linter.SizeTableDiagnostics\Revit.Linter.SizeTableDiagnostics.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ThemeManaging\Revit.Linter.ThemeManaging.csproj" />
+		<ProjectReference Include="..\Revit.Linter.TypeCatalogDiagnostics\Revit.Linter.TypeCatalogDiagnostics.csproj" />
 		<ProjectReference Include="..\Revit.Linter.UserDiagnostics\Revit.Linter.UserDiagnostics.csproj" />
 		<ProjectReference Include="..\Revit.Linter.WelcomePresenter\Revit.Linter.WelcomePresenter.csproj" />
 		<PackageReference Include="VolocyNazad.Revit.Sugar" />
+	</ItemGroup>
+
+	<ItemGroup Condition="$(Configuration.Contains('Debug'))">
+		<ProjectReference Include="..\Revit.Linter.DevDiagnostics\Revit.Linter.DevDiagnostics.csproj" />
 	</ItemGroup>
 
 </Project>

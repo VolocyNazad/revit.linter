@@ -34,8 +34,8 @@ public sealed class DocumentationPageTests
     [Fact]
     public void Every_space_becomes_a_hyphen()
     {
-        DocumentationPage page = new("Diagnostic configuration path button", "Кнопка папки конфигурации");
+        DocumentationPage page = new("Configuration folder button", "Кнопка папки конфигурации");
 
-        Assert.EndsWith("/Diagnostic-configuration-path-button", page.GetUrl(CultureInfo.InvariantCulture));
+        Assert.EndsWith("/Configuration-folder-button", page.GetUrl(CultureInfo.InvariantCulture));
     }
 }

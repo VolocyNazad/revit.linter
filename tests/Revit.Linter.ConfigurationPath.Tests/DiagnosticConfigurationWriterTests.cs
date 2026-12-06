@@ -89,6 +89,22 @@ public sealed class DiagnosticConfigurationWriterTests : IDisposable
     }
 
     [Fact]
+    public void UpdateState_appends_a_built_in_entry_to_a_rule_list_without_a_value()
+    {
+        string path = WriteConfiguration("version: 2\nrules: \n# Built-in overrides\n");
+        using DiagnosticConfigurationService service = CreateService(path, out _);
+        var writer = new DiagnosticConfigurationWriter(service);
+
+        writer.UpdateState(path, "SHRD003", DiagnosticRuleType.BuiltIn,
+            isActive: false, severity: DiagnosticSeverity.Warning, isHidden: false);
+
+        DiagnosticConfigurationFile? file = ConfigurationPathUtils.GetDiagnosticConfiguration(path);
+        DiagnosticRule rule = Assert.Single(file!.Rules);
+        Assert.Equal("SHRD003", rule.Code);
+        Assert.False(rule.IsActive);
+    }
+
+    [Fact]
     public void UpdateState_replaces_an_existing_built_in_entry()
     {
         string path = WriteConfiguration("""
@@ -201,6 +217,136 @@ public sealed class DiagnosticConfigurationWriterTests : IDisposable
     }
 
     [Fact]
+    public void ResetBuiltInOverride_removes_only_the_requested_entry()
+    {
+        string path = WriteConfiguration("""
+            # Header comment.
+            version: 2
+            rules:
+              - type: builtIn
+                code: "SHRD003"
+                isActive: false
+              - type: custom
+                code: "CSTM001"
+                take: "instance"
+              - type: builtIn
+                code: "SHRD004"
+                severity: "Warning"
+            """);
+        using DiagnosticConfigurationService service = CreateService(path, out _);
+        var writer = new DiagnosticConfigurationWriter(service);
+
+        writer.ResetBuiltInOverride("SHRD003");
+
+        string content = File.ReadAllText(path);
+        Assert.Contains("# Header comment.", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("SHRD003", content, StringComparison.Ordinal);
+        Assert.Contains("CSTM001", content, StringComparison.Ordinal);
+        Assert.Contains("SHRD004", content, StringComparison.Ordinal);
+        DiagnosticConfigurationFile? file = ConfigurationPathUtils.GetDiagnosticConfiguration(path);
+        Assert.Equal(new[] { "CSTM001", "SHRD004" }, file!.Rules.Select(rule => rule.Code));
+    }
+
+    [Fact]
+    public void ResetBuiltInOverride_edits_every_file_that_overrides_the_code()
+    {
+        string user = Write("diagnostics.config.yaml", """
+            version: 2
+            rules:
+              - type: builtIn
+                code: "SHRD003"
+                isActive: false
+            """);
+        string example = Write(Path.Combine("examples", "diagnostics.config.yaml"), """
+            version: 2
+            rules:
+              - type: builtIn
+                code: "SHRD003"
+                severity: "Warning"
+              - type: builtIn
+                code: "SHRD004"
+                severity: "Warning"
+            """);
+        using var service = new DiagnosticConfigurationService(
+            [new DiagnosticConfigurationFileDescriptor(user, IsTopLevel: true),
+             new DiagnosticConfigurationFileDescriptor(example, IsExample: true)],
+            new DiagnosticConfigurationErrorState());
+        var writer = new DiagnosticConfigurationWriter(service);
+
+        writer.ResetBuiltInOverride("SHRD003");
+
+        Assert.DoesNotContain("SHRD003", File.ReadAllText(user), StringComparison.Ordinal);
+        string exampleText = File.ReadAllText(example);
+        Assert.DoesNotContain("SHRD003", exampleText, StringComparison.Ordinal);
+        Assert.Contains("SHRD004", exampleText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DeleteRule_removes_the_rule_and_keeps_the_other_rules_and_comments()
+    {
+        string path = WriteConfiguration("""
+            # Header comment.
+            version: 2
+            rules:
+              # Keep this rule comment.
+              - type: custom
+                code: "CSTM001"
+                take: "instance"
+              - type: custom
+                code: "CSTM002"
+                take: "instance"
+                visualizations:
+                  - name: "Show"
+                    steps:
+                      - type: "Show"
+                        elementSets: ["Target"]
+            """);
+        using DiagnosticConfigurationService service = CreateService(path, out _);
+        var writer = new DiagnosticConfigurationWriter(service);
+
+        writer.DeleteRule(path, "CSTM002", DiagnosticRuleType.Custom);
+
+        string content = File.ReadAllText(path);
+        Assert.Contains("# Header comment.", content, StringComparison.Ordinal);
+        Assert.Contains("# Keep this rule comment.", content, StringComparison.Ordinal);
+        Assert.Contains("CSTM001", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("CSTM002", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("visualizations", content, StringComparison.Ordinal);
+        DiagnosticConfigurationFile? file = ConfigurationPathUtils.GetDiagnosticConfiguration(path);
+        DiagnosticRule rule = Assert.Single(file!.Rules);
+        Assert.Equal("CSTM001", rule.Code);
+    }
+
+    [Fact]
+    public void DeleteRule_of_the_last_rule_leaves_a_rule_list_that_accepts_an_override()
+    {
+        string path = WriteConfiguration("""
+            # Header comment.
+            version: 2
+            rules:
+              - type: custom
+                code: "CSTM001"
+                take: "instance"
+            """);
+        using DiagnosticConfigurationService service = CreateService(path, out _);
+        var writer = new DiagnosticConfigurationWriter(service);
+
+        writer.DeleteRule(path, "CSTM001", DiagnosticRuleType.Custom);
+
+        string content = File.ReadAllText(path);
+        Assert.Contains("# Header comment.", content, StringComparison.Ordinal);
+        Assert.Contains("rules: []", content, StringComparison.Ordinal);
+        DiagnosticConfigurationFile? file = ConfigurationPathUtils.GetDiagnosticConfiguration(path);
+        Assert.Empty(file!.Rules);
+
+        writer.UpdateState(path, "SHRD003", DiagnosticRuleType.BuiltIn,
+            isActive: true, severity: DiagnosticSeverity.Message, isHidden: false);
+
+        file = ConfigurationPathUtils.GetDiagnosticConfiguration(path);
+        Assert.Equal("SHRD003", Assert.Single(file!.Rules).Code);
+    }
+
+    [Fact]
     public void Reset_removes_built_in_entries_and_hidden_fields()
     {
         string path = WriteConfiguration("""
@@ -280,6 +426,14 @@ public sealed class DiagnosticConfigurationWriterTests : IDisposable
     private string WriteConfiguration(string content)
     {
         string path = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        File.WriteAllText(path, content);
+        return path;
+    }
+
+    private string Write(string relativePath, string content)
+    {
+        string path = Path.Combine(_directory, relativePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
         return path;
     }

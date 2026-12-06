@@ -23,6 +23,7 @@ public sealed class UiModuleCouplingTests
         ["Revit.Linter.OpenedDocuments"] = [],
         ["Revit.Linter.DialogPresenter"] = [],
         ["Revit.Linter.PracticalTourPresenter"] = [],
+        ["Revit.Linter.PreviewFeaturesPresenter"] = ["Revit.Linter.DialogPresenter"],
         ["Revit.Linter.WelcomePresenter"] = [],
     };
 
@@ -32,10 +33,11 @@ public sealed class UiModuleCouplingTests
         ["Revit.Linter.DiagnosticReportPresenter"] = ["DiagnosticReportViewModel"],
         ["Revit.Linter.FixReportPresenter"] = ["FixReportViewModel"],
         ["Revit.Linter.IgnoreListPresenter"] = ["IgnoreListViewModel"],
-        ["Revit.Linter.RunDiagnosticPresenter"] = ["RunDiagnosticViewModel"],
+        ["Revit.Linter.RunDiagnosticPresenter"] = ["RunDiagnosticViewModel", "RunProgressViewModel"],
         ["Revit.Linter.OpenedDocuments"] = ["OpenedDocumentsViewModel"],
         ["Revit.Linter.DialogPresenter"] = ["DialogViewModel", "ConfirmationDialogViewModel"],
         ["Revit.Linter.PracticalTourPresenter"] = ["PracticalTourViewModel"],
+        ["Revit.Linter.PreviewFeaturesPresenter"] = ["SettingsViewModel", "BatchCheckViewModel"],
         ["Revit.Linter.WelcomePresenter"] = ["WelcomeViewModel"],
     };
 

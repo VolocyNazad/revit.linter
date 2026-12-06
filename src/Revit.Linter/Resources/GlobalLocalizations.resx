@@ -121,7 +121,7 @@
     <value>Diagnostic list</value>
   </data>
   <data name="diagnosticReport_dockablePane_title" xml:space="preserve">
-    <value>Error list</value>
+    <value>Warnings</value>
   </data>
   <data name="practicalTour_dockablePane_title" xml:space="preserve">
     <value>Practical tour</value>
@@ -180,6 +180,9 @@
   <data name="diagnosticConfiguration_ruleUnsupportedType_message" xml:space="preserve">
     <value>unsupported type '{0}'</value>
   </data>
+  <data name="diagnosticConfiguration_ruleReservedCode_message" xml:space="preserve">
+    <value>the code prefix '{0}' is reserved for the practical tour; rename the rule</value>
+  </data>
   <data name="diagnosticConfiguration_ruleUnknown_message" xml:space="preserve">
     <value>the rule is not valid: {0}</value>
   </data>
@@ -198,12 +201,14 @@
   <data name="formulaCompilation_failed_message" xml:space="preserve">
     <value>Formula compilation failed. Fix the configuration file and restart Revit.</value>
   </data>
-  <data name="ribbonPanel_diagnostics_name" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="ribbonPanel_gettingStarted_name" xml:space="preserve"><value>Getting started</value></data>
+  <data name="ribbonPanel_help_name" xml:space="preserve"><value>Help</value></data>
+  <data name="ribbonPanel_panes_name" xml:space="preserve"><value>Panes</value></data>
   <data name="ribbonTab_name" xml:space="preserve"><value>Diagnostics</value></data>
   <data name="showAllPanes_buttonText" xml:space="preserve"><value>Show/Hide
 diagnostics</value></data>
   <data name="showAllPanes_toolTip" xml:space="preserve"><value>Show or hide all Revit Linter panes</value></data>
-  <data name="showAllPanes_longDescription" xml:space="preserve"><value>Shows or hides the diagnostic reports, fix list, diagnostics list and ignore list panes at once.</value></data>
+  <data name="showAllPanes_longDescription" xml:space="preserve"><value>Shows or hides the Warnings, Fix list, Diagnostic list and Ignore list panes at once.</value></data>
   <data name="support_buttonText" xml:space="preserve"><value>Support</value></data>
   <data name="support_toolTip" xml:space="preserve"><value>Get support</value></data>
   <data name="support_longDescription" xml:space="preserve"><value>Opens the Revit Linter issue tracker to report a problem or request help.</value></data>
@@ -231,7 +236,12 @@ tour</value></data>
 
 {0}</value></data>
   <data name="configuration_openFailed_message" xml:space="preserve"><value>The configuration file could not be opened.&#xA;&#xA;{0}</value></data>
+ <data name="report_openFailed_message" xml:space="preserve"><value>The report could not be opened.&#xA;&#xA;{0}</value></data>
   <data name="configurationFolder_openFailed_message" xml:space="preserve"><value>The configuration folder could not be opened.&#xA;&#xA;{0}</value></data>
   <data name="visualizationView_create_transaction" xml:space="preserve"><value>Create Revit Linter visualization view</value></data>
   <data name="visualizationView_prepare_transaction" xml:space="preserve"><value>Prepare Revit Linter visualization view</value></data>
+  <data name="settings_buttonText" xml:space="preserve"><value>Settings</value></data>
+  <data name="settings_toolTip" xml:space="preserve"><value>Settings</value></data>
+  <data name="settings_longDescription" xml:space="preserve"><value>Opens the Revit Linter settings. Here you can turn on the experimental features that are still in development.</value></data>
+  <data name="settings_showFailed_message" xml:space="preserve"><value>Failed to open the settings.&#xA;&#xA;{0}</value></data>
 </root>

@@ -1,25 +1,10 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.DuplicateFamilyTypes;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class DuplicateFamilyTypesTests : RevitApiTest
+public sealed class DuplicateFamilyTypesTests : ModelFamilyDocumentTestBase
 {
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() =>
-        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _familyDocument?.Close(false);
-
     [Test]
     public async Task Identical_types_are_reported()
     {
@@ -34,7 +19,7 @@ public sealed class DuplicateFamilyTypesTests : RevitApiTest
         }
         var diagnostic = new DuplicateFamilyTypesDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, document.OwnerFamily);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, document.OwnerFamily).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         await Assert.That((string)feedback.AdditionalMessageArguments!["duplicateNames"]).Contains("A = B");
@@ -56,7 +41,7 @@ public sealed class DuplicateFamilyTypesTests : RevitApiTest
         }
         var diagnostic = new DuplicateFamilyTypesDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, document.OwnerFamily);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, document.OwnerFamily).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }

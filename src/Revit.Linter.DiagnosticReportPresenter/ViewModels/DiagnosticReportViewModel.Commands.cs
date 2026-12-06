@@ -36,7 +36,7 @@ internal sealed partial class DiagnosticReportViewModel
     private void FilterByTag(string? tag)
     {
         if (tag is null || string.IsNullOrWhiteSpace(tag)) return;
-        SearchField = tag;
+        SearchField = DiagnosticSearchQuery.FormatTag(tag);
     }
 
     #endregion
@@ -87,7 +87,19 @@ internal sealed partial class DiagnosticReportViewModel
             ErrorText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Error.ToString()),
             WarningText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Warning.ToString()),
             MessageText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Message.ToString()),
-            AllDocumentsText = HtmlAllDocumentsText
+            AllDocumentsText = HtmlAllDocumentsText,
+            SearchLabel = ReportSearchLabel,
+            SearchPlaceholder = ReportSearchPlaceholder,
+            SeverityFilterLabel = ReportSeverityFilterLabel,
+            CodeFilterLabel = ReportCodeFilterLabel,
+            DocumentFilterLabel = ReportDocumentFilterLabel,
+            TagFilterLabel = ReportTagFilterLabel,
+            GroupByLabel = ReportGroupByLabel,
+            GroupNoneText = ReportGroupNoneText,
+            AllText = ReportAllText,
+            ClearFiltersText = ReportClearFiltersText,
+            ResetColumnWidthsText = ReportResetColumnWidthsText,
+            FilteredCountFormat = ReportFilteredCountText
         };
         DiagnosticReportExportRequest request = new(
             items,
@@ -116,6 +128,11 @@ internal sealed partial class DiagnosticReportViewModel
         DiagnosticReportExportResult result = _exportService.Export(request);
         if (result.Completed && result.Extension is not null)
             _activityStream.Publish(new DiagnosticReportExportedActivity(result.Extension));
+        if (result is { Completed: true, FilePath: not null }
+            && _reportExportSettings.CurrentValue.OpenAfterExport)
+        {
+            _shellLauncher.OpenReport(result.FilePath);
+        }
     }
 
     #endregion

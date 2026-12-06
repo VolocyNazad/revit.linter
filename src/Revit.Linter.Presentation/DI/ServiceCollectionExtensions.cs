@@ -12,10 +12,10 @@ public static class ServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Adds the service that remembers and applies the column visibility of the linter tables.
+        /// Adds the service that holds the inline alerts of the panes.
         /// </summary>
         /// <returns>The same service collection so that additional registrations can be chained.</returns>
-        public IServiceCollection AddTableColumnsModule()
-            => services.AddSingleton<ITableColumnsService, TableColumnsService>();
+        public IServiceCollection AddAlertModule()
+            => services.AddSingleton<IAlertService, AlertService>();
     }
 }

@@ -10,6 +10,7 @@ public interface IConfirmationDialog
     /// Shows the dialog and returns true if the user pressed the confirm button
     /// (<see cref="ConfirmationDialogRequest.ConfirmButtonText"/>), and false if they closed the dialog
     /// some other way (close button, X) or the display was cancelled via <paramref name="cancellationToken"/>.
+    /// A dialog the user asked not to show again returns true without opening.
     /// </summary>
     /// <param name="request">The confirmation dialog request.</param>
     /// <param name="cancellationToken">A token that cancels the display operation.</param>

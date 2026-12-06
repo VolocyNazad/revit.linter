@@ -1,26 +1,12 @@
-using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Visual;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.UnusedAppearanceAsset;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class UnusedAppearanceAssetTests : RevitApiTest
+public sealed class UnusedAppearanceAssetTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Unused_appearance_asset_is_reported()
     {
@@ -30,7 +16,7 @@ public sealed class UnusedAppearanceAssetTests : RevitApiTest
         // change so the used-appearance-asset set is built over the final state.
         var diagnostic = new UnusedAppearanceAssetDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, appearanceAsset);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, appearanceAsset).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -44,7 +30,7 @@ public sealed class UnusedAppearanceAssetTests : RevitApiTest
         AssignAppearanceAsset(document, material, appearanceAsset.Id);
         var diagnostic = new UnusedAppearanceAssetDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, appearanceAsset);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, appearanceAsset).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }

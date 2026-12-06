@@ -1,0 +1,18 @@
+<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\EmptyDiagnosticCatalog.cs" Link="EmptyDiagnosticCatalog.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Nice3point.TUnit.Revit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Revit.Linter.PreviewFeaturesPresenter\Revit.Linter.PreviewFeaturesPresenter.csproj" />
+    <ProjectReference Include="..\Revit.Linter.Testing\Revit.Linter.Testing.csproj" />
+  </ItemGroup>
+</Project>

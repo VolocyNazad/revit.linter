@@ -11,6 +11,8 @@ internal sealed partial class ThemeService : IThemeService
     private readonly List<WeakReference<FrameworkElement>> _elements = [];
     private bool _isDarkTheme;
 
+    public bool IsDarkTheme => _isDarkTheme;
+
     public void Register(FrameworkElement element)
     {
         if (element is null)

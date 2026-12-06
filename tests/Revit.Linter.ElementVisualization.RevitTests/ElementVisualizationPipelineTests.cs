@@ -1,29 +1,15 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementAccentor.Abstractions.Models;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
 using Revit.Linter.ElementVisualization.Abstractions.Models;
 using Revit.Linter.ElementVisualization.Abstractions.Services;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.ElementVisualization.RevitTests;
 
-public sealed class ElementVisualizationPipelineTests : RevitApiTest
+public sealed class ElementVisualizationPipelineTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Restore_runs_completed_steps_in_reverse_order_once()
     {

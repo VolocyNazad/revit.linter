@@ -1,6 +1,3 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-
 namespace Revit.Linter.Languages.RevitTests;
 
 public sealed class DocumentPropertyFormulaTests : RevitApiTest

@@ -1,29 +1,14 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DocumentQueries.Abstractions.Models;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ReferenceLineUnused;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ReferencePlaneUnused;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class SharedDocumentQueriesTests : RevitApiTest
+public sealed class SharedDocumentQueriesTests : ModelFamilyDocumentTestBase
 {
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() =>
-        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _familyDocument?.Close(false);
-
     [Test]
     public async Task Reference_diagnostics_share_one_dimension_map()
     {
@@ -69,10 +54,10 @@ public sealed class SharedDocumentQueriesTests : RevitApiTest
         var planeDiagnostic = new ReferencePlaneUnusedDiagnostic(queries);
         var lineDiagnostic = new ReferenceLineUnusedDiagnostic(queries);
 
-        DiagnosticFeedback firstPlaneFeedback = planeDiagnostic.Execute(document, null, firstPlane);
-        DiagnosticFeedback firstLineFeedback = lineDiagnostic.Execute(document, null, firstLine);
-        DiagnosticFeedback secondPlaneFeedback = planeDiagnostic.Execute(document, null, secondPlane);
-        DiagnosticFeedback secondLineFeedback = lineDiagnostic.Execute(document, null, secondLine);
+        DiagnosticFeedback firstPlaneFeedback = planeDiagnostic.Execute(document, null, firstPlane).Single();
+        DiagnosticFeedback firstLineFeedback = lineDiagnostic.Execute(document, null, firstLine).Single();
+        DiagnosticFeedback secondPlaneFeedback = planeDiagnostic.Execute(document, null, secondPlane).Single();
+        DiagnosticFeedback secondLineFeedback = lineDiagnostic.Execute(document, null, secondLine).Single();
         DocumentQueryStatistics mapStatistics = queries.TakeStatistics()
             .Single(item => item.Query == "element-diagnostics:dimensions-by-referenced-element");
 

@@ -1,4 +1,7 @@
 <Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Revit.Linter.Presentation.Tests" />
+  </ItemGroup>
   <PropertyGroup>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
@@ -9,11 +12,6 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
     <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
-    <PackageReference Include="VolocyNazad.ValueStore" />
-    <PackageReference Include="XamlConstructor">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
     <PackageReference Include="VolocyNazad.Wpf.DependencyPropertyGenerator">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -21,6 +19,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Revit.Linter.Core\Revit.Linter.Core.csproj" />
+    <ProjectReference Include="..\Revit.Linter.Presentation.State\Revit.Linter.Presentation.State.csproj" />
     <ProjectReference Include="..\Revit.Linter.ReportMessaging\Revit.Linter.ReportMessaging.csproj" />
   </ItemGroup>
 </Project>

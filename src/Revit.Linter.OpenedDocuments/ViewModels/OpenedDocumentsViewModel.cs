@@ -17,7 +17,6 @@ namespace Revit.Linter.OpenedDocuments.ViewModels;
 /// detail of the module and the composition root registers it under that contract.
 /// </remarks>
 [GenerateLocalizedProperties]
-[XamlConstructor]
 public sealed partial class OpenedDocumentsViewModel : RevitInteractionViewModel, IOpenedDocuments
 {
     private readonly IRevitContext _revitContext;
@@ -47,7 +46,13 @@ public sealed partial class OpenedDocumentsViewModel : RevitInteractionViewModel
 
     private void Refresh()
     {
-        IEnumerable<OpenedDocument> documents = _revitContext.Application!.Documents
+        if (_revitContext.Application is null)
+        {
+            Documents = [new OpenedDocument { Title = string.Empty, DisplayName = AllDocumentsText }];
+            return;
+        }
+
+        IEnumerable<OpenedDocument> documents = _revitContext.Application.Documents
             .Cast<Document>().Where(document => !document.IsLinked)
             .Select(document => new OpenedDocument { Title = document.Title, DisplayName = document.Title })
             .Prepend(new OpenedDocument { Title = string.Empty, DisplayName = AllDocumentsText });

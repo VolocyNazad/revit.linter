@@ -1,24 +1,10 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.GroupExists;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class GroupExistsTests : RevitApiTest
+public sealed class GroupExistsTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Placed_group_is_reported()
     {
@@ -42,7 +28,7 @@ public sealed class GroupExistsTests : RevitApiTest
             .Single();
         var diagnostic = new GroupExistsDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, group);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, group).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }

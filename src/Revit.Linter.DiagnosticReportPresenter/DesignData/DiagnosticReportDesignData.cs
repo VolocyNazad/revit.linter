@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Localization;
 using Revit.Linter.OpenedDocuments.Abstractions.Models;
 using Revit.Linter.Presentation.DesignData;
+using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.ReportMessaging;
 using Revit.Linter.ThemeManaging.Controls;
 using System.Windows.Data;
@@ -12,13 +13,14 @@ using System.Windows.Input;
 namespace Revit.Linter.DiagnosticReportPresenter.DesignData;
 
 /// <summary>Provides representative sample values for <see cref="Views.DiagnosticReportView"/> in the XAML designer.</summary>
-internal sealed class DiagnosticReportDesignData
+internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
 {
     private const string ResourceBaseName = "Revit.Linter.Localization.DiagnosticReportPresenter.ViewModels.DiagnosticReportViewModel";
 
     /// <summary>Initializes the column visibility popup with the localized headers of the table.</summary>
     public DiagnosticReportDesignData()
     {
+        SearchField = "mark";
         Columns = new(
         [
             new(CodeHeader),
@@ -84,7 +86,7 @@ internal sealed class DiagnosticReportDesignData
                 new ReportTextPart(ReportInlineType.Expander, "+134", FoldedHiddenNames),
                 new ReportTextPart(ReportInlineType.Text, "' (1234567, 1234568, 1234569"),
                 new ReportTextPart(ReportInlineType.Expander, "+134", FoldedHiddenIds),
-                new ReportTextPart(ReportInlineType.Text, "). Duration: 12 ms."),
+                new ReportTextPart(ReportInlineType.Text, ")."),
             ],
             ExpandedListParts = FoldedHiddenNames,
             ShowElementToolTipFormat = ShowElementToolTipTemplate,
@@ -180,9 +182,6 @@ internal sealed class DiagnosticReportDesignData
     /// <summary>Gets the text of the navigation counter.</summary>
     public string NavigationPositionText => "2 / 12";
 
-    /// <summary>Gets or sets the text of the search box.</summary>
-    public string SearchField { get; set; } = "mark";
-
     /// <summary>Gets or sets the title of the document whose findings are shown.</summary>
     public string TargetDocumentTitle { get; set; } = "Sample Project.rvt";
 
@@ -222,12 +221,6 @@ internal sealed class DiagnosticReportDesignData
     /// <summary>Gets the localized export tooltip description.</summary>
     public string ExportReportDescription => LocalizationResourceReader.GetString(ResourceBaseName, "exportReport_description");
 
-    /// <summary>Gets the localized placeholder of the search box.</summary>
-    public string SearchText => LocalizationResourceReader.GetString(ResourceBaseName, "search_text");
-
-    /// <summary>Gets the localized search tooltip description.</summary>
-    public string SearchDescription => LocalizationResourceReader.GetString(ResourceBaseName, "search_description");
-
     /// <summary>Gets the localized text of the reports counter.</summary>
     public string ReportsText => LocalizationResourceReader.GetString(ResourceBaseName, "reports_text");
 
@@ -254,18 +247,6 @@ internal sealed class DiagnosticReportDesignData
 
     /// <summary>Gets the localized filter popup tooltip description.</summary>
     public string MoreFiltersDescription => LocalizationResourceReader.GetString(ResourceBaseName, "moreFilters_description");
-
-    /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
-    public TableColumnsDesignData Columns { get; }
-
-    /// <summary>Gets the localized column popup tooltip title.</summary>
-    public string ColumnsTitle => LocalizationResourceReader.GetString(ResourceBaseName, "columns_title");
-
-    /// <summary>Gets the localized column popup tooltip description.</summary>
-    public string ColumnsDescription => LocalizationResourceReader.GetString(ResourceBaseName, "columns_description");
-
-    /// <summary>Gets the localized text of the show-all-columns action.</summary>
-    public string ResetColumnsText => LocalizationResourceReader.GetString(ResourceBaseName, "resetColumns_text");
 
     /// <summary>Gets the command that applies or removes the findings heat map.</summary>
     public ICommand ToggleHeatmapCommand { get; } = new RelayCommand(() => { });
@@ -311,6 +292,9 @@ internal sealed class DiagnosticReportDesignData
 
     /// <summary>Gets the localized tooltip description of the row visualization button.</summary>
     public string ShowVisualizationDescription => LocalizationResourceReader.GetString(ResourceBaseName, "showVisualization_description");
+
+    protected override string Localized(string key) =>
+        LocalizationResourceReader.GetString(ResourceBaseName, key);
 }
 
 /// <summary>Provides a representative filter of <see cref="Views.DiagnosticReportView"/>.</summary>

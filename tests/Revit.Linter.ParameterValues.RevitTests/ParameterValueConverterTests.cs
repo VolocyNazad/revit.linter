@@ -1,9 +1,5 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.ParameterValues.Models;
 using Revit.Linter.ParameterValues.Services;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.ParameterValues.RevitTests;
 

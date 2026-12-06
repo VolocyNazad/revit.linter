@@ -14,7 +14,7 @@ A repository uses one of two conventions:
 - **Single page**: `docs/WIKI.md` is published as `Home`.
 - **Page per file**: `wiki/**/*.md` is published one page per file, named without the extension.
 
-This repository uses **page per file**: every `wiki/**/*.md` becomes a wiki page named after the file; `scripts/Prepare-Wiki.ps1` validates the `[[Page]]` and `[[Label|Page]]` links before publishing.
+This repository uses **page per file**: every `wiki/**/*.md` becomes a wiki page named after the file; `scripts/Prepare-Wiki.ps1` validates the `[[Page]]` and `[[Label|Page]]` links before publishing. The script needs PowerShell 7 (`pwsh`); Windows PowerShell 5.1 lacks the path APIs it uses, and CI runs it with `pwsh`.
 
 ## Rules
 
@@ -39,14 +39,11 @@ This repository uses **page per file**: every `wiki/**/*.md` becomes a wiki page
   separator as `\|`. `scripts/Prepare-Wiki.ps1` rejects malformed brackets, missing pages and
   incorrect explicit paths, and converts aliased links to GitHub Wiki's `[[Label|Target]]` order in
   a staging directory without changing the Obsidian sources.
+- A link normally shows the target page name. Use an alias when the page name does not fit the
+  sentence: a language switch, another grammatical form, a task phrase in a task list, or a UI name
+  that reads better in the context, such as a pane named by its title.
+- Do not link to a heading with `#`. Obsidian resolves the heading text, while GitHub Wiki generates
+  its own anchor slug, so the same link can miss the section after publishing. Link the page instead.
 - Keep shared content and navigation in Markdown.
-
-## Enabling the wiki in a new repository
-
-1. Enable Wiki in the repository settings.
-2. Create the first page manually.
-3. Add the source file or folder.
-4. Add `publish-wiki.yml` that publishes from `main` only.
-5. Link this policy from `AGENTS.md` and `README.md`.
 
 The rest of the workflow is defined by the [development policy](development.md).

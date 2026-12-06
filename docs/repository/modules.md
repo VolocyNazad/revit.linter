@@ -10,6 +10,13 @@ composition extensions. `src/` holds the modules; most are named
 `Revit.Linter.*` name space. The dependency direction, the abstraction seams and the interaction
 contracts are in [module boundaries](../architecture.md#module-boundaries).
 
+## Host
+
+`Revit.Linter` is the add-in host: the `IExternalApplication`, the composition root, the ribbon and its
+commands, the dockable panes, the logging setup and the Revit event adapters. Its
+`Infrastructure/Services` implements the host seams that the modules consume, and the host references
+`Revit.Linter.DevDiagnostics` only in a Debug configuration.
+
 ## Core and shared contracts
 
 `Revit.Linter.Core.Abstractions` owns the shared diagnostic surface that compiles without Revit: rule
@@ -25,17 +32,28 @@ catalog and registration types, and the session catalog scope that narrows the p
 guided session and hides its checks outside one. A Revit-free type stays there only when it belongs to one of those clusters.
 
 The host seams live in `Revit.Linter.Core.Abstractions`: `IRevitEventSource`, `IClipboardService`,
-`IShellLauncher`, `IDocumentationLauncher`, `IUserInterfaceActivityStream` and
-`IFormulaCompilationNotifier`. `IRevitIdlingScheduler`, which takes `UIApplication`, and
+`IShellLauncher`, `IDocumentationLauncher`, `IUserInterfaceActivityStream`,
+`IFormulaCompilationNotifier` and `IDocumentEventSuppression`. `IRevitIdlingScheduler`, which takes `UIApplication`, and
 `IVisualizationViewProvider`, which returns `View3D`, stay with the Revit-facing contracts in
 `Revit.Linter.Core/Abstractions`. Their implementations live in
 `src/Revit.Linter/Infrastructure/Services` and the host registers them; modules depend only on the
-contracts.
+contracts. The host's Revit-free decisions are covered by `Revit.Linter.Tests`: the diagnostics pane
+visibility that survives the switch to the zero-document state.
 
 `Revit.Linter.DiagnosticReportPresenter.Interactions` holds the contracts other modules and the host
 use for that presenter (`IDiagnosticReportPresenter`), so no consumer
 references the presenter project for them. A presenter that needs such an outward contract gets a
 matching `<Module>.Interactions` project instead of exposing it from its implementation assembly.
+
+## Supporting projects
+
+`Revit.Linter.Localization.Generator` is the in-repo Roslyn incremental generator that turns
+`[GenerateLocalizedProperties]` on a view-model class into typed localized properties backed by the
+project's neutral `.resx` files. The projects reference it as an analyzer, not as a runtime dependency.
+
+`Revit.Linter.SerilogEnrichers` adds the Revit context to a Serilog event: the Revit version, build, user
+name and language, the add-in id and the document title, path and model path. The host registers the
+enrichers in its logging setup.
 
 ## Configuration
 
@@ -53,6 +71,9 @@ of a class, element types, element geometry) and the typed `DocumentQueryKey` un
 are kept in the transaction cache. Diagnostic modules, the diagnostic service and the dependency
 definers reach `IRevitTransactionMemoryCache` only through its `IDocumentQueryService`; the query keys
 and their caching rules are in [diagnostics and reports](../architecture.md#diagnostics-and-reports).
+It also exposes `MepConnections`, the one reading of the elements joined to an element through MEP
+connectors: it asks `Connector.AllRefs`, because Revit refuses `Connector.IsConnected` for a logical
+connector.
 
 `Revit.Linter.ParameterValues` owns the parameter value model used by configuration-driven logic. It
 resolves a parameter identifier (a `BuiltInParameter` name, a shared parameter GUID or the display
@@ -83,26 +104,52 @@ host-published `IRevitEventSource` events and reports them as `RevitEventType`),
 for the diagnostic and fix row state, `FilteredRowCollection` for the collection-view, sort and filter
 plumbing shared by the list panes, and `BindingProxy` for bindings outside the visual tree.
 
-The project also remembers which data columns of the four tables the user hides: `Abstractions` and
-`Services` hold `ITableColumnsService`, which stores the `columns.yml` choice and the temporary reveal
-of a guided step, `ViewModels` holds the popup of one table, `Models` holds the table and column keys
-and the stored settings, and the `TableColumns` attached properties at the project root apply the
-choice to a `DataGrid`. Only data columns carry a key, so the action icon columns always stay visible.
+`Revit.Linter.Presentation.State` owns the per-user presentation state of the linter: the table view
+and column state, the permanent notice suppressions and the report export setting. The presenters
+share one store, and `Revit.Linter.Presentation` keeps only the shared WPF infrastructure. Its
+`Abstractions` and `Services` hold
+`ITableColumnsService`, which stores the `columns.yml` choice and widths and the temporary reveal of a
+guided step, and `ITableStateService`, which stores the search text, the search switches, the disabled
+filters and the sort order of each table in `tables.yml`. `ViewModels` holds the column popup, `Models`
+holds the table and column keys and the stored settings, and the `TableColumns` attached properties
+apply the choice and the widths to a `DataGrid`. Only data columns carry a key, so the action icon
+columns always stay visible and keep their fixed width. The panes restore the table view when they
+initialize, and `FilteredRowCollection` in `Revit.Linter.Presentation` saves a column sort applied by
+the user and restores it when it attaches the rows.
+
+`SuppressedNotices` in the same project implements `ISuppressedNotices` from
+`Revit.Linter.Core.Abstractions/Services` and remembers the permanent **Don't show again** choice of
+a notice or a dialog in `suppressedNotices.yml`. The identity belongs to the caller, so an inline alert
+and a modal dialog share one store without knowing how the other is drawn. The dialog requests carry an
+optional `SuppressionId`: a suppressed informational dialog stays closed, and a suppressed confirmation
+counts as accepted.
+
+`ReportExportSettings` in the same project keeps whether a saved report opens at once in
+`reportExport.yml`; the report and batch-check presenters read it, and the Settings window writes it.
+
+`Revit.Linter.Presentation.State` also holds the samples that several presenters show at design time:
+`DesignData/` keeps `TableColumnsDesignData` and `TableColumnDesignData`, the designer counterpart of
+the shared column popup, so a presenter keeps only the samples of its own views. It references
+`Revit.Linter.Core.Abstractions` and `VolocyNazad.ValueStore` and does not use the Revit API.
+
+`Revit.Linter.Presentation` also owns the inline alerts. `IAlertService` in `Abstractions/Services` holds an
+alert with its `AlertPlacement` and the work of its action buttons and close button; `AlertService` in `Services`
+keeps them, `AlertViewModel` shows one, and `SharedThemeResources` draws it through `LinterAlertTemplate` in
+the Info, Success, Warning and Error tones. A pane shows the first alert of its placement above the tool bar
+and a counter for the ones waiting behind it; handling the first brings the next. Other panes use the same
+service when they need a status message instead of drawing their own banner.
 
 It references `Revit.Linter.Core` and the Revit API for the row type's element identifiers,
-`Revit.Linter.ReportMessaging` for the shared message parser, and `VolocyNazad.ValueStore` for the
-per-user column choice.
+`Revit.Linter.ReportMessaging` for the shared message parser, and `Revit.Linter.Presentation.State` for
+the table view the collection restores.
 
-The project also holds the samples that several presenters show at design time: `DesignData/` keeps
-`TableColumnsDesignData` and `TableColumnDesignData`, the designer counterpart of the shared column
-popup, so a presenter keeps only the samples of its own views.
-
-The dependency properties of this project, of `Revit.Linter.Behaviors` and of
-`Revit.Linter.ReportMessaging` are declared with the `VolocyNazad.Wpf.DependencyPropertyGenerator`
-package: the registration, the CLR property or the `Get`/`Set` accessors, the XML documentation and
-the callback wiring are generated from `[GenerateDependencyProperty<T>]` and
-`[GenerateAttachedDependencyProperty<T>]`. The projects that XAML compiles keep their registrations
-hand-written, as the [presentation policy](../policies/presentation.md) explains.
+The dependency properties of this project, of `Revit.Linter.Presentation.State`, of
+`Revit.Linter.Behaviors` and of `Revit.Linter.ReportMessaging` are declared with the
+`VolocyNazad.Wpf.DependencyPropertyGenerator` package: the registration, the CLR property or the
+`Get`/`Set` accessors, the XML documentation and the callback wiring are generated from
+`[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]`. The projects that
+XAML compiles keep their registrations hand-written, as the
+[presentation policy](../policies/presentation.md) explains.
 
 `Revit.Linter.OpenedDocuments` owns the shared opened-document selector of the report and fix panes. It
 exposes the selector through `IOpenedDocuments` and the stable `OpenedDocument` item model, so the panes
@@ -128,9 +175,11 @@ Colors live in `LightPalette` and `DarkPalette` next to it: both declare the sam
 and styles reference them only through `DynamicResource`.
 
 `IThemeService` calls `SharedThemeResources.ApplyTheme` for registered element trees when the Revit
-theme changes. `Controls` holds what the styles need beyond WPF: `PathIcon` with its `IconKind` outlines
-(from Material Design Icons, Apache License 2.0) and the `Hint.Text` attached property for the empty
-text box hint.
+theme changes, and reports the theme in effect. `IIconFactory` draws an `IconKind` outline as a frozen
+bitmap in the accent color of the current theme, for a host that cannot show a WPF element, such as a
+Revit ribbon button. `Controls` holds what the styles need beyond WPF: `PathIcon` with its `IconKind`
+outlines (from Material Design Icons, Apache License 2.0) and the `Hint.Text` attached property for the
+empty text box hint.
 
 `DocumentationPage` in `Revit.Linter.Core.Abstractions` names a Wiki page by its English and Russian
 page names and builds its address for the current UI culture. Diagnostic registrations carry the page of
@@ -144,13 +193,97 @@ the add-in host.
 
 ## Diagnostics and reports
 
-`Revit.Linter.DiagnosticReportExporting` owns the diagnostic report export: the shared export document
-contract, the CSV/JSON/YAML/HTML exporters behind `IDiagnosticReportExporter`, and the
-`IDiagnosticReportExportService` orchestration (suggested file name, export document, exporter choice).
+`Revit.Linter.Diagnostic` owns the diagnostic run: the catalog and its snapshot, the ordered run steps,
+progress and duration reporting, the collected findings and the service that starts and stops a run.
+`IDiagnosticService` and `IDiagnosticRun` are its contracts; the module does not reference WPF.
 
-The presenter supplies plain finding data with cultures and labels and keeps the
-`DiagnosticReportExportedActivity` publishing; the modal save-file dialog stays behind
-`ISaveFileDialogService`. The project has no Revit API dependency. The ownership rules are in
+`Revit.Linter.DocumentDiagnostics` owns the built-in document checks (`DOC001`, `DOC003`, `DOC004`,
+`RVT001`, `RVT002`), their document filters, the preview-view fix and the registration through
+`AddDocumentDiagnostics`.
+
+`Revit.Linter.ElementDiagnostics` owns the built-in element checks (`SHRD`, `ARCH`, `SYST` and `RVT003`),
+their element and document filters, the shared show/select/cut visualization pipelines and the
+registration through `AddElementDiagnostics`.
+
+`Revit.Linter.UserDiagnostics` registers the `type: custom` rules from the configuration and compiles
+their `takeDocument`, `take` and `check` formulas through `Revit.Linter.Languages`; a rule that cannot be
+compiled is reported and skipped without stopping the other rules.
+
+`Revit.Linter.ParameterElementDiagnostics` registers the `type: parameter` rules, checks the project
+parameter elements they name and the per-parameter element fill checks they generate, and validates the
+parameter identifier, group and category names.
+
+`Revit.Linter.CollisionDiagnostics` registers the `type: collision` rules: it takes `take`, `andTake`,
+`groupBy` and `includeLinks` into account, reads bounding boxes and geometry, and can skip elements joined
+by connectors or nested in the same placed family.
+
+`Revit.Linter.ProjectParameterManaging` adds or updates shared project-parameter bindings in a project
+document and reports whether a requested binding is already configured. The host registers it in the
+composition root, and its Revit tests live in `tests/Revit.Linter.ProjectParameterManaging.RevitTests`.
+
+`Revit.Linter.DiagnosticListPresenter` owns the Diagnostics pane and the offer of the built-in diagnostics that
+appeared after the user's last start. `NewDiagnosticOffer` keeps the seen codes in `newDiagnostics.yml`, writes
+`isActive: false` for the new ones before the panes read the catalog, marks their rows as new and raises the
+inline alert that enables them; the first start records the catalog of that start, so a fresh installation
+keeps the product defaults. It also remembers the checks introduced as preview: when one becomes regular and is
+off, the normal offer returns it, and a check that is on stays on. The presenter also owns `PreviewMode`, the
+per-user switch of the checks still in development: the identity's `IsPreview` flag marks a built-in check and
+derives the `Preview` display tag, `DiagnosticCatalogSnapshotFactory` hides the preview checks while the mode is
+off, and a new preview check is offered together with the mode or, with the mode already on, runs and is only
+announced. The gear popup of the pane shows the mode.
+
+`Revit.Linter.DiagnosticReportPresenter` owns the Diagnostic results pane: its view model and rows, the
+refresh scheduler, the severity filter, navigation and visualization actions, fixes and the findings heat
+map.
+
+`Revit.Linter.FixReportPresenter` owns the Fix results pane: its view model, the rows of one session and
+the element selection actions.
+
+`Revit.Linter.RunDiagnosticPresenter` owns the run control and the progress window: the run, stop and
+batch-check commands, the progress view model and the pane activation seam. The four pane views compose
+its `RunDiagnosticViewModel` through `ViewLocatorExtension`.
+
+`Revit.Linter.DiagnosticReportProvider` and `Revit.Linter.FixReportProvider` are the in-memory report
+hubs: `IDiagnosticReportSender` and `IDiagnosticReportReceiver`, `IFixReportSender` and
+`IFixReportReceiver` carry a report from the service that produced it to the pane that shows it.
+
+`Revit.Linter.DevDiagnostics` holds only the development checks that exercise the offers above. It registers
+`DEV001`, an empty regular check, `DEV002`, an empty preview check that stays known and shows only the preview
+mark, and `DEV003`, an empty preview check that is new on every Debug start and shows both marks; all three
+produce no findings. The host references the project only in a Debug configuration, so the release add-in does
+not ship it. A Debug start also forgets what the previous start recorded about `DEV001` and `DEV003`: it drops
+their codes from `newDiagnostics.yml` and their `builtIn` entries from `diagnostics.config.yaml`, so both offers
+appear after every restart. `DEV002` gets an explicit `builtIn` entry instead, so the offer planner treats it as
+the user's own choice and leaves its row with the preview mark alone. The preview mode is left as the user set
+it, so the preview check is offered while the mode is off and only announced while it is on. The codes are
+beyond the localization resources on purpose and the checks exist only to make the offers visible without
+waiting for a real check.
+
+`Revit.Linter.TypeCatalogDiagnostics` owns the family type catalog checks (`SHRD0046`, `SHRD0047`,
+`SHRD0048`, `SHRD0049`), the catalog reader and writer, the fixes that move types or parameters
+between the family and the catalog, and the watch of the catalog file of every open saved family: a
+change of that file becomes an element change of the family element, published through
+`IElementChangesSender`, so the report checks the family again. It registers through
+`AddTypeCatalogDiagnostics`, depends on `Revit.Linter.Core`, `Revit.Linter.ElementChangesProvider`,
+`Revit.Linter.ElementVisualization` and `Revit.Linter.Localization`, and uses the Revit API. Its
+Revit tests live in `tests/Revit.Linter.TypeCatalogDiagnostics.RevitTests`; the headless tests of the
+path rule and the file watch live in `tests/Revit.Linter.TypeCatalogDiagnostics.Tests`.
+
+`Revit.Linter.SizeTableDiagnostics` owns the family size lookup table checks (`DOC002`, `DOC005`,
+`DOC006`, `DOC007`), their filters, the unused-table fix and the formula reader. It registers through
+`AddSizeTableDiagnostics`, depends on `Revit.Linter.Core`, `Revit.Linter.Localization` and the Revit API,
+and does not use `DocumentQueries`. Its Revit tests live in
+`tests/Revit.Linter.SizeTableDiagnostics.RevitTests`.
+
+`Revit.Linter.DiagnosticReportExporting.Core` owns the Revit-free and WPF-free report export: the shared
+export document contract, the CSV/JSON/YAML/HTML exporters behind `IDiagnosticReportExporter`, and
+`IDiagnosticReportExportWriter`, which writes a report to a caller-chosen path.
+
+`Revit.Linter.DiagnosticReportExporting` is the interactive adapter: `IDiagnosticReportExportService`
+suggests a file name, asks for the file through `ISaveFileDialogService` and hands the path to the
+writer. The presenter supplies plain finding data with cultures and labels and keeps the
+`DiagnosticReportExportedActivity` publishing. Neither project references the Revit API; only the
+interactive adapter uses WPF. The ownership rules are in
 [diagnostics and reports](../architecture.md#diagnostics-and-reports).
 
 `tests/Revit.Linter.CollisionDiagnostics.RevitTests` owns the collision fixture builder: it creates a
@@ -161,6 +294,13 @@ no test-tooling panel.
 
 ## Element operations
 
+`Revit.Linter.ElementChangesMonitor` subscribes to the Revit `DocumentChanged` event, ignores rolled-back
+transactions and diagnostic probes, and sends the added, modified and deleted elements through
+`Revit.Linter.ElementChangesProvider`, the in-memory hub that raises them to the subscribers that refresh
+a report. `Revit.Linter.ElementDependencyDefiners` defines which dependent elements count as part of a
+change, covering hosts and their types, groups, inserts, insulation, MEP connections and nested families,
+so a change to one element refreshes the findings of the elements that depend on it.
+
 `Revit.Linter.ElementAccentor` owns atomic, reversible element interaction and graphics operations such
 as show, select, isolate, crop, per-element and per-category overrides and temporary-filter overrides.
 `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines and
@@ -169,7 +309,9 @@ restores their sessions in reverse order; the session and reversal rules are in
 filters the report targets to the model elements that the visualization view displays, groups them by the
 fixed severity and count colours, colours them through reversible per-element overrides, makes every other
 model element 99% transparent through its own reversible override, and hides the levels, scope boxes, grids
-and untargeted linked models while the map is applied.
+and untargeted linked models while the map is applied. It also assembles the element diagnostic
+registrations of a module from that module's implementation types, so the built-in and type catalog checks
+share one registration path.
 
 The diagnostic report presenter obtains the persistent `Revit Linter — Visualization` isometric view
 and passes it to the pipeline. The host owns creation, preparation and activation behind
@@ -192,6 +334,38 @@ diagnostic code or per document and code.
 `Revit.Linter.IgnoreListPresenter` shows the ignore list of the active document in its own dockable pane,
 where entries can be selected or removed, and reaches the list only through `IIgnoreListManager`. The
 storage and cache rules are in [element ignoring](../architecture.md#element-ignoring).
+
+## Experimental features
+
+`Revit.Linter.PreviewFeaturesPresenter` owns the mode for whole features that are still in development and
+the windows behind it. The mode is separate from the preview checks: `PreviewFeaturesMode` stores the
+per-user choice in `previewFeatures.yml` and publishes it through `IPreviewFeaturesMode`, the modeless
+settings window switched from the ribbon **Settings** button explains the experimental features, and the shared run
+control of the panes shows its batch-check button only while the mode is on. The window keeps one instance;
+a second call brings the open one forward. The feature entry point is `IPreviewFeatures` of
+`Revit.Linter.PreviewFeaturesPresenter.Interactions`, so the ribbon command and the run presenter never
+reference the window implementation.
+
+Its first feature is the batch check of saved family files: the window asks for `.rfa` files, the runner
+opens each file with `Application.OpenDocumentFile`, which keeps the document invisible, runs every enabled
+check through `IDiagnosticService.Collect` and closes the document without a save, one file per Revit idle
+step. The window is modeless, shows the state of every file, stops between files on **Cancel** and closing
+it cancels the batch. The runner takes the idle step and the Revit application through the narrow
+`IRevitStepScheduler` and `IRevitDocumentHost` seams, so neither the runner nor its Revit tests touch the
+Revit UI assembly. While a file is open, the batch suppresses the document events of the host, so the
+panes, the document selector and a guided session do not react to a document the batch opened for itself.
+Findings are rendered while the document is open and kept as plain rows, so they
+outlive it; a file that is already open or is not a family document gets a report row, and a file that
+cannot be read gets an error row instead of stopping the batch. At the end the window offers one report
+through `IDiagnosticReportExportService`. Run durations are not recorded, because the checks pane shows the
+active document only.
+
+The project depends on `Revit.Linter.Diagnostic`, `Revit.Linter.DiagnosticReportExporting`,
+`Revit.Linter.ReportMessaging`, `Revit.Linter.DialogPresenter`, `Revit.Linter.Presentation`,
+`Revit.Linter.Localization`, `Revit.Linter.ThemeManaging`, `Revit.Linter.Behaviors`, the Core projects and
+the Revit API. Its headless tests are `tests/Revit.Linter.PreviewFeaturesPresenter.Tests`; the Revit-side
+tests of opening, checking and closing a family are in
+`tests/Revit.Linter.PreviewFeaturesPresenter.RevitTests`.
 
 ## Onboarding
 

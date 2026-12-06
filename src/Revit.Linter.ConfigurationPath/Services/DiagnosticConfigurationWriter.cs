@@ -115,7 +115,72 @@ public sealed class DiagnosticConfigurationWriter : IDiagnosticConfigurationWrit
     ];
 
     /// <inheritdoc />
-    public void ResetBuiltInOverrides()
+    public void ResetBuiltInOverrides() => EditUserFiles(editor =>
+    {
+        foreach (DiagnosticRuleLocation rule in editor.GetRules())
+        {
+            editor = DiagnosticConfigurationEditor.Parse(
+                rule.Type == DiagnosticRuleType.BuiltIn
+                    ? editor.RemoveRule(rule)
+                    : editor.RemoveField(rule, "isHidden"));
+        }
+
+        return editor;
+    });
+
+    /// <inheritdoc />
+    public void ResetBuiltInOverride(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            throw new ArgumentException("The code is required.", nameof(code));
+
+        EditUserFiles(editor =>
+        {
+            foreach (DiagnosticRuleLocation rule in editor.GetRules())
+            {
+                if (rule.Type != DiagnosticRuleType.BuiltIn
+                    || !string.Equals(rule.Code, code, StringComparison.Ordinal))
+                    continue;
+                editor = DiagnosticConfigurationEditor.Parse(editor.RemoveRule(rule));
+            }
+
+            return editor;
+        });
+    }
+
+    /// <inheritdoc />
+    public void DeleteRule(string path, string code, DiagnosticRuleType ruleType)
+    {
+        if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("The path is required.", nameof(path));
+        if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException("The code is required.", nameof(code));
+        if (ruleType == DiagnosticRuleType.BuiltIn)
+            throw new ArgumentException(
+                "A built-in diagnostic is reset to its defaults instead of being deleted.", nameof(ruleType));
+
+        _configurationService.SuppressWatcherChanges(_watcherSuppression);
+        try
+        {
+            if (!File.Exists(path))
+                throw new InvalidOperationException($"The configuration file '{path}' does not exist.");
+
+            string text = File.ReadAllText(path);
+            string updated = DiagnosticConfigurationEditor
+                .Parse(text)
+                .RemoveRule(new DiagnosticRuleLocation(ruleType, code));
+            if (string.Equals(updated, text, StringComparison.Ordinal)) return;
+
+            // A span edit that would produce invalid YAML must never replace the user's file, as in UpdateStates.
+            DiagnosticConfigurationEditor.Parse(updated);
+            DiagnosticConfigurationFileWriter.WriteAtomically(path, updated);
+            _configurationService.Invalidate();
+        }
+        finally
+        {
+            _configurationService.SuppressWatcherChanges(_watcherSuppression);
+        }
+    }
+
+    private void EditUserFiles(Func<DiagnosticConfigurationEditor, DiagnosticConfigurationEditor> edit)
     {
         _configurationService.SuppressWatcherChanges(_watcherSuppression);
         try
@@ -125,17 +190,10 @@ public sealed class DiagnosticConfigurationWriter : IDiagnosticConfigurationWrit
                 if (file.IsTour || !File.Exists(file.Path)) continue;
 
                 string text = File.ReadAllText(file.Path);
-                DiagnosticConfigurationEditor editor = DiagnosticConfigurationEditor.Parse(text);
-                foreach (DiagnosticRuleLocation rule in editor.GetRules())
-                {
-                    if (rule.Type == DiagnosticRuleType.BuiltIn)
-                        editor = DiagnosticConfigurationEditor.Parse(editor.RemoveRule(rule));
-                    else
-                        editor = DiagnosticConfigurationEditor.Parse(editor.RemoveField(rule, "isHidden"));
-                }
+                DiagnosticConfigurationEditor updated = edit(DiagnosticConfigurationEditor.Parse(text));
+                if (string.Equals(updated.Text, text, StringComparison.Ordinal)) continue;
 
-                if (string.Equals(editor.Text, text, StringComparison.Ordinal)) continue;
-                DiagnosticConfigurationFileWriter.WriteAtomically(file.Path, editor.Text);
+                DiagnosticConfigurationFileWriter.WriteAtomically(file.Path, updated.Text);
             }
 
             _configurationService.Invalidate();

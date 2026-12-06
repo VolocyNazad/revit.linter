@@ -1,14 +1,10 @@
-#if AFTER2023
+#if AFTER2022
 namespace Revit.Linter.ElementDiagnostics.Diagnostics.FloorWithTolerantSketchCoordinates;
 
 internal sealed class FloorWithTolerantSketchCoordinatesDiagnostic : IElementDiagnostic
 {
-    private readonly double Tolerance = 0.5;
-    private readonly int RoundingDigits = 7;
-    private const double Epsilon = 1e-9;
-
     public ElementDiagnosticId Identity => ElementDiagnosticIdCollector.FloorWithTolerantSketchCoordinates;
-    public DiagnosticFeedback Execute(Document document, View? view, Element targetElement)
+    public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
         var floor = (Floor)targetElement;
 
@@ -32,15 +28,7 @@ internal sealed class FloorWithTolerantSketchCoordinatesDiagnostic : IElementDia
             }
         }
 
-        FormatOptions formatOptions = document.GetUnits().GetFormatOptions(SpecTypeId.Length);
-        ForgeTypeId unitTypeId = formatOptions.GetUnitTypeId();
-        IEnumerable<double> convertedLengthCollection = lengthCollection
-            .Select(i => UnitUtils.ConvertFromInternalUnits(i, unitTypeId))
-            .Select(Math.Abs)
-            .Select(i => Math.Round(i, RoundingDigits)).ToList();
-
-        return convertedLengthCollection.Any(i => i % Tolerance > Epsilon)
-            ? new(DiagnosticVerdict.NotValid) : new(DiagnosticVerdict.Valid);
+        return DiagnosticFeedbacks.Of(TolerantLengthCheck.Check(document, lengthCollection));
     }
 }
 #endif

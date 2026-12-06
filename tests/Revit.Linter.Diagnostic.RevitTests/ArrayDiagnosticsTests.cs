@@ -1,34 +1,20 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ArrayWithFormula;
 using Revit.Linter.ElementDiagnostics.Diagnostics.AssociatedArray;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LargeArray;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LargeRadialArray;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ArrayDiagnosticsTests : RevitApiTest
+public sealed class ArrayDiagnosticsTests : ProjectDocumentTestBase
 {
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Associated_small_project_array_is_reported()
     {
         Document document = _document!;
         LinearArray array = CreateProjectLinearArray(document, 2);
 
-        DiagnosticFeedback feedback = new AssociatedArrayDiagnostic().Execute(document, null, array);
+        DiagnosticFeedback feedback = new AssociatedArrayDiagnostic().Execute(document, null, array)[0];
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -45,7 +31,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
         {
             BaseArray array = CreateFamilyLinearArray(familyDocument, 2);
 
-            DiagnosticFeedback feedback = new AssociatedArrayDiagnostic().Execute(familyDocument, null, array);
+            DiagnosticFeedback feedback = new AssociatedArrayDiagnostic().Execute(familyDocument, null, array)[0];
 
             await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         }
@@ -114,7 +100,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
         Document document = _document!;
         LinearArray array = CreateProjectLinearArray(document, 99);
 
-        DiagnosticFeedback feedback = new LargeArrayDiagnostic().Execute(document, null, array);
+        DiagnosticFeedback feedback = new LargeArrayDiagnostic().Execute(document, null, array)[0];
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -125,7 +111,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
         Document document = _document!;
         LinearArray array = CreateProjectLinearArray(document, 100);
 
-        DiagnosticFeedback feedback = new LargeArrayDiagnostic().Execute(document, null, array);
+        DiagnosticFeedback feedback = new LargeArrayDiagnostic().Execute(document, null, array)[0];
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -142,7 +128,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
             // the family threshold, and the boundary itself is covered by projects.
             BaseArray array = CreateFamilyLinearArray(familyDocument, 2);
 
-            DiagnosticFeedback feedback = new LargeArrayDiagnostic().Execute(familyDocument, null, array);
+            DiagnosticFeedback feedback = new LargeArrayDiagnostic().Execute(familyDocument, null, array)[0];
 
             await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
         }
@@ -200,7 +186,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
         {
             BaseArray array = CreateFamilyLinearArray(familyDocument, 2);
 
-            DiagnosticFeedback feedback = new ArrayWithFormulaDiagnostic().Execute(familyDocument, null, array);
+            DiagnosticFeedback feedback = new ArrayWithFormulaDiagnostic().Execute(familyDocument, null, array)[0];
 
             await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
         }
@@ -231,7 +217,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
             BaseArray array = (BaseArray)familyDocument.GetElement(arrayId)
                 ?? throw new InvalidOperationException("The test array was not found.");
 
-            DiagnosticFeedback feedback = new ArrayWithFormulaDiagnostic().Execute(familyDocument, null, array);
+            DiagnosticFeedback feedback = new ArrayWithFormulaDiagnostic().Execute(familyDocument, null, array)[0];
 
             await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         }
@@ -354,7 +340,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
         Document document = _document!;
         RadialArray array = CreateProjectRadialArray(document, 3);
 
-        DiagnosticFeedback feedback = new LargeRadialArrayDiagnostic().Execute(document, null, array);
+        DiagnosticFeedback feedback = new LargeRadialArrayDiagnostic().Execute(document, null, array)[0];
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -365,7 +351,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
         Document document = _document!;
         RadialArray array = CreateProjectRadialArray(document, 49);
 
-        DiagnosticFeedback feedback = new LargeRadialArrayDiagnostic().Execute(document, null, array);
+        DiagnosticFeedback feedback = new LargeRadialArrayDiagnostic().Execute(document, null, array)[0];
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -376,7 +362,7 @@ public sealed class ArrayDiagnosticsTests : RevitApiTest
         Document document = _document!;
         RadialArray array = CreateProjectRadialArray(document, 50);
 
-        DiagnosticFeedback feedback = new LargeRadialArrayDiagnostic().Execute(document, null, array);
+        DiagnosticFeedback feedback = new LargeRadialArrayDiagnostic().Execute(document, null, array)[0];
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }

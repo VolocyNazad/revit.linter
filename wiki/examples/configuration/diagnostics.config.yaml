@@ -6,7 +6,7 @@
 #   builtIn   - an override of a check that ships with the product. Such an entry may
 #               contain only code, isActive, severity and isHidden.
 #
-# Settings changed in the Diagnostics pane are written back to this file; comments and
+# Settings changed in the Diagnostic list pane are written back to this file; comments and
 # the order of the rules are preserved. A rule with isHidden: true is not shown in the
 # interface, does not run and does not appear in reports.
 #

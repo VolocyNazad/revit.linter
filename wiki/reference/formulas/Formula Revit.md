@@ -9,7 +9,9 @@ tags:
 lang: en
 ---
 
-> Language: **English** · [[Объекты Revit в формулах|Русский]]
+> [[Documentation|Documentation index]] · Language: **English** · [[Объекты Revit в формулах|Русский]]
+
+This page lists the Revit properties, methods and element filters that a formula can use.
 
 ## Properties and methods
 
@@ -94,4 +96,6 @@ instance and !builtincategory('OST_CurtainWallMullions')
 > [!warning]
 > Filtering formulas use the words `and` and `or`. Logical formulas in `takeDocument` and `check` use the symbols `&` and `|`.
 
-Formula usage: [[User diagnostics|user diagnostics]], [[Collision diagnostics|collision diagnostics]], [[Project parameter diagnostics|project parameter diagnostics]]. See also: [[Formula syntax|Syntax]], [[Formula functions|Functions]].
+Formula usage: [[User checks|user checks]], [[Collision checks|collision checks]], [[Project parameter checks|project parameter checks]]. See also: [[Formula syntax|Syntax]], [[Formula functions|Functions]].
+
+[[Documentation|← Documentation index]]

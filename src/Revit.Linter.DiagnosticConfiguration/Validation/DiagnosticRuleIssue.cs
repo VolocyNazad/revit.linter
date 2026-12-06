@@ -20,6 +20,9 @@ public enum DiagnosticRuleIssueCode
 
     /// <summary>The parsed type is not supported.</summary>
     UnsupportedType,
+
+    /// <summary>The code prefix is reserved for a rule that a product-owned file declares.</summary>
+    ReservedCode,
 }
 
 /// <summary>Describes one schema problem of a configuration rule without formatting it for the user.</summary>

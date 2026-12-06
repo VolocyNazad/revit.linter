@@ -1,4 +1,3 @@
-using Autodesk.Revit.DB;
 using Microsoft.Extensions.DependencyInjection;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
@@ -181,6 +180,49 @@ public sealed class DiagnosticServiceTests : DiagnosticTestBase
     }
 
     [Test]
+    public async Task On_demand_element_diagnostic_is_skipped_by_an_incremental_run()
+    {
+        Element element = CreateLevel();
+        ElementDiagnosticId id = CreateElementId("ELM-ONDEMAND", runsOnDemand: true);
+        ElementDiagnostic diagnostic = new(id, new(DiagnosticVerdict.NotValid));
+        ReportSender sender = new();
+        using ServiceProvider services = CreateServices(sender, elementDiagnostics:
+            [CreateElementRegistration(id, diagnostic)]);
+        IDiagnosticService service = services.GetRequiredService<IDiagnosticService>();
+
+        service.Execute(_document!, [element.Id]);
+
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(0);
+        await Assert.That(sender.Reports).IsEmpty();
+
+        service.Execute(_document!);
+
+        // A full run checks every element of the document, so the count is the element count.
+        await Assert.That(diagnostic.ExecutionCount).IsGreaterThan(0);
+        await Assert.That(sender.Reports).IsNotEmpty();
+    }
+
+    [Test]
+    public async Task On_demand_document_diagnostic_is_skipped_by_an_incremental_run()
+    {
+        DocumentDiagnosticId id = CreateDocumentId("DOC-ONDEMAND", runsOnDemand: true);
+        DocumentDiagnostic diagnostic = new(id, new DiagnosticFeedback(DiagnosticVerdict.NotValid));
+        ReportSender sender = new();
+        using ServiceProvider services = CreateServices(sender, documentDiagnostics:
+            [CreateDocumentRegistration(id, diagnostic)]);
+        IDiagnosticService service = services.GetRequiredService<IDiagnosticService>();
+
+        service.ExecuteDocumentDiagnostics(_document!);
+
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(0);
+        await Assert.That(sender.Reports).IsEmpty();
+
+        service.Execute(_document!);
+
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task Ignored_element_is_not_diagnosed()
     {
         Element element = CreateLevel();
@@ -217,5 +259,49 @@ public sealed class DiagnosticServiceTests : DiagnosticTestBase
         await Assert.That(result).IsEqualTo(DiagnosticServiceResult.Success);
         await Assert.That(diagnostic.ExecutionCount).IsEqualTo(0);
         await Assert.That(sender.Reports).IsEmpty();
+    }
+
+    [Test]
+    public async Task Full_run_records_the_duration_of_a_diagnostic_for_the_document()
+    {
+        DocumentDiagnosticId id = CreateDocumentId("DOC-RUN-TIME");
+        DocumentDiagnostic diagnostic = new(id, DiagnosticFeedback.Valid);
+        using ServiceProvider services = CreateServices(documentDiagnostics:
+            [CreateDocumentRegistration(id, diagnostic)]);
+
+        DiagnosticServiceResult result = services.GetRequiredService<IDiagnosticService>().Execute(_document!);
+
+        await Assert.That(result).IsEqualTo(DiagnosticServiceResult.Success);
+        IDiagnosticRunDurationStore durations = services.GetRequiredService<IDiagnosticRunDurationStore>();
+        await Assert.That(durations.TryGetDuration(_document!.Title, "DOC-RUN-TIME", out _)).IsTrue();
+    }
+
+    [Test]
+    public async Task Incremental_run_does_not_record_a_duration()
+    {
+        Element element = CreateLevel();
+        DocumentDiagnosticId id = CreateDocumentId("DOC-RUN-TIME-INCREMENTAL");
+        DocumentDiagnostic diagnostic = new(id, DiagnosticFeedback.Valid);
+        using ServiceProvider services = CreateServices(documentDiagnostics:
+            [CreateDocumentRegistration(id, diagnostic)]);
+
+        services.GetRequiredService<IDiagnosticService>().Execute(_document!, [element.Id]);
+
+        IDiagnosticRunDurationStore durations = services.GetRequiredService<IDiagnosticRunDurationStore>();
+        await Assert.That(durations.TryGetDuration(_document!.Title, "DOC-RUN-TIME-INCREMENTAL", out _)).IsFalse();
+    }
+
+    [Test]
+    public async Task Disabled_diagnostic_does_not_record_a_duration()
+    {
+        DocumentDiagnosticId id = CreateDocumentId("DOC-RUN-TIME-DISABLED");
+        DocumentDiagnostic diagnostic = new(id, DiagnosticFeedback.Valid);
+        using ServiceProvider services = CreateServices(documentDiagnostics:
+            [CreateDocumentRegistration(id, diagnostic, isActive: false)]);
+
+        services.GetRequiredService<IDiagnosticService>().Execute(_document!);
+
+        IDiagnosticRunDurationStore durations = services.GetRequiredService<IDiagnosticRunDurationStore>();
+        await Assert.That(durations.TryGetDuration(_document!.Title, "DOC-RUN-TIME-DISABLED", out _)).IsFalse();
     }
 }

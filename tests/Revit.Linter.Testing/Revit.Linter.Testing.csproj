@@ -1,13 +1,18 @@
-﻿<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
+<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
   <PropertyGroup>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Revit.Linter.Diagnostic.RevitTests" />
+    <InternalsVisibleTo Include="Revit.Linter.SizeTableDiagnostics.RevitTests" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
     <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
     <PackageReference Include="VolocyNazad.Revit.TransactionMemoryCache" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Revit.Linter.Core\Revit.Linter.Core.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.DocumentQueries\Revit.Linter.DocumentQueries.csproj" />
   </ItemGroup>
 </Project>

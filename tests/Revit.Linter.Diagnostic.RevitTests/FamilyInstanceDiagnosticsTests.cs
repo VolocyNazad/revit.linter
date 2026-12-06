@@ -1,29 +1,15 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceElevationIsTolerant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceLevelIsNearest;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceMirrored;
 using Revit.Linter.Testing;
 using Revit.TransactionMemoryCache.Services;
-using TUnit.Core.Executors;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
+public sealed class FamilyInstanceDiagnosticsTests : ProjectDocumentTestBase
 {
-    private const double MmInFeet = 1.0 / 304.8;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Instance_with_exact_elevation_is_valid()
@@ -33,7 +19,7 @@ public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
         FamilyInstance instance = PlaceInstance(Application, document, level);
         var diagnostic = new FamilyInstanceElevationIsTolerantDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -47,12 +33,12 @@ public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
         using (Transaction transaction = new(document, "Offset test instance elevation"))
         {
             transaction.Start();
-            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(0.3 * MmInFeet);
+            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(0.3 * MillimetersInFoot);
             transaction.Commit();
         }
         var diagnostic = new FamilyInstanceElevationIsTolerantDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -68,7 +54,7 @@ public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
         FamilyInstance instance = PlaceInstance(Application, document, lower);
         var diagnostic = new FamilyInstanceLevelIsNearestDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -84,12 +70,12 @@ public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
         {
             transaction.Start();
             instance.get_Parameter(BuiltInParameter.FAMILY_LEVEL_PARAM).Set(upper.Id);
-            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-2900 * MmInFeet);
+            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-2900 * MillimetersInFoot);
             transaction.Commit();
         }
         var diagnostic = new FamilyInstanceLevelIsNearestDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -111,21 +97,21 @@ public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
         {
             transaction.Start();
             instance.get_Parameter(BuiltInParameter.FAMILY_LEVEL_PARAM).Set(upper.Id);
-            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-2900 * MmInFeet);
+            instance.get_Parameter(BuiltInParameter.INSTANCE_ELEVATION_PARAM).Set(-2900 * MillimetersInFoot);
             transaction.Commit();
         }
         var diagnostic = new FamilyInstanceLevelIsNearestDiagnostic(
             TestDocumentQueries.Create(NullRevitTransactionMemoryCache.Instance));
 
-        DiagnosticFeedback before = diagnostic.Execute(document, null, instance);
+        DiagnosticFeedback before = diagnostic.Execute(document, null, instance).Single();
 
         using (Transaction transaction = new(document, "Move test level elevation"))
         {
             transaction.Start();
-            lower.Elevation = 70000 * MmInFeet;
+            lower.Elevation = 70000 * MillimetersInFoot;
             transaction.Commit();
         }
-        DiagnosticFeedback after = diagnostic.Execute(document, null, instance);
+        DiagnosticFeedback after = diagnostic.Execute(document, null, instance).Single();
 
         await Assert.That(before.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         await Assert.That(after.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
@@ -139,7 +125,7 @@ public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
         FamilyInstance instance = PlaceInstance(Application, document, level);
         var diagnostic = new FamilyInstanceMirroredDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -166,7 +152,7 @@ public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
             .First(candidate => candidate.Mirrored);
         var diagnostic = new FamilyInstanceMirroredDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, mirrored);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, mirrored).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -221,27 +207,4 @@ public sealed class FamilyInstanceDiagnosticsTests : RevitApiTest
         }
     }
 
-    private static Level CreateLevel(Document document, double elevationMillimeters)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, elevationMillimeters * MmInFeet);
-        transaction.Commit();
-        return level;
-    }
-
-    private static FamilyInstance PlaceInstance(
-        Autodesk.Revit.ApplicationServices.Application application, Document document, Level level)
-    {
-        Family family = FamilyTestDocuments.LoadFamilyWithType(application, document, "LinterT1");
-        FamilySymbol symbol = new FilteredElementCollector(document)
-            .OfClass(typeof(FamilySymbol))
-            .Cast<FamilySymbol>()
-            .First(candidate => candidate.Family.Id == family.Id);
-        using Transaction transaction = new(document, "Place test family instance");
-        transaction.Start();
-        FamilyInstance instance = FamilyTestDocuments.PlaceInstance(document, symbol, level, XYZ.Zero);
-        transaction.Commit();
-        return instance;
-    }
 }

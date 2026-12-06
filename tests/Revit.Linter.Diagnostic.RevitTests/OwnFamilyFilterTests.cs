@@ -1,33 +1,17 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyTypeUnused;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyUnused;
-using TUnit.Core.Executors;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class OwnFamilyFilterTests : RevitApiTest
+public sealed class OwnFamilyFilterTests : ModelFamilyDocumentTestBase
 {
-    private Document? _familyDocument;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() =>
-        _familyDocument = FamilyTestDocuments.OpenModelFamilyTemplate(Application);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _familyDocument?.Close(false);
-
     [Test]
-    public async Task Edited_family_is_excluded_from_unused_family_check()
+    public async Task Edited_family_document_is_excluded_from_unused_family_check()
     {
-        Document document = _familyDocument!;
-        Family owner = document.OwnerFamily!;
-        var filter = new FamilyUnusedDiagnosticFilter();
+        Document familyDocument = _familyDocument!;
+        var filter = new FamilyUnusedDiagnosticDocumentFilter();
 
-        bool relevant = filter.IsRelevantFor(document, owner);
+        bool relevant = filter.IsRelevantFor(familyDocument);
 
         await Assert.That(relevant).IsFalse();
     }

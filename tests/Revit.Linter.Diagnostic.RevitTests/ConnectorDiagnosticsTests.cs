@@ -1,30 +1,19 @@
-using Autodesk.Revit.DB;
 #if !IS2021
 using Autodesk.Revit.DB.Electrical;
 using Autodesk.Revit.DB.Mechanical;
 using Autodesk.Revit.DB.Plumbing;
 #endif
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
+using Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 using Revit.Linter.Core.Abstractions.Models;
+using Revit.Linter.DocumentQueries;
 using Revit.Linter.ElementDiagnostics.Diagnostics.AllConnectorsConnected;
-using TUnit.Core.Executors;
+using Revit.Linter.Testing;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class ConnectorDiagnosticsTests : RevitApiTest
+public sealed class ConnectorDiagnosticsTests : ProjectDocumentTestBase
 {
-    private const double MmInFeet = 1.0 / 304.8;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Only_end_and_physical_connectors_are_checked()
@@ -87,7 +76,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
         FamilyInstance instance = PlaceConnectorInstance(Application, _document!, CreatePipeConnector);
         var diagnostic = new AnyConnectorsNotConnectedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -101,7 +90,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
                 familyDocument, DuctSystemType.SupplyAir, ConnectorProfileType.Rectangular, face));
         var diagnostic = new AnyConnectorsNotConnectedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -115,7 +104,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
                 ConnectorElement.CreateCableTrayConnector(familyDocument, face));
         var diagnostic = new AnyConnectorsNotConnectedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -128,7 +117,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
             (familyDocument, face) => ConnectorElement.CreateConduitConnector(familyDocument, face));
         var diagnostic = new AnyConnectorsNotConnectedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -142,7 +131,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
                 familyDocument, ElectricalSystemType.PowerCircuit, face));
         var diagnostic = new AnyConnectorsNotConnectedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -164,7 +153,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
         }
         var diagnostic = new AnyConnectorsNotConnectedDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance);
+        DiagnosticFeedback feedback = diagnostic.Execute(document, null, instance).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -211,13 +200,58 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
     }
 #endif
 
-    // No connected-electrical test: Revit forbids device-to-device ConnectTo for
-    // electrical connectors ("Electrical device or equipment cannot connect to
-    // electrical device or equipment directly") — they connect only through a
-    // Wire, which needs a WireType and a plan view that empty test documents
-    // do not have. Same asset/template gap as the MEPCurve branch.
+    // Revit forbids device-to-device ConnectTo for electrical connectors ("Electrical device or
+    // equipment cannot connect to electrical device or equipment directly"), so an electrical
+    // connection needs a wire and its wire type. The tests below skip when the project template has
+    // no wire type. A logical connector cannot be built through the API: the connector this test
+    // family receives stays an End connector on every supported Revit version, so the
+    // logical-connector branch of MepConnections is checked on a real electrical model, see
+    // docs/testing/diagnostics-manual-checklist.md.
 
 #if !IS2021
+    [Test]
+    public async Task Electrical_device_without_connections_has_no_connected_elements()
+    {
+        Document document = _document!;
+        FamilyInstance device = PlaceConnectorInstance(Application, document, CreateElectricalConnector);
+        var service = new GetConnectedElementIdsService(TestDocumentQueries.Create());
+
+        HashSet<long> connectedIds = service.Execute(device);
+
+        await Assert.That(connectedIds).IsEmpty();
+    }
+
+    [Test]
+    public async Task Wire_is_listed_among_the_elements_connected_to_a_device()
+    {
+        Document document = _document!;
+        Level level = CreateLevel(document, 0);
+        ViewPlan view = CreatePlanView(document, level);
+        WireType? wireType = FindWireType(document);
+        if (wireType is null)
+        {
+            Skip.Test("The project template has no wire type, so a wire cannot be created.");
+            return;
+        }
+
+        FamilyInstance first = PlaceConnectorInstance(Application, document, CreateElectricalConnector);
+        FamilyInstance second = PlaceConnectorInstance(
+            Application, document, CreateElectricalConnector, new XYZ(3000 * MillimetersInFoot, 0, 0));
+        Wire wire;
+        using (Transaction transaction = new(document, "Create test wire"))
+        {
+            transaction.Start();
+            wire = Wire.Create(
+                document, wireType.Id, view.Id, WiringType.Arc, [],
+                FindConnector(first), FindConnector(second));
+            transaction.Commit();
+        }
+
+        Element[] connected = [.. MepConnections.GetConnectedElements(first)];
+
+        await Assert.That(connected.Select(element => element.Id)).Contains(wire.Id);
+    }
+
     private static DiagnosticFeedback ExecuteOnConnectedPair(
         Autodesk.Revit.ApplicationServices.Application application,
         Document document,
@@ -233,7 +267,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
             transaction.Start();
             first = FamilyTestDocuments.PlaceInstance(document, symbol, level, XYZ.Zero);
             second = FamilyTestDocuments.PlaceInstance(
-                document, symbol, level, new XYZ(0, 0, 1000 * MmInFeet));
+                document, symbol, level, new XYZ(0, 0, 1000 * MillimetersInFoot));
             transaction.Commit();
         }
         // The instance MEP models materialize on commit: connecting inside the
@@ -246,7 +280,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
         }
         var diagnostic = new AnyConnectorsNotConnectedDiagnostic();
 
-        return diagnostic.Execute(document, null, first);
+        return diagnostic.Execute(document, null, first)[0];
     }
 
     private static ConnectorElement CreatePipeConnector(Document familyDocument, Reference face) =>
@@ -255,17 +289,46 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
     private static FamilyInstance PlaceConnectorInstance(
         Autodesk.Revit.ApplicationServices.Application application,
         Document document,
-        Func<Document, Reference, ConnectorElement> createConnector)
+        Func<Document, Reference, ConnectorElement> createConnector,
+        XYZ? point = null)
     {
         Level level = CreateLevel(document, 0);
         Family family = CreateConnectorFamily(application, document, createConnector);
         FamilySymbol symbol = FindSymbol(document, family);
         using Transaction transaction = new(document, "Place test connector instance");
         transaction.Start();
-        FamilyInstance instance = FamilyTestDocuments.PlaceInstance(document, symbol, level, XYZ.Zero);
+        FamilyInstance instance = FamilyTestDocuments.PlaceInstance(
+            document, symbol, level, point ?? XYZ.Zero);
         transaction.Commit();
         return instance;
     }
+
+    private static ConnectorElement CreateElectricalConnector(Document familyDocument, Reference face) =>
+        ConnectorElement.CreateElectricalConnector(
+            familyDocument, ElectricalSystemType.PowerCircuit, face);
+
+    private static ViewPlan CreatePlanView(Document document, Level level)
+    {
+        ViewFamilyType planType = new FilteredElementCollector(document)
+            .OfClass(typeof(ViewFamilyType))
+            .Cast<ViewFamilyType>()
+            .First(candidate => candidate.ViewFamily == ViewFamily.FloorPlan);
+        ViewPlan view;
+        using (Transaction transaction = new(document, "Create test plan view"))
+        {
+            transaction.Start();
+            view = ViewPlan.Create(document, planType.Id, level.Id);
+            transaction.Commit();
+        }
+
+        return view;
+    }
+
+    private static WireType? FindWireType(Document document) =>
+        new FilteredElementCollector(document)
+            .OfClass(typeof(WireType))
+            .Cast<WireType>()
+            .FirstOrDefault();
 
     private static Family CreateConnectorFamily(
         Autodesk.Revit.ApplicationServices.Application application,
@@ -300,7 +363,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
     {
         Plane plane = Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero);
         SketchPlane sketchPlane = SketchPlane.Create(familyDocument, plane);
-        double half = 250 * MmInFeet;
+        double half = 250 * MillimetersInFoot;
         CurveArray rectangle = new();
         rectangle.Append(Line.CreateBound(new XYZ(-half, -half, 0), new XYZ(half, -half, 0)));
         rectangle.Append(Line.CreateBound(new XYZ(half, -half, 0), new XYZ(half, half, 0)));
@@ -308,7 +371,7 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
         rectangle.Append(Line.CreateBound(new XYZ(-half, half, 0), new XYZ(-half, -half, 0)));
         CurveArrArray profile = new();
         profile.Append(rectangle);
-        return familyDocument.FamilyCreate.NewExtrusion(true, profile, sketchPlane, 500 * MmInFeet);
+        return familyDocument.FamilyCreate.NewExtrusion(true, profile, sketchPlane, 500 * MillimetersInFoot);
     }
 
     private static Reference FindTopFaceReference(Extrusion cube) =>
@@ -331,12 +394,4 @@ public sealed class ConnectorDiagnosticsTests : RevitApiTest
             .Cast<FamilySymbol>()
             .First(candidate => candidate.Family.Id == family.Id);
 
-    private static Level CreateLevel(Document document, double elevationMillimeters)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, elevationMillimeters * MmInFeet);
-        transaction.Commit();
-        return level;
-    }
 }

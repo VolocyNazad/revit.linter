@@ -27,6 +27,10 @@ internal sealed class ShellLauncher(
         Start(new ProcessStartInfo(path) { UseShellExecute = true }, path, "configuration_openFailed_message");
 
     /// <inheritdoc />
+    public bool OpenReport(string path) =>
+        Start(new ProcessStartInfo(path) { UseShellExecute = true }, path, "report_openFailed_message");
+
+    /// <inheritdoc />
     public bool OpenFolder(string path) =>
         Start(new ProcessStartInfo(path) { UseShellExecute = true }, path, "configurationFolder_openFailed_message");
 

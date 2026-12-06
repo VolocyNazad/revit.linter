@@ -24,6 +24,12 @@
     <Project Path="src/Revit.Linter.DocumentDiagnostics/Revit.Linter.DocumentDiagnostics.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.SizeTableDiagnostics/Revit.Linter.SizeTableDiagnostics.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.TypeCatalogDiagnostics/Revit.Linter.TypeCatalogDiagnostics.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.ElementDiagnostics/Revit.Linter.ElementDiagnostics.csproj">
       <Platform Project="x64" />
     </Project>
@@ -41,10 +47,16 @@
     <Project Path="src/Revit.Linter.DiagnosticReportExporting/Revit.Linter.DiagnosticReportExporting.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.DiagnosticReportExporting.Core/Revit.Linter.DiagnosticReportExporting.Core.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.DiagnosticReportPresenter.Interactions/Revit.Linter.DiagnosticReportPresenter.Interactions.csproj" Id="82e25b80-70d3-4253-badb-6fbaf24e5721">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.PracticalTourPresenter.Interactions/Revit.Linter.PracticalTourPresenter.Interactions.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.PreviewFeaturesPresenter.Interactions/Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.DiagnosticReportProvider/Revit.Linter.DiagnosticReportProvider.csproj">
@@ -107,6 +119,11 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.ThemeManaging/Revit.Linter.ThemeManaging.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/development/">
+    <Project Path="src/Revit.Linter.DevDiagnostics/Revit.Linter.DevDiagnostics.csproj">
       <Platform Project="x64" />
     </Project>
   </Folder>
@@ -198,6 +215,9 @@
     <Project Path="tests/Revit.Linter.Presentation.Tests/Revit.Linter.Presentation.Tests.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="tests/Revit.Linter.Presentation.State.Tests/Revit.Linter.Presentation.State.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="tests/Revit.Linter.ProjectParameterManaging.RevitTests/Revit.Linter.ProjectParameterManaging.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
@@ -207,7 +227,19 @@
     <Project Path="tests/Revit.Linter.SerilogEnrichers.Tests/Revit.Linter.SerilogEnrichers.Tests.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="tests/Revit.Linter.Tests/Revit.Linter.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="tests/Revit.Linter.Testing/Revit.Linter.Testing.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.SizeTableDiagnostics.RevitTests/Revit.Linter.SizeTableDiagnostics.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.TypeCatalogDiagnostics.RevitTests/Revit.Linter.TypeCatalogDiagnostics.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.TypeCatalogDiagnostics.Tests/Revit.Linter.TypeCatalogDiagnostics.Tests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.UserDiagnostics.Tests/Revit.Linter.UserDiagnostics.Tests.csproj">
@@ -217,6 +249,12 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.WelcomePresenter.Tests/Revit.Linter.WelcomePresenter.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.PreviewFeaturesPresenter.Tests/Revit.Linter.PreviewFeaturesPresenter.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.PreviewFeaturesPresenter.RevitTests/Revit.Linter.PreviewFeaturesPresenter.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
   </Folder>
@@ -246,6 +284,12 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.Presentation/Revit.Linter.Presentation.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.Presentation.State/Revit.Linter.Presentation.State.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.PreviewFeaturesPresenter/Revit.Linter.PreviewFeaturesPresenter.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.ReportMessaging/Revit.Linter.ReportMessaging.csproj">
@@ -279,23 +323,18 @@
     <File Path="wiki/Home.md" />
     <File Path="wiki/Migrating configuration.md" />
   </Folder>
-  <Folder Name="/wiki/assets/" />
-  <Folder Name="/wiki/assets/diagrams/">
-    <File Path="wiki/assets/diagrams/interaction-scheme.svg" />
+  <Folder Name="/wiki/checks/">
+    <File Path="wiki/checks/Built-in checks and user rules.md" />
+    <File Path="wiki/checks/Checks overview.md" />
   </Folder>
-  <Folder Name="/wiki/diagnostics/">
-    <File Path="wiki/diagnostics/Built-in diagnostics and user rules.md" />
-    <File Path="wiki/diagnostics/Diagnostic modules.md" />
-    <File Path="wiki/diagnostics/Diagnostics overview.md" />
+  <Folder Name="/wiki/checks/built-in/">
+    <File Path="wiki/checks/built-in/Built-in document checks.md" />
+    <File Path="wiki/checks/built-in/Built-in element checks.md" />
   </Folder>
-  <Folder Name="/wiki/diagnostics/built-in/">
-    <File Path="wiki/diagnostics/built-in/Built-in document diagnostics.md" />
-    <File Path="wiki/diagnostics/built-in/Built-in element diagnostics.md" />
-  </Folder>
-  <Folder Name="/wiki/diagnostics/custom/">
-    <File Path="wiki/diagnostics/custom/Collision diagnostics.md" />
-    <File Path="wiki/diagnostics/custom/Project parameter diagnostics.md" />
-    <File Path="wiki/diagnostics/custom/User diagnostics.md" />
+  <Folder Name="/wiki/checks/custom/">
+    <File Path="wiki/checks/custom/Collision checks.md" />
+    <File Path="wiki/checks/custom/Project parameter checks.md" />
+    <File Path="wiki/checks/custom/User checks.md" />
   </Folder>
   <Folder Name="/wiki/examples/" />
   <Folder Name="/wiki/examples/configuration/">
@@ -360,39 +399,41 @@
     <File Path="wiki/getting-started/Troubleshooting.md" />
   </Folder>
   <Folder Name="/wiki/getting-started/configuration/">
-    <File Path="wiki/getting-started/configuration/Diagnostic configuration path convention.md" />
-    <File Path="wiki/getting-started/configuration/Diagnostic configuration path.md" />
+    <File Path="wiki/getting-started/configuration/Configuration file locations.md" />
+    <File Path="wiki/getting-started/configuration/Configuration path.md" />
   </Folder>
   <Folder Name="/wiki/interface/">
     <File Path="wiki/interface/Dockable panes.md" />
+    <File Path="wiki/interface/Experimental features.md" />
     <File Path="wiki/interface/Ribbon buttons.md" />
+    <File Path="wiki/interface/Settings.md" />
     <File Path="wiki/interface/User interface.md" />
   </Folder>
   <Folder Name="/wiki/interface/dockable-panes/">
-    <File Path="wiki/interface/dockable-panes/Diagnostic reports pane.md" />
-    <File Path="wiki/interface/dockable-panes/Diagnostics pane.md" />
+    <File Path="wiki/interface/dockable-panes/Warnings pane.md" />
+    <File Path="wiki/interface/dockable-panes/Diagnostic list pane.md" />
     <File Path="wiki/interface/dockable-panes/Fix reports pane.md" />
     <File Path="wiki/interface/dockable-panes/Ignoring pane.md" />
   </Folder>
   <Folder Name="/wiki/interface/ribbon-buttons/">
     <File Path="wiki/interface/ribbon-buttons/Check for updates button.md" />
-    <File Path="wiki/interface/ribbon-buttons/Diagnostic configuration path button.md" />
+    <File Path="wiki/interface/ribbon-buttons/Configuration folder button.md" />
     <File Path="wiki/interface/ribbon-buttons/Getting started button.md" />
     <File Path="wiki/interface/ribbon-buttons/Show or hide panes button.md" />
     <File Path="wiki/interface/ribbon-buttons/Sponsor button.md" />
     <File Path="wiki/interface/ribbon-buttons/Support button.md" />
   </Folder>
   <Folder Name="/wiki/reference/" />
-  <Folder Name="/wiki/reference/diagnostics/">
-    <File Path="wiki/reference/diagnostics/Diagnostic conventions.md" />
-    <File Path="wiki/reference/diagnostics/Diagnostic message placeholders.md" />
-    <File Path="wiki/reference/diagnostics/Diagnostic parameters.md" />
-    <File Path="wiki/reference/diagnostics/Diagnostic severity.md" />
-    <File Path="wiki/reference/diagnostics/Diagnostic tags.md" />
-    <File Path="wiki/reference/diagnostics/Diagnostic types by target.md" />
-    <File Path="wiki/reference/diagnostics/Fix pipelines.md" />
-    <File Path="wiki/reference/diagnostics/Obsolete diagnostic.md" />
-    <File Path="wiki/reference/diagnostics/Visualization pipelines.md" />
+  <Folder Name="/wiki/reference/checks/">
+    <File Path="wiki/reference/checks/Check conventions.md" />
+    <File Path="wiki/reference/checks/Message placeholders.md" />
+    <File Path="wiki/reference/checks/Check parameters.md" />
+    <File Path="wiki/reference/checks/Severity levels.md" />
+    <File Path="wiki/reference/checks/Check tags.md" />
+    <File Path="wiki/reference/checks/Check types by target.md" />
+    <File Path="wiki/reference/checks/Fix pipelines.md" />
+    <File Path="wiki/reference/checks/Obsolete checks.md" />
+    <File Path="wiki/reference/checks/Visualization pipelines.md" />
   </Folder>
   <Folder Name="/wiki/reference/formulas/">
     <File Path="wiki/reference/formulas/Formula functions.md" />
@@ -405,24 +446,25 @@
     <File Path="wiki/ru/Русский.md" />
     <File Path="wiki/ru/Файл конфигурации.md" />
   </Folder>
-  <Folder Name="/wiki/ru/Диагностика/">
-    <File Path="wiki/ru/Диагностика/Встроенные проверки и пользовательские правила.md" />
-    <File Path="wiki/ru/Диагностика/Модули диагностики.md" />
-    <File Path="wiki/ru/Диагностика/Обзор диагностики.md" />
+  <Folder Name="/wiki/ru/Проверки/">
+    <File Path="wiki/ru/Проверки/Встроенные проверки и пользовательские правила.md" />
+    <File Path="wiki/ru/Проверки/Знакомство с проверками.md" />
   </Folder>
-  <Folder Name="/wiki/ru/Диагностика/Встроенные/">
-    <File Path="wiki/ru/Диагностика/Встроенные/Встроенные проверки документа.md" />
-    <File Path="wiki/ru/Диагностика/Встроенные/Встроенные проверки элементов.md" />
+  <Folder Name="/wiki/ru/Проверки/Встроенные/">
+    <File Path="wiki/ru/Проверки/Встроенные/Встроенные проверки документа.md" />
+    <File Path="wiki/ru/Проверки/Встроенные/Встроенные проверки элементов.md" />
   </Folder>
-  <Folder Name="/wiki/ru/Диагностика/Пользовательские/">
-    <File Path="wiki/ru/Диагностика/Пользовательские/Пользовательские проверки.md" />
-    <File Path="wiki/ru/Диагностика/Пользовательские/Проверки коллизий.md" />
-    <File Path="wiki/ru/Диагностика/Пользовательские/Проверки параметров проекта.md" />
+  <Folder Name="/wiki/ru/Проверки/Пользовательские/">
+    <File Path="wiki/ru/Проверки/Пользовательские/Пользовательские проверки.md" />
+    <File Path="wiki/ru/Проверки/Пользовательские/Проверки коллизий.md" />
+    <File Path="wiki/ru/Проверки/Пользовательские/Проверки параметров проекта.md" />
   </Folder>
   <Folder Name="/wiki/ru/Интерфейс/">
     <File Path="wiki/ru/Интерфейс/Закрепляемые панели.md" />
     <File Path="wiki/ru/Интерфейс/Интерфейс.md" />
     <File Path="wiki/ru/Интерфейс/Кнопки ленты.md" />
+    <File Path="wiki/ru/Интерфейс/Настройки.md" />
+    <File Path="wiki/ru/Интерфейс/Экспериментальные возможности.md" />
   </Folder>
   <Folder Name="/wiki/ru/Интерфейс/Кнопки/">
     <File Path="wiki/ru/Интерфейс/Кнопки/Кнопка начала работы.md" />
@@ -433,8 +475,8 @@
     <File Path="wiki/ru/Интерфейс/Кнопки/Кнопка спонсорства.md" />
   </Folder>
   <Folder Name="/wiki/ru/Интерфейс/Панели/">
-    <File Path="wiki/ru/Интерфейс/Панели/Панель диагностики.md" />
-    <File Path="wiki/ru/Интерфейс/Панели/Панель результатов диагностики.md" />
+    <File Path="wiki/ru/Интерфейс/Панели/Панель проверок.md" />
+    <File Path="wiki/ru/Интерфейс/Панели/Панель предупреждений.md" />
     <File Path="wiki/ru/Интерфейс/Панели/Панель результатов исправлений.md" />
     <File Path="wiki/ru/Интерфейс/Панели/Панель игнорирования.md" />
   </Folder>
@@ -455,16 +497,16 @@
     <File Path="wiki/ru/Примеры/Конфигурация/Примеры конфигурации.md" />
   </Folder>
   <Folder Name="/wiki/ru/Справочник/" />
-  <Folder Name="/wiki/ru/Справочник/Диагностика/">
-    <File Path="wiki/ru/Справочник/Диагностика/Параметры диагностики.md" />
-    <File Path="wiki/ru/Справочник/Диагностика/Теги диагностик.md" />
-    <File Path="wiki/ru/Справочник/Диагностика/Подстановки сообщений.md" />
-    <File Path="wiki/ru/Справочник/Диагностика/Соглашения диагностики.md" />
-    <File Path="wiki/ru/Справочник/Диагностика/Типы объектов проверки.md" />
-    <File Path="wiki/ru/Справочник/Диагностика/Пайплайны исправлений.md" />
-    <File Path="wiki/ru/Справочник/Диагностика/Уровни важности.md" />
-    <File Path="wiki/ru/Справочник/Диагностика/Устаревшие проверки.md" />
-    <File Path="wiki/ru/Справочник/Диагностика/Пайплайны визуализации.md" />
+  <Folder Name="/wiki/ru/Справочник/Проверки/">
+    <File Path="wiki/ru/Справочник/Проверки/Параметры проверок.md" />
+    <File Path="wiki/ru/Справочник/Проверки/Теги проверок.md" />
+    <File Path="wiki/ru/Справочник/Проверки/Подстановки сообщений.md" />
+    <File Path="wiki/ru/Справочник/Проверки/Соглашения о проверках.md" />
+    <File Path="wiki/ru/Справочник/Проверки/Типы объектов проверки.md" />
+    <File Path="wiki/ru/Справочник/Проверки/Пайплайны исправлений.md" />
+    <File Path="wiki/ru/Справочник/Проверки/Уровни серьёзности.md" />
+    <File Path="wiki/ru/Справочник/Проверки/Устаревшие проверки.md" />
+    <File Path="wiki/ru/Справочник/Проверки/Пайплайны визуализации.md" />
   </Folder>
   <Folder Name="/wiki/ru/Справочник/Формулы/">
     <File Path="wiki/ru/Справочник/Формулы/Объекты Revit в формулах.md" />
@@ -526,9 +568,13 @@
     <File Path=".github/workflows/repository-policy.yml" />
   </Folder>
   <Folder Name="/solutionItems/scripts/">
+    <File Path="scripts/CodeSigningCertificate.psm1" />
     <File Path="scripts/Get-RevitConfigurations.ps1" />
+    <File Path="scripts/Install-CodeSigningCertificate.ps1" />
     <File Path="scripts/Invoke-HeadlessTests.ps1" />
     <File Path="scripts/Prepare-Wiki.ps1" />
+    <File Path="scripts/Remove-CodeSigningCertificate.ps1" />
+    <File Path="scripts/Set-AddinAssemblySignature.ps1" />
     <File Path="scripts/Update-Changelog.ps1" />
     <File Path="scripts/Validate-Repository.ps1" />
     <File Path="scripts/Verify-Release.ps1" />

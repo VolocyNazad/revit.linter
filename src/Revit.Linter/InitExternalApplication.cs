@@ -4,18 +4,21 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Revit.Async;
 using Revit.Context.Abstractions.Services;
+using Revit.Linter.Core.Abstractions.Services;
+#if DEBUG
+using Revit.Linter.DevDiagnostics.Services;
+#endif
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.ElementChangesMonitor.Abstractions.Services;
 using Revit.Linter.ElementDependencyDefiners.Infrastructure;
 using Revit.Linter.Infrastructure.ExternalApplications;
 using Revit.Linter.Infrastructure.Services;
 using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions;
+using Revit.Linter.TypeCatalogDiagnostics.Abstractions.Services;
 using Revit.Linter.WelcomePresenter.Abstractions.Services;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.TransactionMemoryCache.Abstractions.Services;
-using System.IO;
 using System.Reflection;
-using System.Windows.Media.Imaging;
 #if !AFTER2024
 using Revit.Sugar;
 #endif
@@ -27,17 +30,10 @@ namespace Revit.Linter;
 internal sealed partial class InitExternalApplication : ExternalApplication
 {
     private static readonly string AssemblyPath = Assembly.GetExecutingAssembly().Location;
-    private static readonly string AssemblyDirectory = Path.GetDirectoryName(AssemblyPath)
-        ?? throw new InvalidOperationException("The executing assembly path has no directory.");
-    private static readonly string IconPath = Path.Combine(AssemblyDirectory, "Resources", "None Icon.tiff");
     private static IStringLocalizer<GlobalLocalizations> Localizer =>
         GetService<IStringLocalizer<GlobalLocalizations>>();
     private static ILogger<InitExternalApplication> Logger => GetService<ILogger<InitExternalApplication>>();
 
-    // Every ribbon button shows the same placeholder icon, so it is read once per size.
-    private static BitmapImage Icon => field ??= new(new Uri(IconPath));
-    private static BitmapImage SmallIcon => field ??= LoadImage(IconPath, 16);
-    private static PushButton? _tutorialSampleButton;
     private DiagnosticCatalogNotifier? _diagnosticCatalogNotifier;
     private ValueStoreNotifier? _valueStoreNotifier;
 
@@ -75,6 +71,29 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         migrationWarning.Migrate();
         GetService<IPracticalTour>().RefreshOutdatedConfiguration();
 
+        // New built-in diagnostics start disabled for an existing user: the offer writes that choice before
+        // the catalog and the panes read the configuration, so nothing new runs without the user's answer.
+#if DEBUG
+        // A Debug build removes what the previous start recorded about the development checks, so the offer of
+        // those checks appears after every restart.
+        try
+        {
+            GetService<DevDiagnosticOfferReset>().Reset();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Failed to reset the offer state of the development checks");
+        }
+#endif
+        try
+        {
+            GetService<INewDiagnosticOffer>().OfferNewDiagnostics();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Failed to offer the new built-in diagnostics");
+        }
+
         _diagnosticCatalogNotifier = GetService<DiagnosticCatalogNotifier>();
         _valueStoreNotifier = GetService<ValueStoreNotifier>();
         InitializeRevitEvents();
@@ -92,14 +111,15 @@ internal sealed partial class InitExternalApplication : ExternalApplication
             Logger.LogDebug(exception, "The Revit Linter ribbon tab already exists");
         }
 
-        RibbonPanel panel = Application.CreateRibbonPanel(tabName, Localizer["ribbonPanel_diagnostics_name"]);
-
-        AddRibbonButtons(panel);
+        AddRibbonButtons(Application, tabName);
 
         GetService<IElementChangesMonitor>().Run();
+        GetService<ITypeCatalogChangesMonitor>().Run();
 
         var app = Application.ControlledApplication;
+        app.DocumentCreating += App_DocumentCreating;
         app.DocumentCreated += App_DocumentCreated;
+        app.DocumentOpening += App_DocumentOpening;
         app.DocumentOpened += App_DocumentOpened;
         app.DocumentClosing += App_DocumentClosing;
         app.DocumentClosed += App_DocumentClosed;
@@ -139,13 +159,16 @@ internal sealed partial class InitExternalApplication : ExternalApplication
             logger.LogInformation("Revit.Linter shutting down");
 
             GetService<IElementChangesMonitor>().Stop();
+            GetService<ITypeCatalogChangesMonitor>().Stop();
             _diagnosticCatalogNotifier?.Dispose();
             _diagnosticCatalogNotifier = null;
             _valueStoreNotifier?.Dispose();
             _valueStoreNotifier = null;
 
             var app = Application.ControlledApplication;
+            app.DocumentCreating -= App_DocumentCreating;
             app.DocumentCreated -= App_DocumentCreated;
+            app.DocumentOpening -= App_DocumentOpening;
             app.DocumentOpened -= App_DocumentOpened;
             app.DocumentClosing -= App_DocumentClosing;
             app.DocumentClosed -= App_DocumentClosed;
@@ -175,19 +198,6 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         }
     }
 
-
-    private static BitmapImage LoadImage(string path, int pixelSize)
-    {
-        var image = new BitmapImage();
-        image.BeginInit();
-        image.CacheOption = BitmapCacheOption.OnLoad;
-        image.DecodePixelWidth = pixelSize;
-        image.DecodePixelHeight = pixelSize;
-        image.UriSource = new Uri(path);
-        image.EndInit();
-        image.Freeze();
-        return image;
-    }
 
     private void InitializeRevitContext()
         => GetService<IRevitContextInitializer>().Initialize(Application);

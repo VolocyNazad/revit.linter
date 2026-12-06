@@ -17,7 +17,7 @@ namespace Revit.Linter.ConfigurationPath.Services;
 /// </remarks>
 public sealed class DiagnosticConfigurationService : IDiagnosticConfigurationService, IDiagnosticCatalogChangeSource, IDisposable
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private readonly DiagnosticConfigurationErrorState _errorState;
     private readonly IDiagnosticConfigurationRuleTextFormatter? _ruleTextFormatter;
     private readonly ConfigurationFileChangeSource _changeSource;
@@ -236,6 +236,21 @@ public sealed class DiagnosticConfigurationService : IDiagnosticConfigurationSer
                         continue;
                     }
 
+                    string code = string.IsNullOrWhiteSpace(rule.Code) ? "(no code)" : rule.Code ?? "(no code)";
+
+                    // The managed tour file owns the reserved prefix. Any other file may not declare the
+                    // training check, or a user rule or a built-in override could shadow the tour's rule.
+                    if (!descriptor.IsTour && ReservedDiagnosticCodes.HasReservedPrefix(rule.Code))
+                    {
+                        DiagnosticRuleIssue reserved = new(
+                            DiagnosticRuleIssueCode.ReservedCode, [ReservedDiagnosticCodes.TourPrefix]);
+                        string text = _ruleTextFormatter is null
+                            ? DiagnosticRuleValidator.Describe(reserved)
+                            : _ruleTextFormatter.Format(reserved.Code.ToString(), reserved.Arguments);
+                        ruleErrors.Add($"{fileName}: rule '{code}' was skipped: {text}");
+                        continue;
+                    }
+
                     IReadOnlyList<DiagnosticRuleIssue> ruleIssues = DiagnosticRuleValidator.ValidateIssues(rule);
                     if (ruleIssues.Count == 0)
                     {
@@ -244,7 +259,6 @@ public sealed class DiagnosticConfigurationService : IDiagnosticConfigurationSer
                         continue;
                     }
 
-                    string code = string.IsNullOrWhiteSpace(rule.Code) ? "(no code)" : rule.Code ?? "(no code)";
                     foreach (DiagnosticRuleIssue issue in ruleIssues)
                     {
                         string text = _ruleTextFormatter is null

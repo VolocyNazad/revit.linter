@@ -6,6 +6,10 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="diagnostics_text" xml:space="preserve"><value>Диагностики:</value></data>
   <data name="search_text" xml:space="preserve"><value>Поиск</value></data>
+  <data name="matchCase_text" xml:space="preserve"><value>Учитывать регистр</value></data>
+  <data name="matchCase_description" xml:space="preserve"><value>Ищет только текст с тем же регистром букв. Действует на код и описание, тегов не касается.</value></data>
+  <data name="matchWholeWord_text" xml:space="preserve"><value>Слово целиком</value></data>
+  <data name="matchWholeWord_description" xml:space="preserve"><value>Находит только слово целиком, поэтому по запросу wall не найдётся wallboard. Действует на код и описание, тегов не касается.</value></data>
   <data name="checkAll_text" xml:space="preserve"><value>Выбрать все</value></data>
   <data name="uncheckAll_text" xml:space="preserve"><value>Снять выбор со всех</value></data>
   <data name="checkVisible_text" xml:space="preserve"><value>Выбрать видимые</value></data>
@@ -32,7 +36,7 @@
   <data name="moreFilters_description" xml:space="preserve"><value>Выберите, какие строки показывать в таблице. Число рядом с фильтром — сколько строк ему соответствует.</value></data>
   <data name="isActive_description" xml:space="preserve"><value>Включает или отключает проверку для вас. Ваш выбор переопределяет значение из правила и сохраняется в настройках, поэтому действует для всех документов.</value></data>
   <data name="severity_description" xml:space="preserve"><value>Задаёт, насколько серьёзными вы считаете замечания проверки. Ваш выбор переопределяет уровень из правила и сохраняется в настройках.</value></data>
-  <data name="search_description" xml:space="preserve"><value>Ищет по коду, описанию и тегам без учёта регистра. Список обновляется, когда вы покидаете поле.</value></data>
+  <data name="search_description" xml:space="preserve"><value>Ищет по коду и описанию без учёта регистра, подходит и часть слова. Кнопка Aa включает учёт регистра, кнопка ab| ищет слово целиком. Введите # перед именем тега, чтобы искать по тегам; несколько тегов сужают список. Список обновляется, когда вы покидаете поле.</value></data>
   <data name="tags_description" xml:space="preserve"><value>Теги проверки. Нажмите на тег, чтобы найти по нему.</value></data>
   <data name="checkAll_description" xml:space="preserve"><value>Включает все проверки, в том числе скрытые поиском и фильтрами.</value></data>
   <data name="uncheckAll_description" xml:space="preserve"><value>Отключает все проверки, в том числе скрытые поиском и фильтрами.</value></data>
@@ -40,11 +44,44 @@
   <data name="uncheckVisible_description" xml:space="preserve"><value>Отключает только проверки, которые сейчас показаны в списке — после поиска и фильтров.</value></data>
   <data name="invertAll_description" xml:space="preserve"><value>Переключает каждую проверку в противоположное состояние, в том числе скрытые поиском и фильтрами.</value></data>
   <data name="invertVisible_description" xml:space="preserve"><value>Переключает в противоположное состояние только проверки, которые сейчас показаны в списке.</value></data>
-  <data name="resetSettings_text" xml:space="preserve"><value>Сбросить настройки</value></data>
-  <data name="resetSettings_description" xml:space="preserve"><value>Убирает ваши сохранённые настройки проверок и возвращает значения из правил.</value></data>
-  <data name="resetConfirm_message" xml:space="preserve"><value>Убрать ваши сохранённые настройки проверок и вернуть значения из правил?</value></data>
-  <data name="resetFailed_message" xml:space="preserve"><value>Не удалось сбросить настройки проверок.&#xA;&#xA;{0}</value></data>
+  <data name="resetSettings_text" xml:space="preserve"><value>Сбросить проверки к значениям по умолчанию</value></data>
+  <data name="resetSettings_description" xml:space="preserve"><value>Выполняет сброс встроенных проверок к значениям по умолчанию. Пользовательские проверки не будут затронуты.</value></data>
+  <data name="resetConfirm_message" xml:space="preserve"><value>Сбросить встроенные проверки к значениям по умолчанию?</value></data>
+  <data name="resetConfirmButton_text" xml:space="preserve"><value>Сбросить</value></data>
+  <data name="resetFailed_message" xml:space="preserve"><value>Не удалось сбросить проверки к значениям по умолчанию.&#xA;&#xA;{0}</value></data>
+  <data name="resetToDefaults_text" xml:space="preserve"><value>Сбросить проверку к значениям по умолчанию</value></data>
+  <data name="resetDiagnosticFailed_message" xml:space="preserve"><value>Не удалось сбросить проверку к значениям по умолчанию.&#xA;&#xA;{0}</value></data>
+  <data name="deleteDiagnostic_text" xml:space="preserve"><value>Удалить проверку</value></data>
+  <data name="deleteConfirm_message" xml:space="preserve"><value>Удалить проверку {0} из файла конфигурации? Вернуть её можно только вручную, отредактировав файл.</value></data>
+  <data name="deleteFailed_message" xml:space="preserve"><value>Не удалось удалить проверку.&#xA;&#xA;{0}</value></data>
+  <data name="newBadge_description" xml:space="preserve"><value>Новая проверка: появилась после прошлого запуска.</value></data>
+  <data name="newDiagnosticsAlert_title" xml:space="preserve"><value>Новые проверки: {0}</value></data>
+  <data name="newDiagnosticsAlert_titleOne" xml:space="preserve"><value>Новая проверка</value></data>
+  <data name="newDiagnosticsAlert_message" xml:space="preserve"><value>Они выключены, пока вы их не включите.</value></data>
+  <data name="newDiagnosticsAlert_messageOne" xml:space="preserve"><value>Она выключена, пока вы её не включите.</value></data>
+  <data name="newDiagnosticsAlert_enable" xml:space="preserve"><value>Включить</value></data>
+  <data name="newDiagnosticsAlert_later" xml:space="preserve"><value>Решить позже</value></data>
+  <data name="previewBadge_description" xml:space="preserve"><value>Preview-проверка: ещё в разработке.</value></data>
+  <data name="settings_title" xml:space="preserve"><value>Настройки</value></data>
+  <data name="settings_description" xml:space="preserve"><value>Настройки панели.</value></data>
+  <data name="previewMode_text" xml:space="preserve"><value>Проверки Preview</value></data>
+  <data name="previewAlert_title" xml:space="preserve"><value>Новые preview-проверки: {0}</value></data>
+  <data name="previewAlert_titleOne" xml:space="preserve"><value>Новая preview-проверка</value></data>
+  <data name="previewAlert_message" xml:space="preserve"><value>Режим Preview выключен. Включите его, чтобы увидеть их.</value></data>
+  <data name="previewAlert_messageOne" xml:space="preserve"><value>Режим Preview выключен. Включите его, чтобы увидеть её.</value></data>
+  <data name="previewAlert_enable" xml:space="preserve"><value>Включить</value></data>
+  <data name="previewAlert_decline" xml:space="preserve"><value>Не включать</value></data>
+  <data name="previewAlert_later" xml:space="preserve"><value>Решить позже</value></data>
+  <data name="previewWarning_title" xml:space="preserve"><value>Новые preview-проверки: {0}</value></data>
+  <data name="previewWarning_titleOne" xml:space="preserve"><value>Новая preview-проверка</value></data>
+  <data name="previewWarning_message" xml:space="preserve"><value>Они включены.</value></data>
+  <data name="previewWarning_messageOne" xml:space="preserve"><value>Она включена.</value></data>
   <data name="columns_title" xml:space="preserve"><value>Столбцы</value></data>
   <data name="columns_description" xml:space="preserve"><value>Выберите, какие столбцы показывает таблица. Кнопки действий остаются видимыми всегда.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Вернуть все столбцы</value></data>
+  <data name="lastRun_header" xml:space="preserve"><value>Последний запуск</value></data>
+  <data name="lastRun_description" xml:space="preserve"><value>Сколько шёл полный прогон проверки в последний раз в активном документе. Прочерк значит, что в этом документе проверка ещё не запускалась в этом сеансе; значение обновляет только полный прогон.</value></data>
+  <data name="lastRunMilliseconds_text" xml:space="preserve"><value>{0:0} мс</value></data>
+  <data name="lastRunSeconds_text" xml:space="preserve"><value>{0:0.0} с</value></data>
+  <data name="lastRunNever_text" xml:space="preserve"><value>—</value></data>
 </root>

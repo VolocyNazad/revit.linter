@@ -191,8 +191,7 @@ internal sealed class SizableBoundingBoxXYZ : BoundingBoxXYZ
     /// <param name="value"> Value </param>
     private void SetDimension(Dimension dimension, double value)
     {
-        double minValue;
-        minValue = _alignments[(int)dimension] switch
+        double minValue = _alignments[(int)dimension] switch
         {
             Align.Start => Min[(int)dimension],
             Align.End => Max[(int)dimension] - value,

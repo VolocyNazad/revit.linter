@@ -1,10 +1,7 @@
-using Autodesk.Revit.DB;
 #if !IS2021
 using Autodesk.Revit.DB.Structure;
 #endif
 using Microsoft.Extensions.Logging.Abstractions;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 using Revit.Linter.CollisionDiagnostics.Infrastructure.Spatial;
 using Revit.Linter.Core.Abstractions.Models;
@@ -12,8 +9,8 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.Languages.Factories;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
 using CollisionElementDiagnostic = Revit.Linter.CollisionDiagnostics.ElementDiagnostic;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
@@ -86,7 +83,7 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
     {
         CollisionElementDiagnostic diagnostic = CreateDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _center!);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _center!).Single();
         ElementId[] dependencyIds =
             [.. feedback.AdditionalTargetDependencies.OfType<Element>().Select(element => element.Id)];
         ElementId[] messageIds = (ElementId[])feedback.AdditionalMessageArguments!["intersection.elementIds"];
@@ -104,7 +101,7 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
     {
         CollisionElementDiagnostic diagnostic = CreateDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _first!);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _first!).Single();
         ElementId[] dependencyIds =
             [.. feedback.AdditionalTargetDependencies.OfType<Element>().Select(element => element.Id)];
         ElementId[] expectedIds = [_center!.Id];
@@ -118,8 +115,8 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
     {
         CollisionElementDiagnostic diagnostic = CreateDiagnostic();
 
-        DiagnosticFeedback distantFeedback = diagnostic.Execute(_document!, null, _distant!);
-        DiagnosticFeedback longFeedback = diagnostic.Execute(_document!, null, _long!);
+        DiagnosticFeedback distantFeedback = diagnostic.Execute(_document!, null, _distant!).Single();
+        DiagnosticFeedback longFeedback = diagnostic.Execute(_document!, null, _long!).Single();
 
         await Assert.That(distantFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
         await Assert.That(longFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
@@ -131,7 +128,7 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
         // _distant collides with nothing in the host document, so the only hit is the linked box.
         CollisionElementDiagnostic diagnostic = CreateDiagnostic(includeLinks: true);
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _distant!);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _distant!).Single();
         string elementNames = string.Join(", ", (string[])feedback.AdditionalMessageArguments!["intersection.elementNames"]);
         int count = (int)feedback.AdditionalMessageArguments["intersection.count"];
 
@@ -146,7 +143,7 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
     {
         CollisionElementDiagnostic diagnostic = CreateDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _distant!);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, _distant!).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -214,8 +211,8 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
         CollisionElementDiagnostic enabled = CreateDiagnostic(ignoreNestedFamilies: true);
         CollisionElementDiagnostic disabled = CreateDiagnostic();
 
-        DiagnosticFeedback enabledFeedback = enabled.Execute(_document!, null, parent);
-        DiagnosticFeedback disabledFeedback = disabled.Execute(_document!, null, parent);
+        DiagnosticFeedback enabledFeedback = enabled.Execute(_document!, null, parent).Single();
+        DiagnosticFeedback disabledFeedback = disabled.Execute(_document!, null, parent).Single();
 
         // A nested component that is not shared stays inside the parent family definition: it is
         // not a project element, so it never becomes a collision candidate and the flag cannot
@@ -324,57 +321,10 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
         element => element.get_BoundingBox(null));
 
     private static CollisionElementDiagnostic CreateDiagnostic(
-        bool includeLinks = false, bool ignoreNestedFamilies = false)
-    {
-        // A new query service per diagnostic: the test cache never invalidates on transactions.
-        IDocumentQueryService queries = TestDocumentQueries.Create();
-        FormulaCompilationNotifier notifier = new();
-        return new CollisionElementDiagnostic(
-            new ElementFilterFactory(NullLogger<ElementFilterFactory>.Instance, notifier),
-            new ElementFunctionFactory(NullLogger<ElementFunctionFactory>.Instance, notifier),
-            new GetElementBoundingBoxService(queries),
-            new GetElementGeometryService(queries),
-            new GetConnectedElementIdsService(queries),
-            queries,
-            NullLogger<CollisionElementDiagnostic>.Instance)
-        {
-            Identity = new ElementDiagnosticId(
-                "CLSN-TEST", "Description", "Message", DiagnosticSeverity.Warning, true, false, ""),
-            TakeFormula = "builtincategory('OST_GenericModel')",
-            GroupByFormula = "property('ViewSpecific')",
-            IncludeLinks = includeLinks,
-            IgnoreNestedFamilies = ignoreNestedFamilies,
-        };
-    }
-
-    // A direct shape keeps exactly the solid it is given, unlike walls, which Revit joins and trims.
-    private static DirectShape CreateBox(Document document, double minX, double minY, double sizeX, double sizeY)
-    {
-        XYZ corner0 = new(minX, minY, 0);
-        XYZ corner1 = new(minX + sizeX, minY, 0);
-        XYZ corner2 = new(minX + sizeX, minY + sizeY, 0);
-        XYZ corner3 = new(minX, minY + sizeY, 0);
-        List<Curve> edges =
-        [
-            Line.CreateBound(corner0, corner1),
-            Line.CreateBound(corner1, corner2),
-            Line.CreateBound(corner2, corner3),
-            Line.CreateBound(corner3, corner0),
-        ];
-        Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(
-            new List<CurveLoop> { CurveLoop.Create(edges) }, XYZ.BasisZ, 2);
-
-        DirectShape shape = DirectShape.CreateElement(
-            document, new ElementId(BuiltInCategory.OST_GenericModel));
-        shape.SetShape(new List<GeometryObject> { solid });
-        return shape;
-    }
-
-    private sealed class FormulaCompilationNotifier : IFormulaCompilationNotifier
-    {
-        public void Notify()
-        {
-            // Compilation failures are not part of what these tests assert.
-        }
-    }
+        bool includeLinks = false, bool ignoreNestedFamilies = false) =>
+        CollisionDiagnosticFactory.Create(
+            "builtincategory('OST_GenericModel')",
+            "property('ViewSpecific')",
+            includeLinks: includeLinks,
+            ignoreNestedFamilies: ignoreNestedFamilies);
 }

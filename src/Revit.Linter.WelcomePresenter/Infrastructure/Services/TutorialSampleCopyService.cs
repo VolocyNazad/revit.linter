@@ -12,7 +12,7 @@ internal sealed class TutorialSampleCopyService(ILogger<TutorialSampleCopyServic
     : ITutorialSampleCopyService, IDisposable
 {
     private readonly Dictionary<string, Mutex> _sessionLocks = new(StringComparer.OrdinalIgnoreCase);
-    private readonly object _syncRoot = new();
+    private readonly Lock _syncRoot = new();
     private readonly ILogger<TutorialSampleCopyService> _logger = logger ?? NullLogger<TutorialSampleCopyService>.Instance;
 
     public string CreateCopy(TutorialSampleCandidate candidate, int revitVersion)

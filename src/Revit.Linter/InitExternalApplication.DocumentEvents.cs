@@ -23,10 +23,27 @@ internal sealed partial class InitExternalApplication
     private static RevitEventSource RevitEvents => _revitEvents
         ?? throw new InvalidOperationException("The Revit event source is not initialized yet.");
 
+    private static void App_DocumentOpening(object? sender, DocumentOpeningEventArgs e)
+    {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+        GetService<DiagnosticPanesVisibility>().Remember();
+    }
+
+    private static void App_DocumentCreating(object? sender, DocumentCreatingEventArgs e)
+    {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+        GetService<DiagnosticPanesVisibility>().Remember();
+    }
+
     private static void App_DocumentOpened(object? sender, DocumentOpenedEventArgs e)
     {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+
         RevitEvents.Raise(RevitEventType.DocumentOpened);
         GetService<IUserInterfaceActivityStream>().Publish(new DocumentOpenedActivity());
+        // Revit hides the add-in panes when the last document closes and leaves them hidden in the
+        // next one: open the panes that were open before, then let the tour hide its own pane below.
+        GetService<DiagnosticPanesVisibility>().Restore();
         // Revit restores the previous pane layout when a document opens: hide the tour pane
         // here, after the tour observed the document, when no session fills it. An active
         // session (for example waiting for a document) keeps its pane.
@@ -35,6 +52,10 @@ internal sealed partial class InitExternalApplication
 
     private static void App_DocumentClosing(object? sender, DocumentClosingEventArgs e)
     {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+
+        GetService<DiagnosticPanesVisibility>().Remember();
+
         try
         {
             GetService<TutorialSampleOpenRequest>().TrackClosing(e.DocumentId, e.Document.PathName);
@@ -47,6 +68,8 @@ internal sealed partial class InitExternalApplication
 
     private static void App_DocumentClosed(object? sender, DocumentClosedEventArgs e)
     {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+
         RevitEvents.Raise(RevitEventType.DocumentClosed);
 
         try
@@ -76,14 +99,26 @@ internal sealed partial class InitExternalApplication
 
     private static void App_DocumentCreated(object? sender, DocumentCreatedEventArgs e)
     {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+
         RevitEvents.Raise(RevitEventType.DocumentCreated);
         GetService<IUserInterfaceActivityStream>().Publish(new DocumentOpenedActivity());
-        // Same restored-layout case as for an opened document: see App_DocumentOpened.
+        // Same document-switch cases as for an opened document: see App_DocumentOpened.
+        GetService<DiagnosticPanesVisibility>().Restore();
         GetService<IPracticalTour>().HidePaneIfInactive();
     }
 
+    // A probe commits a transaction to make Revit validate a change and then rolls the whole change
+    // back. The document ends as it was, so the panes must not treat the probe as an edit: the
+    // incremental refresh and the ignore list would reload for every probe of a long check.
     private static void App_DocumentChanged(object? sender, DocumentChangedEventArgs e)
-        => RevitEvents.Raise(RevitEventType.DocumentChanged);
+    {
+        if (e.Operation is UndoOperation.TransactionRolledBack or UndoOperation.TransactionGroupRolledBack)
+            return;
+        if (e.GetTransactionNames().Contains(DiagnosticProbeTransaction.Name)) return;
+
+        RevitEvents.Raise(RevitEventType.DocumentChanged);
+    }
 
     private static void App_FamilyLoadedIntoDocument(object? sender, FamilyLoadedIntoDocumentEventArgs e)
         => RevitEvents.Raise(RevitEventType.FamilyLoadedIntoDocument);

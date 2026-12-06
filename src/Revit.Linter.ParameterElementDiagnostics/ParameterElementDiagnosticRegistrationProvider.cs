@@ -87,7 +87,7 @@ internal sealed class ParameterElementDiagnosticRegistrationProvider(
             source.Path)
         {
             RuleType = DiagnosticRuleType.Parameter,
-            Documentation = new("Project parameter diagnostics", "Проверки параметров проекта"),
+            Documentation = new("Project parameter checks", "Проверки параметров проекта"),
         };
     }
 

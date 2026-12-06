@@ -14,6 +14,10 @@ using Revit.Linter.DiagnosticReportPresenter.DI;
 using Revit.Linter.DiagnosticReportProvider.DI;
 using Revit.Linter.DialogPresenter.DI;
 using Revit.Linter.DocumentDiagnostics.DI;
+#if DEBUG
+using Revit.Linter.DevDiagnostics.DI;
+#endif
+using Revit.Linter.SizeTableDiagnostics.DI;
 using Revit.Linter.DocumentQueries.DI;
 using Revit.Linter.ElementAccentor.DI;
 using Revit.Linter.ElementChangesMonitor.DI;
@@ -30,9 +34,11 @@ using Revit.Linter.OpenedDocuments.DI;
 using Revit.Linter.ParameterElementDiagnostics.DI;
 using Revit.Linter.Presentation;
 using Revit.Linter.Presentation.DI;
+using Revit.Linter.PreviewFeaturesPresenter.DI;
 using Revit.Linter.ProjectParameterManaging.DI;
 using Revit.Linter.RunDiagnosticPresenter.DI;
 using Revit.Linter.ThemeManaging.DI;
+using Revit.Linter.TypeCatalogDiagnostics.DI;
 using Revit.Linter.UserDiagnostics.DI;
 using Revit.Linter.PracticalTourPresenter.DI;
 using Revit.Linter.WelcomePresenter.DI;
@@ -46,7 +52,7 @@ namespace Revit.Linter;
 
 internal sealed class Program
 {
-    private static readonly object _hostSync = new();
+    private static readonly Lock _hostSync = new();
     private static IHost? _host;
     private static bool _shutdown;
 
@@ -129,7 +135,10 @@ internal sealed class Program
                 .AddElementAccentor().AddElementFixing().AddElementVisualization()
                 .AddConfigurationPathModule()
                 .AddDiagnosticModule().AddElementChangesMonitorModule().AddElementIgnoringModule().AddProjectParameterManagingModule()
-                .AddElementDiagnostics().AddDocumentDiagnostics()
+                .AddElementDiagnostics().AddDocumentDiagnostics().AddSizeTableDiagnostics().AddTypeCatalogDiagnostics()
+#if DEBUG
+                .AddDevDiagnostics()
+#endif
                 .AddUserDiagnostics()
                 .AddCollisionDiagnostics()
                 .AddParameterElementDiagnostics()
@@ -138,9 +147,10 @@ internal sealed class Program
                 .AddDiagnosticListPresenterModule().AddFixReportPresenterModule().AddIgnoreListPresenterModule().AddDialogModule()
                 .AddWelcomePresenterModule()
                 .AddPracticalTourPresenterModule()
+                .AddPreviewFeaturesPresenterModule()
                 .AddOpenedDocumentsModule()
                 .AddThemeManagingModule()
-                .AddTableColumnsModule()
+                .AddTableColumnsModule().AddTableStateModule().AddAlertModule().AddSuppressedNoticesModule()
                 .AddValueStore<YamlValueStoreSerializer>(options =>
                 {
                     options.DirectoryPath = Path.Combine(

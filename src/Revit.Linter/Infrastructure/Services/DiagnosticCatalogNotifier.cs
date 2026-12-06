@@ -17,7 +17,7 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
     private readonly IDiagnosticConfigurationProblemSource _problemSource;
     private readonly IDiagnosticConfigurationParseErrorSource _parseErrorSource;
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private string? _lastError;
     private bool _disposed;
 

@@ -23,6 +23,7 @@ internal sealed partial class InitExternalApplication
     {
         bool isDarkTheme = UIThemeManager.CurrentTheme == UITheme.Dark;
         GetService<IThemeService>().ChangeTheme(isDarkTheme);
+        UpdateRibbonIcons();
     }
 #endif
 }

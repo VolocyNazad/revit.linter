@@ -1,31 +1,16 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.WallWithMultipleLayers;
-using TUnit.Core.Executors;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class WallWithMultipleLayersDiagnosticsTests : RevitApiTest
+public sealed class WallWithMultipleLayersDiagnosticsTests : ProjectDocumentTestBase
 {
-    // Millimetres to Revit internal feet.
-    private const double MmInFeet = 1.0 / 304.8;
     private const double WallLength = 10;
     private const double WallHeight = 3000;
 
     // Compound structure layers use internal feet as well.
     private const double LayerWidth = 0.2;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
 
     [Test]
     public async Task Wall_with_multiple_layers_is_reported()
@@ -33,7 +18,7 @@ public sealed class WallWithMultipleLayersDiagnosticsTests : RevitApiTest
         Wall wall = CreateWallWithLayers(_document!, 2);
         var diagnostic = new WallWithMultipleLayersDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, wall);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, wall).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
     }
@@ -44,7 +29,7 @@ public sealed class WallWithMultipleLayersDiagnosticsTests : RevitApiTest
         Wall wall = CreateWallWithLayers(_document!, 1);
         var diagnostic = new WallWithMultipleLayersDiagnostic();
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, wall);
+        DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, wall).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
     }
@@ -78,15 +63,6 @@ public sealed class WallWithMultipleLayersDiagnosticsTests : RevitApiTest
         }
     }
 
-    private static Level CreateLevel(Document document, double elevationMillimeters)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, elevationMillimeters * MmInFeet);
-        transaction.Commit();
-        return level;
-    }
-
     private static Wall CreateWallWithLayers(Document document, int layerCount)
     {
         Level level = CreateLevel(document, 0);
@@ -111,7 +87,7 @@ public sealed class WallWithMultipleLayersDiagnosticsTests : RevitApiTest
             Line.CreateBound(new XYZ(0, 0, 0), new XYZ(WallLength, 0, 0)),
             wallType.Id,
             level.Id,
-            WallHeight * MmInFeet,
+            WallHeight * MillimetersInFoot,
             0,
             false,
             false);

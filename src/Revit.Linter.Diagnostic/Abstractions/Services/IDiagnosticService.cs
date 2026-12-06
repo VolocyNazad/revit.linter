@@ -1,4 +1,6 @@
-﻿namespace Revit.Linter.Diagnostic.Abstractions.Services;
+using Revit.Linter.Diagnostic.Abstractions.Models;
+
+namespace Revit.Linter.Diagnostic.Abstractions.Services;
 
 /// <summary>
 /// Executes registered diagnostics and publishes reports for invalid results.
@@ -17,8 +19,13 @@ public interface IDiagnosticService
     /// <param name="document">The document to diagnose.</param>
     /// <param name="elementIds">The identifiers of elements to diagnose.</param>
     /// <param name="view">The optional view context supplied to element diagnostics.</param>
+    /// <param name="includeDocumentDiagnostics">
+    /// Whether the document diagnostics run too. A caller that refreshes the result of a model change can
+    /// keep them for a separate, less frequent run.
+    /// </param>
     /// <returns>The outcome of the diagnostic operation.</returns>
-    DiagnosticServiceResult Execute(Document document, IEnumerable<ElementId> elementIds, View? view = null);
+    DiagnosticServiceResult Execute(
+        Document document, IEnumerable<ElementId> elementIds, View? view = null, bool includeDocumentDiagnostics = true);
 
     /// <summary>
     /// Executes document diagnostics and element diagnostics for elements collected from the document or view.
@@ -27,4 +34,39 @@ public interface IDiagnosticService
     /// <param name="view">The optional view that limits element collection and supplies diagnostic context.</param>
     /// <returns>The outcome of the diagnostic operation.</returns>
     DiagnosticServiceResult Execute(Document document, View? view = null);
+
+    /// <summary>
+    /// Executes only the document diagnostics of the document.
+    /// </summary>
+    /// <param name="document">The document to diagnose.</param>
+    /// <returns>The outcome of the diagnostic operation.</returns>
+    DiagnosticServiceResult ExecuteDocumentDiagnostics(Document document);
+
+    /// <summary>
+    /// Executes document diagnostics and element diagnostics and keeps their findings instead of publishing them.
+    /// </summary>
+    /// <param name="document">The document to diagnose.</param>
+    /// <param name="view">The optional view that limits element collection and supplies diagnostic context.</param>
+    /// <returns>The findings of the run, including the failure reports of failed checks.</returns>
+    /// <remarks>
+    /// The report panes receive nothing, so a caller that owns the findings, such as a batch check of saved
+    /// documents, leaves the findings of the active document untouched. Run durations are not recorded, because
+    /// the checks pane shows the durations of the active document only. The returned reports carry the document
+    /// and its elements; read what is needed before the document is closed.
+    /// </remarks>
+    DiagnosticCollection Collect(Document document, View? view = null);
+
+    /// <summary>
+    /// Starts a run that executes one diagnostic per step and publishes its findings to the report panes.
+    /// </summary>
+    /// <param name="document">The document to diagnose.</param>
+    /// <param name="view">The optional view that limits element collection and supplies diagnostic context.</param>
+    /// <returns>The run, which owns the catalog snapshot until it is disposed.</returns>
+    /// <remarks>
+    /// A caller that keeps the user interface responsive executes the steps in a Revit API context, for example
+    /// in one idle event per step, and disposes the run when it stops. The steps are stateful and must run on the
+    /// thread that created the run. A run disposed before it completes leaves the remaining diagnostics
+    /// unexecuted, and the findings it already published stay in the report.
+    /// </remarks>
+    IDiagnosticRun CreateRun(Document document, View? view = null);
 }

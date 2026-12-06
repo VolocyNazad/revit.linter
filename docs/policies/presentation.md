@@ -2,7 +2,7 @@
 
 Paths mentioned in this policy are relative to the repository root unless a Markdown link specifies otherwise.
 
-Read when: adding or changing a WPF view, view model or design-time data.
+Read when: adding or changing a WPF view, view model or design-time data, or adding a fix that asks for confirmation.
 
 The presenter module inventory and project contents belong to the [repository guide](../repository.md);
 the stable module boundaries and the decisions behind them belong to
@@ -31,6 +31,20 @@ the stable module boundaries and the decisions behind them belong to
   references, because WPF markup compilation recompiles such a type in a temporary project that carries
   no analyzers.
 
+## Fix confirmation
+
+- A fix asks for confirmation when the finding and the fix name do not tell the user what will
+  change: the fix creates, changes or deletes a file outside the document, or it makes a choice the
+  name does not describe, such as keeping one of several equal elements.
+- The dialog states what will change and, when the fix chooses, which element stays; declining
+  changes nothing.
+- Revit Undo restores the document, not a file, so the dialog says that a file change stays.
+- An opaque element fix implements `IElementFixConfirmation`; an opaque document fix implements
+  `IDocumentFixConfirmation`. A warning whose text depends on the finding also implements
+  `IElementFixConfirmationDetails`, which names the elements the fix keeps or deletes.
+- The report asks once for a fix-all run, not once per finding.
+- A fix whose name and finding already tell the user what it changes needs no dialog.
+
 ## Composition and navigation
 
 - Use `ViewLocatorExtension` from `Revit.Linter.Presentation` only at the composition boundaries of UI
@@ -56,6 +70,9 @@ the stable module boundaries and the decisions behind them belong to
 - Do not duplicate the row and collection plumbing shared by the report and list panes:
   `ReportRowViewModel` owns the row state of the diagnostic and fix reports, and
   `FilteredRowCollection` owns the collection-view, sort and filter plumbing of the list panes.
+- Show a status message inside a pane through `IAlertService` and `LinterAlertTemplate`; do not add a one-off
+  banner or message panel. The service owns the placement and the actions and close behavior, and the template
+  owns the Info, Success, Warning and Error tones.
 - When several presenter modules would repeat infrastructure, move it into
   `Revit.Linter.Presentation` instead of keeping a copy per module.
 

@@ -1,11 +1,14 @@
+using Autodesk.Revit.DB.Events;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Revit.Context.Abstractions.Services;
+using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.DiagnosticReportPresenter.Interactions.Abstractions.Services;
 using Revit.Linter.DiagnosticReportPresenter.Infrastructure;
+using Revit.Linter.DiagnosticReportPresenter.Services;
 using Revit.Linter.OpenedDocuments.Abstractions.Services;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 using Revit.Linter.Presentation.Abstractions.Services;
@@ -16,6 +19,7 @@ using Revit.Linter.DiagnosticReportProvider.Abstractions.Services;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
 using Revit.Linter.ElementChangesProvider.Abstractions.Models;
 using Revit.Linter.ElementChangesProvider.Abstractions.Services;
+using Revit.Linter.ElementIgnoring.Abstractions.Models;
 using Revit.Linter.ElementIgnoring.Abstractions.Services;
 using Revit.Linter.FixReportProvider.Abstractions.Services;
 using Revit.Linter.Localization;
@@ -23,6 +27,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Threading;
+using Toolkit.ValueStore.Abstractions;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
@@ -110,6 +115,19 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
             Collection.Count, stopwatch.ElapsedMilliseconds);
         return Collection.Count(item => string.Equals(item.DocumentTitle, documentTitle, StringComparison.Ordinal));
     }
+
+    /// <inheritdoc />
+    public void SetDocumentChangesRefresh(bool isEnabled)
+    {
+        if (_documentChangesRefreshEnabled == isEnabled) return;
+
+        _documentChangesRefreshEnabled = isEnabled;
+        _refreshScheduler.SetPaused(!isEnabled);
+
+        _logger.LogDebug(
+            "Diagnostic report updates on document changes are {State}",
+            isEnabled ? "enabled" : "paused");
+    }
 }
 
 [GenerateLocalizedProperties]
@@ -123,7 +141,9 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly IDiagnosticCatalog _diagnosticCatalog;
     private readonly IDiagnosticService _diagnosticService;
     private readonly IIgnoreElementProvider _ignoreElementProvider;
+    private readonly IIgnoreListManager _ignoreListManager;
     private readonly IDialog _dialog;
+    private readonly IChoiceDialog _choiceDialog;
     private readonly IDocumentationLauncher _documentationLauncher;
     private readonly IUserInterfaceActivityStream _activityStream;
     private readonly IVisualizationViewProvider _visualizationViewProvider;
@@ -132,11 +152,18 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly IConfirmationDialog _confirmationDialog;
     private readonly IDiagnosticReportExportService _exportService;
     private readonly IClipboardService _clipboardService;
+    private readonly IShellLauncher _shellLauncher;
+    private readonly IValueStore<ReportExportSettings> _reportExportSettings;
     private readonly IRevitIdlingScheduler _idlingScheduler;
     private readonly ITableColumnsService _tableColumnsService;
+    private readonly ITableStateService _tableState;
+    private readonly IDiagnosticRefreshScheduler _refreshScheduler;
     private FilteredRowCollection<DiagnosticReportItemViewModel>? _rows;
     private TableColumnsViewModel? _columns;
+    private DiagnosticSearchQuery? _searchQuery;
+    private SearchOptionsViewModel? _searchOptions;
     private IDiagnosticCatalogSnapshotLease? _catalogLease;
+    private bool _isRestoringView;
     // Tags are looked up per report row; a code-keyed index keeps row creation O(1) on large reports.
     private readonly Dictionary<string, IReadOnlyList<string>> _tagsByCode = new(StringComparer.Ordinal);
     private IElementVisualizationPipeline? _activeVisualizationPipeline;
@@ -148,9 +175,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly object _restoreScheduleSync = new();
     private Task? _scheduledRestore;
 
-    private bool _elementChangesEnabled;
-    private bool _elementRefreshScheduled;
-    private readonly Dictionary<Document, HashSet<ElementId>> _pendingElementRefreshes = [];
+    private bool _documentChangesRefreshEnabled = true;
 
     public DiagnosticReportViewModel(
             IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
@@ -159,14 +184,18 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             IDiagnosticReportReceiver diagnosticReportReceiver, IElementChangesReceiver elementChangesReceiver,
             IDiagnosticCatalog diagnosticCatalog,
             IDiagnosticService diagnosticService, IIgnoreElementProvider ignoreElementProvider,
-            IDialog dialog, IConfirmationDialog confirmationDialog,
+            IIgnoreListManager ignoreListManager,
+            IDialog dialog, IConfirmationDialog confirmationDialog, IChoiceDialog choiceDialog,
             IDocumentationLauncher documentationLauncher,
             IUserInterfaceActivityStream activityStream,
             IVisualizationViewProvider visualizationViewProvider,
             IElementHeatmapService heatmapService,
             IDiagnosticReportExportService exportService, IClipboardService clipboardService,
+            IShellLauncher shellLauncher, IValueStore<ReportExportSettings> reportExportSettings,
             IOpenedDocuments openedDocuments,
             ITableColumnsService tableColumnsService,
+            ITableStateService tableState,
+            IDiagnosticRefreshScheduler refreshScheduler,
             ILogger<DiagnosticReportViewModel> logger) : base(revitEventSource)
     {
         _accentElementsServices = accentElementsServices;
@@ -178,7 +207,9 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _diagnosticCatalog = diagnosticCatalog;
         _diagnosticService = diagnosticService;
         _ignoreElementProvider = ignoreElementProvider;
+        _ignoreListManager = ignoreListManager;
         _dialog = dialog;
+        _choiceDialog = choiceDialog;
         _documentationLauncher = documentationLauncher;
         _activityStream = activityStream;
         _visualizationViewProvider = visualizationViewProvider;
@@ -187,7 +218,11 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _confirmationDialog = confirmationDialog;
         _exportService = exportService;
         _clipboardService = clipboardService;
+        _shellLauncher = shellLauncher;
+        _reportExportSettings = reportExportSettings;
         _tableColumnsService = tableColumnsService;
+        _tableState = tableState;
+        _refreshScheduler = refreshScheduler;
         OpenedDocuments = openedDocuments;
 
         Collection = new BatchObservableCollection<DiagnosticReportItemViewModel>();
@@ -224,7 +259,22 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
     [ObservableProperty]
     public partial string SearchField { get; set; } = string.Empty;
-    partial void OnSearchFieldChanged(string value) => Rows.Refresh();
+    partial void OnSearchFieldChanged(string value)
+    {
+        _searchQuery = null;
+        Rows.Refresh();
+        SaveSearch();
+    }
+
+    /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
+    public SearchOptionsViewModel SearchOptions => _searchOptions ??= new(OnSearchOptionsChanged);
+
+    private void OnSearchOptionsChanged()
+    {
+        _searchQuery = null;
+        Rows.Refresh();
+        SaveSearch();
+    }
 
     [ObservableProperty]
     public partial IEnumerable<IDiagnosticFilter<DiagnosticReportItemViewModel>> SeverityFilters { get; set; } = [];
@@ -262,16 +312,56 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
     private FilteredRowCollection<DiagnosticReportItemViewModel> Rows => _rows ??=
         new(
-            [new SortDescription(nameof(DiagnosticReportItemViewModel.Code), ListSortDirection.Ascending)],
-            IsRowVisible);
+            [new SortDescription(nameof(DiagnosticReportItemViewModel.CodeSortKey), ListSortDirection.Ascending)],
+            IsRowVisible,
+            OnFilterToggled,
+            TableColumnIds.DiagnosticReport,
+            [
+                new(TableColumnKeys.Code, nameof(DiagnosticReportItemViewModel.CodeSortKey)),
+                new(TableColumnKeys.Message, nameof(DiagnosticReportItemViewModel.MessageText)),
+                new(TableColumnKeys.Document, nameof(DiagnosticReportItemViewModel.DocumentTitle)),
+                new(TableColumnKeys.Created, nameof(DiagnosticReportItemViewModel.Created)),
+                new(TableColumnKeys.Tags, nameof(DiagnosticReportItemViewModel.TagsText)),
+            ],
+            _tableState);
+
+    private DiagnosticSearchQuery SearchQuery => _searchQuery ??=
+        DiagnosticSearchQuery.Parse(SearchField, SearchOptions.ToMatchOptions());
 
     private bool IsRowVisible(DiagnosticReportItemViewModel viewModel)
         => (string.IsNullOrEmpty(TargetDocumentTitle) || string.Equals(TargetDocumentTitle, viewModel.DocumentTitle))
         && SeverityFilters.Any(filter => filter.IsActive && filter.IsValid(viewModel))
         && Filters.Any(filter => filter.IsActive && filter.IsValid(viewModel))
-        && (viewModel.MessageText.Contains(SearchField, StringComparison.CurrentCultureIgnoreCase)
-        || viewModel.Code.Contains(SearchField, StringComparison.CurrentCultureIgnoreCase)
-        || DiagnosticTags.Matches(viewModel.Tags, SearchField));
+        && SearchQuery.Matches(viewModel.Code, viewModel.MessageText, viewModel.Tags);
+
+    private void OnFilterToggled(string group, IDiagnosticFilter<DiagnosticReportItemViewModel> filter) =>
+        _tableState.SetFilterActive(TableColumnIds.DiagnosticReport, group, filter.Key, filter.IsActive);
+
+    private void SaveSearch()
+    {
+        if (_isRestoringView) return;
+
+        _tableState.SetSearch(
+            TableColumnIds.DiagnosticReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
+    }
+
+    private void RestoreViewState()
+    {
+        TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.DiagnosticReport);
+        if (search is null) return;
+
+        _isRestoringView = true;
+        try
+        {
+            SearchOptions.MatchCase = search.MatchCase;
+            SearchOptions.MatchWholeWord = search.MatchWholeWord;
+            SearchField = search.Text;
+        }
+        finally
+        {
+            _isRestoringView = false;
+        }
+    }
 
     private void ClearFilters()
     {
@@ -303,36 +393,54 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         List<IDiagnosticFilter<DiagnosticReportItemViewModel>> severityFilters = [];
 
         severityFilters.Add(
-            new DiagnosticSeverityFilterViewModel(true, DiagnosticSeverity.Message, messageCount));
+            new DiagnosticSeverityFilterViewModel(
+                IsFilterActive(TableFilterGroups.Severity, DiagnosticSeverity.Message),
+                DiagnosticSeverity.Message,
+                messageCount));
         severityFilters.Add(
-            new DiagnosticSeverityFilterViewModel(true, DiagnosticSeverity.Warning, warningCount));
+            new DiagnosticSeverityFilterViewModel(
+                IsFilterActive(TableFilterGroups.Severity, DiagnosticSeverity.Warning),
+                DiagnosticSeverity.Warning,
+                warningCount));
         severityFilters.Add(
-            new DiagnosticSeverityFilterViewModel(true, DiagnosticSeverity.Error, errorCount));
+            new DiagnosticSeverityFilterViewModel(
+                IsFilterActive(TableFilterGroups.Severity, DiagnosticSeverity.Error),
+                DiagnosticSeverity.Error,
+                errorCount));
 
         SeverityFilters = severityFilters;
 
         List<IDiagnosticFilter<DiagnosticReportItemViewModel>> filters = [];
 
         filters.Add(new FilterViewModel<DiagnosticReportItemViewModel, bool>(
-            true,
+            IsFilterActive(TableFilterGroups.Flags, "obsolete"),
             true,
             obsoleteCount,
             item => item.IsObsolete,
-            () => DiagnosticReportFilterLocalizations.GetString("Obsolete")));
+            () => DiagnosticReportFilterLocalizations.GetString("Obsolete"),
+            key: "obsolete"));
         filters.Add(new FilterViewModel<DiagnosticReportItemViewModel, bool>(
-            true,
+            IsFilterActive(TableFilterGroups.Flags, "actual"),
             false,
             actualCount,
             item => !item.IsObsolete,
-            () => DiagnosticReportFilterLocalizations.GetString("Actual")));
+            () => DiagnosticReportFilterLocalizations.GetString("Actual"),
+            key: "actual"));
 
         Filters = filters;
     }
+
+    private bool IsFilterActive(string filterGroup, Enum filterKey) =>
+        _tableState.IsFilterActive(TableColumnIds.DiagnosticReport, filterGroup, filterKey.ToString());
+
+    private bool IsFilterActive(string filterGroup, string filterKey) =>
+        _tableState.IsFilterActive(TableColumnIds.DiagnosticReport, filterGroup, filterKey);
 
     protected async override Task OnInitializing(CancellationToken cancellationToken = default)
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
+        RestoreViewState();
         // The rows outlive the run that created them, so their relative creation time is refreshed
         // while the pane is open instead of freezing at the moment each cell first appeared.
         _rowAgeTicker = new ReportRowAgeTicker(RefreshRowAges, _dispatcher);
@@ -345,8 +453,9 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
         _diagnosticReportReceiver.ReportSent += DiagnosticReportReceiver_DiagnosticReportSent;
         _diagnosticReportReceiver.ReportsSent += DiagnosticReportReceiver_DiagnosticReportsSent;
-        _elementChangesEnabled = true;
         _elementChangesReceiver.Sent += ElementChangesReceiver_ElementChangesSent;
+        _ignoreListManager.EntriesRemoved += IgnoreListManager_EntriesRemoved;
+        _refreshScheduler.RefreshRequested += DiagnosticRefreshScheduler_RefreshRequested;
 
         TargetDocumentTitle = _revitContext.ActiveDocument?.Title;
     }
@@ -361,9 +470,10 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _diagnosticCatalog.Changed -= DiagnosticCatalog_Changed;
         _diagnosticReportReceiver.ReportSent -= DiagnosticReportReceiver_DiagnosticReportSent;
         _diagnosticReportReceiver.ReportsSent -= DiagnosticReportReceiver_DiagnosticReportsSent;
-        _elementChangesEnabled = false;
         _elementChangesReceiver.Sent -= ElementChangesReceiver_ElementChangesSent;
-        _pendingElementRefreshes.Clear();
+        _ignoreListManager.EntriesRemoved -= IgnoreListManager_EntriesRemoved;
+        _refreshScheduler.RefreshRequested -= DiagnosticRefreshScheduler_RefreshRequested;
+        _refreshScheduler.ClearPending();
         _catalogLease?.Dispose();
         _catalogLease = null;
         _dispatcher = null;
@@ -451,16 +561,24 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
     private void ElementChangesReceiver_ElementChangesSent(object? sender, ElementChangesSentEventArgs e)
     {
+        // A paused report keeps the rows it shows, so a model change neither removes them nor schedules
+        // a check of the changed elements. The change itself is not remembered: the pause only affects
+        // updates that happen after it ends.
+        if (!_documentChangesRefreshEnabled) return;
+
         var changes = e.Changes;
 
         Document? targetDocument = changes.Document;
         if (targetDocument is not { IsValidObject: true }) return;
 
-        HashSet<ElementId> toRefresh = [];
+        // The changed elements are checked themselves, not only the rows that mention them. A row
+        // removed because its finding disappeared is not found by a later undo, and a created element
+        // has no row that could name it, so both used to stay unchecked until a full run.
+        HashSet<ElementId> toRefresh = [.. changes.Modified, .. changes.Creared];
 
         foreach (var id in changes.Modified)
         {
-            var targets = GetTargetItemsBy(id);
+            var targets = GetTargetRows(targetDocument, id);
             foreach (var target in targets)
             {
                 bool success = Collection.Remove(target);
@@ -471,13 +589,13 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
         foreach (var id in changes.Deleted)
         {
-            var targets = GetTargetItemsBy(id);
+            var targets = GetTargetRows(targetDocument, id);
             foreach (var target in targets) Collection.Remove(target);
         }
 
         foreach (var id in changes.Creared)
         {
-            var targets = GetTargetItemsBy(id);
+            var targets = GetTargetRows(targetDocument, id);
             foreach (var target in targets)
             {
                 if (target.Target is Element { IsValidObject: true } element)
@@ -485,52 +603,93 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             }
         }
 
-        if (toRefresh.Count > 0)
+        // A non-committed operation can revert an ignore. The ignore transaction changes only the ignore
+        // storage, not the target elements, so the changed identifiers never name the rows it removed.
+        // They are remembered and dropped before the check, because a redo makes the ignore active again.
+        IReadOnlyCollection<ElementId> ignoredElementIds = _refreshScheduler.GetIgnoredElements(targetDocument);
+        if (changes.Operation != UndoOperation.TransactionCommitted && ignoredElementIds.Count > 0)
         {
-            if (!_pendingElementRefreshes.TryGetValue(targetDocument, out HashSet<ElementId>? pending))
+            foreach (ElementId ignoredElementId in ignoredElementIds)
             {
-                pending = [];
-                _pendingElementRefreshes[targetDocument] = pending;
+                foreach (DiagnosticReportItemViewModel row in GetTargetRows(targetDocument, ignoredElementId))
+                    Collection.Remove(row);
             }
-            pending.UnionWith(toRefresh);
 
-            ScheduleElementDiagnosticsRefresh();
+            toRefresh.UnionWith(ignoredElementIds);
         }
 
-        List<DiagnosticReportItemViewModel> GetTargetItemsBy(ElementId id) {
-            return Collection
-                .Where(i => i.DocumentTitle == targetDocument.Title
-                && (Equals(i.TargetElementId, id) || i.TargetDependencyElementIds.Contains(id)))
-                .ToList();
-        }
+        _refreshScheduler.QueueRefresh(targetDocument, toRefresh);
     }
 
-    private void ScheduleElementDiagnosticsRefresh()
+    // Entries removed in the Ignoring pane are a committed change of the stored list, not of the model,
+    // so the element change event never names their targets. The removed entries are checked again here;
+    // the identifiers of earlier ignores cover the rows a document-level entry suppressed.
+    private void IgnoreListManager_EntriesRemoved(object? sender, IgnoreListEntriesRemovedEventArgs e)
     {
-        if (_elementRefreshScheduled) return;
-        _elementRefreshScheduled = true;
+        if (!_documentChangesRefreshEnabled) return;
 
-        _ = _idlingScheduler.RunAsync(_ => FlushPendingElementDiagnosticsRefreshes());
-    }
+        Document? targetDocument = e.Document;
+        if (targetDocument is not { IsValidObject: true }) return;
 
-    private void FlushPendingElementDiagnosticsRefreshes()
-    {
-        _elementRefreshScheduled = false;
-
-        if (!_elementChangesEnabled || _pendingElementRefreshes.Count == 0) return;
-
-        List<KeyValuePair<Document, HashSet<ElementId>>> pending = [.. _pendingElementRefreshes];
-        _pendingElementRefreshes.Clear();
-
-        foreach (KeyValuePair<Document, HashSet<ElementId>> entry in pending)
+        HashSet<ElementId> toRefresh = [.. e.ElementIds, .. _refreshScheduler.GetIgnoredElements(targetDocument)];
+        foreach (ElementId elementId in toRefresh)
         {
-            Document document = entry.Key;
-            HashSet<ElementId> elementIds = entry.Value;
-
-            if (document is not { IsValidObject: true } || elementIds.Count == 0) continue;
-
-            _diagnosticService.Execute(document, elementIds);
+            foreach (DiagnosticReportItemViewModel row in GetTargetRows(targetDocument, elementId))
+                Collection.Remove(row);
         }
+
+        _refreshScheduler.QueueRefresh(targetDocument, toRefresh);
+    }
+
+    private List<DiagnosticReportItemViewModel> GetTargetRows(Document document, ElementId id)
+        => Collection
+            .Where(i => i.DocumentTitle == document.Title
+                && (Equals(i.TargetElementId, id) || i.TargetDependencyElementIds.Contains(id)))
+            .ToList();
+
+    // The scheduler decides when and what to check; the rows and the diagnostic runs stay here.
+    private void DiagnosticRefreshScheduler_RefreshRequested(
+        object? sender, DiagnosticRefreshRequestedEventArgs e)
+    {
+        foreach (DiagnosticRefreshBatch batch in e.Batches)
+        {
+            Document document = batch.Document;
+            if (document is not { IsValidObject: true }) continue;
+
+            if (batch.ElementIds.Count == 0)
+            {
+                if (!batch.IncludeDocumentDiagnostics) continue;
+
+                RemoveDocumentRows(document);
+                _diagnosticService.ExecuteDocumentDiagnostics(document);
+                continue;
+            }
+
+            // The document rows the previous run produced are replaced by this one. Without the
+            // removal every incremental run of a failing document diagnostic added a row.
+            if (batch.IncludeDocumentDiagnostics) RemoveDocumentRows(document);
+            _diagnosticService.Execute(
+                document, batch.ElementIds, includeDocumentDiagnostics: batch.IncludeDocumentDiagnostics);
+        }
+    }
+
+    // Document diagnostics report against the document itself, so their rows are recognized by the
+    // document target rather than an element identifier.
+    private void RemoveDocumentRows(Document document)
+    {
+        string documentTitle = document.Title;
+        List<DiagnosticReportItemViewModel> rows = Collection
+            .Where(item => item.Target is Document
+                && string.Equals(item.DocumentTitle, documentTitle, StringComparison.Ordinal))
+            .ToList();
+        if (rows.Count == 0) return;
+
+        foreach (DiagnosticReportItemViewModel row in rows)
+            Collection.Remove(row);
+
+        _logger.LogDebug(
+            "Removed {RowCount} document report rows of {DocumentTitle} before the refresh",
+            rows.Count, documentTitle);
     }
 
     private void DiagnosticReportReceiver_DiagnosticReportSent(object? sender, DiagnosticMessageSentEventArgs e)
@@ -626,7 +785,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     }
 
 
-    private static readonly DocumentationPage DiagnosticsOverviewPage = new("Diagnostics overview", "Обзор диагностики");
+    private static readonly DocumentationPage DiagnosticsOverviewPage = new("Checks overview", "Знакомство с проверками");
 
     /// <summary>
     /// Opens the documentation page of the module that registered the diagnostic in the default browser.
@@ -639,7 +798,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private void OpenDocumentation(string code) => _documentationLauncher.Open(
         _catalogLease?.Snapshot.FindDocumentation(code) ?? DiagnosticsOverviewPage);
 
-    private static readonly DocumentationPage PanePage = new("Diagnostic reports pane", "Панель результатов диагностики");
+    private static readonly DocumentationPage PanePage = new("Warnings pane", "Панель предупреждений");
 
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]

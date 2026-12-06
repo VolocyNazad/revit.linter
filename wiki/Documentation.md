@@ -8,27 +8,29 @@ lang: en
 
 > Language: **English** · [[Документация|Русский]]
 
+Every user page, grouped by task. Start with Installation or Quick start.
+
 ## Getting started
 
-- [[Installation|Installation]]
-- [[Quick start|Quick start]]
-- [[Practical tour|Practical tour]]
-- [[Create your first rule|Create your first rule]]
-- [[Diagnostic configuration path convention|Configuration folders]]
-- [[Configuration file|Configuration file]]
-- [[Migrating configuration|Migrating configuration]]
+- [[Installation]]
+- [[Quick start]]
+- [[Practical tour]]
+- [[Create your first rule]]
+- [[Configuration file locations|Configuration folders]]
+- [[Configuration file]]
+- [[Configuration setup]]
+- [[Migrating configuration]]
 - [[Troubleshooting|Troubleshooting and logs]]
 
-## Configure diagnostics
+## Configure checks
 
-- [[Diagnostics overview|Diagnostics overview]]
-- [[Built-in diagnostics and user rules|Built-in diagnostics and user rules]]
-- [[Diagnostic modules|Available modules]]
-- [[Diagnostic parameters|Common parameters]]
-- [[Diagnostic tags|Diagnostic tags]]
-- [[User diagnostics|User diagnostics]]
-- [[Collision diagnostics|Collision diagnostics]]
-- [[Project parameter diagnostics|Project parameter diagnostics]]
+- [[Checks overview]]
+- [[Built-in checks and user rules]]
+- [[Check parameters|Common parameters]]
+- [[Check tags]]
+- [[User checks]]
+- [[Collision checks]]
+- [[Project parameter checks]]
 
 ## Formula reference
 
@@ -38,17 +40,18 @@ lang: en
 
 ## Interface and results
 
-- [[User interface|User interface]]
-- [[Diagnostics pane|Diagnostics list]]
-- [[Diagnostic reports pane|Diagnostic results]]
-- [[Fix reports pane|Fix results]]
+- [[User interface]]
+- [[Experimental features|Features still in development]]
+- [[Diagnostic list pane|Diagnostic list]]
+- [[Warnings pane|Warnings]]
+- [[Fix reports pane|Fix list]]
 - [[Ignoring pane|Ignore list]]
 
 ## Related reference
 
-- [[Diagnostic types by target|Diagnostic target types]]
-- [[Diagnostic severity|Severity levels]]
-- [[Diagnostic message placeholders|Message placeholders]]
-- [[Obsolete diagnostic|Obsolete diagnostics]]
+- [[Check types by target|Check target types]]
+- [[Severity levels]]
+- [[Message placeholders]]
+- [[Obsolete checks]]
 
-[[Home|← Home]]
+[[English|← Home]]

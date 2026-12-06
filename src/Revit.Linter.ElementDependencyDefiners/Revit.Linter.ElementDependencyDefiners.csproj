@@ -1,6 +1,10 @@
 ﻿<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="Revit.Linter.ElementDependencyDefiners.RevitTests" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
 	</ItemGroup>

@@ -49,8 +49,10 @@ public sealed class PracticalTourConfigurationInstallerTests : IDisposable
         DiagnosticConfigurationFile file = Assert.IsType<DiagnosticConfigurationFile>(
             ConfigurationPathUtils.GetDiagnosticConfiguration(path));
         DiagnosticRule rule = Assert.Single(file.Rules);
-        Assert.Equal("TOUR001", rule.Code);
-        Assert.Equal("collision", rule.Type);
+        Assert.Equal(ReservedDiagnosticCodes.TourCheck, rule.Code);
+        Assert.True(DiagnosticRuleTypes.TryParse(rule.Type, out DiagnosticRuleType ruleType));
+        Assert.NotEqual(DiagnosticRuleType.BuiltIn, ruleType);
+        Assert.Equal(DiagnosticRuleType.Collision, ruleType);
         Assert.False(rule.IsActive);
         Assert.Equal(3, rule.Visualizations.Length);
 
@@ -132,6 +134,37 @@ public sealed class PracticalTourConfigurationInstallerTests : IDisposable
             ConfigurationPathUtils.GetDiagnosticConfiguration(paths.PracticalTourConfigPath));
         Assert.Equal(ConfigurationPathUtils.SupportedConfigurationVersion, file.Version);
         Assert.Contains(file.Rules, rule => rule.Code == "TOUR001");
+    }
+
+    [Fact]
+    public void Is_current_rejects_a_built_in_training_rule()
+    {
+        ConfigurationPaths paths = CreatePaths();
+        Directory.CreateDirectory(Path.GetDirectoryName(paths.PracticalTourConfigPath)!);
+        File.WriteAllText(paths.PracticalTourConfigPath, """
+            version: 2
+            rules:
+              - type: builtIn
+                code: "TOUR001"
+                isActive: false
+            """);
+
+        Assert.False(PracticalTourConfigurationInstaller.IsCurrent(paths.PracticalTourConfigPath));
+    }
+
+    [Fact]
+    public void Is_current_accepts_a_configured_rule_with_an_unknown_type()
+    {
+        ConfigurationPaths paths = CreatePaths();
+        Directory.CreateDirectory(Path.GetDirectoryName(paths.PracticalTourConfigPath)!);
+        File.WriteAllText(paths.PracticalTourConfigPath, """
+            version: 2
+            rules:
+              - type: future
+                code: "TOUR001"
+            """);
+
+        Assert.True(PracticalTourConfigurationInstaller.IsCurrent(paths.PracticalTourConfigPath));
     }
 
     private ConfigurationPaths CreatePaths() => new(2025, _tempDirectory);

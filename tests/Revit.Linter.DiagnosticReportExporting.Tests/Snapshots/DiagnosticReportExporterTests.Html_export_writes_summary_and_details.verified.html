@@ -13,10 +13,28 @@ h1{margin:0 0 8px;font-size:28px}h2{margin:32px 0 12px;font-size:18px}
 .card{background:#fff;border:1px solid #dfe3eb;border-radius:8px;padding:16px}.card strong{display:block;font-size:26px;margin-bottom:4px}
 .error{border-top:4px solid #c62828}.warning{border-top:4px solid #ef8c00}.message{border-top:4px solid #1976d2}.total{border-top:4px solid #48566a}
 .table-wrap{overflow-x:auto;background:#fff;border:1px solid #dfe3eb;border-radius:8px}
-table{width:100%;border-collapse:collapse}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e6e9ef}th{background:#eef1f6;white-space:nowrap}tr:last-child td{border-bottom:0}.count{width:1%;text-align:right}.message-cell{white-space:pre-wrap;min-width:320px}
+table{width:100%;border-collapse:collapse}th,td{box-sizing:border-box;padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e6e9ef}th{background:#eef1f6;white-space:nowrap}tr:last-child td{border-bottom:0}.count{width:1%;text-align:right}.message-cell{white-space:pre-wrap;min-width:320px}
 .empty{padding:24px;text-align:center;color:#5d6678}
+.report-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;align-items:end;background:#fff;border:1px solid #dfe3eb;border-radius:8px;padding:12px;margin-bottom:12px}
+.report-toolbar label{display:block;margin-bottom:4px;color:#5d6678;font-size:12px}
+.report-toolbar input,.report-toolbar select{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #c9d0dc;border-radius:5px;background:#fff;color:inherit;font:inherit}
+.report-toolbar .search-field{grid-column:1/-1}
+.report-toolbar .search-field input{padding:10px 12px;font-size:15px}
+.report-toolbar button{padding:7px 10px;border:1px solid #c9d0dc;border-radius:5px;background:#eef1f6;color:inherit;font:inherit;cursor:pointer}
+.report-toolbar button:hover{background:#e2e7ef}
+.report-count{grid-column:1/-1;color:#5d6678;font-size:12px}
+.sort{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0;text-align:left}.sort-arrow{color:#5d6678}
+tr.group td{padding:8px 12px;background:#eef1f6;font-weight:600;border-bottom:1px solid #dfe3eb}
+.group-toggle{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0;text-align:left}
+.group-toggle:before{content:'▾ '}.group-toggle.collapsed:before{content:'▸ '}
+#details-table th{position:relative;overflow:hidden}#details-table td{overflow-wrap:anywhere}
+.col-resizer{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;touch-action:none}
+.col-resizer:before{content:'';position:absolute;top:50%;right:2px;width:3px;height:18px;margin-top:-9px;border-radius:2px;background:#b6bfcd}
+.col-resizer:hover{background:#c9d0dc}.col-resizer:hover:before{top:0;right:3px;width:2px;height:100%;margin-top:0;border-radius:0;background:#5d6678}
+body.resizing{cursor:col-resize;user-select:none}
+tr.hidden{display:none}
 @media(max-width:700px){main{padding:20px 12px}.cards{grid-template-columns:repeat(2,1fr)}}
-@media print{body{background:#fff}main{max-width:none;padding:0}.card,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}}
+@media print{body{background:#fff}main{max-width:none;padding:0}.card,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}.report-toolbar{display:none}}
 </style>
 </head>
 <body><main>
@@ -35,11 +53,279 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 12px;text-align:lef
 <tr><td>ELM002</td><td class="count">1</td></tr>
 </tbody></table></div>
 <h2>Details</h2>
-<div class="table-wrap"><table><thead><tr>
-<th>Severity</th><th>Code</th><th>Message</th><th>Document</th><th>Created</th><th>Tags</th></tr></thead><tbody>
-<tr><td>Error</td><td>ELM002</td><td class="message-cell">Wall &quot;W-1&quot;, level 1
+<div class="report-toolbar">
+<div class="search-field"><label for="report-search">Search</label><input id="report-search" type="search" placeholder="Search code, message, document or tag"></div>
+<div><label for="report-severity">Severity</label><select id="report-severity"><option value="">All</option><option value="Error">Errors</option><option value="Warning">Warnings</option><option value="Message">Messages</option></select></div>
+<div><label for="report-code">Code</label><select id="report-code"><option value="">All</option></select></div>
+<div><label for="report-document">Document</label><select id="report-document"><option value="">All</option></select></div>
+<div><label for="report-tag">Tag</label><select id="report-tag"><option value="">All</option></select></div>
+<div><label for="report-group">Group by</label><select id="report-group"><option value="">No grouping</option><option value="severity">Severity</option><option value="code">Code</option><option value="document">Document</option></select></div>
+<div><button type="button" id="report-reset-columns">Reset widths</button></div>
+<div><button type="button" id="report-clear">Clear filters</button></div>
+<div class="report-count" id="report-count" data-format="{0} of {1} findings"></div>
+</div>
+<div class="table-wrap"><table id="details-table"><thead><tr>
+<th><button type="button" class="sort" data-sort="severity">Severity<span class="sort-arrow" aria-hidden="true"></span></button></th><th><button type="button" class="sort" data-sort="code">Code<span class="sort-arrow" aria-hidden="true"></span></button></th><th><button type="button" class="sort" data-sort="message">Message<span class="sort-arrow" aria-hidden="true"></span></button></th><th><button type="button" class="sort" data-sort="document">Document<span class="sort-arrow" aria-hidden="true"></span></button></th><th><button type="button" class="sort" data-sort="created">Created<span class="sort-arrow" aria-hidden="true"></span></button></th><th><button type="button" class="sort" data-sort="tags">Tags<span class="sort-arrow" aria-hidden="true"></span></button></th></tr></thead><tbody id="details-body">
+<tr data-severity="Error" data-code="ELM002" data-document="Project A" data-created="2026-10-01T09:30:00.0000000+05:00" data-tags="Project|Family"><td>Error</td><td>ELM002</td><td class="message-cell">Wall &quot;W-1&quot;, level 1
 second line</td><td>Project A</td><td>10/01/2026 09:30:00</td><td>Project; Family</td></tr>
-<tr><td>Warning</td><td>ELM001</td><td class="message-cell">Plain message; with semicolon</td><td>Project A</td><td>10/01/2026 09:31:05</td><td>Project</td></tr>
-<tr><td>Warning</td><td>ELM001</td><td class="message-cell">Another</td><td>Project A</td><td>10/01/2026 09:32:00</td><td></td></tr>
+<tr data-severity="Warning" data-code="ELM001" data-document="Project A" data-created="2026-10-01T09:31:05.0000000+05:00" data-tags="Project"><td>Warning</td><td>ELM001</td><td class="message-cell">Plain message; with semicolon</td><td>Project A</td><td>10/01/2026 09:31:05</td><td>Project</td></tr>
+<tr data-severity="Warning" data-code="ELM001" data-document="Project A" data-created="2026-10-01T09:32:00.0000000+05:00" data-tags=""><td>Warning</td><td>ELM001</td><td class="message-cell">Another</td><td>Project A</td><td>10/01/2026 09:32:00</td><td></td></tr>
 </tbody></table></div>
+<script>
+(() => {
+  const body = document.getElementById('details-body');
+  if (!body) return;
+  const table = document.getElementById('details-table');
+  const search = document.getElementById('report-search');
+  const severity = document.getElementById('report-severity');
+  const code = document.getElementById('report-code');
+  const documentFilter = document.getElementById('report-document');
+  const tag = document.getElementById('report-tag');
+  const group = document.getElementById('report-group');
+  const resetColumns = document.getElementById('report-reset-columns');
+  const clear = document.getElementById('report-clear');
+  const count = document.getElementById('report-count');
+  if (!table || !search || !severity || !code || !documentFilter || !tag || !group || !resetColumns || !clear || !count) return;
+
+  const lang = document.documentElement.lang || 'en';
+  const collator = new Intl.Collator(lang, { sensitivity: 'base', numeric: true });
+  const severityRank = { Error: 0, Warning: 1, Message: 2 };
+  const severityLabels = {};
+  Array.from(severity.options).forEach(option => {
+    if (option.value) severityLabels[option.value] = option.textContent;
+  });
+
+  const rows = Array.from(body.querySelectorAll('tr')).map((tr, index) => ({
+    tr,
+    index,
+    severity: tr.dataset.severity || '',
+    code: tr.dataset.code || '',
+    document: tr.dataset.document || '',
+    created: tr.dataset.created || '',
+    tags: (tr.dataset.tags || '').split('|').filter(Boolean),
+    message: tr.cells[2] ? tr.cells[2].textContent : '',
+    tagsText: tr.cells[5] ? tr.cells[5].textContent : ''
+  }));
+  rows.forEach(row => {
+    row.search = (row.code + ' ' + row.message + ' ' + row.document + ' ' + row.tags.join(' '))
+      .toLocaleLowerCase(lang);
+  });
+
+  const collapsed = new Set();
+  let sortKey = '';
+  let sortDirection = 1;
+
+  function fillSelect(select, values) {
+    Array.from(new Set(values.filter(Boolean))).sort(collator.compare).forEach(value => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = value;
+      select.append(option);
+    });
+  }
+  fillSelect(code, rows.map(row => row.code));
+  fillSelect(documentFilter, rows.map(row => row.document));
+  fillSelect(tag, rows.flatMap(row => row.tags));
+
+  function matches(row) {
+    const query = search.value.trim().toLocaleLowerCase(lang);
+    if (query && !row.search.includes(query)) return false;
+    if (severity.value && row.severity !== severity.value) return false;
+    if (code.value && row.code !== code.value) return false;
+    if (documentFilter.value && row.document !== documentFilter.value) return false;
+    if (tag.value && !row.tags.includes(tag.value)) return false;
+    return true;
+  }
+
+  function compare(a, b) {
+    let result = 0;
+    switch (sortKey) {
+      case 'severity':
+        result = (severityRank[a.severity] ?? 99) - (severityRank[b.severity] ?? 99);
+        break;
+      case 'created':
+        result = Date.parse(a.created) - Date.parse(b.created);
+        if (Number.isNaN(result)) result = a.created.localeCompare(b.created);
+        break;
+      case 'message':
+        result = collator.compare(a.message, b.message);
+        break;
+      case 'tags':
+        result = collator.compare(a.tagsText, b.tagsText);
+        break;
+      default:
+        result = collator.compare(a[sortKey] || '', b[sortKey] || '');
+        break;
+    }
+    return result === 0 ? a.index - b.index : result;
+  }
+
+  function groupKey(row) {
+    switch (group.value) {
+      case 'severity': return row.severity;
+      case 'code': return row.code;
+      case 'document': return row.document;
+      default: return '';
+    }
+  }
+
+  function groupLabel(key) {
+    return group.value === 'severity' ? (severityLabels[key] || key) : key;
+  }
+
+  function render() {
+    const filtered = rows.filter(matches);
+    const sorted = filtered.slice().sort((a, b) =>
+      sortKey ? compare(a, b) * sortDirection : a.index - b.index);
+    body.textContent = '';
+    rows.forEach(row => row.tr.classList.remove('hidden'));
+
+    if (!group.value) {
+      sorted.forEach(row => body.append(row.tr));
+    } else {
+      const groups = new Map();
+      sorted.forEach(row => {
+        const key = groupKey(row);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(row);
+      });
+      const keys = Array.from(groups.keys()).sort((a, b) =>
+        group.value === 'severity'
+          ? (severityRank[a] ?? 99) - (severityRank[b] ?? 99)
+          : collator.compare(groupLabel(a), groupLabel(b)));
+      keys.forEach(key => {
+        const groupRow = document.createElement('tr');
+        groupRow.className = 'group';
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'group-toggle';
+        if (collapsed.has(key)) button.classList.add('collapsed');
+        button.textContent = groupLabel(key) + ' (' + groups.get(key).length + ')';
+        button.addEventListener('click', () => {
+          if (collapsed.has(key)) collapsed.delete(key);
+          else collapsed.add(key);
+          render();
+        });
+        cell.append(button);
+        groupRow.append(cell);
+        body.append(groupRow);
+        groups.get(key).forEach(row => {
+          if (collapsed.has(key)) row.tr.classList.add('hidden');
+          body.append(row.tr);
+        });
+      });
+    }
+
+    count.textContent = count.dataset.format
+      .replace('{0}', filtered.length)
+      .replace('{1}', rows.length);
+    updateSortIndicators();
+  }
+
+  function updateSortIndicators() {
+    document.querySelectorAll('.sort').forEach(button => {
+      const header = button.closest('th');
+      const arrow = button.querySelector('.sort-arrow');
+      const active = button.dataset.sort === sortKey;
+      header.setAttribute('aria-sort', active ? (sortDirection > 0 ? 'ascending' : 'descending') : 'none');
+      arrow.textContent = active ? (sortDirection > 0 ? ' ▲' : ' ▼') : '';
+    });
+  }
+
+  document.querySelectorAll('.sort').forEach(button => {
+    button.addEventListener('click', () => {
+      const key = button.dataset.sort;
+      if (sortKey === key) sortDirection = -sortDirection;
+      else {
+        sortKey = key;
+        sortDirection = 1;
+      }
+      render();
+    });
+  });
+
+  [search, severity, code, documentFilter, tag].forEach(element => {
+    element.addEventListener(element.tagName === 'INPUT' ? 'input' : 'change', render);
+  });
+  group.addEventListener('change', () => {
+    collapsed.clear();
+    render();
+  });
+  clear.addEventListener('click', () => {
+    search.value = '';
+    severity.value = '';
+    code.value = '';
+    documentFilter.value = '';
+    tag.value = '';
+    group.value = '';
+    sortKey = '';
+    sortDirection = 1;
+    collapsed.clear();
+    render();
+  });
+
+  const headerCells = Array.from(table.querySelectorAll('thead th'));
+  const minimumColumnWidth = 80;
+  let columnWidths = null;
+
+  function applyColumnWidths() {
+    headerCells.forEach((cell, index) => {
+      cell.style.width = columnWidths[index] + 'px';
+    });
+  }
+
+  function startColumnResize(event, index) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    if (!columnWidths) {
+      columnWidths = headerCells.map(cell => cell.getBoundingClientRect().width);
+      table.style.tableLayout = 'fixed';
+      applyColumnWidths();
+    }
+    const startX = event.clientX;
+    const startWidth = columnWidths[index];
+    const pairWidth = startWidth + columnWidths[index + 1];
+    const limit = Math.min(minimumColumnWidth, pairWidth / 2);
+
+    function move(moveEvent) {
+      const width = Math.min(
+        Math.max(startWidth + moveEvent.clientX - startX, limit),
+        pairWidth - limit);
+      columnWidths[index] = width;
+      columnWidths[index + 1] = pairWidth - width;
+      applyColumnWidths();
+    }
+    function stop() {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', stop);
+      document.removeEventListener('pointercancel', stop);
+      document.body.classList.remove('resizing');
+    }
+    document.body.classList.add('resizing');
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', stop);
+    document.addEventListener('pointercancel', stop);
+  }
+
+  headerCells.slice(0, -1).forEach((cell, index) => {
+    const resizer = document.createElement('span');
+    resizer.className = 'col-resizer';
+    resizer.setAttribute('aria-hidden', 'true');
+    resizer.addEventListener('pointerdown', event => startColumnResize(event, index));
+    cell.append(resizer);
+  });
+
+  resetColumns.addEventListener('click', () => {
+    columnWidths = null;
+    table.style.tableLayout = '';
+    headerCells.forEach(cell => {
+      cell.style.width = '';
+    });
+  });
+
+  render();
+})();
+</script>
 </main></body></html>

@@ -1,8 +1,10 @@
 using System.Runtime.ExceptionServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using Revit.Linter.Testing;
 
 namespace Revit.Linter.ReportMessaging.Tests;
 
@@ -11,7 +13,7 @@ public sealed class ReportMessageViewTests
     [Fact]
     public void Parts_are_rendered_with_view_typography()
     {
-        RunInSta(() =>
+        StaTest.Run(() =>
         {
             FontFamily fontFamily = new("Arial");
             ReportMessageView view = new()
@@ -35,7 +37,7 @@ public sealed class ReportMessageViewTests
     [Fact]
     public void Link_uses_command_parameter_and_tooltip()
     {
-        RunInSta(() =>
+        StaTest.Run(() =>
         {
             object parameter = new();
             TestCommand command = new();
@@ -57,9 +59,26 @@ public sealed class ReportMessageViewTests
     }
 
     [Fact]
+    public void Message_is_left_aligned()
+    {
+        StaTest.Run(() =>
+        {
+            ReportMessageView view = new()
+            {
+                Parts = [new(ReportInlineType.Text, "Message")]
+            };
+
+            Paragraph paragraph = Assert.IsType<Paragraph>(view.Document.Blocks.FirstBlock);
+
+            Assert.Equal(TextAlignment.Left, view.Document.TextAlignment);
+            Assert.Equal(TextAlignment.Left, paragraph.TextAlignment);
+        });
+    }
+
+    [Fact]
     public void Obsolete_message_is_struck_through()
     {
-        RunInSta(() =>
+        StaTest.Run(() =>
         {
             ReportMessageView view = new()
             {
@@ -73,27 +92,45 @@ public sealed class ReportMessageViewTests
         });
     }
 
-    private static void RunInSta(Action action)
+    [Fact]
+    public void Document_carries_the_view_foreground()
     {
-        Exception? exception = null;
-        Thread thread = new(() =>
+        StaTest.Run(() =>
         {
-            try
+            SolidColorBrush foreground = new(Colors.White);
+            ReportMessageView view = new()
             {
-                action();
-            }
-            catch (Exception caught)
-            {
-                exception = caught;
-            }
+                Foreground = foreground,
+                Parts = [new(ReportInlineType.Text, "Message")]
+            };
+
+            Paragraph paragraph = Assert.IsType<Paragraph>(view.Document.Blocks.FirstBlock);
+            Run run = Assert.IsType<Run>(paragraph.Inlines.FirstInline);
+
+            Assert.Same(foreground, view.Document.Foreground);
+            Assert.Same(foreground, run.Foreground);
+            Assert.NotEqual(DependencyProperty.UnsetValue, view.Document.ReadLocalValue(TextElement.ForegroundProperty));
         });
+    }
 
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
+    [Fact]
+    public void Document_takes_the_foreground_it_inherits_when_the_view_joins_the_tree()
+    {
+        StaTest.Run(() =>
+        {
+            ReportMessageView view = new()
+            {
+                Parts = [new(ReportInlineType.Text, "Message")]
+            };
+            Grid host = new();
+            host.SetValue(TextElement.ForegroundProperty, Brushes.White);
 
-        if (exception is not null)
-            ExceptionDispatchInfo.Capture(exception).Throw();
+            host.Children.Add(view);
+
+            Assert.Same(Brushes.White, view.Foreground);
+            Assert.Same(Brushes.White, view.Document.Foreground);
+            Assert.NotEqual(DependencyProperty.UnsetValue, view.Document.ReadLocalValue(TextElement.ForegroundProperty));
+        });
     }
 
     private sealed class TestCommand : ICommand

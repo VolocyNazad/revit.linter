@@ -1,28 +1,12 @@
-using Autodesk.Revit.DB;
-using Nice3point.TUnit.Revit;
-using Nice3point.TUnit.Revit.Executors;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.DuplicateMaterial;
 using Revit.Linter.Testing;
-using TUnit.Core.Executors;
+using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
-public sealed class DuplicateMaterialTests : RevitApiTest
+public sealed class DuplicateMaterialTests : ProjectDocumentTestBase
 {
-    // Millimetres to Revit internal feet.
-    private const double MmInFeet = 1.0 / 304.8;
-
-    private Document? _document;
-
-    [Before(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CreateDocument() => _document = Application.NewProjectDocument(UnitSystem.Metric);
-
-    [After(Test)]
-    [HookExecutor<RevitThreadExecutor>]
-    public void CloseDocument() => _document?.Close(false);
-
     [Test]
     public async Task Identical_materials_are_reported()
     {
@@ -35,8 +19,8 @@ public sealed class DuplicateMaterialTests : RevitApiTest
         // change so the signatures are built over the final state.
         var diagnostic = new DuplicateMaterialDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback canonicalFeedback = diagnostic.Execute(document, null, canonical);
-        DiagnosticFeedback duplicateFeedback = diagnostic.Execute(document, null, duplicate);
+        DiagnosticFeedback canonicalFeedback = diagnostic.Execute(document, null, canonical).Single();
+        DiagnosticFeedback duplicateFeedback = diagnostic.Execute(document, null, duplicate).Single();
 
         await Assert.That(canonicalFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
         await Assert.That(duplicateFeedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
@@ -53,8 +37,8 @@ public sealed class DuplicateMaterialTests : RevitApiTest
         SetTransparency(document, second, 50);
         var diagnostic = new DuplicateMaterialDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback firstFeedback = diagnostic.Execute(document, null, first);
-        DiagnosticFeedback secondFeedback = diagnostic.Execute(document, null, second);
+        DiagnosticFeedback firstFeedback = diagnostic.Execute(document, null, first).Single();
+        DiagnosticFeedback secondFeedback = diagnostic.Execute(document, null, second).Single();
 
         await Assert.That(firstFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
         await Assert.That(secondFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
@@ -71,8 +55,8 @@ public sealed class DuplicateMaterialTests : RevitApiTest
         SetColor(document, second, new Color(10, 20, 30));
         var diagnostic = new DuplicateMaterialDiagnostic(TestDocumentQueries.Create());
 
-        DiagnosticFeedback firstFeedback = diagnostic.Execute(document, null, first);
-        DiagnosticFeedback secondFeedback = diagnostic.Execute(document, null, second);
+        DiagnosticFeedback firstFeedback = diagnostic.Execute(document, null, first).Single();
+        DiagnosticFeedback secondFeedback = diagnostic.Execute(document, null, second).Single();
 
         await Assert.That(firstFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
         await Assert.That(secondFeedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
@@ -150,38 +134,4 @@ public sealed class DuplicateMaterialTests : RevitApiTest
         transaction.Commit();
     }
 
-    private static Level CreateLevel(Document document, double elevationMillimeters)
-    {
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, elevationMillimeters * MmInFeet);
-        transaction.Commit();
-        return level;
-    }
-
-    private static Wall CreateWall(Document document, double baseMillimeters, double heightMillimeters)
-    {
-        Level level = CreateLevel(document, baseMillimeters);
-        using Transaction transaction = new(document, "Create test wall");
-        transaction.Start();
-        Wall wall = Wall.Create(
-            document,
-            Line.CreateBound(new XYZ(0, 0, baseMillimeters * MmInFeet), new XYZ(10, 0, baseMillimeters * MmInFeet)),
-            level.Id,
-            false);
-        wall.get_Parameter(BuiltInParameter.WALL_USER_HEIGHT_PARAM).Set(heightMillimeters * MmInFeet);
-        transaction.Commit();
-        return wall;
-    }
-
-    private static void AssignSingleLayerMaterial(Document document, Wall wall, ElementId materialId)
-    {
-        using Transaction transaction = new(document, "Assign test wall material");
-        transaction.Start();
-        WallType wallType = (WallType)document.GetElement(wall.GetTypeId());
-        CompoundStructure structure = CompoundStructure.CreateSingleLayerCompoundStructure(
-            MaterialFunctionAssignment.Structure, 200 * MmInFeet, materialId);
-        wallType.SetCompoundStructure(structure);
-        transaction.Commit();
-    }
 }

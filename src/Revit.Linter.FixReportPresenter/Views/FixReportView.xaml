@@ -11,7 +11,8 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
     xmlns:composition="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation"
-    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation"
+    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
+    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
     xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
     xmlns:messaging="clr-namespace:Revit.Linter.ReportMessaging;assembly=Revit.Linter.ReportMessaging"
     d:DataContext="{d:DesignInstance Type={x:Type designData:FixReportDesignData}, IsDesignTimeCreatable=True}"
@@ -93,6 +94,20 @@
                             Style="{StaticResource LinterRadioListBox}" />
                     </Border>
                 </Popup>
+                <ToggleButton
+                    behaviors:HelpToolTip.Description="{Binding MatchWholeWordDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding MatchWholeWordText, Mode=OneWay}"
+                    Content="ab|"
+                    DockPanel.Dock="Right"
+                    IsChecked="{Binding SearchOptions.MatchWholeWord, Mode=TwoWay}"
+                    Style="{StaticResource LinterToolBarSearchOptionToggleButton}" />
+                <ToggleButton
+                    behaviors:HelpToolTip.Description="{Binding MatchCaseDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding MatchCaseText, Mode=OneWay}"
+                    Content="Aa"
+                    DockPanel.Dock="Right"
+                    IsChecked="{Binding SearchOptions.MatchCase, Mode=TwoWay}"
+                    Style="{StaticResource LinterToolBarSearchOptionToggleButton}" />
                 <TextBox
                     behaviors:HelpToolTip.Description="{Binding SearchDescription, Mode=OneWay}"
                     behaviors:HelpToolTip.Title="{Binding SearchText, Mode=OneWay}"
@@ -111,7 +126,7 @@
                 x:Name="FixesGrid"
                 AutoGenerateColumns="False"
                 CanUserAddRows="False"
-                composition:TableColumns.Source="{Binding Columns}"
+                state:TableColumns.Source="{Binding Columns}"
                 ItemsSource="{Binding CollectionViewSource.View}"
                 SelectedItem="{Binding SelectedFixReport, Mode=TwoWay}">
                 <i:Interaction.Behaviors>
@@ -124,9 +139,9 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridCodeColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Code}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Code}"
                         Header="{Binding DataContext.CodeHeader, Source={StaticResource proxy}}"
-                        SortMemberPath="Code">
+                        SortMemberPath="CodeSortKey">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}" Text="{Binding Code}" />
@@ -136,7 +151,7 @@
                     <DataGridTemplateColumn
                         Width="*"
                         MinWidth="{StaticResource LinterStretchColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Message}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Message}"
                         Header="{Binding DataContext.MessageHeader, Source={StaticResource proxy}}"
                         SortMemberPath="MessageText">
                         <DataGridTemplateColumn.CellTemplate>
@@ -148,6 +163,7 @@
                                     <messaging:ReportMessageView
                                         x:Name="FoldedMessage"
                                         HorizontalScrollBarVisibility="Disabled"
+                                        Foreground="{DynamicResource LinterForegroundBrush}"
                                         IsSelectionEnabled="True"
                                         ExpanderCommand="{Binding ExpandListCommand}"
                                         ExpanderToolTip="{Binding ExpandListToolTip}"
@@ -171,7 +187,8 @@
                                             Padding="8"
                                             Background="{DynamicResource LinterSurfaceBrush}"
                                             BorderBrush="{DynamicResource LinterStrongBorderBrush}"
-                                            BorderThickness="1">
+                                            BorderThickness="1"
+                                            TextElement.Foreground="{DynamicResource LinterForegroundBrush}">
                                             <messaging:ReportMessageView
                                                 MaxHeight="240"
                                                 HorizontalScrollBarVisibility="Disabled"
@@ -189,7 +206,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridDocumentColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Document}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Document}"
                         Header="{Binding DataContext.DocumentHeader, Source={StaticResource proxy}}"
                         SortMemberPath="DocumentTitle">
                         <DataGridTemplateColumn.CellTemplate>
@@ -201,7 +218,7 @@
                     <DataGridTemplateColumn
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridCreatedColumnMinWidth}"
-                        composition:TableColumns.Key="{x:Static models:TableColumnKeys.Created}"
+                        state:TableColumns.Key="{x:Static models:TableColumnKeys.Created}"
                         Header="{Binding DataContext.CreatedHeader, Source={StaticResource proxy}}"
                         SortMemberPath="Created">
                         <DataGridTemplateColumn.CellTemplate>

@@ -4,8 +4,8 @@ namespace Revit.Linter.Diagnostic.Services;
 
 internal sealed class DiagnosticCatalog : IDiagnosticCatalog, IDisposable
 {
-    private readonly object _sync = new();
-    private readonly object _refreshSync = new();
+    private readonly Lock _sync = new();
+    private readonly Lock _refreshSync = new();
     private readonly IDiagnosticCatalogScope _catalogScope;
     private SnapshotEntry? _current;
     private readonly IDiagnosticCatalogSnapshotFactory _snapshotFactory;

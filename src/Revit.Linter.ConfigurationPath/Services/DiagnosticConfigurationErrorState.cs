@@ -7,7 +7,7 @@ namespace Revit.Linter.ConfigurationPath.Services;
 public sealed class DiagnosticConfigurationErrorState
     : IDiagnosticConfigurationErrorState, IDiagnosticConfigurationParseErrorSource, IDiagnosticConfigurationProblemSource
 {
-    private readonly object _sync = new();
+    private readonly Lock _sync = new();
     private readonly List<string> _pendingFileMessages = [];
     private readonly List<string> _pendingRuleMessages = [];
     private readonly List<DiagnosticConfigurationFileProblem> _pendingProblems = [];

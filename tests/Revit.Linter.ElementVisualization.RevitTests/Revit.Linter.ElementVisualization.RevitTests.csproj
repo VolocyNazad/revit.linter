@@ -11,10 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Revit.Linter.ElementVisualization\Revit.Linter.ElementVisualization.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Update="Polyfill">
-      <VersionOverride>11.4.5</VersionOverride>
-    </PackageReference>
+    <ProjectReference Include="..\Revit.Linter.Testing\Revit.Linter.Testing.csproj" />
   </ItemGroup>
 </Project>
