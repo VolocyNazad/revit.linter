@@ -8,6 +8,12 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-12-06
+
+### Fixed
+
+- The MSI is built with the .NET framework the repository selects instead of the newest one found on the build machine, so the installer is created and this release ships. It carries every change of [3.2.0](#320---2026-12-06).
+
 ## [3.2.0] - 2026-12-06
 
 ### Added
