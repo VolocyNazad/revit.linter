@@ -8,6 +8,7 @@
 	<PropertyGroup>
 		<LaunchRevit>true</LaunchRevit>
 		<GenerateAddinOnBuild Condition="'$(IsDebug)' == 'true'">true</GenerateAddinOnBuild>
+		<SignAddinAssembly Condition="'$(IsDebug)' == 'true'">true</SignAddinAssembly>
 		<AddinOutputDirectory>$(AppData)\Autodesk\Revit</AddinOutputDirectory>
 		<IsRepackable>true</IsRepackable>
 		<RepackBinariesExcludes>Microsoft.Xaml.Behaviors.dll;Revit.Linter.Localization.dll</RepackBinariesExcludes>
