@@ -55,7 +55,7 @@ internal sealed class DevDiagnosticRegistrationProvider(IBuiltInDiagnosticStateP
             [],
             builtInStateProvider.ConfigurationPath)
         {
-            Documentation = new("Built-in document diagnostics", "Встроенные проверки документа"),
+            Documentation = new("Built-in document checks", "Встроенные проверки документа"),
         };
     }
 

@@ -50,7 +50,7 @@
   <data name="report_total" xml:space="preserve"><value>Всего находок</value></data>
   <data name="report_summaryByCode" xml:space="preserve"><value>Итог по кодам</value></data>
   <data name="report_count" xml:space="preserve"><value>Количество</value></data>
-  <data name="report_details" xml:space="preserve"><value>Находки</value></data>
+  <data name="report_details" xml:space="preserve"><value>Замечания</value></data>
   <data name="report_noResults" xml:space="preserve"><value>Находок нет.</value></data>
   <data name="report_allDocuments" xml:space="preserve"><value>Все документы</value></data>
   <data name="reportSearch_label" xml:space="preserve"><value>Поиск</value></data>

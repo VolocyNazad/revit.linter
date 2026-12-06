@@ -5,39 +5,38 @@ tags:
 lang: en
 ---
 
-> Language: **English** · [[Русский|Русский]]
+> [[Documentation|Documentation index]] · Language: **English** · [[Русский]]
 
 # Revit Linter
 
-Revit Linter helps designers and BIM teams find model problems before they affect documentation, coordination, or data quality.
+Revit Linter helps designers and BIM specialists check models and families, find and fix errors, and improve the quality of models and families.
 
 ## Start here
 
 1. [[Installation|Install Revit Linter]].
-2. Follow the [[Quick start|quick start]] to run the first check.
-3. Use the [[Practical tour]] if you want guidance inside Revit.
-4. Open [[Diagnostics pane|Diagnostics]] to choose which checks are active.
-5. Review findings in [[Diagnostic reports pane|Diagnostic results]].
+2. Follow the [[Quick start|quick start]] to start checking your projects.
+3. We recommend taking the [[Practical tour]] inside Revit.
+4. Open [[Diagnostic list pane|Diagnostic list]] to manage checks.
+5. See the check results in the [[Warnings pane|Warnings]].
 
 ## Common tasks
 
-- [[Diagnostic configuration path button|Open the configuration folder]]
+- [[Configuration folder button|Open the configuration folder]]
 - [[Experimental features|Try the features still in development]]
-- [[Built-in diagnostics and user rules|Choose between built-in diagnostics and user rules]]
+- [[Built-in checks and user rules|Choose between built-in checks and user rules]]
 - [[Create your first rule]]
-- [[Collision diagnostics|Configure collision checks]]
-- [[Project parameter diagnostics|Configure project parameter checks]]
+- [[Collision checks|Configure collision checks]]
+- [[Project parameter checks|Configure project parameter checks]]
 - [[Formula syntax|Write a formula]]
-- [[Diagnostic message placeholders|Format a diagnostic message]]
+- [[Message placeholders|Format a check message]]
 - [[Troubleshooting|Inspect logs and troubleshoot a problem]]
 
 ## Reference
 
 - [[Documentation|Documentation index]]
-- [[Diagnostic modules|Diagnostic modules]]
-- [[Diagnostic parameters|Diagnostic parameters]]
-- [[Diagnostic severity|Severity levels]]
-- [[Diagnostic tags|Diagnostic tags]]
-- [[User interface|User interface]]
+- [[Check parameters]]
+- [[Severity levels]]
+- [[Check tags]]
+- [[User interface]]
 
-[[Home|← Choose language]]
+[[Documentation|← Documentation index]]

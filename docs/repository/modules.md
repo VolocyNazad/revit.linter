@@ -10,6 +10,13 @@ composition extensions. `src/` holds the modules; most are named
 `Revit.Linter.*` name space. The dependency direction, the abstraction seams and the interaction
 contracts are in [module boundaries](../architecture.md#module-boundaries).
 
+## Host
+
+`Revit.Linter` is the add-in host: the `IExternalApplication`, the composition root, the ribbon and its
+commands, the dockable panes, the logging setup and the Revit event adapters. Its
+`Infrastructure/Services` implements the host seams that the modules consume, and the host references
+`Revit.Linter.DevDiagnostics` only in a Debug configuration.
+
 ## Core and shared contracts
 
 `Revit.Linter.Core.Abstractions` owns the shared diagnostic surface that compiles without Revit: rule
@@ -37,6 +44,16 @@ visibility that survives the switch to the zero-document state.
 use for that presenter (`IDiagnosticReportPresenter`), so no consumer
 references the presenter project for them. A presenter that needs such an outward contract gets a
 matching `<Module>.Interactions` project instead of exposing it from its implementation assembly.
+
+## Supporting projects
+
+`Revit.Linter.Localization.Generator` is the in-repo Roslyn incremental generator that turns
+`[GenerateLocalizedProperties]` on a view-model class into typed localized properties backed by the
+project's neutral `.resx` files. The projects reference it as an analyzer, not as a runtime dependency.
+
+`Revit.Linter.SerilogEnrichers` adds the Revit context to a Serilog event: the Revit version, build, user
+name and language, the add-in id and the document title, path and model path. The host registers the
+enrichers in its logging setup.
 
 ## Configuration
 
@@ -176,6 +193,34 @@ the add-in host.
 
 ## Diagnostics and reports
 
+`Revit.Linter.Diagnostic` owns the diagnostic run: the catalog and its snapshot, the ordered run steps,
+progress and duration reporting, the collected findings and the service that starts and stops a run.
+`IDiagnosticService` and `IDiagnosticRun` are its contracts; the module does not reference WPF.
+
+`Revit.Linter.DocumentDiagnostics` owns the built-in document checks (`DOC001`, `DOC003`, `DOC004`,
+`RVT001`, `RVT002`), their document filters, the preview-view fix and the registration through
+`AddDocumentDiagnostics`.
+
+`Revit.Linter.ElementDiagnostics` owns the built-in element checks (`SHRD`, `ARCH`, `SYST` and `RVT003`),
+their element and document filters, the shared show/select/cut visualization pipelines and the
+registration through `AddElementDiagnostics`.
+
+`Revit.Linter.UserDiagnostics` registers the `type: custom` rules from the configuration and compiles
+their `takeDocument`, `take` and `check` formulas through `Revit.Linter.Languages`; a rule that cannot be
+compiled is reported and skipped without stopping the other rules.
+
+`Revit.Linter.ParameterElementDiagnostics` registers the `type: parameter` rules, checks the project
+parameter elements they name and the per-parameter element fill checks they generate, and validates the
+parameter identifier, group and category names.
+
+`Revit.Linter.CollisionDiagnostics` registers the `type: collision` rules: it takes `take`, `andTake`,
+`groupBy` and `includeLinks` into account, reads bounding boxes and geometry, and can skip elements joined
+by connectors or nested in the same placed family.
+
+`Revit.Linter.ProjectParameterManaging` adds or updates shared project-parameter bindings in a project
+document and reports whether a requested binding is already configured. The host registers it in the
+composition root, and its Revit tests live in `tests/Revit.Linter.ProjectParameterManaging.RevitTests`.
+
 `Revit.Linter.DiagnosticListPresenter` owns the Diagnostics pane and the offer of the built-in diagnostics that
 appeared after the user's last start. `NewDiagnosticOffer` keeps the seen codes in `newDiagnostics.yml`, writes
 `isActive: false` for the new ones before the panes read the catalog, marks their rows as new and raises the
@@ -186,6 +231,21 @@ per-user switch of the checks still in development: the identity's `IsPreview` f
 derives the `Preview` display tag, `DiagnosticCatalogSnapshotFactory` hides the preview checks while the mode is
 off, and a new preview check is offered together with the mode or, with the mode already on, runs and is only
 announced. The gear popup of the pane shows the mode.
+
+`Revit.Linter.DiagnosticReportPresenter` owns the Diagnostic results pane: its view model and rows, the
+refresh scheduler, the severity filter, navigation and visualization actions, fixes and the findings heat
+map.
+
+`Revit.Linter.FixReportPresenter` owns the Fix results pane: its view model, the rows of one session and
+the element selection actions.
+
+`Revit.Linter.RunDiagnosticPresenter` owns the run control and the progress window: the run, stop and
+batch-check commands, the progress view model and the pane activation seam. The four pane views compose
+its `RunDiagnosticViewModel` through `ViewLocatorExtension`.
+
+`Revit.Linter.DiagnosticReportProvider` and `Revit.Linter.FixReportProvider` are the in-memory report
+hubs: `IDiagnosticReportSender` and `IDiagnosticReportReceiver`, `IFixReportSender` and
+`IFixReportReceiver` carry a report from the service that produced it to the pane that shows it.
 
 `Revit.Linter.DevDiagnostics` holds only the development checks that exercise the offers above. It registers
 `DEV001`, an empty regular check, `DEV002`, an empty preview check that stays known and shows only the preview
@@ -233,6 +293,13 @@ test project instead of a product module, so the add-in ships no test code and t
 no test-tooling panel.
 
 ## Element operations
+
+`Revit.Linter.ElementChangesMonitor` subscribes to the Revit `DocumentChanged` event, ignores rolled-back
+transactions and diagnostic probes, and sends the added, modified and deleted elements through
+`Revit.Linter.ElementChangesProvider`, the in-memory hub that raises them to the subscribers that refresh
+a report. `Revit.Linter.ElementDependencyDefiners` defines which dependent elements count as part of a
+change, covering hosts and their types, groups, inserts, insulation, MEP connections and nested families,
+so a change to one element refreshes the findings of the elements that depend on it.
 
 `Revit.Linter.ElementAccentor` owns atomic, reversible element interaction and graphics operations such
 as show, select, isolate, crop, per-element and per-category overrides and temporary-filter overrides.

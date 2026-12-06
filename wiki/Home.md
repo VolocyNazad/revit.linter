@@ -11,5 +11,5 @@ languages: [en, ru]
 
 Choose the documentation language · Выберите язык документации:
 
-- [[English|English]]
-- [[Русский|Русский]]
+- [[English]]
+- [[Русский]]

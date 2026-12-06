@@ -2,7 +2,7 @@
 lang: en
 ---
 
-> Language: **English** · [[Быстрый старт|Русский]]
+> [[Documentation|Documentation index]] · Language: **English** · [[Быстрый старт|Русский]]
 
 # Quick start
 
@@ -12,9 +12,9 @@ The normal workflow is:
 
 ## A document is already open
 
-1. On the **Diagnostics** ribbon tab, open [[Diagnostics pane|Diagnostics]] and [[Diagnostic reports pane|Diagnostic results]].
-2. In **Diagnostics**, select the checks that fit the model. Start with [[Built-in diagnostics and user rules|built-in diagnostics]]; they need no configuration.
-3. In **Diagnostic results**, select the active document and press **Run**.
+1. On the **Diagnostics** ribbon tab, open [[Diagnostic list pane|Diagnostic list]] and [[Warnings pane|Warnings]].
+2. In [[Diagnostic list pane|Diagnostic list]], select the checks that fit the model. Start with [[Built-in checks and user rules|built-in checks]]; they need no configuration.
+3. In [[Warnings pane|Warnings]], select the active document and press **Run**.
 4. Select a finding, read its message, and use **Show** to locate the affected element.
 5. Apply a suggested fix after reviewing what it changes. A fix that writes or deletes a file outside the document, or keeps one of several equal elements, asks for confirmation first. Export the displayed findings when you need a shareable report.
 
@@ -34,9 +34,9 @@ Revit normally docks the panels at the bottom of the window. You can move, resiz
 ## Next steps
 
 - [[Create your first rule]]
-- [[Diagnostic configuration path button|Open the configuration folder]]
-- [[Collision diagnostics|Add collision checks]]
-- [[Project parameter diagnostics|Add project parameter checks]]
+- [[Configuration folder button|Open the configuration folder]]
+- [[Collision checks|Add collision checks]]
+- [[Project parameter checks|Add project parameter checks]]
 - [[Troubleshooting|Troubleshoot a configuration or report action]]
 
-[[Home|← Home]]
+[[Documentation|← Documentation index]]

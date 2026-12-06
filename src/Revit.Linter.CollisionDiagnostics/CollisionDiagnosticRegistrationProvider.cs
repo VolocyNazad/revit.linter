@@ -121,7 +121,7 @@ internal sealed class CollisionDiagnosticRegistrationProvider(
                 source.Path)
             {
                 RuleType = DiagnosticRuleType.Collision,
-                Documentation = new("Collision diagnostics", "Проверки коллизий"),
+                Documentation = new("Collision checks", "Проверки коллизий"),
             };
         }
         catch (Exception exception)

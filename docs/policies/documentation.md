@@ -83,7 +83,8 @@ policy rule.
 - User documentation is bilingual: English pages live under `wiki/` and their Russian counterparts
   under `wiki/ru/`, and both copies change together.
 - The two exceptions are `docs/diagnostics/adding.md` and
-  `docs/testing/diagnostics-manual-checklist.md`, which are still written in Russian. They are
+  [`docs/testing/diagnostics-manual-checklist.md`](../testing/diagnostics-manual-checklist.md),
+  which are still written in Russian. They are
   translated when their section is next edited substantially; no other document is exempt and no
   additional exception is introduced.
 - Identifiers follow the naming rules of the [development policy](development.md); documentation uses

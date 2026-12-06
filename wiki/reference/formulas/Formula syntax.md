@@ -7,7 +7,9 @@ tags:
 lang: en
 ---
 
-> Language: **English** · [[Синтаксис формул|Русский]]
+> [[Documentation|Documentation index]] · Language: **English** · [[Синтаксис формул|Русский]]
+
+This page describes the values, operators and precedence of the formula language.
 
 ## Values
 
@@ -58,4 +60,6 @@ Numbers in `==` and `!=` are compared with a tolerance of about `1e-9`. The `&` 
 > [!note]
 > Division follows `double` behavior: for example, `1 / 0` returns positive infinity.
 
-Formula usage: [[User diagnostics|user diagnostics]], [[Collision diagnostics|collision diagnostics]], [[Project parameter diagnostics|project parameter diagnostics]]. See also: [[Formula functions|Functions]], [[Formula Revit|Revit objects]].
+Formula usage: [[User checks|user checks]], [[Collision checks|collision checks]], [[Project parameter checks|project parameter checks]]. See also: [[Formula functions|Functions]], [[Formula Revit|Revit objects]].
+
+[[Documentation|← Documentation index]]

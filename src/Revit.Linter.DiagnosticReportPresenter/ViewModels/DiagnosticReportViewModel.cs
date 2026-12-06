@@ -785,7 +785,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     }
 
 
-    private static readonly DocumentationPage DiagnosticsOverviewPage = new("Diagnostics overview", "Обзор диагностики");
+    private static readonly DocumentationPage DiagnosticsOverviewPage = new("Checks overview", "Знакомство с проверками");
 
     /// <summary>
     /// Opens the documentation page of the module that registered the diagnostic in the default browser.
@@ -798,7 +798,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private void OpenDocumentation(string code) => _documentationLauncher.Open(
         _catalogLease?.Snapshot.FindDocumentation(code) ?? DiagnosticsOverviewPage);
 
-    private static readonly DocumentationPage PanePage = new("Diagnostic reports pane", "Панель результатов диагностики");
+    private static readonly DocumentationPage PanePage = new("Warnings pane", "Панель предупреждений");
 
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
