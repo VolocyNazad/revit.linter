@@ -49,6 +49,8 @@ Do not invent abbreviations in identifiers, file names or documentation. Use com
 
 Use `global using` only when most files in that project need the namespace. Keep specialized namespaces local, and do not repeat namespaces already supplied by `ImplicitUsings`. Apply this rule to new and touched code; clean up existing files only within the task scope.
 
+Duplication is a signal, not a command to merge. Extract shared code when the copies must change together and the shared type has an owner. Keep separate types when they belong to different domains or module boundaries. Put a shared helper in the owning module's `Abstractions` namespace; `Core` is not a place for code that two modules happen to use. In tests, extract fixtures and model builders, not scenario bodies and assertions.
+
 Keep [CHANGELOG.md](../../CHANGELOG.md) in the state the [changelog policy](changelog.md) requires:
 regular development leaves `## [Unreleased]` empty, a change carries its entry as a fragment in
 `changelog.d/`, and the release section is composed when a release is prepared.

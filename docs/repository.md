@@ -141,6 +141,16 @@ so one edit there reaches install, build signing and removal together.
 
 ## Documentation layout
 
+| Fact | Document |
+| --- | --- |
+| A user task or interface text | The English page under `wiki/`, then its `wiki/ru/` mirror |
+| A rule every change follows | `docs/policies/` |
+| Repository structure, build, tests and local setup | `docs/repository.md` |
+| A module boundary or design decision | `docs/architecture.md` |
+| A product term | `GLOSSARY.md` |
+| A manual check | `docs/testing/` |
+| A new built-in diagnostic | `docs/diagnostics/adding.md` |
+
 - `AGENTS.md` links to the required repository guidance.
 - `TODO.md` records agreed future work that is not yet implemented.
 - `GLOSSARY.md` records the product vocabulary shared by the code, the documentation and the tests.

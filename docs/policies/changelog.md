@@ -27,6 +27,8 @@ conflict over `CHANGELOG.md`.
 - Repository documentation — `README.md`, the policies and guides under `docs/`, and the `wiki/`
   sources — carries no fragment: it does not change what a consumer observes in the product. A
   product change still carries its own fragment when its documentation changes with it.
+- An internal refactor with unchanged output, a test-only change and a repository script carry no
+  fragment either: a consumer observes no difference.
 
 One fragment per change: write for the consumer of the release, keep what a consumer can observe,
 and leave out fixes for behaviour that was never released. `CHANGELOG.md` and `## [Unreleased]`
