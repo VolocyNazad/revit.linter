@@ -542,6 +542,9 @@
   <Folder Name="/docs/repository/">
     <File Path="docs/repository/modules.md" />
   </Folder>
+  <Folder Name="/docs/wiki/">
+    <File Path="docs/wiki/README.md" />
+  </Folder>
   <Folder Name="/docs/changelog/">
     <File Path="docs/changelog/archive.md" />
   </Folder>

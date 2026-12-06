@@ -8,7 +8,7 @@ needs: the table routes you, and each document says what it owns.
 | Anything | [Development policy](docs/policies/development.md) — asking before a change, code basics | The [policy index](docs/policies/README.md): pick the one policy that covers the area |
 | Project structure, dependencies, technology stack, build, installer, updater | [Module inventory](docs/repository/modules.md) for the project that owns the responsibility, and the [repository guide](docs/repository.md) section for that area | [Architecture decisions](docs/architecture.md) when module boundaries, references or host seams change |
 | A built-in diagnostic | [Adding a built-in diagnostic](docs/diagnostics/adding.md) (Russian) | [Testing policy](docs/policies/testing.md) when the change needs a test |
-| User-visible text or behaviour | The English page under `wiki/`, then its `wiki/ru/` mirror after the English edit is final | [Wiki policy](docs/policies/wiki.md) for page, link and publication rules |
+| User-visible text or behaviour | The [wiki writing guide](docs/wiki/README.md), then the English page under `wiki/`, then its `wiki/ru/` mirror after the English edit is final | [Wiki policy](docs/policies/wiki.md) for page, link and publication rules |
 | Release, version, MSI, `CHANGELOG.md` | [Release policy](docs/policies/releases.md) and [changelog policy](docs/policies/changelog.md) | [Build and toolchain policy](docs/policies/build.md) |
 | A pull request | [Pull request policy](docs/policies/pull-requests.md) | [Commit message policy](docs/policies/commits.md) and [branching policy](docs/policies/branching.md) |
 

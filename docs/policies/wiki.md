@@ -46,4 +46,6 @@ This repository uses **page per file**: every `wiki/**/*.md` becomes a wiki page
   its own anchor slug, so the same link can miss the section after publishing. Link the page instead.
 - Keep shared content and navigation in Markdown.
 
+The practical checklist is in the [wiki writing guide](../wiki/README.md).
+
 The rest of the workflow is defined by the [development policy](development.md).
