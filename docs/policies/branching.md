@@ -63,6 +63,17 @@ git switch -c feature/123-parameter-dependency-creator
 git push -u origin feature/123-parameter-dependency-creator
 ```
 
+A branch created from `origin/dev` also takes `origin/dev` as its upstream. A plain `git push` then
+writes to `dev`, not to the new branch. Push the branch explicitly the first time and check the
+tracking line:
+
+```powershell
+git push -u origin HEAD
+git status -sb
+```
+
+The status line must name `origin/<branch>`, not `origin/dev`.
+
 Open a pull request into `dev` and merge it with a merge commit. Then delete the branch:
 
 ```powershell
@@ -73,6 +84,19 @@ git push origin --delete feature/123-parameter-dependency-creator
 `fix/` branches work the same way and differ only in intent. `chore/` branches use the
 same flow for repository maintenance; the commit type is `chore`, as the
 [commit message policy](commits.md) defines.
+
+## Accidental commit on dev
+
+`dev` and `main` reject force-pushes. When a commit reaches `dev` directly, repair it with a revert,
+not with a reset.
+
+1. Create a branch from the pushed `dev` tip, revert the commits that should not be there and open a
+   pull request into `dev`.
+2. Merge the revert with a merge commit. `dev` gets its previous content back, but the reverted
+   commits stay in history.
+3. Reapply the original work branch on the restored `dev`: rebase it, or cherry-pick its commits, so
+   the branch has new commits again.
+4. Force-push only the work branch, then open its pull request.
 
 ## Release branches
 
