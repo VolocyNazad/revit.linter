@@ -96,7 +96,7 @@ internal sealed class UserDiagnosticRegistrationProvider(
                 source.Path)
             {
                 RuleType = DiagnosticRuleType.Custom,
-                Documentation = new("User diagnostics", "Пользовательские проверки"),
+                Documentation = new("User checks", "Пользовательские проверки"),
             };
         }
         catch (Exception exception)

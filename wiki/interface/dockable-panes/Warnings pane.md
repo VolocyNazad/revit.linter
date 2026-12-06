@@ -1,0 +1,76 @@
+---
+lang: en
+---
+
+> [[Documentation|Documentation index]] · Language: **English** · [[Панель предупреждений|Русский]]
+
+The panel shows check findings for the selected document.
+
+You can work with the findings:
+
+- choose the open document in the **Document** list;
+- search by code, message and tag;
+- filter by severity and state: actual or obsolete;
+- sort by any column;
+- navigate to problem elements;
+- run available fixes;
+- export the displayed results to CSV, JSON, YAML, or an HTML report.
+
+The HTML report contains:
+
+- a severity summary;
+- counts by check code;
+- the detailed findings table.
+
+The report table has a search box, filters by severity, code, document and tag, sortable columns, grouping by severity, code or document, a **Clear filters** button and a count of the displayed findings.
+
+You can change a column width by dragging the border between two headers. **Reset widths** brings the default widths back, and the widths last while the report is open. Styles and script sit inside the file, so it also works without an internet connection.
+
+Revit shows this pane as **Warnings** in English and **Предупреждения** in Russian.
+
+Type in the search box to show only the findings whose code or message holds the text. The list is updated when you leave the field. The search switches follow the shared table controls in [[Dockable panes]].
+
+## Running the checks
+
+The play button of the tool bar runs every enabled check against the active document. The **On active view** option limits the run to the elements of the active view. A run that takes a noticeable time shows a progress window with the number of finished checks and the check that runs now. **Stop** lets the check that is running finish and leaves out the rest: the findings of that check and of the earlier ones stay in the list. The pause button does not stop a run; it stops the automatic updates. Editing the model during a run stops it in the same way after the check that is running, because the remaining checks would read a different model. The progress window has its own thread, so **Stop** stays clickable even while a slow check runs.
+
+## Automatic updates
+
+While you edit the document, the list keeps itself current. A changed element is checked again and its rows are replaced, a new element is checked as soon as it appears, and undo and redo count as changes, so a finding comes back when its change is undone. Undo and redo also cover an ignore: undoing the ignore brings its findings back, and redoing it hides them again. Removing an entry in the Ignore list pane brings its findings back too. The type catalog file of an open saved family is watched as well: editing, creating or deleting the `.txt` file next to the family checks the family's catalog findings again, so they appear or disappear without a full run. A check that runs only on demand — fragile family parameters and collision rules — is never repeated this way: it waits for an explicit run, because one run takes minutes and changes the document while it works. Updates wait for a short pause in editing, so a run of changes is checked once; findings of document checks refresh a little later than element findings. The pause button at the left of the tool bar stops all of it and stays pressed while the pause is on. The rows stay as they are, so you can work through the list while the model changes under it. Press the button again to resume updates from that moment: changes made during the pause are not applied when it ends.
+
+The button belongs to the shared check controls, so every pane shows it, but it controls only the list of findings. Running the checks again replaces the list as usual. The paused state is kept with the other run options and restored when Revit starts again.
+
+## Row actions
+
+- Click the light-bulb button to open the menu of the finding: its fixes and its ignore actions.
+- The **Previous finding** and **Next finding** arrows on the tool bar step through the rows. In the table, the Up and Down keys select a row and Enter shows it.
+- In that menu, **Ignore** hides the finding only for its element, and **Ignore (all)** hides every finding of the same check in the current report. For a finding of a document check, **Ignore** hides that check in the whole document.
+- Click the eye button to run the only available visualization. If several pipelines are available, the same click opens their menu.
+- Click the question-mark button to open the documentation of the finding's check in the default browser: the page of built-in element or document checks, or the page of the module whose configuration file defines the rule.
+- Click an element link inside the message to locate that element in the active Revit document.
+- A list of element names or identifiers is folded in the message: only its first items are shown, followed by a `+N` counter. Every name in the folded list is quoted, so a name that itself contains a comma stays readable. Click the counter to open the complete list in a popup, which shows one element per line. Only a list value is folded: a long scalar text such as a Revit warning description is never shortened. The search, the sort and the exported report use the complete message.
+- Click a tag in the **Tags** column to put `#tag` in the search box and narrow the list to the checks that carry it; see [[Check tags]] for the matching rules. The exported report includes the tags of every finding.
+- Select text in the code, message, document, or time columns and copy it normally. The grid is read-only, but text selection and copying remain available.
+
+## Findings heat map
+
+The thermometer button of the tool bar colours the findings of the active document in the persistent **Revit Linter — Visualization** 3D view. The colour of an element follows its most severe check:
+
+- the hue is the severity: red is an error, orange is a warning, and blue-grey is an informational message;
+- the brightness grows with the number of distinct checks of that severity that the element fails. Only the most severe checks count, so an element with one error and many warnings uses the error colour with a count of one.
+
+The counts use fixed bands — 1, 2, 3–4, 5–8, 9–16 and 17 or more — so the same number of checks always maps to the same colour. The heat map is built from every finding of the active document in the report; the search and the filters of the table do not change the map.
+
+Only elements with model geometry that the visualization view displays are coloured. Findings whose target is not such an element are skipped. The visualization view uses fine detail and a shaded display, and it is colourless apart from the findings: the surfaces of the other elements become 99% transparent and their lines are drawn in the background colour, so pipe, duct and other centre lines fade away as well. The colour steps and the background are applied as reversible per-element overrides, so the coloured findings stay fully opaque and stand out from the model. While the map is applied, the levels, the scope boxes, the grids and the linked models are hidden in the visualization view; a linked model stays visible only when a finding targets one of its instances. Click the button again to remove the colour and restore the previous graphics, including the visibility of those categories. A new check run, switching to another document and closing the document also remove the map; editing the model does not, so the map stays a snapshot until the button is pressed again.
+
+## Columns
+
+The **Columns** button chooses which data columns the table shows: severity, code, tags, message, document and created. See [[Dockable panes]] for the shared rules. The exported report still carries every column.
+
+> **Note:** An ignored finding disappears from the report immediately and is not reported again. Ignored findings are listed in the [[Ignoring pane|Ignore list]], where an entry can be removed to report the finding again.
+
+> **Note:** A visualization runs only when the report's document is the active Revit document. Clicking the same visualization for the same finding again restores the previous view state instead of applying it twice. Starting another visualization restores the active one first.
+
+> **Note:** Search, document, severity, and status filters affect both the visible rows and exported content. Filtering does not edit report rows or disable text copying.
+
+[[Documentation|← Documentation index]]

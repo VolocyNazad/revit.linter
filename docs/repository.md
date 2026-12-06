@@ -136,7 +136,7 @@ The projects, their responsibilities and the updater and installer mechanics are
   guarantees and the cleanup checklist with the release that removes the transition.
 - `wiki/Home.md` is the entry point for user documentation. Wiki pages use Obsidian-compatible links and are published to GitHub Wiki by `.github/workflows/publish-wiki.yml`.
 - `wiki/getting-started/` contains installation, quick-start, and configuration setup.
-- `wiki/diagnostics/` contains diagnostic modules and their configuration.
+- `wiki/checks/` contains the check modules and their configuration.
 - `wiki/reference/` contains diagnostic and formula reference material.
 - `wiki/interface/` contains the UI, panes, and ribbon-button documentation.
 - `wiki/examples/` contains configuration files users can copy and edit; the welcome wizard installs the same single `diagnostics.config.yaml`. Keep the discipline `section` comment markers in pairs, and keep the English file and its `ru/` counterpart in step.

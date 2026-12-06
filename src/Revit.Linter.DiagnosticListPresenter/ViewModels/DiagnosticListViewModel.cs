@@ -230,13 +230,13 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     #region [CheckAll] Command - Check all
 
     /// <summary> Check all </summary>
-    private static readonly DocumentationPage PanePage = new("Diagnostics pane", "Панель диагностики");
+    private static readonly DocumentationPage PanePage = new("Diagnostic list pane", "Панель проверок");
 
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
     private void OpenHelp() => _documentationLauncher.Open(PanePage);
 
-    private static readonly DocumentationPage DiagnosticsOverviewPage = new("Diagnostics overview", "Обзор диагностики");
+    private static readonly DocumentationPage DiagnosticsOverviewPage = new("Checks overview", "Знакомство с проверками");
 
     /// <summary>
     /// Opens the documentation page of the module that registered the diagnostic.

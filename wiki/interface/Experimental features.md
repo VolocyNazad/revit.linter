@@ -5,29 +5,27 @@ tags:
 lang: en
 ---
 
-> Language: **English** · [[Экспериментальные возможности|Русский]]
+> [[Documentation|Documentation index]] · Language: **English** · [[Экспериментальные возможности|Русский]]
 
 # Experimental features
 
-Experimental features are new parts of Revit Linter that are still in development. They are separate from preview checks: an experimental feature is whole new functionality, while a preview check is one diagnostic.
+Experimental features are new features of Revit Linter that are still in development. They are separate from [[Diagnostic list pane|preview checks]]: an experimental feature is a whole new feature, while a preview check is one check.
 
 ## Turn the mode on
 
-1. On the **Diagnostics** ribbon tab, click **Settings**.
+1. On the **Diagnostics** ribbon tab, click [[Settings]].
 2. Select **Experimental features**.
 
-The same window has a **Reports** section. **Open the report after export** is on by default and opens the saved report in the application associated with its type, both from the report pane and from the batch check. **Reset to defaults** restores every setting on the page: the experimental features go off and the report opens after export again.
-
-The choice is remembered for the current user. While the mode is off, the controls of the experimental features stay hidden.
+Other settings in the window, including the **Reports** section, are described on the [[Settings]] page.
 
 ## Batch check of families
 
-With the mode on, the tool bar of every results pane shows a second run button with a checklist, next to **Run diagnostics**.
+With the mode on, the tool bar of every pane with results shows a second run button with a checklist, next to **Run diagnostics**.
 
 1. Click the button. The batch-check window opens with **Add files** and **Add folder**; no file dialog opens by itself.
 2. Press **Add folder** to add the families of a folder, and **Add files** to add files. **Include subfolders** makes a folder bring the families of its subfolders too. The window shows the family files the sources produced.
 3. Press **Check**. Revit opens each family in memory, checks it and closes it without saving, so the files on disk stay as they are.
-4. When the batch ends, the save dialog offers one report with the findings of every file. The formats are the same as in the [[Diagnostic reports pane|diagnostic results]]: HTML, CSV, JSON and YAML.
+4. When the batch ends, the save dialog offers one report with the findings of every file. The formats are the same as in the [[Warnings pane|Warnings]]: HTML, CSV, JSON and YAML.
 
 A file that is already open in Revit is skipped, because checking it would touch the family you are editing. A file whose name matches another open Revit document is skipped too, because Revit cannot open two documents with the same name at once; close that document to check the file. A file that is not a family document is skipped before it opens. A file that cannot be read becomes a row in the report instead of stopping the batch. When two selected files share a name, the list adds the folder and the report adds the full path.
 
@@ -35,11 +33,13 @@ Press **Cancel** to stop the batch after the current file, or close the window; 
 
 Revit warnings that the opened files raise are suppressed, so no warning dialog stops the batch. A file that raises a Revit error is rolled back and reported as failed instead of blocking the run.
 
-When preview checks are enabled, as described in [[Diagnostics pane|Diagnostics]], the batch asks you to continue before it starts.
+When preview checks are enabled, as described in [[Diagnostic list pane|Diagnostic list]], the batch asks you to continue before it starts.
 
 ## Related
 
-- [[Ribbon buttons|Ribbon buttons]]
-- [[Diagnostics pane|Diagnostics pane]]
+- [[Ribbon buttons]]
+- [[Diagnostic list pane|Diagnostic list]]
 
 [[User interface|← User interface]]
+
+[[Documentation|← Documentation index]]

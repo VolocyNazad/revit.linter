@@ -2,7 +2,7 @@
 lang: en
 ---
 
-> Language: **English** · [[Создание первого правила|Русский]]
+> [[Documentation|Documentation index]] · Language: **English** · [[Создание первого правила|Русский]]
 
 # Create your first rule
 
@@ -10,7 +10,7 @@ This example reports doors whose **Mark** parameter is empty.
 
 ## 1. Open the configuration folder
 
-On the Diagnostics pane, press [[Diagnostic configuration path button|Open configuration folder]]. Each Revit version has its own folder.
+On the Diagnostic list pane, press [[Configuration folder button|Open configuration folder]]. Each Revit version has its own folder.
 
 Create `diagnostics.config.yaml`, or open the existing file. If you loaded the welcome examples, use them as a starting point instead of replacing the file.
 
@@ -35,8 +35,10 @@ In `description` and `message`, use the terms a user sees in Revit: **Mark**, no
 
 ## 3. Check the result
 
-Save the file, return to Revit, enable **CSTM201** in [[Diagnostics pane|Diagnostics]], and press **Run** in [[Diagnostic reports pane|Diagnostic results]]. Test the rule on a disposable model or copy first.
+Save the file, return to Revit, enable **CSTM201** in [[Diagnostic list pane|Diagnostic list]], and press **Run** in [[Warnings pane|Warnings]]. Test the rule on a disposable model or copy first.
 
-If the rule does not appear, check the exact file name and folder, then see [[Troubleshooting]]. For more fields and formula options, continue with [[User diagnostics]] and [[Formula syntax]].
+If the rule does not appear, check the exact file name and folder, then see [[Troubleshooting]]. For more fields and formula options, continue with [[User checks]] and [[Formula syntax]].
 
 [[Quick start|← Quick start]]
+
+[[Documentation|← Documentation index]]

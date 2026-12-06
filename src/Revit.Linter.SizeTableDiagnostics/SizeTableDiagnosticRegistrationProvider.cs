@@ -32,7 +32,7 @@ internal sealed class SizeTableDiagnosticRegistrationProvider(
                     fix.Identity.Code, identity.Code, StringComparison.Ordinal)).ToArray(),
                 builtInStateProvider.ConfigurationPath)
             {
-                Documentation = new("Built-in document diagnostics", "Встроенные проверки документа"),
+                Documentation = new("Built-in document checks", "Встроенные проверки документа"),
             };
         }
     }

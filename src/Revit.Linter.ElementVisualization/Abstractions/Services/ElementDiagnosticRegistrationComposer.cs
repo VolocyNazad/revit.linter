@@ -72,7 +72,7 @@ public sealed class ElementDiagnosticRegistrationComposer(
                 diagnosticVisualizationPipelines,
                 builtInStateProvider.ConfigurationPath)
             {
-                Documentation = new("Built-in element diagnostics", "Встроенные проверки элементов"),
+                Documentation = new("Built-in element checks", "Встроенные проверки элементов"),
             };
         }
     }
