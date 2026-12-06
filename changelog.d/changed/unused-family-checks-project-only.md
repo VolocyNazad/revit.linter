@@ -1,1 +1,0 @@
-Run the unused-family and unused-family-type checks (SHRD001 and SHRD002) in projects only: in a family document a nested family or a family type is a definition that a project can place or a Family Type parameter can select, and a type catalog keeps the types outside the family file, so no instance does not mean no use.

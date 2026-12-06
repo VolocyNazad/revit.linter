@@ -1,1 +1,0 @@
-Keep family files with the same name apart in the batch check: skip a file that is already open under the selected path, skip a file whose name matches another open Revit document because Revit cannot open two documents with the same name, show the folder for duplicate file names in the list, and add the path to the report rows when two families share a title.

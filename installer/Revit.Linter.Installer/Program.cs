@@ -171,6 +171,11 @@ Project project = new()
 };
 
 project.WixSourceGenerated += document => AddLegacyUpgradeRows(document, legacyUpgradeCodes, version);
+// WixSharp picks the highest SDK installed on the build machine for the AOT project of the custom
+// actions. A newer SDK series than global.json allows makes that project target a framework the
+// selected SDK cannot build, so the target framework is pinned to the one the repository builds for.
+WixSharp.Compiler.AotTargetFramework = "net10.0-windows";
+
 project.BuildMsi();
 return 0;
 

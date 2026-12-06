@@ -1,1 +1,0 @@
-The per-user presentation state, which covers the table view, the permanent notice suppressions and the report export setting, now lives in a separate `Revit.Linter.Presentation.State` module; the behavior is unchanged.

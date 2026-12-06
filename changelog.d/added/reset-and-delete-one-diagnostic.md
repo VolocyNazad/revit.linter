@@ -1,1 +1,0 @@
-The configuration menu of a row in the Diagnostics pane gains two actions applied to that one check: **Reset diagnostic to defaults** returns a built-in check to its defaults, and **Delete diagnostic** removes an example or your own rule from its configuration file after confirmation. The tool bar reset returns every built-in check to its defaults and uses a settings-reset icon.

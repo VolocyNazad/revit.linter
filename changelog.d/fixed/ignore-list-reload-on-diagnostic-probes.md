@@ -1,1 +1,0 @@
-Do not publish the rolled-back document changes of a diagnostic probe as edits, so a long check no longer reloads the ignore list for every probe and no longer floods the log with `Failed to reload the ignore list`.
