@@ -1,1 +1,0 @@
-Run diagnostics shows a progress window with the number of finished checks and the check that runs now, keeps its stop button clickable while a slow check runs, stops after the check that is running or at its next safe step when that check supports it, and stops the same way when the model changes; the findings the run already published stay in the report.

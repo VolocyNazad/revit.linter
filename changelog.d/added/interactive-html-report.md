@@ -1,1 +1,0 @@
-Make the exported HTML diagnostic report interactive: it now has a search box, filters by severity, code, document and tag, sortable columns, and grouping with collapsible groups by severity, code or document.

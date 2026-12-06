@@ -1,1 +1,0 @@
-Starting the practical tour keeps its view reset for the whole session: a catalog refresh no longer restores the saved sort order and filters, so the training check stays at the top of the Diagnostics pane.

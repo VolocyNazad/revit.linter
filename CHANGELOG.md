@@ -8,6 +8,8 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-06
+
 ### Added
 
 - A batch check of family files is the first experimental feature: Revit opens each selected file in memory, checks it, closes it without saving and offers one report at the end. The check takes family folders as well as files, collects their family files before the run with an Include subfolders option, and starts only on request. The new **Settings** window on the ribbon switches the experimental features, and its **Reset to defaults** button restores the choices.
