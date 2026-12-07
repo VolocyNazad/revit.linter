@@ -15,17 +15,4 @@
   <ItemGroup Condition="'$(UsesLocalizationGenerator)' == 'true'">
     <AdditionalFiles Include="**\*.resx" Exclude="**\*.ru.resx;**\obj\**;**\bin\**" />
   </ItemGroup>
-  <!--
-    A project that sets SignAddinAssembly=true signs its output with the development certificate, which
-    stops Revit from asking for permission to load the add-in on every start. The target hangs off the
-    SDK repack target, so the signature covers the final assembly instead of the input ILRepack
-    replaces. Without a certificate the script leaves the assembly unsigned and the build continues, so
-    a fresh clone and CI need no certificate.
-  -->
-  <PropertyGroup>
-    <AddinAssemblySignatureScript Condition="'$(AddinAssemblySignatureScript)' == ''">$(MSBuildThisFileDirectory)scripts\Set-AddinAssemblySignature.ps1</AddinAssemblySignatureScript>
-  </PropertyGroup>
-  <Target Name="SignAddinOutput" AfterTargets="RepackAddinFiles" Condition="'$(SignAddinAssembly)' == 'true' and Exists('$(AddinAssemblySignatureScript)')">
-    <Exec Command="powershell -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File &quot;$(AddinAssemblySignatureScript)&quot; -Path &quot;$(TargetPath)&quot;" />
-  </Target>
 </Project>
