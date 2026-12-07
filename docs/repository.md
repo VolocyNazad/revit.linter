@@ -132,8 +132,8 @@ clone and CI need no setup. `Get-AuthenticodeSignature <path to Revit.Linter.dll
 a signed build.
 
 To undo the setup, run `dotnet msbuild -t:RemoveCodeSigningCertificate`. The next build leaves the
-add-in unsigned and Revit asks again. The certificate scripts live in the SDK package under
-`Sdk/CodeSigning/`; this repository keeps no copy.
+add-in unsigned and Revit asks again. The certificate and signing code ships inside the SDK package;
+this repository keeps no copy.
 
 ## Documentation layout
 
