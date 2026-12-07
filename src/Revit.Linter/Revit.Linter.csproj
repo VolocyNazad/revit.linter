@@ -1,4 +1,4 @@
-<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
+<Project Sdk="VolocyNazad.Revit.Sdk/1.2.0">
 
 	<PropertyGroup>
 		<UseWPF>true</UseWPF>
@@ -8,7 +8,7 @@
 	<PropertyGroup>
 		<LaunchRevit>true</LaunchRevit>
 		<GenerateAddinOnBuild Condition="'$(IsDebug)' == 'true'">true</GenerateAddinOnBuild>
-		<SignAddinAssembly Condition="'$(IsDebug)' == 'true'">true</SignAddinAssembly>
+		<SignAddinAssembly>true</SignAddinAssembly>
 		<AddinOutputDirectory>$(AppData)\Autodesk\Revit</AddinOutputDirectory>
 		<IsRepackable>true</IsRepackable>
 		<RepackBinariesExcludes>Microsoft.Xaml.Behaviors.dll;Revit.Linter.Localization.dll</RepackBinariesExcludes>

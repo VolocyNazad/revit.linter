@@ -1,4 +1,4 @@
-<Project Sdk="VolocyNazad.Revit.Sdk/1.1.0">
+<Project Sdk="VolocyNazad.Revit.Sdk/1.2.0">
 	<ItemGroup>
 		<InternalsVisibleTo Include="Revit.Linter.ElementFixing.Tests" />
 	</ItemGroup>

@@ -571,13 +571,9 @@
     <File Path=".github/workflows/repository-policy.yml" />
   </Folder>
   <Folder Name="/solutionItems/scripts/">
-    <File Path="scripts/CodeSigningCertificate.psm1" />
     <File Path="scripts/Get-RevitConfigurations.ps1" />
-    <File Path="scripts/Install-CodeSigningCertificate.ps1" />
     <File Path="scripts/Invoke-HeadlessTests.ps1" />
     <File Path="scripts/Prepare-Wiki.ps1" />
-    <File Path="scripts/Remove-CodeSigningCertificate.ps1" />
-    <File Path="scripts/Set-AddinAssemblySignature.ps1" />
     <File Path="scripts/Update-Changelog.ps1" />
     <File Path="scripts/Validate-Repository.ps1" />
     <File Path="scripts/Verify-Release.ps1" />
