@@ -1,6 +1,8 @@
 <Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" VersionOverride="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" VersionOverride="11.0.0" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <ItemGroup>
