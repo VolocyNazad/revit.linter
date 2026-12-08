@@ -1,1 +1,1 @@
-Collision rules with `ignoreConnectedElements` now skip the insulation and lining of connected elements, so a joint covered by insulation no longer reports a collision.
+Collision rules with `ignoreConnectedElements` now skip the insulation and lining of connected elements, and an insulation or lining element is never checked against its host, so a joint covered by insulation no longer reports a collision.

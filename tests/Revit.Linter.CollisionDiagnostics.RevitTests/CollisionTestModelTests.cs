@@ -400,6 +400,37 @@ public sealed class CollisionTestModelTests : RevitApiTest
     }
 
     [Test]
+    public async Task Insulation_and_its_host_are_never_checked()
+    {
+        Document document = CreateMechanicalDocument();
+        try
+        {
+            // Separate ducts keep insulation and lining from meeting each other: this test
+            // covers only the pair of an insulation or lining element with its own host.
+            Duct insulatedDuct = CreateDuct(document, 160);
+            Duct linedDuct = CreateDuct(document, 180);
+            DuctInsulation insulation = CreateDuctInsulation(document, insulatedDuct);
+            DuctLining lining = CreateDuctLining(document, linedDuct);
+            CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+                "instance", includeLinks: false, ignoreConnectedElements: false);
+
+            DiagnosticFeedback fromInsulatedDuct = diagnostic.Execute(document, null, insulatedDuct).Single();
+            DiagnosticFeedback fromInsulation = diagnostic.Execute(document, null, insulation).Single();
+            DiagnosticFeedback fromLinedDuct = diagnostic.Execute(document, null, linedDuct).Single();
+            DiagnosticFeedback fromLining = diagnostic.Execute(document, null, lining).Single();
+
+            await Assert.That(fromInsulatedDuct.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromLinedDuct.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromLining.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
     public async Task Unjoined_crossing_duct_is_reported_with_flag()
     {
         (Duct first, _, Duct crossing) = CreateConnectedDuctPair(_host!);
@@ -456,6 +487,21 @@ public sealed class CollisionTestModelTests : RevitApiTest
         FindConnectorNear(first, new XYZ(140, 120, 9)).ConnectTo(FindConnectorNear(second, new XYZ(150, 120, 9)));
         transaction.Commit();
         return (first, second);
+    }
+
+    private static Duct CreateDuct(Document document, double originX)
+    {
+        Level level = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().First();
+        MechanicalSystemType systemType = FirstType<MechanicalSystemType>(document);
+        DuctType ductType = FirstType<DuctType>(document);
+
+        using Transaction transaction = new(document, "Create duct for collision tests");
+        transaction.Start();
+        Duct duct = Duct.Create(
+            document, systemType.Id, ductType.Id, level.Id,
+            new XYZ(originX, 120, 9), new XYZ(originX + 10, 120, 9));
+        transaction.Commit();
+        return duct;
     }
 
     // The default project template has no duct insulation type, so the insulation

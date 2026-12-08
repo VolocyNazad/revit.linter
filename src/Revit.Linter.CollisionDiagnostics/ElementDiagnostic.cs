@@ -36,6 +36,9 @@ namespace Revit.Linter.CollisionDiagnostics;
 /// one top-level family instance: a parent and its nested family, and nested families of one parent,
 /// overlap by family design. The relation is read from the model, so it does not depend on the
 /// rule's formulas or on whether the parent itself is selected.</para>
+/// <para>An insulation or lining element and its host are skipped as a pair by default: the insulation
+/// is placed on the host and touches it by design. <see cref="IgnoreInsulationHostCollisions"/> keeps
+/// the behaviour switchable for a future rule field.</para>
 /// </remarks>
 internal sealed class ElementDiagnostic(
     ElementFilterFactory elementFilterFactory,
@@ -55,6 +58,15 @@ internal sealed class ElementDiagnostic(
     /// placed on those elements, are skipped.
     /// </summary>
     public bool IgnoreConnectedElements { get; init; } = false;
+    /// <summary>
+    /// Gets whether a pair of an insulation or lining element and its host is skipped.
+    /// </summary>
+    /// <remarks>
+    /// The pair is skipped regardless of <see cref="IgnoreConnectedElements"/>: insulation and lining
+    /// are placed on the host and touch it by design. The property is the seam for a future rule field;
+    /// no configuration value sets it yet.
+    /// </remarks>
+    public bool IgnoreInsulationHostCollisions { get; init; } = true;
     /// <summary>Gets whether elements that belong to one placed family are skipped.</summary>
     public bool IgnoreNestedFamilies { get; init; } = false;
     /// <summary>Gets the replaceable volume calculation of the solid check, used by tests only.</summary>
@@ -146,6 +158,10 @@ internal sealed class ElementDiagnostic(
 
             if (elementId == targetElementId) continue;
 
+            // Insulation and lining are placed on the host and touch it by design. The pair is
+            // skipped even when the rule checks connected elements.
+            if (IgnoreInsulationHostCollisions && IsInsulationHostPair(targetElement, element)) continue;
+
             // Joined elements overlap by family geometry at the joint; checking them wastes
             // the bounding-box, geometry and Boolean work below on a certain false positive.
             // Connector references are mutual, so the target set covers both check directions.
@@ -174,6 +190,10 @@ internal sealed class ElementDiagnostic(
 
         return new Collisions(intersections, unverified);
     }
+
+    private static bool IsInsulationHostPair(Element first, Element second) =>
+        first is InsulationLiningBase firstInsulation && firstInsulation.HostElementId == second.Id
+        || second is InsulationLiningBase secondInsulation && secondInsulation.HostElementId == first.Id;
 
     private static DiagnosticFeedback CreateCollisionFeedback(
         List<Element> intersections, List<LinkHit> linkHits)
