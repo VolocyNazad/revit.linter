@@ -455,6 +455,55 @@ public sealed class CollisionTestModelTests : RevitApiTest
     }
 
     [Test]
+    public async Task Insulation_and_its_host_are_checked_when_skip_is_off()
+    {
+        Document document = CreateMechanicalDocument();
+        try
+        {
+            Duct duct = CreateDuct(document, 160);
+            DuctInsulation insulation = CreateDuctInsulation(document, duct);
+            CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+                "instance",
+                includeLinks: false,
+                ignoreConnectedElements: false,
+                ignoreInsulationHostCollisions: false);
+
+            DiagnosticFeedback fromDuct = diagnostic.Execute(document, null, duct).Single();
+            DiagnosticFeedback fromInsulation = diagnostic.Execute(document, null, insulation).Single();
+
+            await Assert.That(fromDuct.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
+    public async Task Pipe_insulation_and_its_host_are_never_checked()
+    {
+        Document document = CreatePlumbingDocument();
+        try
+        {
+            Pipe pipe = CreatePipe(document, 160);
+            PipeInsulation insulation = CreatePipeInsulation(document, pipe);
+            CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+                "instance", includeLinks: false, ignoreConnectedElements: false);
+
+            DiagnosticFeedback fromPipe = diagnostic.Execute(document, null, pipe).Single();
+            DiagnosticFeedback fromInsulation = diagnostic.Execute(document, null, insulation).Single();
+
+            await Assert.That(fromPipe.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
     public async Task Unjoined_crossing_duct_is_reported_with_flag()
     {
         (Duct first, _, Duct crossing) = CreateConnectedDuctPair(_host!);
@@ -528,19 +577,38 @@ public sealed class CollisionTestModelTests : RevitApiTest
         return duct;
     }
 
-    // The default project template has no duct insulation type, so the insulation
-    // tests take the document from the installed mechanical template.
-    private static Document CreateMechanicalDocument()
+    private static Pipe CreatePipe(Document document, double originX)
+    {
+        Level level = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().First();
+        PipingSystemType systemType = FirstType<PipingSystemType>(document);
+        PipeType pipeType = FirstType<PipeType>(document);
+
+        using Transaction transaction = new(document, "Create pipe for collision tests");
+        transaction.Start();
+        Pipe pipe = Pipe.Create(
+            document, systemType.Id, pipeType.Id, level.Id,
+            new XYZ(originX, 120, 9), new XYZ(originX + 10, 120, 9));
+        transaction.Commit();
+        return pipe;
+    }
+
+    // The default project template has no duct or pipe insulation type, so the insulation
+    // tests take the document from the installed mechanical or plumbing template.
+    private static Document CreateMechanicalDocument() => CreateTemplateDocument("Mechanical");
+
+    private static Document CreatePlumbingDocument() => CreateTemplateDocument("Plumbing");
+
+    private static Document CreateTemplateDocument(string kind)
     {
         string root = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "Autodesk", $"RVT {Application.VersionNumber}", "Templates");
         string? template = Directory.Exists(root)
-            ? Directory.GetFiles(root, "*Mechanical*.rte", SearchOption.AllDirectories).FirstOrDefault()
+            ? Directory.GetFiles(root, $"*{kind}*.rte", SearchOption.AllDirectories).FirstOrDefault()
             : null;
         if (template is null)
             throw new InvalidOperationException(
-                $"The Revit {Application.VersionNumber} installation has no mechanical template to build the insulation model.");
+                $"The Revit {Application.VersionNumber} installation has no {kind.ToLowerInvariant()} template to build the insulation model.");
         return Application.NewProjectDocument(template);
     }
 
@@ -564,6 +632,17 @@ public sealed class CollisionTestModelTests : RevitApiTest
         transaction.Commit();
         return lining ?? throw new InvalidOperationException(
             "The mechanical template has no default duct lining type.");
+    }
+
+    private static PipeInsulation CreatePipeInsulation(Document document, Pipe pipe)
+    {
+        using Transaction transaction = new(document, "Add pipe insulation for collision tests");
+        transaction.Start();
+        PipeInsulation? insulation = PipeInsulation.Create(
+            document, pipe.Id, ElementId.InvalidElementId, 0.1);
+        transaction.Commit();
+        return insulation ?? throw new InvalidOperationException(
+            "The plumbing template has no default pipe insulation type.");
     }
 
     private static Connector FindConnectorNear(MEPCurve run, XYZ point)
@@ -594,10 +673,14 @@ public sealed class CollisionTestModelTests : RevitApiTest
     }
 
     private static CollisionElementDiagnostic CreateDiagnostic(
-        string take, bool includeLinks, bool ignoreConnectedElements = false) =>
+        string take,
+        bool includeLinks,
+        bool ignoreConnectedElements = false,
+        bool ignoreInsulationHostCollisions = true) =>
         CollisionDiagnosticFactory.Create(
             take,
             "'all'",
             includeLinks: includeLinks,
-            ignoreConnectedElements: ignoreConnectedElements);
+            ignoreConnectedElements: ignoreConnectedElements,
+            ignoreInsulationHostCollisions: ignoreInsulationHostCollisions);
 }
