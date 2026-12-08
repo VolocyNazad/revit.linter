@@ -1222,6 +1222,7 @@
 
     <Style BasedOn="{StaticResource LinterDataGridCell}" TargetType="{x:Type DataGridCell}" />
 
+    <!--  Columns keep their width, so a table narrower than its columns scrolls sideways.  -->
     <Style x:Key="LinterDataGrid" TargetType="{x:Type DataGrid}">
         <Setter Property="Background" Value="{DynamicResource LinterBackgroundBrush}" />
         <Setter Property="BorderThickness" Value="0" />
@@ -1231,6 +1232,7 @@
         <Setter Property="GridLinesVisibility" Value="Horizontal" />
         <Setter Property="HeadersVisibility" Value="Column" />
         <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource LinterBorderBrush}" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
         <Setter Property="RowBackground" Value="Transparent" />
     </Style>
 
