@@ -296,10 +296,12 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   whose target is a `View` (a sheet included) and applies it in that view without creating the
   three-dimensional visualization view. A built-in check that later starts reporting views needs no
   visualization of its own, while a configured rule keeps the pipelines it declares.
-- The host provides `IVisualizationViewProvider`, which creates and prepares the persistent 3D view
-  (fine detail, shaded display) and activates it from the committed state the pipeline asks for. The
-  pipeline itself delegates transactions, step dispatch and session bookkeeping to small collaborators,
-  so it only states the run order.
+- The host provides `IVisualizationViewProvider`, a thin `RevitAPIUI` adapter that resolves the active
+  document and activates the persistent 3D view from the committed state the pipeline asks for.
+  `Revit.Linter.ElementVisualization` owns the document-bound creation and preparation behind
+  `IVisualizationViewService`: the view gets fine detail and shaded display, and a template that locks
+  either setting no longer fails the visualization. The pipeline itself delegates transactions, step
+  dispatch and session bookkeeping to small collaborators, so it only states the run order.
 - The report pane builds the findings heat map from its displayed report: `Revit.Linter.Core.Abstractions`
   owns the Revit-free aggregation and the fixed colour table, `Revit.Linter.ElementVisualization` filters
   the targets to the model elements the visualization view displays, applies the reversible per-element

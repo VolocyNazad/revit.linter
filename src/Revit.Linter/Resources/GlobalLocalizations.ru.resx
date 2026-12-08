@@ -238,8 +238,6 @@
   <data name="configuration_openFailed_message" xml:space="preserve"><value>Не удалось открыть файл конфигурации.&#xA;&#xA;{0}</value></data>
  <data name="report_openFailed_message" xml:space="preserve"><value>Не удалось открыть отчёт.&#xA;&#xA;{0}</value></data>
   <data name="configurationFolder_openFailed_message" xml:space="preserve"><value>Не удалось открыть папку конфигурации.&#xA;&#xA;{0}</value></data>
-  <data name="visualizationView_create_transaction" xml:space="preserve"><value>Создание вида визуализации Revit Linter</value></data>
-  <data name="visualizationView_prepare_transaction" xml:space="preserve"><value>Подготовка вида визуализации Revit Linter</value></data>
   <data name="settings_buttonText" xml:space="preserve"><value>Настройки</value></data>
   <data name="settings_toolTip" xml:space="preserve"><value>Настройки</value></data>
   <data name="settings_longDescription" xml:space="preserve"><value>Открывает настройки Revit Linter. Здесь можно включить экспериментальные возможности, которые ещё в разработке.</value></data>
