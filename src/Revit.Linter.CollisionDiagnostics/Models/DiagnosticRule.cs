@@ -8,8 +8,8 @@ internal sealed class DiagnosticRule
     public required string AndTake { get; init; }
     public required string GroupBy { get; init; }
     public bool IncludeLinks { get; init; } = false;
-    /// <summary>Gets whether elements joined by MEP connectors are excluded from collision checks.</summary>
-    /// <remarks>Joined elements touch by design, while their family geometry overlaps at the joint and reports a false volumetric collision. A joined pair that genuinely collides elsewhere is skipped as well.</remarks>
+    /// <summary>Gets whether elements joined by MEP connectors, and the insulation and lining placed on them, are excluded from collision checks.</summary>
+    /// <remarks>Joined elements touch by design, while their family geometry overlaps at the joint and reports a false volumetric collision. Insulation and lining are separate elements placed on a joined run, so they overlap the joint the same way. A joined pair that genuinely collides elsewhere is skipped as well.</remarks>
     public bool IgnoreConnectedElements { get; init; } = false;
     /// <summary>Gets whether elements that belong to one placed family are excluded from collision checks.</summary>
     /// <remarks>A parent instance and its nested families, and nested families of the same parent instance, are one placed family: their overlap is decided inside the family, so a pair from the same family tree is skipped even when it genuinely intersects.</remarks>

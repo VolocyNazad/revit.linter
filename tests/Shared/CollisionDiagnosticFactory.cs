@@ -18,6 +18,7 @@ internal static class CollisionDiagnosticFactory
         bool includeLinks = false,
         bool ignoreConnectedElements = false,
         bool ignoreNestedFamilies = false,
+        bool ignoreInsulationHostCollisions = true,
         Func<Solid, Solid, double?>? intersectionVolume = null,
         string identityMessage = "Message")
     {
@@ -40,6 +41,7 @@ internal static class CollisionDiagnosticFactory
             IncludeLinks = includeLinks,
             IgnoreConnectedElements = ignoreConnectedElements,
             IgnoreNestedFamilies = ignoreNestedFamilies,
+            IgnoreInsulationHostCollisions = ignoreInsulationHostCollisions,
             IntersectionVolume = intersectionVolume,
         };
     }
