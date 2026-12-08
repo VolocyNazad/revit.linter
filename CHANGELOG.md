@@ -8,6 +8,12 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-08
+
+### Fixed
+
+- Show a message instead of closing Revit when a diagnostic visualization fails, and create the visualization view without a default view template that locks its detail level or display style.
+
 ## [3.2.1] - 2026-12-06
 
 ### Fixed
