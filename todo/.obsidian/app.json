@@ -1,0 +1,8 @@
+{
+  "alwaysUpdateLinks": true,
+  "showInlineTitle": false,
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "newFileLocation": "folder",
+  "newFileFolderPath": ""
+}

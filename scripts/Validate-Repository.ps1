@@ -69,7 +69,7 @@ Get-ChildItem -LiteralPath $root -File | Where-Object {
     $_.Name.ToLowerInvariant() -in $rootNames -or
     $_.Extension.ToLowerInvariant() -in @('.md', '.props', '.targets', '.ps1', '.cmd', '.bat', '.sh', '.ruleset', '.runsettings')
 } | ForEach-Object { [void]$managed.Add($_.Name) }
-foreach ($folder in @('docs', '.github', 'scripts')) {
+foreach ($folder in @('docs', '.github', 'scripts', 'todo')) {
     $folderPath = Join-Path $root $folder
     if (Test-Path -LiteralPath $folderPath -PathType Container) {
         Get-ChildItem -LiteralPath $folderPath -File -Recurse | Where-Object {
@@ -160,7 +160,7 @@ function Get-MarkdownSlugs([string]$Path) {
 
 $markdownFiles = @()
 $markdownFiles += @(Get-ChildItem -LiteralPath $root -File -Filter '*.md')
-foreach ($folder in @('docs', '.github')) {
+foreach ($folder in @('docs', '.github', 'todo')) {
     $folderPath = Join-Path $root $folder
     if (Test-Path -LiteralPath $folderPath -PathType Container) {
         $markdownFiles += @(Get-ChildItem -LiteralPath $folderPath -File -Recurse -Filter '*.md' |

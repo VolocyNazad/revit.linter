@@ -430,3 +430,7 @@ FodyWeavers.xsd
 # Local Obsidian vault settings
 /wiki/.obsidian/
 .wiki-publish/
+
+# Per-user state of the committed todo vault
+/todo/.obsidian/workspace.json
+/todo/.obsidian/hotkeys.json

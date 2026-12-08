@@ -10,12 +10,15 @@ changes are validated, and the formatting baseline.
 ## Solution items
 
 - Keep the root solution listing the existing repository-level documentation, the license, Git and editor settings, SDK, NuGet and versioning files, shared MSBuild configuration, and root maintenance scripts.
-- Place root files under the `/solutionItems/` folder, `.github/` and `scripts/` files in matching subfolders, and documentation under `/docs/` with its directory hierarchy.
+- Place root files under the `/solutionItems/` folder, `.github/`, `scripts/` and `todo/` files in
+  matching subfolders, and documentation under `/docs/` with its directory hierarchy.
 - Add, rename and remove solution links in the same change as the corresponding files. A solution folder does not pick up new files by itself.
 - Include only files that exist, each exactly once. Exclude local settings, secrets and generated output; build output is never a solution item.
 - Keep the list explicit, not a filesystem glob.
 - Apply the same contract to solution templates.
-- Treat every file under `docs/`, `.github/` and `scripts/` as managed. A new policy file is therefore also a solution item in the `/docs/policies/` folder; add the link together with the file.
+- Treat every file under `docs/`, `.github/`, `scripts/` and `todo/` as managed. A new policy file is
+  therefore also a solution item in the `/docs/policies/` folder, and a new todo note in the `/todo/`
+  folder; add the link together with the file.
 
 ## Required root files
 

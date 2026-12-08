@@ -11,7 +11,7 @@
 | User action | `manual` for rules, switches and ignores; `automatic` for the startup move of the legacy files and for product-managed files (see below) |
 | User guide | [Migrating configuration](../../wiki/Migrating%20configuration.md) (EN) · [Миграция конфигурации](../../wiki/ru/Миграция%20конфигурации.md) (RU) |
 | Removal target | First major release after the introducing line, planned `4.0.0`, only after the [removal gate](#removal-gate) is met |
-| Tracking | Removal task in `TODO.md`; this entry; the Wiki guide stays after retirement |
+| Tracking | Removal task in `todo/configuration-migration.md`; this entry; the Wiki guide stays after retirement |
 
 ## Why
 
@@ -132,8 +132,8 @@ Support may be removed only when **all** conditions hold:
 - [ ] The cleanup checklist below is complete, the solution builds without warnings, all headless tests pass,
       and `scripts/Validate-Repository.ps1` passes.
 
-Update this entry, `docs/architecture.md`, `docs/FEATURES.md`, the release notes and the `TODO.md` task in the
-same change.
+Update this entry, `docs/architecture.md`, `docs/FEATURES.md`, the release notes and the
+`todo/configuration-migration.md` task in the same change.
 
 ## Cleanup checklist
 
@@ -187,7 +187,7 @@ Delete when the removal gate is met.
 - [ ] `docs/FEATURES.md`: remove the startup-migration clause from the compatibility contract.
 - [ ] `docs/repository.md`: remove the migration details from the configuration, wizard and tour descriptions.
 - [ ] `docs/testing/onboarding-manual-checklist.md`: remove the **Upgrade from 2.0.0** section.
-- [ ] `TODO.md`: close the removal task.
+- [ ] `todo/configuration-migration.md`: close the removal task.
 - [ ] This entry: status `Retired`, the release that removed support, and a short note that the Wiki guide is now
       historical.
 - [ ] `docs/migrations/README.md`: update the index row.
