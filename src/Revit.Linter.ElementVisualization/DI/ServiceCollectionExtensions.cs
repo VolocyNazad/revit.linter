@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
         /// <returns>The same service collection so that additional registrations can be chained.</returns>
         public IServiceCollection AddElementVisualization() => services
             .AddSingleton<IElementVisualizationPipelineFactory, ElementVisualizationPipelineFactory>()
-            .AddSingleton<IElementHeatmapService, ElementHeatmapService>();
+            .AddSingleton<IElementHeatmapService, ElementHeatmapService>()
+            .AddSingleton<IVisualizationViewService, VisualizationViewService>();
     }
 }
