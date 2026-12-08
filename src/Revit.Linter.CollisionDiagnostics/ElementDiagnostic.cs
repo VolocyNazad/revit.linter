@@ -50,7 +50,10 @@ internal sealed class ElementDiagnostic(
     public required string TakeFormula { get; init; }
     public required string GroupByFormula { get; init; }
     public bool IncludeLinks { get; init; }
-    /// <summary>Gets whether elements joined to the target by MEP connectors are skipped.</summary>
+    /// <summary>
+    /// Gets whether elements joined to the target by MEP connectors, and the insulation and lining
+    /// placed on those elements, are skipped.
+    /// </summary>
     public bool IgnoreConnectedElements { get; init; } = false;
     /// <summary>Gets whether elements that belong to one placed family are skipped.</summary>
     public bool IgnoreNestedFamilies { get; init; } = false;
