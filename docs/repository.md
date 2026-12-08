@@ -148,7 +148,8 @@ this repository keeps no copy.
 | A new built-in diagnostic | `docs/diagnostics/adding.md` |
 
 - `AGENTS.md` links to the required repository guidance.
-- `TODO.md` records agreed future work that is not yet implemented.
+- `todo/` is an Obsidian vault of agreed future work that is not yet implemented; the notes are
+  written in Russian, and `todo/TODO.md` is the entry point that links one note per task area.
 - `GLOSSARY.md` records the product vocabulary shared by the code, the documentation and the tests.
 - `docs/policies/` contains the repository policies — the rules a change must follow. The
   [policy index](policies/README.md) says what each policy covers.
@@ -183,11 +184,13 @@ this repository keeps no copy.
   in the [wiki policy](policies/wiki.md).
 
 Local Obsidian settings under `wiki/.obsidian/` are ignored; the contributor vault under
-`docs/.obsidian/` is committed. Keep shared content and navigation in Markdown.
+`docs/.obsidian/` and the todo vault under `todo/.obsidian/` are committed, except the per-user
+`workspace.json` and `hotkeys.json`. Keep shared content and navigation in Markdown.
 
-The root solution exposes contributor documentation under `docs` and user documentation under `wiki`,
-preserving their subfolder structure. When adding documentation files, also add them as solution
-items, as the [repository maintenance policy](policies/repository-maintenance.md) requires.
+The root solution exposes contributor documentation under `docs`, user documentation under `wiki` and
+the todo vault under `todo/`, preserving their subfolder structure. When adding documentation files,
+also add them as solution items, as the
+[repository maintenance policy](policies/repository-maintenance.md) requires.
 
 XML documentation rules — what a public API must document and how the strict build switch works — are
 in the [documentation policy](policies/documentation.md).

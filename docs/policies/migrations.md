@@ -43,7 +43,8 @@ The status is recorded in the entry and repeated in the registry index. The allo
 `Planned`, `Active` and `Retired`.
 
 - A migration is `Planned` while it is implemented or being implemented and the introducing release is
-  not tagged. The entry, the Wiki guide and the removal task in `TODO.md` exist.
+  not tagged. The entry, the Wiki guide and the removal task in the migration's note under `todo/`
+  exist.
 - A migration becomes `Active` with the release that ships it, which records the release tag in the
   entry.
 - Status changes and recorded release facts are made in the commit that prepares the release or the
@@ -52,7 +53,7 @@ The status is recorded in the entry and repeated in the registry index. The allo
   status, dates and removal notes change. Never rewrite the recorded history of a shipped migration.
 - `Retired` is set only after the removal gate is met and every migration-only artifact is deleted.
   The entry records the release that removed support, the Wiki guide is kept and marked historical,
-  and the `TODO.md` task is closed.
+  and the removal task under `todo/` is closed.
 
 ## Version window
 
@@ -78,9 +79,10 @@ the entry names the release that ships it.
   the migration and its removal plan in the release changelog section.
 - Transitional behaviour is removed only through the entry's removal gate. That removal change also
   updates the entry, the architecture decision, the compatibility contract, the manual checklist in
-  `docs/testing/`, the registry index and the `TODO.md` task.
-- The removal task in [TODO.md](../../TODO.md) names the entry id and the target release, and it is
-  closed only together with the retirement.
+  `docs/testing/`, the registry index and the removal task under `todo/`.
+- The removal task in the migration's note under `todo/` (for MIG-0001,
+  [configuration migration](../../todo/configuration-migration.md)) names the entry id and the target
+  release, and it is closed only together with the retirement.
 - New or changed user-visible behaviour around the migration updates the affected user documentation
   in the same change.
 
@@ -117,8 +119,8 @@ the entry names the release that ships it.
   template and the step-by-step instructions for adding, shipping and retiring an entry. Follow it;
   do not invent a local format for a new migration.
 - Every migration is recorded once, with a `MIG-NNNN` id that stays stable for the life of the entry.
-  References from `TODO.md`, code comments, architecture decisions and the compatibility contract use
-  that id.
+  References from the task notes under `todo/`, code comments, architecture decisions and the
+  compatibility contract use that id.
 - The registry index row mirrors the entry status and links the entry and the user guide. Adding an
   entry includes updating the index.
 - The registry and every entry are managed repository files: they are listed as solution items under

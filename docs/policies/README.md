@@ -5,7 +5,7 @@ point and links the rest.
 
 Facts belong in the [repository guide](../repository.md), architecture decisions in
 [architecture decisions](../architecture.md), user-visible behaviour in [product scope](../FEATURES.md),
-and future work in [TODO.md](../../TODO.md).
+and future work in [todo/TODO.md](../../todo/TODO.md).
 
 ## Conventions
 

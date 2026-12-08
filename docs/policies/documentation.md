@@ -17,7 +17,7 @@ links to it instead of restating it.
 | [Migration registry](../migrations/README.md) and its entries | Registry | Which user-visible migrations exist, their versions, data safety and removal plan |
 | [Adding a built-in diagnostic](../diagnostics/adding.md) and `docs/testing/*.md` | Procedures and checklists | How to add a diagnostic; how to verify a workflow by hand in a live Revit |
 | [Product scope](../FEATURES.md) | Product contract | Which scope and compatibility contract the current release promises |
-| [TODO.md](../../TODO.md) | Plan | Agreed future work that is not implemented, including tracked removal tasks |
+| [todo/TODO.md](../../todo/TODO.md) and the task notes beside it | Plan | Agreed future work that is not implemented, including tracked removal tasks |
 | `wiki/` | User documentation | What a user does, step by step, and what the product offers |
 | [GLOSSARY.md](../../GLOSSARY.md) | Vocabulary | Which terms the code, documents and tests share |
 | [AGENTS.md](../../AGENTS.md) | Entry point | Which documents a contributor must read before changing the repository |
@@ -57,6 +57,8 @@ policy rule.
   way that policy requires.
 - A new documentation file is added as a solution item together with the file; the
   [repository-maintenance policy](repository-maintenance.md) defines the solution items contract.
+- A new task area under `todo/` gets its own note, and [todo/TODO.md](../../todo/TODO.md) links it in
+  the same change. The [todo vault guide](../../todo/README.md) owns the note conventions.
 - Documentation is not deferred.
 
 ## XML documentation
@@ -80,13 +82,14 @@ policy rule.
 
 - Policies and guides are written in English. This covers every file in `docs/policies/` and every
   contributor guide in `docs/`.
+- The todo vault under `todo/` is written in Russian; code, paths, identifiers and links stay verbatim.
+  The [todo vault guide](../../todo/README.md) owns the note conventions.
 - User documentation is bilingual: English pages live under `wiki/` and their Russian counterparts
   under `wiki/ru/`, and both copies change together.
-- The two exceptions are `docs/diagnostics/adding.md` and
+- The two contributor exceptions are `docs/diagnostics/adding.md` and
   [`docs/testing/diagnostics-manual-checklist.md`](../testing/diagnostics-manual-checklist.md),
   which are still written in Russian. They are
-  translated when their section is next edited substantially; no other document is exempt and no
-  additional exception is introduced.
+  translated when their section is next edited substantially; no further exception is introduced.
 - Identifiers follow the naming rules of the [development policy](development.md); documentation uses
   the terms recorded in [GLOSSARY.md](../../GLOSSARY.md).
 

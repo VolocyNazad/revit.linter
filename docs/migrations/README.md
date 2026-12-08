@@ -14,7 +14,7 @@ The registry complements the other documents without repeating them:
 | `docs/architecture.md` | The steady state the product has after the migration |
 | `docs/FEATURES.md` | The compatibility contract of the current release |
 | `CHANGELOG.md` | What one release changed; announced to users in GitHub releases |
-| `TODO.md` | Scheduled work, including the tracked removal task |
+| `todo/` (entry: `todo/TODO.md`) | Scheduled work, including each tracked removal task |
 | `docs/testing/*-manual-checklist.md` | The manual checks that verify the migration in a live Revit |
 
 Users read the Wiki page and the release notes; contributors read this folder. The registry does not
@@ -52,7 +52,7 @@ recorded history of a shipped migration.
 3. Write or update the bilingual user-facing Wiki guide and link it from the entry.
 4. Add the entry to the [index](#index) and to the solution items
    (`docs/migrations/` in `Revit.Linter.slnx`); `scripts/Validate-Repository.ps1` fails otherwise.
-5. Add the removal task to `TODO.md`, naming the entry id and the target release.
+5. Add the removal task to a note under `todo/`, naming the entry id and the target release.
 6. At release: set the status to `Active`, record the actual tag, mention the migration in the release
    section of `CHANGELOG.md`, and confirm the Wiki guide matches what shipped.
 7. Add manual verification under `docs/testing/` when the workflow needs a live Revit; add headless tests
@@ -74,7 +74,7 @@ recorded history of a shipped migration.
 | User action | `manual` or `automatic` (with the reason) |
 | User guide | Link to the Wiki page in both languages |
 | Removal target | Planned release plus the removal gate summary |
-| Tracking | The `TODO.md` removal task and this entry |
+| Tracking | The removal task under `todo/` and this entry |
 
 ## Why
 
@@ -126,6 +126,7 @@ Links to the architecture decision, compatibility contract, user guide and manua
    only in-product references (warnings, notices, comments).
 4. Update the compatibility contract in `docs/FEATURES.md` and the architecture decision in
    `docs/architecture.md` so neither mentions a transition that no longer exists.
-5. Set the status to `Retired`, record the release that removed support and close the `TODO.md` task.
+5. Set the status to `Retired`, record the release that removed support and close the removal task in
+   its note under `todo/`.
 6. Describe the removal in the release section of `CHANGELOG.md`; users of the oldest supported version must
    still be able to follow the historical Wiki guide.
