@@ -1,0 +1,1 @@
+The tables of the Diagnostic list, Warnings, Fix list and Ignore list keep the width you dragged a column to and scroll sideways when the columns no longer fit, instead of squeezing that column to make room.

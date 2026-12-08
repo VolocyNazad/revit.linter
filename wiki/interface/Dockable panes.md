@@ -19,7 +19,7 @@ In Revit, **"Dockable panes"** are interface elements that can be freely moved, 
 
 All four tables share the search, column selection and saved view. The filters depend on the pane.
 
-- The **Columns** button chooses which data columns the table shows. The row action buttons always stay visible, at least one data column stays visible, and hiding a column keeps the current sort order. The choice and the column widths are remembered per user across Revit versions.
+- The **Columns** button chooses which data columns the table shows. The row action buttons always stay visible, at least one data column stays visible, and hiding a column keeps the current sort order. The choice and the column widths are remembered per user across Revit versions. Drag the border between two headers to change a column width; when the columns no longer fit, the table scrolls sideways instead of squeezing the columns you sized.
 - The **Filters** button opens the pane filters: the check type on the Diagnostic list, the document, severity and state on Warnings, and the document on Fix list. The Ignore list has no filters. The number next to a filter is the number of rows it matches.
 - The **Code** column sorts by the text of the code and by its numbers, so `CSTM2` comes before `CSTM10`.
 - The search box has **Aa** for case matching and **ab|** for whole words. Both are off by default. Try `Wall` with **Aa** pressed, or `wall` with **ab|** pressed: the first finds only `Wall`, the second does not find `wallboard`.
