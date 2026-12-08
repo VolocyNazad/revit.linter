@@ -431,6 +431,30 @@ public sealed class CollisionTestModelTests : RevitApiTest
     }
 
     [Test]
+    public async Task Insulation_and_lining_on_one_host_are_never_checked()
+    {
+        Document document = CreateMechanicalDocument();
+        try
+        {
+            Duct duct = CreateDuct(document, 160);
+            DuctInsulation insulation = CreateDuctInsulation(document, duct);
+            DuctLining lining = CreateDuctLining(document, duct);
+            CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+                "instance", includeLinks: false, ignoreConnectedElements: false);
+
+            DiagnosticFeedback fromInsulation = diagnostic.Execute(document, null, insulation).Single();
+            DiagnosticFeedback fromLining = diagnostic.Execute(document, null, lining).Single();
+
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromLining.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
     public async Task Unjoined_crossing_duct_is_reported_with_flag()
     {
         (Duct first, _, Duct crossing) = CreateConnectedDuctPair(_host!);
