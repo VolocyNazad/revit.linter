@@ -36,8 +36,9 @@ The host seams live in `Revit.Linter.Core.Abstractions`: `IRevitEventSource`, `I
 `IFormulaCompilationNotifier` and `IDocumentEventSuppression`. `IRevitIdlingScheduler`, which takes `UIApplication`, and
 `IVisualizationViewProvider`, which returns `View3D`, stay with the Revit-facing contracts in
 `Revit.Linter.Core/Abstractions`. Their implementations live in
-`src/Revit.Linter/Infrastructure/Services` and the host registers them; modules depend only on the
-contracts. The host's Revit-free decisions are covered by `Revit.Linter.Tests`: the diagnostics pane
+`src/Revit.Linter/Infrastructure/Services` and the host registers them. `IVisualizationViewService`
+also stays there, and its implementation lives in `Revit.Linter.ElementVisualization` because it
+depends only on `Document`; the module registers it. Modules depend only on the contracts. The host's Revit-free decisions are covered by `Revit.Linter.Tests`: the diagnostics pane
 visibility that survives the switch to the zero-document state.
 
 `Revit.Linter.DiagnosticReportPresenter.Interactions` holds the contracts other modules and the host
@@ -314,10 +315,14 @@ registrations of a module from that module's implementation types, so the built-
 share one registration path.
 
 The diagnostic report presenter obtains the persistent `Revit Linter — Visualization` isometric view
-and passes it to the pipeline. The host owns creation, preparation and activation behind
-`IVisualizationViewProvider`, keeping `RevitAPIUI` calls out of the presenter. When a built-in finding's
-target is itself a view, the presenter instead passes that view and applies the target-view pipeline in
-it, so the visualization opens the found view and creates no isometric view. The pipeline activates
+and passes it to the pipeline. The host owns the `RevitAPIUI` seam and activation behind
+`IVisualizationViewProvider`, and `Revit.Linter.ElementVisualization` owns the document-bound creation
+and preparation behind `IVisualizationViewService`, keeping `RevitAPIUI` calls out of the presenter.
+The visualization view starts without the default template of its view type, and a template a user
+assigns to it that locks the detail level or the display style only leaves those settings unchanged
+instead of failing the visualization. When a built-in finding's target is itself a view, the presenter
+instead passes that view and applies the target-view pipeline in it, so the visualization opens the
+found view and creates no isometric view. The pipeline activates
 the view only after the steps declared before the first step that needs it on screen are committed,
 because Revit rejects an active-view change inside a transaction.
 

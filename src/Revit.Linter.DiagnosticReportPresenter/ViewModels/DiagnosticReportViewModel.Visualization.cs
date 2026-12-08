@@ -106,15 +106,21 @@ internal sealed partial class DiagnosticReportViewModel
                 _activityStream.Publish(new VisualizationAppliedActivity(
                     request.Report.Code, selectedFromMenu, request.PipelineCount));
         }
+        catch (OperationCanceledException)
+        {
+            // A canceled request is not a failure: the visualization keeps the state it had, and the
+            // user gets no message for an operation they stopped.
+        }
         catch (Exception exception)
         {
             _logger.LogError(
                 exception,
                 "Visualization {VisualizationName} failed for diagnostic {DiagnosticCode}, target {TargetId}",
                 pipeline.Value, request.Report.Code, request.TargetId);
-            throw new InvalidOperationException(
-                $"Visualization '{pipeline.Value}' failed for diagnostic '{request.Report.Code}'.",
-                exception);
+
+            // The failure is feedback, not an unhandled command failure: an exception that leaves the
+            // command reaches the WPF dispatcher, and Revit closes the whole session when it does.
+            await _dialog.Show(new DialogRequest(VisualizationFailedMessage), cancellationToken);
         }
     }
 
