@@ -101,6 +101,14 @@ that loads the Revit API. TUnit materializes attribute arguments during discover
 Revit session hook runs, so the injector fails every test with `Attempted to write protected memory`.
 Pass a string in the attribute and parse it into the Revit type inside the test body.
 
+A fixture used by one project stays in that project. A helper used by several projects goes to
+`tests/Revit.Linter.Testing`. A source file compiled into several projects without a project
+reference goes to `tests/Shared`; list it with an explicit `<Compile Include>`.
+
+Test projects built for Revit 2021 target `net48`. Do not use .NET Core-only APIs such as
+`Path.GetRelativePath` there; use an existing helper. When a production check becomes project-only,
+update both the element filter test and the document filter test.
+
 ## Manual smoke check
 
 For a change that affects the user interface or the add-in lifecycle, check in Revit: the add-in

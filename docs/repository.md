@@ -19,7 +19,7 @@ Revit.Linter is an extension for Autodesk Revit that lets users keep projects an
 - `updater/` - the standalone updater (`src/`, `tests/`) with its own
   `Directory.Build.props`, `Directory.Packages.props` and `Revit.Linter.Updater.slnx`; it is not part of the root solution
 - `build/` - solution building, compilation, package
-- `scripts/` - repository validation, changelog composition, release verification, local code signing and CI helper scripts
+- `scripts/` - repository validation, changelog composition, release verification and CI helper scripts
 - `changelog.d/` - pending changelog fragments, one per change, composed into `CHANGELOG.md` when a
   release is prepared; Git does not track empty directories, so the folder exists only while a
   fragment is pending
@@ -114,35 +114,42 @@ The projects, their responsibilities and the updater and installer mechanics are
 
 ## Code signing in local builds
 
-Revit asks for permission to load an unsigned add-in on every start. A Debug build signs the add-in
-assembly when a development code signing certificate exists, so Revit trusts the publisher and stops
-asking after a rebuild.
+Revit asks for permission to load an unsigned add-in on every start. The project sets
+`SignAddinAssembly=true`, and the SDK signs a Debug build with a development code signing certificate
+when one exists, so Revit trusts the publisher and stops asking after a rebuild. Release configurations
+stay unsigned.
 
-1. Run `./scripts/Install-CodeSigningCertificate.ps1` once. It creates the self-signed certificate
-   `CN=Revit Linter Development`, adds it to the current user's trusted root and trusted publisher
-   stores, and prints the thumbprint. Windows may ask once to confirm adding the certificate to the
-   trusted root store. The private key stays in the current user's certificate store and cannot be
+1. Run `dotnet msbuild -t:InstallCodeSigningCertificate` once. The target creates the self-signed
+   certificate `CN=Revit Add-in Development` in the current user's personal store and trusts it in the
+   trusted root and trusted publisher stores. Windows may ask once to confirm adding the certificate to
+   the trusted root store; the private key stays in the current user's certificate store and cannot be
    exported.
-   The script reuses an already installed certificate. If that certificate was created before the key
-   became non-exportable, remove it from the current user's certificate stores and rerun the script.
-2. Build any `Debug_*` configuration. The `SignAddinOutput` target in
-   `Directory.Build.targets` runs `./scripts/Set-AddinAssemblySignature.ps1` after ILRepack.
+2. Build any `Debug_*` configuration. The SDK's `SignAddinAssembly` target signs the assembly after
+   ILRepack.
 
-The build leaves the assembly unsigned and continues when no certificate exists, so a fresh clone and
-CI need no setup. `Get-AuthenticodeSignature <path to Revit.Linter.dll>` reports `Valid` for a signed
-build.
+The build writes a warning and leaves the assembly unsigned when no certificate exists, so a fresh
+clone and CI need no setup. `Get-AuthenticodeSignature <path to Revit.Linter.dll>` reports `Valid` for
+a signed build.
 
-To undo the setup, run `./scripts/Remove-CodeSigningCertificate.ps1`. It removes the certificate from
-the current user's personal, trusted root and trusted publisher stores, and the next build leaves the
-add-in unsigned.
-
-The shared subject, certificate lookup and store lists live in `scripts/CodeSigningCertificate.psm1`,
-so one edit there reaches install, build signing and removal together.
+To undo the setup, run `dotnet msbuild -t:RemoveCodeSigningCertificate`. The next build leaves the
+add-in unsigned and Revit asks again. The certificate and signing code ships inside the SDK package;
+this repository keeps no copy.
 
 ## Documentation layout
 
+| Fact | Document |
+| --- | --- |
+| A user task or interface text | The English page under `wiki/`, then its `wiki/ru/` mirror |
+| A rule every change follows | `docs/policies/` |
+| Repository structure, build, tests and local setup | `docs/repository.md` |
+| A module boundary or design decision | `docs/architecture.md` |
+| A product term | `GLOSSARY.md` |
+| A manual check | `docs/testing/` |
+| A new built-in diagnostic | `docs/diagnostics/adding.md` |
+
 - `AGENTS.md` links to the required repository guidance.
-- `TODO.md` records agreed future work that is not yet implemented.
+- `todo/` is an Obsidian vault of agreed future work that is not yet implemented; the notes are
+  written in Russian, and `todo/TODO.md` is the entry point that links one note per task area.
 - `GLOSSARY.md` records the product vocabulary shared by the code, the documentation and the tests.
 - `docs/policies/` contains the repository policies — the rules a change must follow. The
   [policy index](policies/README.md) says what each policy covers.
@@ -177,11 +184,13 @@ so one edit there reaches install, build signing and removal together.
   in the [wiki policy](policies/wiki.md).
 
 Local Obsidian settings under `wiki/.obsidian/` are ignored; the contributor vault under
-`docs/.obsidian/` is committed. Keep shared content and navigation in Markdown.
+`docs/.obsidian/` and the todo vault under `todo/.obsidian/` are committed, except the per-user
+`workspace.json` and `hotkeys.json`. Keep shared content and navigation in Markdown.
 
-The root solution exposes contributor documentation under `docs` and user documentation under `wiki`,
-preserving their subfolder structure. When adding documentation files, also add them as solution
-items, as the [repository maintenance policy](policies/repository-maintenance.md) requires.
+The root solution exposes contributor documentation under `docs`, user documentation under `wiki` and
+the todo vault under `todo/`, preserving their subfolder structure. When adding documentation files,
+also add them as solution items, as the
+[repository maintenance policy](policies/repository-maintenance.md) requires.
 
 XML documentation rules — what a public API must document and how the strict build switch works — are
 in the [documentation policy](policies/documentation.md).

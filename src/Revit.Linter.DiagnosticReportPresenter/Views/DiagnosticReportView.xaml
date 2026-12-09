@@ -324,11 +324,13 @@
                                         </i:Interaction.Behaviors>
                                     </messaging:ReportMessageView>
                                     <Popup
-                                        Closed="MessageListPopup_Closed"
                                         IsOpen="{Binding IsListExpanded, Mode=TwoWay}"
                                         Placement="Bottom"
                                         PlacementTarget="{Binding ElementName=FoldedMessage}"
                                         StaysOpen="False">
+                                        <i:Interaction.Behaviors>
+                                            <behaviors:PopupClosedCommandBehavior ClosedCommand="{Binding CollapseListCommand}" />
+                                        </i:Interaction.Behaviors>
                                         <Border
                                             Width="420"
                                             Padding="8"

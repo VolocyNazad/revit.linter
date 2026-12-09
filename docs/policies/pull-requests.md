@@ -28,6 +28,11 @@ workflow.
 - Never push directly to `main` or `dev`. Every change, including a release or hotfix preparation,
   arrives through a pull request that passes review and CI.
 
+## Title
+
+Write the title as a Conventional Commits subject that names the outcome, not the branch:
+`refactor: remove duplicated diagnostic and test code`.
+
 ## Required checks
 
 - `CI gate` must pass. It aggregates the `build-and-test` matrix, the `build-units` job and the

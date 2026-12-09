@@ -12,7 +12,7 @@ The window has three steps:
 
 1. **Welcome** — the main page: what the add-in does, a table of contents, and rows that open the quick start, the documentation and the support page in the browser. Each row names an item and says in one line what it offers; a step row opens that step.
 2. **Practical tour** — starts or continues the [[Practical tour]]. If no document is open, this step can prepare a disposable copy of an official Autodesk sample found for the running Revit version, or let you continue with your own document.
-3. **Load examples** — pick the disciplines on the left and the **ADSK checks** of your disciplines on the right, then press **Load examples**. The [[Configuration examples|example configurations]] are written to the [[Configuration file locations|configuration folder]] of the running Revit version.
+3. **Load examples** — pick the disciplines on the left and the **ADSK checks** of your disciplines on the right, then press **Load examples**. The [[Configuration examples|example configurations]] are written to the [[Configuration file locations|configuration folder]] of your Revit version.
 
 > [!note]
 > Loading examples always writes to the `examples` subfolder of the configuration folder; your own files are never touched. Copy the rules you need from there into your own configuration files.

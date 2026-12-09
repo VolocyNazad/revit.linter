@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "type": "file",
+      "ctime": 1765000000000,
+      "path": "TODO.md",
+      "title": "Задачи"
+    },
+    {
+      "type": "file",
+      "ctime": 1765000000001,
+      "path": "README.md",
+      "title": "Хранилище задач"
+    }
+  ]
+}

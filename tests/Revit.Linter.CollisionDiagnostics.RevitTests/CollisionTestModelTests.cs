@@ -327,7 +327,7 @@ public sealed class CollisionTestModelTests : RevitApiTest
     [Test]
     public async Task Joined_ducts_are_silent_with_flag()
     {
-        (_, Duct second, _) = CreateConnectedDuctPair();
+        (_, Duct second, _) = CreateConnectedDuctPair(_host!);
         CollisionElementDiagnostic diagnostic = CreateDiagnostic(
             "instance and (builtincategory('OST_DuctCurves') or builtincategory('OST_DuctFitting'))",
             includeLinks: false,
@@ -343,7 +343,7 @@ public sealed class CollisionTestModelTests : RevitApiTest
     {
         // The coincident pair genuinely overlaps: without the flag the joint
         // must be reported, which also proves the silence above comes from the flag.
-        (Duct first, Duct second) = CreateCoincidentDuctPair();
+        (Duct first, Duct second) = CreateCoincidentDuctPair(_host!);
         CollisionElementDiagnostic diagnostic = CreateDiagnostic(
             "instance and (builtincategory('OST_DuctCurves') or builtincategory('OST_DuctFitting'))",
             includeLinks: false,
@@ -357,9 +357,156 @@ public sealed class CollisionTestModelTests : RevitApiTest
     }
 
     [Test]
+    public async Task Joined_duct_insulation_is_ignored_with_flag()
+    {
+        // The default project template has no duct insulation type, so the model comes
+        // from the mechanical template, where insulation can be placed on a joined duct.
+        Document document = CreateMechanicalDocument();
+        try
+        {
+            (Duct first, Duct second) = CreateCoincidentDuctPair(document);
+            DuctInsulation insulation = CreateDuctInsulation(document, first);
+            DuctLining lining = CreateDuctLining(document, first);
+            CollisionElementDiagnostic withFlag = CreateDiagnostic(
+                "instance", includeLinks: false, ignoreConnectedElements: true);
+            CollisionElementDiagnostic withoutFlag = CreateDiagnostic(
+                "instance", includeLinks: false, ignoreConnectedElements: false);
+            var connectedIds = new GetConnectedElementIdsService(TestDocumentQueries.Create());
+
+            DiagnosticFeedback fromDuct = withFlag.Execute(document, null, second).Single();
+            DiagnosticFeedback fromInsulation = withFlag.Execute(document, null, insulation).Single();
+            DiagnosticFeedback withoutFlagFeedback = withoutFlag.Execute(document, null, second).Single();
+            HashSet<long> idsOfSecond = connectedIds.Execute(second);
+            HashSet<long> idsOfLining = connectedIds.Execute(lining);
+            long[] dependencyIds =
+            [
+                .. withoutFlagFeedback.AdditionalTargetDependencies
+                    .OfType<Element>()
+                    .Select(element => element.Id.IdValue())
+            ];
+
+            await Assert.That(fromDuct.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(withoutFlagFeedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+            await Assert.That(dependencyIds).Contains(insulation.Id.Value());
+            await Assert.That(idsOfSecond).Contains(insulation.Id.Value());
+            await Assert.That(idsOfSecond).Contains(lining.Id.Value());
+            await Assert.That(idsOfLining).Contains(second.Id.Value());
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
+    public async Task Insulation_and_its_host_are_never_checked()
+    {
+        Document document = CreateMechanicalDocument();
+        try
+        {
+            // Separate ducts keep insulation and lining from meeting each other: this test
+            // covers only the pair of an insulation or lining element with its own host.
+            Duct insulatedDuct = CreateDuct(document, 160);
+            Duct linedDuct = CreateDuct(document, 180);
+            DuctInsulation insulation = CreateDuctInsulation(document, insulatedDuct);
+            DuctLining lining = CreateDuctLining(document, linedDuct);
+            CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+                "instance", includeLinks: false, ignoreConnectedElements: false);
+
+            DiagnosticFeedback fromInsulatedDuct = diagnostic.Execute(document, null, insulatedDuct).Single();
+            DiagnosticFeedback fromInsulation = diagnostic.Execute(document, null, insulation).Single();
+            DiagnosticFeedback fromLinedDuct = diagnostic.Execute(document, null, linedDuct).Single();
+            DiagnosticFeedback fromLining = diagnostic.Execute(document, null, lining).Single();
+
+            await Assert.That(fromInsulatedDuct.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromLinedDuct.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromLining.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
+    public async Task Insulation_and_lining_on_one_host_are_never_checked()
+    {
+        Document document = CreateMechanicalDocument();
+        try
+        {
+            Duct duct = CreateDuct(document, 160);
+            DuctInsulation insulation = CreateDuctInsulation(document, duct);
+            DuctLining lining = CreateDuctLining(document, duct);
+            CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+                "instance", includeLinks: false, ignoreConnectedElements: false);
+
+            DiagnosticFeedback fromInsulation = diagnostic.Execute(document, null, insulation).Single();
+            DiagnosticFeedback fromLining = diagnostic.Execute(document, null, lining).Single();
+
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromLining.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
+    public async Task Insulation_and_its_host_are_checked_when_skip_is_off()
+    {
+        Document document = CreateMechanicalDocument();
+        try
+        {
+            Duct duct = CreateDuct(document, 160);
+            DuctInsulation insulation = CreateDuctInsulation(document, duct);
+            CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+                "instance",
+                includeLinks: false,
+                ignoreConnectedElements: false,
+                ignoreInsulationHostCollisions: false);
+
+            DiagnosticFeedback fromDuct = diagnostic.Execute(document, null, duct).Single();
+            DiagnosticFeedback fromInsulation = diagnostic.Execute(document, null, insulation).Single();
+
+            await Assert.That(fromDuct.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
+    public async Task Pipe_insulation_and_its_host_are_never_checked()
+    {
+        Document document = CreatePlumbingDocument();
+        try
+        {
+            Pipe pipe = CreatePipe(document, 160);
+            PipeInsulation insulation = CreatePipeInsulation(document, pipe);
+            CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+                "instance", includeLinks: false, ignoreConnectedElements: false);
+
+            DiagnosticFeedback fromPipe = diagnostic.Execute(document, null, pipe).Single();
+            DiagnosticFeedback fromInsulation = diagnostic.Execute(document, null, insulation).Single();
+
+            await Assert.That(fromPipe.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        }
+        finally
+        {
+            document.Close(false);
+        }
+    }
+
+    [Test]
     public async Task Unjoined_crossing_duct_is_reported_with_flag()
     {
-        (Duct first, _, Duct crossing) = CreateConnectedDuctPair();
+        (Duct first, _, Duct crossing) = CreateConnectedDuctPair(_host!);
         CollisionElementDiagnostic diagnostic = CreateDiagnostic(
             "instance and (builtincategory('OST_DuctCurves') or builtincategory('OST_DuctFitting'))",
             includeLinks: false,
@@ -375,20 +522,20 @@ public sealed class CollisionTestModelTests : RevitApiTest
     // Two collinear ducts joined end to end by a direct connector joint (an empty document
     // has no fitting family for NewElbowFitting) plus a third duct crossing the first one
     // without any connection. The joint area is clear of every other test-model element.
-    private (Duct First, Duct Second, Duct Crossing) CreateConnectedDuctPair()
+    private static (Duct First, Duct Second, Duct Crossing) CreateConnectedDuctPair(Document document)
     {
-        Level level = new FilteredElementCollector(_host).OfClass(typeof(Level)).Cast<Level>().First();
-        MechanicalSystemType systemType = FirstType<MechanicalSystemType>();
-        DuctType ductType = FirstType<DuctType>();
+        Level level = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().First();
+        MechanicalSystemType systemType = FirstType<MechanicalSystemType>(document);
+        DuctType ductType = FirstType<DuctType>(document);
 
-        using Transaction transaction = new(_host, "Create connected duct pair for collision tests");
+        using Transaction transaction = new(document, "Create connected duct pair for collision tests");
         transaction.Start();
         Duct first = Duct.Create(
-            _host, systemType.Id, ductType.Id, level.Id, new XYZ(100, 120, 9), new XYZ(112, 120, 9));
+            document, systemType.Id, ductType.Id, level.Id, new XYZ(100, 120, 9), new XYZ(112, 120, 9));
         Duct second = Duct.Create(
-            _host, systemType.Id, ductType.Id, level.Id, new XYZ(112, 120, 9), new XYZ(124, 120, 9));
+            document, systemType.Id, ductType.Id, level.Id, new XYZ(112, 120, 9), new XYZ(124, 120, 9));
         Duct crossing = Duct.Create(
-            _host, systemType.Id, ductType.Id, level.Id, new XYZ(106, 114, 9), new XYZ(106, 126, 9));
+            document, systemType.Id, ductType.Id, level.Id, new XYZ(106, 114, 9), new XYZ(106, 126, 9));
         XYZ joint = new(112, 120, 9);
         FindConnectorNear(first, joint).ConnectTo(FindConnectorNear(second, joint));
         transaction.Commit();
@@ -398,21 +545,104 @@ public sealed class CollisionTestModelTests : RevitApiTest
     // Two coincident ducts joined end to end by a direct connector joint: the pair
     // genuinely overlaps, so it is reported unless connected elements are ignored.
     // Placed clear of every other test-model element.
-    private (Duct First, Duct Second) CreateCoincidentDuctPair()
+    private static (Duct First, Duct Second) CreateCoincidentDuctPair(Document document)
     {
-        Level level = new FilteredElementCollector(_host).OfClass(typeof(Level)).Cast<Level>().First();
-        MechanicalSystemType systemType = FirstType<MechanicalSystemType>();
-        DuctType ductType = FirstType<DuctType>();
+        Level level = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().First();
+        MechanicalSystemType systemType = FirstType<MechanicalSystemType>(document);
+        DuctType ductType = FirstType<DuctType>(document);
 
-        using Transaction transaction = new(_host, "Create coincident duct pair for collision tests");
+        using Transaction transaction = new(document, "Create coincident duct pair for collision tests");
         transaction.Start();
         Duct first = Duct.Create(
-            _host, systemType.Id, ductType.Id, level.Id, new XYZ(140, 120, 9), new XYZ(150, 120, 9));
+            document, systemType.Id, ductType.Id, level.Id, new XYZ(140, 120, 9), new XYZ(150, 120, 9));
         Duct second = Duct.Create(
-            _host, systemType.Id, ductType.Id, level.Id, new XYZ(140, 120, 9), new XYZ(150, 120, 9));
+            document, systemType.Id, ductType.Id, level.Id, new XYZ(140, 120, 9), new XYZ(150, 120, 9));
         FindConnectorNear(first, new XYZ(140, 120, 9)).ConnectTo(FindConnectorNear(second, new XYZ(150, 120, 9)));
         transaction.Commit();
         return (first, second);
+    }
+
+    private static Duct CreateDuct(Document document, double originX)
+    {
+        Level level = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().First();
+        MechanicalSystemType systemType = FirstType<MechanicalSystemType>(document);
+        DuctType ductType = FirstType<DuctType>(document);
+
+        using Transaction transaction = new(document, "Create duct for collision tests");
+        transaction.Start();
+        Duct duct = Duct.Create(
+            document, systemType.Id, ductType.Id, level.Id,
+            new XYZ(originX, 120, 9), new XYZ(originX + 10, 120, 9));
+        transaction.Commit();
+        return duct;
+    }
+
+    private static Pipe CreatePipe(Document document, double originX)
+    {
+        Level level = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().First();
+        PipingSystemType systemType = FirstType<PipingSystemType>(document);
+        PipeType pipeType = FirstType<PipeType>(document);
+
+        using Transaction transaction = new(document, "Create pipe for collision tests");
+        transaction.Start();
+        Pipe pipe = Pipe.Create(
+            document, systemType.Id, pipeType.Id, level.Id,
+            new XYZ(originX, 120, 9), new XYZ(originX + 10, 120, 9));
+        transaction.Commit();
+        return pipe;
+    }
+
+    // The default project template has no duct or pipe insulation type, so the insulation
+    // tests take the document from the installed mechanical or plumbing template.
+    private static Document CreateMechanicalDocument() => CreateTemplateDocument("Mechanical");
+
+    private static Document CreatePlumbingDocument() => CreateTemplateDocument("Plumbing");
+
+    private static Document CreateTemplateDocument(string kind)
+    {
+        string root = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "Autodesk", $"RVT {Application.VersionNumber}", "Templates");
+        string? template = Directory.Exists(root)
+            ? Directory.GetFiles(root, $"*{kind}*.rte", SearchOption.AllDirectories).FirstOrDefault()
+            : null;
+        if (template is null)
+            throw new InvalidOperationException(
+                $"The Revit {Application.VersionNumber} installation has no {kind.ToLowerInvariant()} template to build the insulation model.");
+        return Application.NewProjectDocument(template);
+    }
+
+    private static DuctInsulation CreateDuctInsulation(Document document, Duct duct)
+    {
+        using Transaction transaction = new(document, "Add duct insulation for collision tests");
+        transaction.Start();
+        DuctInsulation? insulation = DuctInsulation.Create(
+            document, duct.Id, ElementId.InvalidElementId, 0.1);
+        transaction.Commit();
+        return insulation ?? throw new InvalidOperationException(
+            "The mechanical template has no default duct insulation type.");
+    }
+
+    private static DuctLining CreateDuctLining(Document document, Duct duct)
+    {
+        using Transaction transaction = new(document, "Add duct lining for collision tests");
+        transaction.Start();
+        DuctLining? lining = DuctLining.Create(
+            document, duct.Id, ElementId.InvalidElementId, 0.1);
+        transaction.Commit();
+        return lining ?? throw new InvalidOperationException(
+            "The mechanical template has no default duct lining type.");
+    }
+
+    private static PipeInsulation CreatePipeInsulation(Document document, Pipe pipe)
+    {
+        using Transaction transaction = new(document, "Add pipe insulation for collision tests");
+        transaction.Start();
+        PipeInsulation? insulation = PipeInsulation.Create(
+            document, pipe.Id, ElementId.InvalidElementId, 0.1);
+        transaction.Commit();
+        return insulation ?? throw new InvalidOperationException(
+            "The plumbing template has no default pipe insulation type.");
     }
 
     private static Connector FindConnectorNear(MEPCurve run, XYZ point)
@@ -433,9 +663,9 @@ public sealed class CollisionTestModelTests : RevitApiTest
         return nearest;
     }
 
-    private T FirstType<T>() where T : class
+    private static T FirstType<T>(Document document) where T : class
     {
-        T? type = new FilteredElementCollector(_host).OfClass(typeof(T)).Cast<T>().FirstOrDefault();
+        T? type = new FilteredElementCollector(document).OfClass(typeof(T)).Cast<T>().FirstOrDefault();
         if (type is null)
             throw new InvalidOperationException(
                 $"The collision test document has no {typeof(T).Name} to build the connected corner.");
@@ -443,10 +673,14 @@ public sealed class CollisionTestModelTests : RevitApiTest
     }
 
     private static CollisionElementDiagnostic CreateDiagnostic(
-        string take, bool includeLinks, bool ignoreConnectedElements = false) =>
+        string take,
+        bool includeLinks,
+        bool ignoreConnectedElements = false,
+        bool ignoreInsulationHostCollisions = true) =>
         CollisionDiagnosticFactory.Create(
             take,
             "'all'",
             includeLinks: includeLinks,
-            ignoreConnectedElements: ignoreConnectedElements);
+            ignoreConnectedElements: ignoreConnectedElements,
+            ignoreInsulationHostCollisions: ignoreInsulationHostCollisions);
 }

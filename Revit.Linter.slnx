@@ -141,7 +141,6 @@
     <File Path="LICENSE" />
     <File Path="nuget.config" />
     <File Path="README.md" />
-    <File Path="TODO.md" />
     <File Path="CHANGELOG.md" />
     <File Path="CONTRIBUTING.md" />
   </Folder>
@@ -315,6 +314,41 @@
     <File Path="docs/architecture.md" />
     <File Path="docs/FEATURES.md" />
     <File Path="docs/repository.md" />
+  </Folder>
+  <Folder Name="/todo/">
+    <File Path="todo/TODO.md" />
+    <File Path="todo/README.md" />
+    <File Path="todo/changelog-localization.md" />
+    <File Path="todo/check-badge-stack.md" />
+    <File Path="todo/collision-diagnostics.md" />
+    <File Path="todo/configuration-migration.md" />
+    <File Path="todo/dev-mode.md" />
+    <File Path="todo/diagnostic-guidance.md" />
+    <File Path="todo/diagnostic-test-assets.md" />
+    <File Path="todo/diagnostic-topic-tags.md" />
+    <File Path="todo/example-folder.md" />
+    <File Path="todo/extensions.md" />
+    <File Path="todo/favorite-diagnostics.md" />
+    <File Path="todo/fix-confirmation.md" />
+    <File Path="todo/fix-dialogs.md" />
+    <File Path="todo/fragile-family-parameters.md" />
+    <File Path="todo/help-links.md" />
+    <File Path="todo/html-report-performance.md" />
+    <File Path="todo/installer-and-updates.md" />
+    <File Path="todo/material-performance-checks.md" />
+    <File Path="todo/multi-selection.md" />
+    <File Path="todo/report-history.md" />
+    <File Path="todo/revit-sugar.md" />
+    <File Path="todo/ribbon-tooltips.md" />
+    <File Path="todo/size-lookup-tables.md" />
+    <File Path="todo/table-row-height.md" />
+    <File Path="todo/table-white-rectangle.md" />
+    <File Path="todo/templates/task-note.md" />
+    <File Path="todo/tolerant-length-units.md" />
+    <File Path="todo/tour-pause-step.md" />
+    <File Path="todo/units-in-text.md" />
+    <File Path="todo/whats-new.md" />
+    <File Path="todo/wiki-screenshots.md" />
   </Folder>
   <Folder Name="/wiki/">
     <File Path="wiki/Configuration file.md" />
@@ -542,6 +576,9 @@
   <Folder Name="/docs/repository/">
     <File Path="docs/repository/modules.md" />
   </Folder>
+  <Folder Name="/docs/wiki/">
+    <File Path="docs/wiki/README.md" />
+  </Folder>
   <Folder Name="/docs/changelog/">
     <File Path="docs/changelog/archive.md" />
   </Folder>
@@ -568,13 +605,9 @@
     <File Path=".github/workflows/repository-policy.yml" />
   </Folder>
   <Folder Name="/solutionItems/scripts/">
-    <File Path="scripts/CodeSigningCertificate.psm1" />
     <File Path="scripts/Get-RevitConfigurations.ps1" />
-    <File Path="scripts/Install-CodeSigningCertificate.ps1" />
     <File Path="scripts/Invoke-HeadlessTests.ps1" />
     <File Path="scripts/Prepare-Wiki.ps1" />
-    <File Path="scripts/Remove-CodeSigningCertificate.ps1" />
-    <File Path="scripts/Set-AddinAssemblySignature.ps1" />
     <File Path="scripts/Update-Changelog.ps1" />
     <File Path="scripts/Validate-Repository.ps1" />
     <File Path="scripts/Verify-Release.ps1" />

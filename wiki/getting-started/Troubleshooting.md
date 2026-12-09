@@ -13,7 +13,7 @@ Useful records include add-in startup and shutdown, configuration loads, check r
 ## Common checks
 
 1. Confirm that the report's document is open and active before using an element link or visualization.
-2. Check that the configuration is `diagnostics.config.yaml` in the folder for the running Revit version and declares `version: 2`.
+2. Check that `diagnostics.config.yaml` is in the folder for your Revit version and declares `version: 2`.
 3. After editing YAML, look for a configuration error in the UI and then inspect the newest log entry.
 4. For a visualization that appears to do nothing, click once more only if it is already active: the second click intentionally restores the previous view state.
 5. Undo can restore a visualization the app had already restored, for example when you undo a fix that removed its elements. The next **Show** click replaces the leftover view state instead of failing, and the application log records a warning.
