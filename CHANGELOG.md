@@ -8,6 +8,16 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-09
+
+### Changed
+
+- The tables of the Diagnostic list, Warnings, Fix list and Ignore list keep the width you dragged a column to and scroll horizontally when the columns no longer fit, instead of squeezing that column to make room.
+
+### Fixed
+
+- Collision rules with `ignoreConnectedElements` now skip the insulation and lining of connected elements, and an insulation or lining element is never checked against its host or another insulation or lining on the same host, so a joint covered by insulation no longer reports a collision.
+
 ## [3.2.2] - 2026-12-08
 
 ### Fixed
