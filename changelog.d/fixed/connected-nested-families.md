@@ -1,0 +1,1 @@
+Collision rules with both `ignoreConnectedElements` and `ignoreNestedFamilies` now skip the nested families of a connected element and their insulation, while an element connected to a connected element is still checked.
