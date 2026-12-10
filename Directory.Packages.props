@@ -4,9 +4,9 @@
     <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.16" />
     <PackageVersion Include="VolocyNazad.ResxAnalyzer" Version="1.2.0" />
     <PackageVersion Include="VolocyNazad.Wpf.DependencyPropertyGenerator" Version="1.0.1" />
@@ -18,7 +18,7 @@
     -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
-    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
     <!--
       Revit-versioned package versions exist only for projects built by VolocyNazad.Revit.Sdk,
       which defines MajorRevitVersion from the build configuration. Revit-independent projects
@@ -41,7 +41,7 @@
     <PackageVersion Include="VolocyNazad.Revit.Context" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="VolocyNazad.Revit.Events" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="VolocyNazad.ValueStore" Version="1.0.1" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="Nice3point.TUnit.Revit" Version="$(MajorRevitVersion).*" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />

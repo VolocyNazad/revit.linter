@@ -1,6 +1,9 @@
 <Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
 	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" VersionOverride="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" VersionOverride="11.0.1" />
 		<PackageReference Include="VolocyNazad.ValueStore" />
+		<PackageReference Include="YamlDotNet" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\Revit.Linter.PracticalTourPresenter.Interactions\Revit.Linter.PracticalTourPresenter.Interactions.csproj" />
