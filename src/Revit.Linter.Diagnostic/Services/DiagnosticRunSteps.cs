@@ -74,18 +74,23 @@ internal static class DiagnosticRunSteps
     /// <param name="runDurationStore">Keeps the duration the checks pane shows.</param>
     /// <param name="logger">Writes the duration and the failure.</param>
     /// <param name="cancellationToken">The token that asks the run to stop.</param>
+    /// <param name="progress">
+    /// Receives the visited and total element counts while the diagnostic runs, or <see langword="null"/> when
+    /// the caller needs no progress.
+    /// </param>
     /// <returns><see langword="true"/> when the diagnostic did not throw.</returns>
     public static bool ExecuteElement(
         ElementDiagnosticRegistration registration,
         Document document,
-        IEnumerable<Element> elements,
+        IReadOnlyList<Element> elements,
         View? view,
         IIgnoredElements ignoredElements,
         DiagnosticRunOptions options,
         IDiagnosticReportSender reportSender,
         IDiagnosticRunDurationStore runDurationStore,
         ILogger logger,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<int, int>? progress = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -105,7 +110,7 @@ internal static class DiagnosticRunSteps
         {
             ran = RunElement(
                 registration, document, elements, view, ignoredElements, statistics, batch, reportSender,
-                cancellationToken);
+                cancellationToken, progress);
         }
         catch (OperationCanceledException)
         {
@@ -182,13 +187,14 @@ internal static class DiagnosticRunSteps
     private static bool RunElement(
         ElementDiagnosticRegistration registration,
         Document document,
-        IEnumerable<Element> elements,
+        IReadOnlyList<Element> elements,
         View? view,
         IIgnoredElements ignoredElements,
         ElementDiagnosticRunStatistics statistics,
         List<DiagnosticReport>? batch,
         IDiagnosticReportSender reportSender,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<int, int>? progress)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!registration.State.IsEnabled || !registration.DocumentFilter.IsRelevantFor(document)) return false;
@@ -204,6 +210,7 @@ internal static class DiagnosticRunSteps
             // The rule filter goes first: it rejects most elements almost for free, while the ignore
             // list has to read the element, so only the elements the rule applies to are asked about it.
             statistics.VisitedCount++;
+            progress?.Invoke(statistics.VisitedCount, elements.Count);
             long filterStarted = Stopwatch.GetTimestamp();
             bool isRelevant = registration.Filter.IsRelevantFor(document, element);
             long ignoreStarted = Stopwatch.GetTimestamp();

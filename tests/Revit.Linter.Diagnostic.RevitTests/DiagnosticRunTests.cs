@@ -23,11 +23,13 @@ public sealed class DiagnosticRunTests : DiagnosticTestBase
         using IDiagnosticRun run = service.CreateRun(_document!);
 
         await Assert.That(run.Progress.TotalSteps).IsEqualTo(3);
+        await Assert.That(run.Progress.TotalChecks).IsEqualTo(2);
         await Assert.That(run.Progress.NextDiagnosticCode).IsEqualTo("DOC-FIRST");
 
         run.ExecuteNextStep();
         await Assert.That(first.ExecutionCount).IsEqualTo(1);
         await Assert.That(second.ExecutionCount).IsEqualTo(0);
+        await Assert.That(run.Progress.CompletedChecks).IsEqualTo(1);
         await Assert.That(run.Progress.NextDiagnosticCode).IsEqualTo("DOC-SECOND");
 
         run.ExecuteNextStep();
@@ -119,6 +121,67 @@ public sealed class DiagnosticRunTests : DiagnosticTestBase
         await Assert.That(first.ExecutionCount).IsEqualTo(1);
         await Assert.That(second.ExecutionCount).IsEqualTo(0);
         await Assert.That(run.IsCompleted).IsFalse();
+    }
+
+    [Test]
+    public async Task Cancelled_last_step_does_not_complete_the_run()
+    {
+        CreateLevel();
+        using CancellationTokenSource cancellation = new();
+        ElementDiagnosticId id = CreateElementId("ELM-LAST");
+        CancellingElementDiagnostic diagnostic = new(id, cancellation);
+        using ServiceProvider services = CreateServices(elementDiagnostics:
+            [CreateElementRegistration(id, diagnostic)]);
+        IDiagnosticService service = services.GetRequiredService<IDiagnosticService>();
+        using IDiagnosticRun run = service.CreateRun(_document!);
+
+        // The only element step is also the last step of the run. The step index used to advance
+        // before the step ran, so a stop there made the run look completed.
+        run.ExecuteNextStep();
+        Assert.Throws<System.OperationCanceledException>(() =>
+        {
+            _ = run.ExecuteNextStep(cancellation.Token);
+        });
+
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(1);
+        await Assert.That(run.IsCompleted).IsFalse();
+    }
+
+    [Test]
+    public async Task Progress_fraction_includes_the_current_element_step()
+    {
+        DiagnosticRunProgress progress = new(CompletedSteps: 1, TotalSteps: 2, NextDiagnosticCode: "CLSN101",
+            CurrentStepCompleted: 50, CurrentStepTotal: 100);
+
+        await Assert.That(progress.Fraction).IsEqualTo(0.75);
+        await Assert.That(progress.CurrentStepFraction).IsEqualTo(0.5);
+    }
+
+    [Test]
+    public async Task Element_step_reports_progress_before_it_finishes()
+    {
+        CreateLevel();
+        ElementDiagnosticId id = CreateElementId("ELM-PROGRESS");
+        var diagnostic = new ElementDiagnostic(id, DiagnosticFeedback.Valid);
+        using ServiceProvider services = CreateServices(elementDiagnostics:
+            [CreateElementRegistration(id, diagnostic)]);
+        IDiagnosticService service = services.GetRequiredService<IDiagnosticService>();
+        using IDiagnosticRun run = service.CreateRun(_document!);
+        List<DiagnosticRunProgress> updates = [];
+        var reporter = new ProgressReporter(updates.Add);
+
+        run.ExecuteNextStep();
+        run.ExecuteNextStep(default, reporter);
+
+        await Assert.That(updates.Any(progress =>
+            progress.CurrentStepTotal > 1
+            && progress.CurrentStepCompleted == 1)).IsTrue();
+    }
+
+    private sealed class ProgressReporter(Action<DiagnosticRunProgress> report)
+        : IProgress<DiagnosticRunProgress>
+    {
+        public void Report(DiagnosticRunProgress value) => report(value);
     }
 
     private sealed class CancellingElementDiagnostic(

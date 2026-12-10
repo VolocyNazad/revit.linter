@@ -32,7 +32,7 @@ Type in the search box to show only the findings whose code or message holds the
 
 ## Running the checks
 
-The play button of the tool bar runs every enabled check against the active document. The **On active view** option limits the run to the elements of the active view. A run that takes a noticeable time shows a progress window with the number of finished checks and the check that runs now. **Stop** lets the check that is running finish and leaves out the rest: the findings of that check and of the earlier ones stay in the list. The pause button does not stop a run; it stops the automatic updates. Editing the model during a run stops it in the same way after the check that is running, because the remaining checks would read a different model. The progress window has its own thread, so **Stop** stays clickable even while a slow check runs.
+The play button of the tool bar runs every enabled check against the active document. The **On active view** option limits the run to the elements of the active view. A run that takes a noticeable time shows a progress window with the number of finished checks, the check that runs now and how many elements that check has visited. **Stop** lets the check that is running finish and leaves out the rest: the findings of that check and of the earlier ones stay in the list. The pause button does not stop a run; it stops the automatic updates. Editing the model during a run stops it in the same way after the check that is running, because the remaining checks would read a different model. The progress window has its own thread, so **Stop** stays clickable even while a slow check runs.
 
 ## Automatic updates
 

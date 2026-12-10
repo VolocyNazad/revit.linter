@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Revit.Context.Abstractions.Services;
+using Revit.Linter.Diagnostic.Abstractions.Models;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
@@ -184,6 +185,7 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
         using CancellationTokenSource linkedCancellation =
             CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, progress.CancellationToken);
         CancellationToken token = linkedCancellation.Token;
+        var progressReporter = new RunProgressReporter(progress, ProgressWindowDelay);
 
         try
         {
@@ -219,7 +221,8 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
 
                     if (!progress.IsVisible && stopwatch.Elapsed >= ProgressWindowDelay) progress.Show();
                     progress.Update(activeRun.Progress);
-                    await _idlingScheduler.RunAsync(_ => activeRun.ExecuteNextStep(token), token);
+                    await _idlingScheduler.RunAsync(
+                        _ => activeRun.ExecuteNextStep(token, progressReporter), token);
                 }
             }
             finally
@@ -362,5 +365,26 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     protected override void OnRevitChanged(RevitEventType revitEventType)
     {
         RunDiagnosticCommand.NotifyCanExecuteChanged();
+    }
+
+    // The progress window lives on its own thread, so an update from the Revit thread may be posted to it
+    // while the collision check is still running. Showing it here, rather than only before a step starts,
+    // covers the first long step: its own check begins before the run reaches the usual show check.
+    private sealed class RunProgressReporter(IRunProgress progress, TimeSpan showDelay)
+        : IProgress<DiagnosticRunProgress>
+    {
+        private readonly Stopwatch _stopwatch = Stopwatch.StartNew();
+        private bool _showRequested;
+
+        public void Report(DiagnosticRunProgress value)
+        {
+            if (!_showRequested && !progress.IsVisible && _stopwatch.Elapsed >= showDelay)
+            {
+                _showRequested = true;
+                progress.Show();
+            }
+
+            progress.Update(value);
+        }
     }
 }

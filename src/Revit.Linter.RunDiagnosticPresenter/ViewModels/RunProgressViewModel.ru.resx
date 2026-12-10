@@ -8,6 +8,7 @@
   <data name="checking_text" xml:space="preserve"><value>Проверяю «{0}».</value></data>
   <data name="progress_line" xml:space="preserve"><value>Проверено {0} из {1} проверок.</value></data>
   <data name="currentCheck_line" xml:space="preserve"><value>Сейчас: {0}.</value></data>
+  <data name="currentCheckProgress_line" xml:space="preserve"><value>Сейчас: {0}. Проверено {1} из {2} элементов.</value></data>
   <data name="collecting_text" xml:space="preserve"><value>Собираю элементы, которые читают проверки.</value></data>
   <data name="cancelling_text" xml:space="preserve"><value>Останавливаю после текущей проверки.</value></data>
   <data name="cancel_text" xml:space="preserve"><value>Прервать</value></data>
