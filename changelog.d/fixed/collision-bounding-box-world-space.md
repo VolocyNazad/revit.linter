@@ -1,0 +1,1 @@
+Collision rules compare element bounding boxes in model coordinates, so a rotated element neither adds candidates that cannot collide nor hides a collision that exists, and a long check no longer reads every candidate's bounding box through the cache.

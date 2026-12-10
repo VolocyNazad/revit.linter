@@ -9,6 +9,7 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.Languages.Factories;
 using Revit.Linter.Testing;
+using Revit.Sugar;
 using CollisionElementDiagnostic = Revit.Linter.CollisionDiagnostics.ElementDiagnostic;
 using static Revit.Linter.Testing.TestModelBuilder;
 
@@ -198,6 +199,34 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
         int count = index.Query(everything).Count();
 
         await Assert.That(count).IsEqualTo(5);
+    }
+
+    [Test]
+    public async Task Spatial_index_compares_bounds_in_world_coordinates()
+    {
+        // Min and Max are defined in the coordinate space of the box. This box is a ten-metre square
+        // turned 45 degrees and moved away from the origin, so its raw corners overlap a box at the
+        // origin while its world corners do not, and a box beside it is the other way round.
+        BoundingBoxXYZ turned = new()
+        {
+            Transform = Transform.CreateRotationAtPoint(XYZ.BasisZ, Math.PI / 4, new XYZ(30, 30, 0)),
+            Min = new XYZ(0, 0, 0),
+            Max = new XYZ(10, 10, 1),
+        };
+        BoundingBoxXYZ atOrigin = new() { Min = new XYZ(5, 5, 0), Max = new XYZ(6, 6, 1) };
+        BoundingBoxXYZ besideIt = new() { Min = new XYZ(30, 0, 0), Max = new XYZ(31, 1, 1) };
+
+        bool originWorld = turned.Overlaps(atOrigin);
+        bool originIndexed = BoundingBoxGridIndex.Bounds.From(turned)
+            .MayOverlap(BoundingBoxGridIndex.Bounds.From(atOrigin));
+        bool besideWorld = turned.Overlaps(besideIt);
+        bool besideIndexed = BoundingBoxGridIndex.Bounds.From(turned)
+            .MayOverlap(BoundingBoxGridIndex.Bounds.From(besideIt));
+
+        await Assert.That(originIndexed).IsEqualTo(originWorld);
+        await Assert.That(originIndexed).IsFalse();
+        await Assert.That(besideIndexed).IsEqualTo(besideWorld);
+        await Assert.That(besideIndexed).IsTrue();
     }
 
     // Revit 2021 does not permit creating the test family geometry through the API on the opened

@@ -190,10 +190,9 @@ internal sealed class ElementDiagnostic(
             // skipped even when the parent itself is not selected by the rule.
             if (familyTrees?.AreRelated(targetElement, element) == true) continue;
 
-            BoundingBoxXYZ boundingBox = getElementBoundingBox.Execute(element, view);
-
-            if (!boundingBox.Overlaps(targetBoundingBox)) continue;
-
+            // The index compared the world-space bounds of the pair already, so a candidate goes
+            // straight to the solids. Asking the bounding-box service here again made the cached
+            // lookup, with its document and element reads, the dominant cost of a run.
             IReadOnlyCollection<Solid> solids = getElementGeometry.Execute(element, view);
 
             PairIntersectionResult result = Intersections.Intersects(
