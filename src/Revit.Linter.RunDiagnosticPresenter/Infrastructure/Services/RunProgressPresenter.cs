@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Revit.Context.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Models;
 using Revit.Linter.RunDiagnosticPresenter.Abstractions;
 using Revit.Linter.RunDiagnosticPresenter.ViewModels;
@@ -8,7 +7,6 @@ using Revit.Linter.ThemeManaging.Abstractions.Services;
 using Revit.Linter.ThemeManaging.Resources;
 using System.Globalization;
 using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Threading;
 
 namespace Revit.Linter.RunDiagnosticPresenter.Infrastructure.Services;
@@ -22,7 +20,6 @@ namespace Revit.Linter.RunDiagnosticPresenter.Infrastructure.Services;
 /// </remarks>
 internal sealed class RunProgressPresenter(
         IThemeService themeService,
-        IRevitContext revitContext,
         ILogger<RunProgressPresenter> logger)
     : IRunProgressPresenter
 {
@@ -30,7 +27,6 @@ internal sealed class RunProgressPresenter(
     public IRunProgress Begin(string documentTitle) => new RunProgress(
         documentTitle,
         themeService.IsDarkTheme,
-        revitContext.UIApplication?.MainWindowHandle ?? IntPtr.Zero,
         CultureInfo.CurrentCulture,
         CultureInfo.CurrentUICulture,
         logger);
@@ -41,7 +37,6 @@ internal sealed class RunProgressPresenter(
 
         private readonly string _documentTitle;
         private readonly bool _isDarkTheme;
-        private readonly IntPtr _ownerHandle;
         private readonly CultureInfo _culture;
         private readonly CultureInfo _uiCulture;
         private readonly ILogger _logger;
@@ -60,14 +55,12 @@ internal sealed class RunProgressPresenter(
         public RunProgress(
             string documentTitle,
             bool isDarkTheme,
-            IntPtr ownerHandle,
             CultureInfo culture,
             CultureInfo uiCulture,
             ILogger logger)
         {
             _documentTitle = documentTitle;
             _isDarkTheme = isDarkTheme;
-            _ownerHandle = ownerHandle;
             _culture = culture;
             _uiCulture = uiCulture;
             _logger = logger;
@@ -154,22 +147,10 @@ internal sealed class RunProgressPresenter(
 
                 RunProgressView window = new() { DataContext = _viewModel };
                 ApplyTheme(window, _isDarkTheme);
-                try
-                {
-                    if (_ownerHandle != IntPtr.Zero)
-                    {
-                        WindowInteropHelper owner = new(window);
-                        owner.Owner = _ownerHandle;
-                    }
-                }
-                catch (Exception exception)
-                {
-                    _logger.LogWarning(
-                        exception,
-                        "The progress window of {DocumentTitle} has no owner, so it stays on top",
-                        _documentTitle);
-                    window.Topmost = true;
-                }
+                // The window must not be owned by the Revit main window: Revit blocks that window's
+                // thread for the whole diagnostic, and the owner thread keeps an owned window from
+                // repainting after its first frame. A topmost window on its own thread stays responsive.
+                window.Topmost = true;
 
                 window.Closed += (_, _) =>
                 {
@@ -181,13 +162,15 @@ internal sealed class RunProgressPresenter(
                 if (Interlocked.Exchange(ref _pendingProgress, null) is { } pending)
                     _viewModel.Update(pending);
                 _window = window;
+                // Showing without activation keeps the focus on Revit. Activating the progress window
+                // makes Revit fire a view activation, and the transaction cache drops every query.
+                window.ShowActivated = false;
                 window.Show();
-                window.Activate();
                 Volatile.Write(ref _isShown, 1);
                 _shown.Set();
-                _logger.LogInformation(
-                    "Progress window of {DocumentTitle} opened (dark theme: {IsDarkTheme}, has owner: {HasOwner}, active: {IsActive})",
-                    _documentTitle, _isDarkTheme, _ownerHandle != IntPtr.Zero, window.IsActive);
+                _logger.LogDebug(
+                    "Progress window of {DocumentTitle} opened (dark theme: {IsDarkTheme}, topmost: {IsTopmost}, active: {IsActive})",
+                    _documentTitle, _isDarkTheme, window.Topmost, window.IsActive);
                 Dispatcher.Run();
             }
             catch (Exception exception)

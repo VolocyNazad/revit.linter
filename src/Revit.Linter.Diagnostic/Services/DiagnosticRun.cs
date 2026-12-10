@@ -16,6 +16,9 @@ namespace Revit.Linter.Diagnostic.Services;
 /// </remarks>
 internal sealed class DiagnosticRun : IDiagnosticRun
 {
+    private static readonly long ProgressIntervalTicks =
+        Stopwatch.Frequency * 200 / 1000;
+
     private readonly IDiagnosticCatalogSnapshotLease _lease;
     private readonly IDiagnosticReportSender _reportSender;
     private readonly IDiagnosticRunDurationStore _runDurationStore;
@@ -29,6 +32,8 @@ internal sealed class DiagnosticRun : IDiagnosticRun
     private readonly IReadOnlyList<RunStep> _steps;
     private IReadOnlyList<Element> _elements = [];
     private int _nextStep;
+    private int _completedSteps;
+    private long _lastProgressTicks;
     private DiagnosticServiceResult _result = DiagnosticServiceResult.Success;
     private int _disposed;
 
@@ -82,18 +87,24 @@ internal sealed class DiagnosticRun : IDiagnosticRun
     public DiagnosticRunProgress Progress { get; private set; }
 
     /// <inheritdoc />
-    public bool IsCompleted => _nextStep >= _steps.Count;
+    public bool IsCompleted => _completedSteps >= _steps.Count;
 
     /// <inheritdoc />
     public DiagnosticServiceResult Result => _result;
 
     /// <inheritdoc />
-    public DiagnosticServiceResult ExecuteNextStep(CancellationToken cancellationToken = default)
+    public DiagnosticServiceResult ExecuteNextStep(
+        CancellationToken cancellationToken = default,
+        IProgress<DiagnosticRunProgress>? progress = null)
     {
         if (IsCompleted) return _result;
 
         cancellationToken.ThrowIfCancellationRequested();
         RunStep step = _steps[_nextStep++];
+        _lastProgressTicks = 0;
+        if (step is ElementStep)
+            progress?.Report(CreateProgress(_nextStep - 1, 0, _elements.Count));
+
         switch (step)
         {
             case DocumentStep documentStep:
@@ -122,12 +133,17 @@ internal sealed class DiagnosticRun : IDiagnosticRun
                         _reportSender,
                         _runDurationStore,
                         _logger,
-                        cancellationToken))
+                        cancellationToken,
+                        (completed, total) => ReportElementProgress(progress, completed, total)))
                     _result = DiagnosticServiceResult.Failed;
                 break;
         }
 
-        Progress = CreateProgress(_nextStep);
+        // The step index is advanced before the step runs, so a step that the token stopped must not
+        // count as completed: the run would report success after checking only part of the model.
+        _completedSteps = _nextStep;
+        Progress = CreateProgress(_completedSteps);
+        progress?.Report(Progress);
         return _result;
     }
 
@@ -168,10 +184,39 @@ internal sealed class DiagnosticRun : IDiagnosticRun
             _logger, _document, _elements.Count, stopwatch.ElapsedMilliseconds);
     }
 
-    private DiagnosticRunProgress CreateProgress(int completedSteps)
+    private void ReportElementProgress(
+        IProgress<DiagnosticRunProgress>? progress, int completed, int total)
+    {
+        long now = Stopwatch.GetTimestamp();
+        if (completed != 1 && _lastProgressTicks != 0 && now - _lastProgressTicks < ProgressIntervalTicks)
+            return;
+
+        _lastProgressTicks = now;
+        Progress = CreateProgress(_nextStep - 1, completed, total);
+        progress?.Report(Progress);
+    }
+
+    private DiagnosticRunProgress CreateProgress(
+        int completedSteps, int currentStepCompleted = 0, int currentStepTotal = 0)
     {
         string? nextCode = completedSteps < _steps.Count ? _steps[completedSteps].Code : null;
-        return new DiagnosticRunProgress(completedSteps, _steps.Count, nextCode);
+        int completedChecks = 0;
+        int totalChecks = 0;
+        for (int index = 0; index < _steps.Count; index++)
+        {
+            if (_steps[index] is CollectElementsStep) continue;
+            totalChecks++;
+            if (index < completedSteps) completedChecks++;
+        }
+
+        return new DiagnosticRunProgress(
+            completedSteps,
+            _steps.Count,
+            nextCode,
+            currentStepCompleted,
+            currentStepTotal,
+            completedChecks,
+            totalChecks);
     }
 
     // A disabled diagnostic contributes no step. An on-demand diagnostic is skipped by an incremental

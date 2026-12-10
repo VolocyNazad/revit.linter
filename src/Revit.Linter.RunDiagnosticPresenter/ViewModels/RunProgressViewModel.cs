@@ -59,11 +59,17 @@ internal sealed partial class RunProgressViewModel : ObservableObject
         if (IsCancelling) return;
 
         ProgressPercent = progress.Fraction * 100d;
-        ProgressText = GetLocalizedString("progress_line", progress.CompletedSteps, progress.TotalSteps);
+        ProgressText = GetLocalizedString("progress_line", progress.CompletedChecks, progress.TotalChecks);
         if (progress.IsComplete) CanCancel = false;
         CurrentCheckText = progress switch
         {
             { IsComplete: true } => string.Empty,
+            { CurrentStepTotal: > 0, NextDiagnosticCode: { } code } =>
+                GetLocalizedString(
+                    "currentCheckProgress_line",
+                    code,
+                    progress.CurrentStepCompleted,
+                    progress.CurrentStepTotal),
             { NextDiagnosticCode: { } code } => GetLocalizedString("currentCheck_line", code),
             _ => CollectingText,
         };
