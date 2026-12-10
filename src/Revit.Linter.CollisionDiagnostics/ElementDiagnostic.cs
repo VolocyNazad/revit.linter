@@ -36,6 +36,10 @@ namespace Revit.Linter.CollisionDiagnostics;
 /// one top-level family instance: a parent and its nested family, and nested families of one parent,
 /// overlap by family design. The relation is read from the model, so it does not depend on the
 /// rule's formulas or on whether the parent itself is selected.</para>
+/// <para>When connected-element and nested-family skipping are both enabled, a connected element
+/// contributes its whole family tree and the insulation and lining of that tree, and the target's
+/// ancestors supply their connectors. The relation stays one connector step deep: an element
+/// connected to a connected element is not added.</para>
 /// <para>An insulation or lining element and its host, and two such elements on one host, are skipped
 /// as a pair by default: they are placed on the host and touch it by design.
 /// <see cref="IgnoreInsulationHostCollisions"/> keeps the behaviour switchable for a future rule field.</para>
@@ -57,6 +61,11 @@ internal sealed class ElementDiagnostic(
     /// Gets whether elements joined to the target by MEP connectors, and the insulation and lining
     /// placed on those elements, are skipped.
     /// </summary>
+    /// <remarks>
+    /// When <see cref="IgnoreNestedFamilies"/> is also true, a connected element contributes its whole
+    /// family tree and the insulation and lining of that tree. The relation stays one connector step
+    /// deep: an element connected to a connected element is still checked.
+    /// </remarks>
     public bool IgnoreConnectedElements { get; init; } = false;
     /// <summary>
     /// Gets whether a pair of an insulation or lining element with its host, or with another
@@ -69,6 +78,10 @@ internal sealed class ElementDiagnostic(
     /// </remarks>
     public bool IgnoreInsulationHostCollisions { get; init; } = true;
     /// <summary>Gets whether elements that belong to one placed family are skipped.</summary>
+    /// <remarks>
+    /// When <see cref="IgnoreConnectedElements"/> is also true, the family tree of a connected element
+    /// is skipped against the target, and the insulation and lining of that tree are skipped too.
+    /// </remarks>
     public bool IgnoreNestedFamilies { get; init; } = false;
     /// <summary>Gets the replaceable volume calculation of the solid check, used by tests only.</summary>
     /// <remarks>
@@ -88,8 +101,11 @@ internal sealed class ElementDiagnostic(
         ElementGroups groups = Groups.Get(document, view);
         string group = Groups.GroupOf(groups, targetElement);
         BoundingBoxGridIndex spatialIndex = GetSpatialIndex(document, view, groups, group);
+        // With both flags enabled, a connected element contributes its family tree and that tree's
+        // insulation and lining, and the target's ancestors supply their connectors. The relation
+        // stays one connector step deep: an element connected to a connected element is not added.
         HashSet<long>? connectedIds = IgnoreConnectedElements
-            ? getConnectedElementIds.Execute(targetElement)
+            ? getConnectedElementIds.Execute(targetElement, IgnoreNestedFamilies)
             : null;
         FamilyTrees? familyTrees = IgnoreNestedFamilies
             ? documentQueries.GetCached(
