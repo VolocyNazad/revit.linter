@@ -129,7 +129,7 @@ internal sealed class Program
             .ConfigureAppConfiguration((_, cfg) => cfg
                 .SetBasePath(Location))
             .ConfigureServices((context, services) => services
-                .AddAndConfigureSerilog()
+                .AddAndConfigureSerilog(context.HostingEnvironment)
                 .AddLinterHostServices()
                 .AddRevitContext().AddEvents().AddTransactionMemoryCache().AddDocumentQueries()
                 .AddElementAccentor().AddElementFixing().AddElementVisualization()
