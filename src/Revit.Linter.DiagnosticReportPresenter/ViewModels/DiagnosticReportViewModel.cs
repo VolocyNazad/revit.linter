@@ -40,12 +40,19 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
         RestoreActiveVisualizationOrSchedule();
         RestoreHeatmapOrSchedule();
         Collection.Clear();
-        ClearFilters();
+        RefreshFilters();
     }
 
     public void Clear(string documentTitle)
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        // The selector can still hold the title it read before a save under another name. Refreshing it
+        // here keeps the document filter and the title of the run on the same value.
+        OpenedDocuments.Refresh();
+        // A saved title can change without a model change, for example when a detached model is saved
+        // under another name. The document of the run becomes the displayed one here, instead of
+        // waiting for the next Revit event to update the selector and hide the new rows.
+        TargetDocumentTitle = documentTitle;
         RestoreActiveVisualizationOrSchedule();
         RestoreHeatmapOrSchedule();
         List<DiagnosticReportItemViewModel> remaining =
@@ -60,7 +67,7 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
         else if (removedCount > 0)
             Collection = new BatchObservableCollection<DiagnosticReportItemViewModel>(remaining);
 
-        ClearFilters();
+        RefreshFilters();
         _logger.LogDebug(
             "Cleared {ReportCount} diagnostic reports of {DocumentTitle} in {ElapsedMilliseconds} ms",
             removedCount, documentTitle, stopwatch.ElapsedMilliseconds);
@@ -90,7 +97,7 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
         else
             Collection = new BatchObservableCollection<DiagnosticReportItemViewModel>(remaining);
 
-        ClearFilters();
+        RefreshFilters();
         _logger.LogInformation(
             "Cleared {ReportCount} findings of diagnostic {DiagnosticCode}", removedCount, diagnosticCode);
     }
@@ -176,6 +183,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private Task? _scheduledRestore;
 
     private bool _documentChangesRefreshEnabled = true;
+    private string? _lastActiveDocumentTitle;
 
     public DiagnosticReportViewModel(
             IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
@@ -239,6 +247,10 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     {
         Rows.Attach(value);
         CollectionViewSource = Rows.ViewSource;
+        // The filters are rebuilt from the rows, so an empty report still offers its severity and state
+        // filters. The rows of a run must match an existing filter group from the moment they arrive,
+        // not only after the run finishes and Refresh rebuilds the groups.
+        RefreshFilters();
     }
 
     [ObservableProperty]
@@ -330,9 +342,26 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
     private bool IsRowVisible(DiagnosticReportItemViewModel viewModel)
         => (string.IsNullOrEmpty(TargetDocumentTitle) || string.Equals(TargetDocumentTitle, viewModel.DocumentTitle))
-        && SeverityFilters.Any(filter => filter.IsActive && filter.IsValid(viewModel))
-        && Filters.Any(filter => filter.IsActive && filter.IsValid(viewModel))
+        && DiagnosticFilterMatcher.Matches(SeverityFilters, viewModel)
+        && DiagnosticFilterMatcher.Matches(Filters, viewModel)
         && SearchQuery.Matches(viewModel.Code, viewModel.MessageText, viewModel.Tags);
+
+    // A save under another name changes the titles of rows that already show findings of the document.
+    private void RenameRowsForSavedDocument(string? oldTitle, string? newTitle)
+    {
+        if (oldTitle is null || newTitle is null) return;
+        if (string.Equals(oldTitle, newTitle, StringComparison.Ordinal)) return;
+
+        bool renamed = false;
+        foreach (DiagnosticReportItemViewModel row in Collection)
+            renamed |= row.RenameDocument(oldTitle, newTitle);
+
+        if (renamed) Rows.Refresh();
+
+        _logger.LogDebug(
+            "The document title changed from {OldTitle} to {NewTitle}; renamed findings: {Renamed}",
+            oldTitle, newTitle, renamed);
+    }
 
     private void OnFilterToggled(string group, IDiagnosticFilter<DiagnosticReportItemViewModel> filter) =>
         _tableState.SetFilterActive(TableColumnIds.DiagnosticReport, group, filter.Key, filter.IsActive);
@@ -361,12 +390,6 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         {
             _isRestoringView = false;
         }
-    }
-
-    private void ClearFilters()
-    {
-        SeverityFilters = [];
-        Filters = [];
     }
 
     private void RefreshFilters()
@@ -458,6 +481,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _refreshScheduler.RefreshRequested += DiagnosticRefreshScheduler_RefreshRequested;
 
         TargetDocumentTitle = _revitContext.ActiveDocument?.Title;
+        _lastActiveDocumentTitle = TargetDocumentTitle;
     }
 
     protected async override Task OnDeinitializing(CancellationToken cancellationToken = default)
@@ -550,7 +574,13 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
                     revitEventType);
             _ = RestoreActiveVisualizationAsync();
         }
-        TargetDocumentTitle = _revitContext.ActiveDocument?.Title;
+        string? previousTitle = _lastActiveDocumentTitle;
+        string? currentTitle = _revitContext.ActiveDocument?.Title;
+        _lastActiveDocumentTitle = currentTitle;
+        TargetDocumentTitle = currentTitle;
+
+        if (revitEventType is RevitEventType.DocumentSaved)
+            RenameRowsForSavedDocument(previousTitle, currentTitle);
 
         // A heat map belongs to the document whose view it colours, so switching to another document or
         // closing that document drops it. Any other Revit event, including a model change, keeps the

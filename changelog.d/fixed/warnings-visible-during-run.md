@@ -1,0 +1,1 @@
+The Warnings pane offers its severity and state filters from the start and shows the findings of a run as they arrive, instead of hiding every row and the filter list until the run finishes. The document selector keeps the selected document when it is saved under another name, updates the shown title, and leaves the findings and fix rows in their lists.

@@ -60,10 +60,13 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
 - Revit API access stays behind narrow services or command/event boundaries, so domain and presentation code
   remains testable without a live Revit process.
 - The host owns the single subscription to the observed Revit application events (`DocumentCreated`,
-  `DocumentOpened`, `DocumentClosing`, `DocumentClosed`, `DocumentChanged`, `FamilyLoadedIntoDocument`,
-  `ViewActivated`) and publishes them through `IRevitEventSource`; interaction view models only observe that
-  contract. A feature that opens documents for its own work suppresses their document events through
-  `IDocumentEventSuppression`, so the host does not publish them as documents the user opened or closed.
+  `DocumentOpened`, `DocumentClosing`, `DocumentClosed`, `DocumentChanged`, `DocumentSaved`,
+  `FamilyLoadedIntoDocument`, `ViewActivated`) and publishes them through `IRevitEventSource`; interaction
+  view models only observe that contract. After a successful save under another name, the host publishes
+  `DocumentSaved` on the next idle step, so a pane reads the final title and path instead of the transient
+  values of the save event. A feature that opens documents for its own work suppresses their document events
+  through `IDocumentEventSuppression`, so the host does not publish them as documents the user opened or
+  closed.
 - Services that use `RevitAPIUI` (`UIApplication`, `UIDocument`, `UIView`, `Selection`) stay thin adapters
   over logic that depends only on `RevitAPI` or plain data whenever that logic is substantial enough to
   test. A UI-only call must not make document operations, selection rules, state calculation or restoration

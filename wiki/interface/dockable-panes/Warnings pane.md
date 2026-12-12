@@ -16,6 +16,8 @@ You can work with the findings:
 - run available fixes;
 - export the displayed results to CSV, JSON, YAML, or an HTML report.
 
+After **Save As**, the list shows the new document name, and the findings of that document stay in the table.
+
 The HTML report contains:
 
 - a severity summary;
