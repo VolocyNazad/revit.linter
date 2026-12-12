@@ -26,8 +26,8 @@ The table controls are shared with the other panes; see [[Dockable panes]].
 | Control | Where | What it does |
 | --- | --- | --- |
 | **Show** | eye in the row | Selects the target of the entry in the model. It is unavailable for an entry of the whole document, for a deleted element, and in families. |
-| **Remove** | trash can in the row | Cancels the ignore for that entry. The Warnings pane brings its finding back without a manual run. |
-| **Clear all** | toolbar | Removes every entry of the active document after a confirmation. The Warnings pane brings their findings back too. |
+| **Remove** | trash can in the row | Cancels the ignore for that entry. The Warnings pane brings its finding back for a check that updates automatically; a check that runs only on demand returns it after the next run. |
+| **Clear all** | toolbar | Removes every entry of the active document after a confirmation. The findings come back the same way as after **Remove**. |
 | **Refresh** | toolbar | Reloads the list. |
 | **Search** | toolbar | Filters the list by code and target. The **Aa** and **ab\|** buttons refine the search. The list is updated when you leave the field. |
 

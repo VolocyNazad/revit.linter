@@ -122,6 +122,7 @@
                 SelectedItem="{Binding SelectedEntry, Mode=TwoWay}">
                 <i:Interaction.Behaviors>
                     <behaviors:FirstMatchRowHighlightBehavior HighlightKey="IgnoreList" TargetCode="TOUR001" />
+                    <behaviors:DataGridRowsRecyclingBehavior />
                 </i:Interaction.Behaviors>
                 <DataGrid.Resources>
                     <composition:BindingProxy x:Key="proxy" DataContext="{Binding}" />

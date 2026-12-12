@@ -234,12 +234,17 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         OpenedDocuments = openedDocuments;
 
         Collection = new BatchObservableCollection<DiagnosticReportItemViewModel>();
+        AgeRefreshTime = DateTime.Now;
     }
 
     /// <summary>
     /// Gets the opened-document selector displayed by the view.
     /// </summary>
     public IOpenedDocuments OpenedDocuments { get; }
+
+    /// <summary>Gets the moment the visible row ages are measured against.</summary>
+    [ObservableProperty]
+    public partial DateTime AgeRefreshTime { get; private set; }
 
     [ObservableProperty]
     public partial ObservableCollection<DiagnosticReportItemViewModel> Collection { get; private set; }
@@ -431,26 +436,31 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
                 DiagnosticSeverity.Error,
                 errorCount));
 
-        SeverityFilters = severityFilters;
+        using (Rows.SuppressRefresh())
+        {
+            SeverityFilters = severityFilters;
 
-        List<IDiagnosticFilter<DiagnosticReportItemViewModel>> filters = [];
+            List<IDiagnosticFilter<DiagnosticReportItemViewModel>> filters = [];
 
-        filters.Add(new FilterViewModel<DiagnosticReportItemViewModel, bool>(
-            IsFilterActive(TableFilterGroups.Flags, "obsolete"),
-            true,
-            obsoleteCount,
-            item => item.IsObsolete,
-            () => DiagnosticReportFilterLocalizations.GetString("Obsolete"),
-            key: "obsolete"));
-        filters.Add(new FilterViewModel<DiagnosticReportItemViewModel, bool>(
-            IsFilterActive(TableFilterGroups.Flags, "actual"),
-            false,
-            actualCount,
-            item => !item.IsObsolete,
-            () => DiagnosticReportFilterLocalizations.GetString("Actual"),
-            key: "actual"));
+            filters.Add(new FilterViewModel<DiagnosticReportItemViewModel, bool>(
+                IsFilterActive(TableFilterGroups.Flags, "obsolete"),
+                true,
+                obsoleteCount,
+                item => item.IsObsolete,
+                () => DiagnosticReportFilterLocalizations.GetString("Obsolete"),
+                key: "obsolete"));
+            filters.Add(new FilterViewModel<DiagnosticReportItemViewModel, bool>(
+                IsFilterActive(TableFilterGroups.Flags, "actual"),
+                false,
+                actualCount,
+                item => !item.IsObsolete,
+                () => DiagnosticReportFilterLocalizations.GetString("Actual"),
+                key: "actual"));
 
-        Filters = filters;
+            Filters = filters;
+        }
+
+        Rows.Refresh();
     }
 
     private bool IsFilterActive(string filterGroup, Enum filterKey) =>
@@ -504,11 +514,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         await base.OnDeinitializing(cancellationToken);
     }
 
-    private void RefreshRowAges()
-    {
-        foreach (DiagnosticReportItemViewModel row in Collection)
-            row.RefreshCreatedText();
-    }
+    private void RefreshRowAges() => AgeRefreshTime = DateTime.Now;
 
     private void DiagnosticCatalog_Changed(object? sender, DiagnosticCatalogChangedEventArgs args)
     {
@@ -601,54 +607,158 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         Document? targetDocument = changes.Document;
         if (targetDocument is not { IsValidObject: true }) return;
 
-        // The changed elements are checked themselves, not only the rows that mention them. A row
-        // removed because its finding disappeared is not found by a later undo, and a created element
-        // has no row that could name it, so both used to stay unchecked until a full run.
-        HashSet<ElementId> toRefresh = [.. changes.Modified, .. changes.Creared];
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        ElementId[] modified = changes.Modified.ToArray();
+        ElementId[] created = changes.Creared.ToArray();
+        ElementId[] deleted = changes.Deleted.ToArray();
+        const int SmallChangeLookupLimit = 10;
 
-        foreach (var id in changes.Modified)
-        {
-            var targets = GetTargetRows(targetDocument, id);
-            foreach (var target in targets)
-            {
-                bool success = Collection.Remove(target);
-                if (success && target.Target is Element { IsValidObject: true } element)
-                    toRefresh.Add(element.Id);
-            }
-        }
-
-        foreach (var id in changes.Deleted)
-        {
-            var targets = GetTargetRows(targetDocument, id);
-            foreach (var target in targets) Collection.Remove(target);
-        }
-
-        foreach (var id in changes.Creared)
-        {
-            var targets = GetTargetRows(targetDocument, id);
-            foreach (var target in targets)
-            {
-                if (target.Target is Element { IsValidObject: true } element)
-                    toRefresh.Add(element.Id);
-            }
-        }
-
-        // A non-committed operation can revert an ignore. The ignore transaction changes only the ignore
-        // storage, not the target elements, so the changed identifiers never name the rows it removed.
-        // They are remembered and dropped before the check, because a redo makes the ignore active again.
+        string documentTitle = targetDocument.Title;
         IReadOnlyCollection<ElementId> ignoredElementIds = _refreshScheduler.GetIgnoredElements(targetDocument);
-        if (changes.Operation != UndoOperation.TransactionCommitted && ignoredElementIds.Count > 0)
+        bool removeIgnored = changes.Operation != UndoOperation.TransactionCommitted
+            && ignoredElementIds.Count > 0;
+        int lookupCount = modified.Length + deleted.Length + created.Length
+            + (removeIgnored ? ignoredElementIds.Count : 0);
+        HashSet<ElementId> toRefresh = [.. modified, .. created];
+        int removedRowCount = 0;
+
+        if (lookupCount <= SmallChangeLookupLimit)
         {
-            foreach (ElementId ignoredElementId in ignoredElementIds)
+            // A single edit scans the report a few times. Building the index would allocate a map of
+            // every row and dependency, which costs more than the scans and makes every small edit slower.
+            foreach (ElementId id in modified)
             {
-                foreach (DiagnosticReportItemViewModel row in GetTargetRows(targetDocument, ignoredElementId))
-                    Collection.Remove(row);
+                foreach (DiagnosticReportItemViewModel target in GetTargetRows(targetDocument, id))
+                {
+                    if (RemoveRow(target) && target.Target is Element { IsValidObject: true } element)
+                        toRefresh.Add(element.Id);
+                }
             }
 
-            toRefresh.UnionWith(ignoredElementIds);
+            foreach (ElementId id in deleted)
+            {
+                foreach (DiagnosticReportItemViewModel target in GetTargetRows(targetDocument, id))
+                    RemoveRow(target);
+            }
+
+            foreach (ElementId id in created)
+            {
+                foreach (DiagnosticReportItemViewModel target in GetTargetRows(targetDocument, id))
+                {
+                    if (target.Target is Element { IsValidObject: true } element)
+                        toRefresh.Add(element.Id);
+                }
+            }
+
+            if (removeIgnored)
+            {
+                foreach (ElementId ignoredElementId in ignoredElementIds)
+                {
+                    foreach (DiagnosticReportItemViewModel row in GetTargetRows(targetDocument, ignoredElementId))
+                        RemoveRow(row);
+                }
+
+                toRefresh.UnionWith(ignoredElementIds);
+            }
+        }
+        else
+        {
+            // Many elements change together: build the row lookup once instead of scanning every row
+            // for every element, then drop the matches in one collection reset.
+            Dictionary<(string DocumentTitle, ElementId Id), List<DiagnosticReportItemViewModel>> rowsByKey = [];
+            foreach (DiagnosticReportItemViewModel row in Collection)
+            {
+                if (!string.Equals(row.DocumentTitle, documentTitle, StringComparison.Ordinal)) continue;
+
+                if (row.TargetElementId is { } targetId)
+                    AddRow((documentTitle, targetId), row);
+
+                foreach (ElementId dependencyId in row.TargetDependencyElementIds)
+                    AddRow((documentTitle, dependencyId), row);
+            }
+
+            HashSet<DiagnosticReportItemViewModel> rowsToRemove = [];
+            foreach (ElementId id in modified)
+                AddRowsToRemove(id, addTargetToRefresh: true);
+            foreach (ElementId id in deleted)
+                AddRowsToRemove(id, addTargetToRefresh: false);
+
+            foreach (ElementId id in created)
+            {
+                if (!rowsByKey.TryGetValue((documentTitle, id), out List<DiagnosticReportItemViewModel>? targets))
+                    continue;
+
+                foreach (DiagnosticReportItemViewModel target in targets)
+                {
+                    if (target.Target is Element { IsValidObject: true } element)
+                        toRefresh.Add(element.Id);
+                }
+            }
+
+            if (removeIgnored)
+            {
+                foreach (ElementId ignoredElementId in ignoredElementIds)
+                    AddRowsToRemove(ignoredElementId, addTargetToRefresh: false);
+
+                toRefresh.UnionWith(ignoredElementIds);
+            }
+
+            removedRowCount = rowsToRemove.Count;
+            if (rowsToRemove.Count > 0)
+            {
+                if (Collection is BatchObservableCollection<DiagnosticReportItemViewModel> batch)
+                    batch.RemoveRange(rowsToRemove);
+                else
+                    foreach (DiagnosticReportItemViewModel row in rowsToRemove)
+                        Collection.Remove(row);
+            }
+
+            void AddRow(
+                (string DocumentTitle, ElementId Id) key,
+                DiagnosticReportItemViewModel row)
+            {
+                if (!rowsByKey.TryGetValue(key, out List<DiagnosticReportItemViewModel>? rows))
+                {
+                    rows = [];
+                    rowsByKey[key] = rows;
+                }
+
+                rows.Add(row);
+            }
+
+            void AddRowsToRemove(ElementId id, bool addTargetToRefresh)
+            {
+                if (!rowsByKey.TryGetValue((documentTitle, id), out List<DiagnosticReportItemViewModel>? rows))
+                    return;
+
+                foreach (DiagnosticReportItemViewModel row in rows)
+                {
+                    if (!rowsToRemove.Add(row)) continue;
+
+                    if (addTargetToRefresh && row.Target is Element { IsValidObject: true } element)
+                        toRefresh.Add(element.Id);
+                }
+            }
         }
 
         _refreshScheduler.QueueRefresh(targetDocument, toRefresh);
+        _logger.LogDebug(
+            "Applied model changes to the report of {DocumentTitle}: {ModifiedCount} modified, {CreatedCount} created, {DeletedCount} deleted elements; removed {RemovedRowCount} of {ReportCount} rows in {ElapsedMilliseconds} ms",
+            targetDocument.Title,
+            modified.Length,
+            created.Length,
+            deleted.Length,
+            removedRowCount,
+            Collection.Count,
+            stopwatch.ElapsedMilliseconds);
+
+        bool RemoveRow(DiagnosticReportItemViewModel row)
+        {
+            if (!Collection.Remove(row)) return false;
+
+            removedRowCount++;
+            return true;
+        }
     }
 
     // Entries removed in the Ignoring pane are a committed change of the stored list, not of the model,
@@ -662,12 +772,31 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         if (targetDocument is not { IsValidObject: true }) return;
 
         HashSet<ElementId> toRefresh = [.. e.ElementIds, .. _refreshScheduler.GetIgnoredElements(targetDocument)];
-        foreach (ElementId elementId in toRefresh)
+        string documentTitle = targetDocument.Title;
+
+        // One pass over the report instead of one scan per removed identifier: un-ignoring a whole
+        // diagnostic names thousands of identifiers, and a scan for each of them is quadratic.
+        List<DiagnosticReportItemViewModel> stale = [];
+        foreach (DiagnosticReportItemViewModel row in Collection)
         {
-            foreach (DiagnosticReportItemViewModel row in GetTargetRows(targetDocument, elementId))
-                Collection.Remove(row);
+            if (!string.Equals(row.DocumentTitle, documentTitle, StringComparison.Ordinal)) continue;
+
+            if (row.TargetElementId is { } targetId && toRefresh.Contains(targetId))
+            {
+                stale.Add(row);
+                continue;
+            }
+
+            foreach (ElementId dependencyId in row.TargetDependencyElementIds)
+            {
+                if (!toRefresh.Contains(dependencyId)) continue;
+
+                stale.Add(row);
+                break;
+            }
         }
 
+        RemoveRows(stale);
         _refreshScheduler.QueueRefresh(targetDocument, toRefresh);
     }
 
@@ -767,6 +896,20 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         // Reports can outlive their targets: an element deleted or undone after the diagnostic ran
         // leaves a stale reference whose Id getter throws InvalidObjectException, so ids are read
         // defensively. A row with an unknown id stays visible, just without fixes or visualization.
+        ElementId? targetElementId = (report.Target as Element) is { } targetElement
+            ? TryGetElementId(targetElement)
+            : null;
+
+        // The show button is bound for every revealed row. The row stores only whether the pipelines
+        // are non-empty; the pipeline objects wait for a menu or a command.
+        IReadOnlyList<IElementVisualizationPipeline> visualizationPipelines = [];
+        if (targetElementId is not null
+            && report.Target is Element element
+            && FindElementRegistration(report.Code) is { } registration)
+        {
+            visualizationPipelines = SelectVisualizationPipelines(registration, element);
+        }
+
         DiagnosticReportItemViewModel item = new() {
             Created = report.Created,
             ShowElementToolTipFormat = ShowElementToolTip,
@@ -775,14 +918,14 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             Template = report.Message.Format,
             Target = report.Target,
             TargetDependencies = report.TargetDependencies,
-            TargetElementId = (report.Target as Element) is { } targetElement
-                ? TryGetElementId(targetElement)
-                : null,
+            TargetElementId = targetElementId,
             TargetDependencyElementIds = report.TargetDependencies?
                 .OfType<Element>()
                 .Select(TryGetElementId)
                 .OfType<ElementId>()
                 .ToArray() ?? [],
+            HasVisualizationPipelines = visualizationPipelines.Count > 0,
+            HasMultipleVisualizationPipelines = visualizationPipelines.Count > 1,
             FixesFactory = () => CreateFixes(report),
             VisualizationPipelinesFactory = () => CreateVisualizationPipelines(report),
             OpenDocumentationDelegate = () => OpenDocumentation(report.Code),

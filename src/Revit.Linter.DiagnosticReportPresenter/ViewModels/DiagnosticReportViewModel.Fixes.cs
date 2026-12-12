@@ -4,6 +4,7 @@ using Revit.Linter.ThemeManaging.Controls;
 using Microsoft.Extensions.Logging;
 using Revit.Async;
 using Revit.Linter.DialogPresenter.Abstractions;
+using Revit.Linter.DiagnosticReportPresenter.Infrastructure;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.ElementIgnoring.Abstractions.Models;
 using Revit.Linter.FixReportProvider.Abstractions.Models;
@@ -461,12 +462,12 @@ internal sealed partial class DiagnosticReportViewModel
                 && item.TargetElementId is { } targetId
                 && ids.Contains(targetId))
             .ToList();
-        foreach (DiagnosticReportItemViewModel row in stale)
-            Collection.Remove(row);
-        if (stale.Count > 0)
-            _logger.LogDebug(
-                "Removed {RowCount} ignored rows of diagnostic {DiagnosticCode}",
-                stale.Count, code);
+        if (stale.Count == 0) return;
+
+        RemoveRows(stale);
+        _logger.LogDebug(
+            "Removed {RowCount} ignored rows of diagnostic {DiagnosticCode}",
+            stale.Count, code);
     }
 
     /// <summary>
@@ -484,16 +485,30 @@ internal sealed partial class DiagnosticReportViewModel
 
         HashSet<ElementId> removedIds = [];
         foreach (DiagnosticReportItemViewModel row in stale)
-        {
             if (row.TargetElementId is { } targetId) removedIds.Add(targetId);
-            Collection.Remove(row);
-        }
 
         _refreshScheduler.RememberIgnoredElements(document, removedIds);
-        if (stale.Count > 0)
-            _logger.LogDebug(
-                "Removed {RowCount} ignored rows of diagnostic {DiagnosticCode}",
-                stale.Count, code);
+        if (stale.Count == 0) return;
+
+        RemoveRows(stale);
+        _logger.LogDebug(
+            "Removed {RowCount} ignored rows of diagnostic {DiagnosticCode}",
+            stale.Count, code);
+    }
+
+    // One ignored document-level finding removes thousands of rows at once. Removing them one by one
+    // makes the sorted view re-index the report after every row, which took seconds on ten thousand
+    // rows; a single reset notification re-reads the visible rows once.
+    private void RemoveRows(IReadOnlyCollection<DiagnosticReportItemViewModel> rows)
+    {
+        if (Collection is BatchObservableCollection<DiagnosticReportItemViewModel> batch)
+        {
+            batch.RemoveRange(rows);
+            return;
+        }
+
+        foreach (DiagnosticReportItemViewModel row in rows)
+            Collection.Remove(row);
     }
 
     /// <summary>

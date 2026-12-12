@@ -79,12 +79,18 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     /// the list is created once and then kept.
     /// </remarks>
     public bool HasMultipleFixes => (Fixes?.Skip(1).Any() == true);
-    public bool HasVisualizationPipelines => VisualizationPipelines.Count > 0;
+
+    /// <summary>Gets whether the show button is enabled for the row.</summary>
+    /// <remarks>
+    /// The presenter decides this when it creates the row, so scrolling never builds the pipelines.
+    /// <see cref="VisualizationPipelines"/> is built when the menu opens or a visualization runs.
+    /// </remarks>
+    public required bool HasVisualizationPipelines { get; init; }
 
     /// <summary>
     /// Gets whether the finding offers more than one visualization, so the show button opens a menu instead of showing directly.
     /// </summary>
-    public bool HasMultipleVisualizationPipelines => VisualizationPipelines.Count > 1;
+    public required bool HasMultipleVisualizationPipelines { get; init; }
 
     [ObservableProperty]
     private bool _hasActiveVisualization;
