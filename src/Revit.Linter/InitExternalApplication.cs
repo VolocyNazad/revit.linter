@@ -124,6 +124,8 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         app.DocumentClosing += App_DocumentClosing;
         app.DocumentClosed += App_DocumentClosed;
         app.DocumentChanged += App_DocumentChanged;
+        app.DocumentSaved += App_DocumentSaved;
+        app.DocumentSavedAs += App_DocumentSavedAs;
         app.FamilyLoadedIntoDocument += App_FamilyLoadedIntoDocument;
         Application.ViewActivated += App_ViewActivated;
 
@@ -173,6 +175,8 @@ internal sealed partial class InitExternalApplication : ExternalApplication
             app.DocumentClosing -= App_DocumentClosing;
             app.DocumentClosed -= App_DocumentClosed;
             app.DocumentChanged -= App_DocumentChanged;
+            app.DocumentSaved -= App_DocumentSaved;
+            app.DocumentSavedAs -= App_DocumentSavedAs;
             app.FamilyLoadedIntoDocument -= App_FamilyLoadedIntoDocument;
             Application.ViewActivated -= App_ViewActivated;
 

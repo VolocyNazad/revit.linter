@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\Revit.Linter.ElementFixing\Revit.Linter.ElementFixing.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.ElementVisualization\Revit.Linter.ElementVisualization.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.ParameterElementDiagnostics\Revit.Linter.ParameterElementDiagnostics.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.UserDiagnostics\Revit.Linter.UserDiagnostics.csproj" />
     <ProjectReference Include="..\Revit.Linter.Testing\Revit.Linter.Testing.csproj" />
   </ItemGroup>
