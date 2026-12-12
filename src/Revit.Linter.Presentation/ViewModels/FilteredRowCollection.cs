@@ -33,6 +33,7 @@ public sealed class FilteredRowCollection<TItem> : IDisposable
     private IReadOnlyList<SortDescription> _currentSort;
     private bool _isApplyingSort;
     private bool _hasSortChoice;
+    private int _refreshSuppression;
 
     /// <summary>Initializes the collection view owner.</summary>
     /// <param name="sortDescriptions">The sort order applied to the view.</param>
@@ -81,7 +82,23 @@ public sealed class FilteredRowCollection<TItem> : IDisposable
     }
 
     /// <summary>Refreshes the view after the search text or a row changed.</summary>
-    public void Refresh() => _viewSource?.View.Refresh();
+    public void Refresh()
+    {
+        if (_refreshSuppression > 0) return;
+
+        _viewSource?.View.Refresh();
+    }
+
+    /// <summary>Defers the view refresh until the returned scope is disposed.</summary>
+    /// <remarks>
+    /// A pane that replaces several filter groups at once would otherwise refresh and sort the whole
+    /// view once per group. The caller disposes the scope and calls <see cref="Refresh"/> once.
+    /// </remarks>
+    public IDisposable SuppressRefresh()
+    {
+        _refreshSuppression++;
+        return new RefreshSuppression(this);
+    }
 
     /// <summary>Restores the pane's default sort order, discarding a sort the user applied.</summary>
     /// <remarks>
@@ -224,5 +241,17 @@ public sealed class FilteredRowCollection<TItem> : IDisposable
             .Key;
         if (group is not null)
             _filterChanged?.Invoke(group, filter);
+    }
+
+    private sealed class RefreshSuppression(FilteredRowCollection<TItem> owner) : IDisposable
+    {
+        private bool _disposed;
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            owner._refreshSuppression--;
+        }
     }
 }

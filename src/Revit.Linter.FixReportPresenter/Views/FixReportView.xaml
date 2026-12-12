@@ -14,6 +14,7 @@
     xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
     xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
     xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
+    xmlns:presentationInfrastructure="clr-namespace:Revit.Linter.Presentation.Infrastructure;assembly=Revit.Linter.Presentation"
     xmlns:messaging="clr-namespace:Revit.Linter.ReportMessaging;assembly=Revit.Linter.ReportMessaging"
     d:DataContext="{d:DesignInstance Type={x:Type designData:FixReportDesignData}, IsDesignTimeCreatable=True}"
     d:DesignHeight="400"
@@ -131,9 +132,11 @@
                 SelectedItem="{Binding SelectedFixReport, Mode=TwoWay}">
                 <i:Interaction.Behaviors>
                     <behaviors:FirstMatchRowHighlightBehavior HighlightKey="FixList" TargetCode="TOUR001" />
+                    <behaviors:DataGridRowsRecyclingBehavior />
                 </i:Interaction.Behaviors>
                 <DataGrid.Resources>
                     <composition:BindingProxy x:Key="proxy" DataContext="{Binding}" />
+                    <presentationInfrastructure:ReportRowAgeMultiConverter x:Key="ReportRowAgeConverter" />
                 </DataGrid.Resources>
                 <DataGrid.Columns>
                     <DataGridTemplateColumn
@@ -225,7 +228,14 @@
                         SortMemberPath="Created">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}" Text="{Binding CreatedText, Mode=OneWay}" />
+                                <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}">
+                                    <TextBox.Text>
+                                        <MultiBinding Converter="{StaticResource ReportRowAgeConverter}" Mode="OneWay">
+                                            <Binding Path="Created" />
+                                            <Binding Path="DataContext.AgeRefreshTime" Source="{StaticResource proxy}" />
+                                        </MultiBinding>
+                                    </TextBox.Text>
+                                </TextBox>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

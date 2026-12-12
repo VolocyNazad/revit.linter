@@ -31,9 +31,7 @@ internal sealed partial class DiagnosticReportViewModel
             return [];
         }
 
-        ElementDiagnosticRegistration? registration = GetCatalogSnapshot().ElementDiagnostics
-            .SingleOrDefault(item => string.Equals(
-                item.Identity.Code, report.Code, StringComparison.Ordinal));
+        ElementDiagnosticRegistration? registration = FindElementRegistration(report.Code);
         if (registration is null)
         {
             _logger.LogWarning(
@@ -85,6 +83,11 @@ internal sealed partial class DiagnosticReportViewModel
             .ToArray();
         return otherPipelines.Length > 0 ? otherPipelines : registration.VisualizationPipelines;
     }
+
+    // Row creation and pipeline creation both resolve the diagnostic by its report code.
+    private ElementDiagnosticRegistration? FindElementRegistration(string code) =>
+        GetCatalogSnapshot().ElementDiagnostics.SingleOrDefault(
+            item => string.Equals(item.Identity.Code, code, StringComparison.Ordinal));
 
     private async Task ShowVisualizationAsync(
         VisualizationRequest request,

@@ -168,6 +168,9 @@
                 CanUserAddRows="False"
                 FrozenColumnCount="1"
                 ItemsSource="{Binding CollectionViewSource.View}">
+                <i:Interaction.Behaviors>
+                    <behaviors:DataGridRowsRecyclingBehavior />
+                </i:Interaction.Behaviors>
                 <DataGrid.Resources>
                     <composition:BindingProxy x:Key="proxy" DataContext="{Binding}" />
                 </DataGrid.Resources>

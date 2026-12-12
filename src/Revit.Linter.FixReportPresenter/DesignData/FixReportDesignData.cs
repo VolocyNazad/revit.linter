@@ -73,6 +73,9 @@ internal sealed class FixReportDesignData : PaneDesignDataBase
     /// <summary>Gets the collection view the grid reads its rows from.</summary>
     public CollectionViewSource CollectionViewSource { get; }
 
+    /// <summary>Gets the clock the sample row ages are measured against.</summary>
+    public DateTime AgeRefreshTime { get; } = DateTime.Now;
+
     /// <summary>Gets or sets the row the grid shows as selected.</summary>
     public FixReportRowDesignData? SelectedFixReport { get; set; }
 

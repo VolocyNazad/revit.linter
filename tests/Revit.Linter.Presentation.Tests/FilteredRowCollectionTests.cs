@@ -15,6 +15,25 @@ namespace Revit.Linter.Presentation.Tests;
 public sealed class FilteredRowCollectionTests
 {
     [Fact]
+    public void A_suppressed_refresh_waits_for_the_explicit_refresh()
+    {
+        bool visible = true;
+        ObservableCollection<Row> source = new() { new("a"), new("b") };
+        FilteredRowCollection<Row> rows = new([], _ => visible);
+        rows.Attach(source);
+
+        using (rows.SuppressRefresh())
+        {
+            visible = false;
+            rows.Refresh();
+            Assert.Equal(2, rows.ViewSource!.View.Cast<Row>().Count());
+        }
+
+        rows.Refresh();
+        Assert.Empty(rows.ViewSource.View.Cast<Row>());
+    }
+
+    [Fact]
     public void A_column_sorted_by_the_code_key_orders_numbers_as_numbers()
     {
         ObservableCollection<Row> source = new() { new("CSTM10"), new("CSTM2"), new("CSTM1") };

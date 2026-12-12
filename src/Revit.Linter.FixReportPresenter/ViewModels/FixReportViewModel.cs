@@ -56,12 +56,17 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
         _tableState = tableState;
         Collection = [];
         OpenedDocuments = openedDocuments;
+        AgeRefreshTime = DateTime.Now;
     }
 
     /// <summary>
     /// Gets the opened-document selector displayed by the view.
     /// </summary>
     public IOpenedDocuments OpenedDocuments { get; }
+
+    /// <summary>Gets the moment the visible row ages are measured against.</summary>
+    [ObservableProperty]
+    public partial DateTime AgeRefreshTime { get; private set; }
 
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
@@ -245,11 +250,7 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
         _fixReportReceiver.ReportSent -= FixReportReceiver_FixReportSent;
     }
 
-    private void RefreshRowAges()
-    {
-        foreach (FixReportItemViewModel row in Collection)
-            row.RefreshCreatedText();
-    }
+    private void RefreshRowAges() => AgeRefreshTime = DateTime.Now;
 
     private void FixReportReceiver_FixReportSent(object? sender, FixMessageSentEventArgs e)
     {

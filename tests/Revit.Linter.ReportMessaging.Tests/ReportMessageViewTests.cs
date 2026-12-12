@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Revit.Linter.Testing;
 
 namespace Revit.Linter.ReportMessaging.Tests;
@@ -24,6 +25,7 @@ public sealed class ReportMessageViewTests
                 Parts = [new(ReportInlineType.Text, "Message")]
             };
 
+            FinishPendingBuilds();
             Paragraph paragraph = Assert.IsType<Paragraph>(view.Document.Blocks.FirstBlock);
             Run run = Assert.IsType<Run>(paragraph.Inlines.FirstInline);
 
@@ -48,6 +50,7 @@ public sealed class ReportMessageViewTests
                 Parts = [new(ReportInlineType.Hyperlink, "42", parameter)]
             };
 
+            FinishPendingBuilds();
             Paragraph paragraph = Assert.IsType<Paragraph>(view.Document.Blocks.FirstBlock);
             Hyperlink hyperlink = Assert.IsType<Hyperlink>(paragraph.Inlines.FirstInline);
 
@@ -68,6 +71,7 @@ public sealed class ReportMessageViewTests
                 Parts = [new(ReportInlineType.Text, "Message")]
             };
 
+            FinishPendingBuilds();
             Paragraph paragraph = Assert.IsType<Paragraph>(view.Document.Blocks.FirstBlock);
 
             Assert.Equal(TextAlignment.Left, view.Document.TextAlignment);
@@ -86,6 +90,7 @@ public sealed class ReportMessageViewTests
                 Parts = [new(ReportInlineType.Text, "Obsolete")]
             };
 
+            FinishPendingBuilds();
             Paragraph paragraph = Assert.IsType<Paragraph>(view.Document.Blocks.FirstBlock);
 
             Assert.NotEmpty(paragraph.TextDecorations);
@@ -104,6 +109,7 @@ public sealed class ReportMessageViewTests
                 Parts = [new(ReportInlineType.Text, "Message")]
             };
 
+            FinishPendingBuilds();
             Paragraph paragraph = Assert.IsType<Paragraph>(view.Document.Blocks.FirstBlock);
             Run run = Assert.IsType<Run>(paragraph.Inlines.FirstInline);
 
@@ -126,11 +132,22 @@ public sealed class ReportMessageViewTests
             host.SetValue(TextElement.ForegroundProperty, Brushes.White);
 
             host.Children.Add(view);
+            FinishPendingBuilds();
 
             Assert.Same(Brushes.White, view.Foreground);
             Assert.Same(Brushes.White, view.Document.Foreground);
             Assert.NotEqual(DependencyProperty.UnsetValue, view.Document.ReadLocalValue(TextElement.ForegroundProperty));
         });
+    }
+
+    // The view builds its document in a dispatcher pass, so a test that reads it must let that pass run.
+    private static void FinishPendingBuilds()
+    {
+        DispatcherFrame frame = new();
+        Dispatcher.CurrentDispatcher.BeginInvoke(
+            DispatcherPriority.Background,
+            new Action(() => frame.Continue = false));
+        Dispatcher.PushFrame(frame);
     }
 
     private sealed class TestCommand : ICommand
