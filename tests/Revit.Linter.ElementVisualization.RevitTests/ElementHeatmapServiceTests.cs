@@ -93,7 +93,7 @@ public sealed class ElementHeatmapServiceTests : ElementVisualizationTestBase
         using IElementHeatmapSession session = service.Apply(
             document,
             view,
-            [new FindingHeatmapEntry(_wall!.Id, DiagnosticSeverity.Error, 1)]);
+            [new FindingHeatmapEntry(_wall.Id, DiagnosticSeverity.Error, 1)]);
 
         // The center lines of a duct are a subcategory: they keep their own line style and need
         // hiding, while the duct itself joins the background filter.
