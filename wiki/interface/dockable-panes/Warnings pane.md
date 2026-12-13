@@ -6,6 +6,8 @@ lang: en
 
 The panel shows check findings for the selected document.
 
+![The Warnings pane with findings](assets/warnings-pane-en.png)
+
 You can work with the findings:
 
 - choose the open document in the **Document** list;

@@ -23,6 +23,6 @@ The [pull request policy](../docs/policies/pull-requests.md) defines the full ch
   files, documentation or the solution.
 - [ ] The changelog fragment is in `changelog.d/` in the state the
   [changelog policy](../docs/policies/changelog.md) requires.
-- [ ] User documentation and localized strings are updated when behaviour or text changes.
+- [ ] User documentation, screenshots and localized strings are updated when behaviour, text or an interface shown in a screenshot changes.
 - [ ] Saved settings, configuration files and upgrade paths are reviewed when affected.
 - [ ] Logging was reviewed for significant operations, refusals and failures.
