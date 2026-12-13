@@ -40,11 +40,13 @@ public sealed partial class OpenedDocumentsViewModel : RevitInteractionViewModel
     protected override void OnRevitChanged(RevitEventType revitEventType)
     {
         if (revitEventType is RevitEventType.DocumentClosed
-            or RevitEventType.DocumentCreated or RevitEventType.DocumentOpened)
+            or RevitEventType.DocumentCreated or RevitEventType.DocumentOpened
+            or RevitEventType.DocumentSaved)
             Refresh();
     }
 
-    private void Refresh()
+    /// <inheritdoc />
+    public void Refresh()
     {
         if (_revitContext.Application is null)
         {

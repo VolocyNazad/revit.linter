@@ -19,6 +19,8 @@ public enum RevitEventType
     DocumentCreated,
     /// <summary>A document's model data changed.</summary>
     DocumentChanged,
+    /// <summary>A document was saved or saved under another name, so its title may have changed.</summary>
+    DocumentSaved,
     /// <summary>A family was loaded into a document.</summary>
     FamilyLoadedIntoDocument,
 }

@@ -10,6 +10,7 @@ internal enum CollisionQuery
     ElementBoundingBox,
     ElementSolids,
     ConnectedElementIds,
+    InsulationAndLiningIdsByHost,
     TargetElements,
     ModelCategoryFilter,
     Groups,

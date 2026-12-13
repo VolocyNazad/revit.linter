@@ -79,12 +79,18 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     /// the list is created once and then kept.
     /// </remarks>
     public bool HasMultipleFixes => (Fixes?.Skip(1).Any() == true);
-    public bool HasVisualizationPipelines => VisualizationPipelines.Count > 0;
+
+    /// <summary>Gets whether the show button is enabled for the row.</summary>
+    /// <remarks>
+    /// The presenter decides this when it creates the row, so scrolling never builds the pipelines.
+    /// <see cref="VisualizationPipelines"/> is built when the menu opens or a visualization runs.
+    /// </remarks>
+    public required bool HasVisualizationPipelines { get; init; }
 
     /// <summary>
     /// Gets whether the finding offers more than one visualization, so the show button opens a menu instead of showing directly.
     /// </summary>
-    public bool HasMultipleVisualizationPipelines => VisualizationPipelines.Count > 1;
+    public required bool HasMultipleVisualizationPipelines { get; init; }
 
     [ObservableProperty]
     private bool _hasActiveVisualization;
@@ -93,23 +99,39 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     /// Marks the pipelines matching the currently applied visualization, if any.
     /// </summary>
     /// <remarks>
-    /// The report view-model calls this for every row after the active visualization changes;
-    /// rows whose pipelines were never built keep no state.
+    /// The report view-model calls this for every row after the active visualization changes and for
+    /// each row a live check adds. A row that cannot be the active one and whose pipelines were never
+    /// built keeps no state; the row that matches builds them so its eye shows the active visualization.
     /// </remarks>
     public void RefreshVisualizationState(
-        IElementVisualizationPipeline? activePipeline, ElementId? activeTargetId)
+        string? activeDocumentTitle,
+        string? activeCode,
+        ElementId? activeTargetId,
+        string? activeTitle)
     {
-        bool hasActive = false;
-        if (_visualizationPipelines is not null)
+        // The live check recreates the row of a changed target, so the row object and its pipeline
+        // objects are new while the visualization is still applied. The match therefore uses the data
+        // that describes the finding and the pipeline, not the object identity.
+        bool mayBeActive = activeCode is not null
+            && activeDocumentTitle is not null
+            && string.Equals(activeDocumentTitle, DocumentTitle, StringComparison.Ordinal)
+            && string.Equals(activeCode, Code, StringComparison.Ordinal)
+            && activeTargetId?.Equals(TargetElementId) == true;
+
+        if (!mayBeActive && _visualizationPipelines is null)
         {
-            foreach (VisualizationPipelineViewModel pipeline in _visualizationPipelines)
-            {
-                bool isActive = activePipeline is not null
-                    && ReferenceEquals(activePipeline, pipeline.Pipeline)
-                    && activeTargetId?.Equals(TargetElementId) == true;
-                pipeline.IsActive = isActive;
-                hasActive |= isActive;
-            }
+            HasActiveVisualization = false;
+            return;
+        }
+
+        bool hasActive = false;
+        foreach (VisualizationPipelineViewModel pipeline in VisualizationPipelines)
+        {
+            bool isActive = mayBeActive
+                && string.Equals(activeTitle, pipeline.Title, StringComparison.Ordinal)
+                && string.Equals(activeCode, pipeline.Pipeline.Identity.Code, StringComparison.Ordinal);
+            pipeline.IsActive = isActive;
+            hasActive |= isActive;
         }
 
         HasActiveVisualization = hasActive;

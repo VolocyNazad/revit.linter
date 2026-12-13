@@ -140,7 +140,7 @@ internal sealed class DiagnosticService(
     private bool RunElementDiagnostics(
         DiagnosticCatalogSnapshot snapshot,
         Document document,
-        IEnumerable<Element> elements,
+        IReadOnlyList<Element> elements,
         View? view,
         DiagnosticRunOptions options,
         IDiagnosticReportSender reportSender)

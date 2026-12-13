@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 using VolocyNazad.Wpf.DependencyProperties;
 
@@ -43,6 +44,7 @@ namespace Revit.Linter.ReportMessaging;
 public sealed partial class ReportMessageView : FlowDocumentScrollViewer
 {
     private static readonly Thickness NoPadding = new(0);
+    private bool _buildPending;
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
@@ -50,13 +52,30 @@ public sealed partial class ReportMessageView : FlowDocumentScrollViewer
         base.OnPropertyChanged(e);
 
         if (e.Property == FontFamilyProperty || e.Property == FontSizeProperty || e.Property == FontWeightProperty)
-            BuildDocument();
+            ScheduleBuild();
         else if (e.Property == ForegroundProperty)
             ApplyForeground();
     }
 
     private static void OnMessagePropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
-        => ((ReportMessageView)sender).BuildDocument();
+        => ((ReportMessageView)sender).ScheduleBuild();
+
+    // A row binds Parts, LinkCommand, ToolTipFormat, ExpanderCommand, ExpanderToolTip and IsObsolete one
+    // after another; rebuilding the document for each binding wasted most of a scroll. One build per
+    // binding pass is enough.
+    private void ScheduleBuild()
+    {
+        if (_buildPending) return;
+
+        _buildPending = true;
+        _ = Dispatcher.BeginInvoke(
+            DispatcherPriority.DataBind,
+            new Action(() =>
+            {
+                _buildPending = false;
+                BuildDocument();
+            }));
+    }
 
     /// <summary>
     /// Repeats the foreground of the view on its document, so text formatting never keeps the default color.

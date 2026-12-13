@@ -128,8 +128,26 @@ Ready-made example: [diagnostics.config.yaml](../../examples/configuration/diagn
 - Linked hits are text-only in the report: they never enter the dependency list, so visualizations highlight the host target alone and fixes stay host-only. Linked element names appear as `Name [Link]` in `{intersection.elementNames}`.
 - A link whose transform is not conformal is reported by bounding boxes only, without the solids check.
 - `ignoreConnectedElements: true` skips elements joined to the target by MEP connectors together with the insulation and lining placed on those elements: they touch by design while their geometry overlaps at the joint. Insulation and lining are separate elements placed on the joined run, so they overlap the joint the same way. A joined pair that genuinely collides elsewhere is skipped as well. The flag applies to host pairs only: connectors cannot join elements across Revit links.
-- An insulation or lining element and its host, and an insulation and a lining on the same host, are never checked against each other, whether or not the rule sets `ignoreConnectedElements`: they touch by design. The check has no rule parameter for these pairs yet.
+- When `ignoreConnectedElements` and `ignoreNestedFamilies` are both `true`, the two relations combine for one step: a connected element contributes its whole family tree, and the insulation and lining of that tree are skipped too. The relation does not chain connectors: an element connected to a connected element is still checked.
+- An insulation or lining element and its host, and an insulation and a lining on the same host, are never checked against each other, whether or not the rule sets either flag: they touch by design. The check has no rule parameter for these pairs yet.
 - `ignoreNestedFamilies: true` skips a pair whose elements resolve to one top-level family instance: a parent and its nested family, nested families of one parent, and any deeper pair of the same family tree. Their overlap is decided inside the family, so the pair is skipped even when it genuinely intersects. The relation comes from `FamilyInstance.SuperComponent`, not from the formulas, so it also holds when the parent is not selected by the rule. Only nested families marked as shared become separate project elements; a non-shared nested component is a part of the parent's geometry and never takes part in the check as its own element, so the flag changes results for shared nested families. The flag removes family-internal pairs only: a nested component still takes part in the check against everything else, and a third-party element that crosses a nested component can still be reported for both the component and its parent. The flag applies to host pairs only, and it has almost no effect in a family document, where a top-level nested component has no parent element. The nested component must pass `take`/`andTake` as well for the flag to make any visible difference.
+
+The table shows what the two flags skip together. **Not checked** means the pair produces no finding.
+
+| Situation | Only `ignoreConnectedElements` | Only `ignoreNestedFamilies` | Both flags |
+| --- | --- | --- | --- |
+| A pipe and a family are joined by a connector | not checked | checked | not checked |
+| A family and its nested family | checked | not checked | not checked |
+| A pipe is connected to a family that contains a nested family | pipe-family not checked; pipe-nested and family-nested checked | family-nested not checked; pipe-family and pipe-nested checked | all three not checked |
+| The first pipe is connected to a family, and the family is connected to the second pipe | first pipe-family and family-second pipe not checked; first pipe-second pipe checked | all checked | first pipe-family and family-second pipe not checked; first pipe-second pipe checked |
+| Insulation on a pipe that is connected to a family | insulation-family not checked | insulation-family checked | insulation-family not checked |
+| Insulation on a nested family whose family is connected to a pipe | insulation-family and insulation-pipe checked | the same | both not checked |
+| Insulation on a pipe and insulation on a family that are connected | not checked | checked | not checked |
+| A pipe and a family without a connection | checked | checked | checked |
+
+Here a pipe means any element joined by a connector, including a fitting or an accessory.
+
+With both flags, every shared nested family of a connected element is skipped, including one far from the joint. The check cannot tell which nested element sits at the joint, so a genuine collision with a distant nested element is not reported.
 
 ## Unverified intersections
 

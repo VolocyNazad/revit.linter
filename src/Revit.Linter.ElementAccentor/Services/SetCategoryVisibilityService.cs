@@ -17,7 +17,7 @@ internal sealed class SetCategoryVisibilityService(ILogger<SetCategoryVisibility
     {
         (List<ElementId> hidden, List<ElementId> shown) = Execute(document, view, categories, mode);
         if (hidden.Count == 0 && shown.Count == 0)
-            return new RestoreSession(static () => { });
+            return RestoreSession.Empty;
 
         return new RestoreSession(() =>
         {
@@ -118,7 +118,9 @@ internal sealed class SetCategoryVisibilityService(ILogger<SetCategoryVisibility
         document.Settings.Categories.Cast<Category>().Where(category => category.Parent is null);
 
     // Categories absent from the document are ignored rather than failing the step: one
-    // configuration runs across documents whose category sets differ.
+    // configuration runs across documents whose category sets differ. A listed category brings its
+    // subcategories: insulation and lining are subcategories of pipes and ducts, and a configuration
+    // names the parent, so the subcategories must be shown or hidden with it.
     private HashSet<ElementId> ResolveCategories(Document document, IReadOnlyList<BuiltInCategory> categories)
     {
         HashSet<ElementId> present = [];
@@ -132,8 +134,17 @@ internal sealed class SetCategoryVisibilityService(ILogger<SetCategoryVisibility
                     builtInCategory, document.Title);
                 continue;
             }
-            present.Add(category.Id);
+
+            AddWithSubcategories(category, present);
         }
         return present;
+    }
+
+    private static void AddWithSubcategories(Category category, HashSet<ElementId> categoryIds)
+    {
+        if (!categoryIds.Add(category.Id)) return;
+
+        foreach (Category subcategory in category.SubCategories.Cast<Category>())
+            AddWithSubcategories(subcategory, categoryIds);
     }
 }

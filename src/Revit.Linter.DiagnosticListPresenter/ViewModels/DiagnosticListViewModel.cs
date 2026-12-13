@@ -195,20 +195,24 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     /// </remarks>
     public void ResetSearchAndFilters()
     {
-        _isResettingFilters = true;
-        try
+        using (Rows.SuppressRefresh())
         {
-            SearchField = string.Empty;
-            SearchOptions.MatchCase = false;
-            SearchOptions.MatchWholeWord = false;
-            foreach (DiagnosticTargetTypeFilterViewModel filter in Filters.OfType<DiagnosticTargetTypeFilterViewModel>())
-                filter.IsActive = true;
-        }
-        finally
-        {
-            _isResettingFilters = false;
+            _isResettingFilters = true;
+            try
+            {
+                SearchField = string.Empty;
+                SearchOptions.MatchCase = false;
+                SearchOptions.MatchWholeWord = false;
+                foreach (DiagnosticTargetTypeFilterViewModel filter in Filters.OfType<DiagnosticTargetTypeFilterViewModel>())
+                    filter.IsActive = true;
+            }
+            finally
+            {
+                _isResettingFilters = false;
+            }
         }
 
+        Rows.Refresh();
         Rows.ResetSort();
     }
 

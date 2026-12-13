@@ -27,7 +27,21 @@ public abstract partial class ReportRowViewModel : ObservableObject
     public DiagnosticCodeSortKey CodeSortKey => new(Code);
 
     /// <summary>Gets the title of the document that produced the row.</summary>
-    public required string DocumentTitle { get; init; }
+    /// <remarks>A save under another name changes the title of the row's document, so the property is observable.</remarks>
+    [ObservableProperty]
+    public partial string DocumentTitle { get; set; } = string.Empty;
+
+    /// <summary>Renames the row when its document is saved under another name.</summary>
+    /// <param name="oldTitle">The title the row was created with.</param>
+    /// <param name="newTitle">The title the document has after the save.</param>
+    /// <returns><see langword="true"/> when the row was renamed.</returns>
+    public bool RenameDocument(string oldTitle, string newTitle)
+    {
+        if (!string.Equals(DocumentTitle, oldTitle, StringComparison.Ordinal)) return false;
+
+        DocumentTitle = newTitle;
+        return true;
+    }
 
     /// <summary>Gets the report message template.</summary>
     public required string Template { get; init; }

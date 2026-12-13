@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
-using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.ElementAccentor.Abstractions.Models;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
 using System.Diagnostics;
@@ -14,26 +13,57 @@ namespace Revit.Linter.ElementVisualization.Services;
 /// <remarks>
 /// The map uses the same fixed colour table as the report-pane legend: one hue per severity and a
 /// brightness that grows with the number of distinct checks. Elements without model geometry or
-/// elements that the view does not display are skipped instead of failing the whole map. The colour of
-/// each step and the nearly transparent background are applied as reversible per-element overrides, so
-/// the coloured findings are opaque and stand out from the model.
+/// elements that the view does not display are skipped instead of failing the whole map. Each finding
+/// group is a reversible temporary selection filter, and the nearly transparent background is
+/// reversible category overrides, so a large model needs one call per group and per category instead
+/// of one per element. The filter overrides win over the category overrides, so findings stay opaque;
+/// the finding style avoids a surface transparency of 0, which Revit treats as no override.
 /// </remarks>
 internal sealed class ElementHeatmapService(
-    IOverrideElementGraphicsService overrideElementGraphicsService,
+    IOverrideFilterGraphicsService overrideFilterGraphicsService,
+    ICategoryOverrideService categoryOverrideService,
     ISetCategoryVisibilityService setCategoryVisibilityService,
-    IDocumentQueryService documentQueries,
+    IVisualizationViewReference visualizationViewReference,
     ILogger<ElementHeatmapService> logger) : IElementHeatmapService
 {
     // The background keeps only a faint trace of the model: enough to keep the context readable.
     private const int UncoloredTransparency = 99;
 
     // Levels, scope boxes and grids only clutter the isometric view and are never diagnostic targets.
-    // Linked instances are hidden too unless a finding targets one of them directly.
+    // System elements (piping, duct and MEP zones) have no model geometry: they draw their system
+    // lines in the system colour, which the graphic overrides do not cover, so they are hidden too.
+    // Linked models are hidden as well: the map colours only model geometry of the host document.
     private static readonly BuiltInCategory[] AlwaysHiddenCategories =
     [
         BuiltInCategory.OST_Levels,
         BuiltInCategory.OST_VolumeOfInterest,
         BuiltInCategory.OST_Grids,
+        BuiltInCategory.OST_PipingSystem,
+        BuiltInCategory.OST_DuctSystem,
+        BuiltInCategory.OST_MEPSystemZone,
+        BuiltInCategory.OST_RvtLinks
+    ];
+
+    // The center lines, contours, rise and drop symbols of MEP elements are subcategories. The
+    // category override of the element category does not cover them, and they keep their own line
+    // style, so they are hidden with the other background decorations.
+    private static readonly HashSet<BuiltInCategory> MepMainCategories =
+    [
+        BuiltInCategory.OST_DuctCurves,
+        BuiltInCategory.OST_FlexDuctCurves,
+        BuiltInCategory.OST_DuctFitting,
+        BuiltInCategory.OST_DuctAccessory,
+        BuiltInCategory.OST_DuctTerminal,
+        BuiltInCategory.OST_PipeCurves,
+        BuiltInCategory.OST_FlexPipeCurves,
+        BuiltInCategory.OST_PipeFitting,
+        BuiltInCategory.OST_PipeAccessory,
+        BuiltInCategory.OST_CableTray,
+        BuiltInCategory.OST_CableTrayFitting,
+        BuiltInCategory.OST_Conduit,
+        BuiltInCategory.OST_ConduitFitting,
+        BuiltInCategory.OST_FabricationDuctwork,
+        BuiltInCategory.OST_FabricationPipework
     ];
 
     /// <inheritdoc />
@@ -44,6 +74,28 @@ internal sealed class ElementHeatmapService(
     {
         if (entries.Count == 0) return new ElementHeatmapSession(document, [], 0, 0, logger);
 
+        VisualizationWorksets.EnsureEditable(document, view);
+
+        // The map draws surfaces and needs the same view state as a finding show: no view template,
+        // fine detail and shaded display. It runs without Temporary View Properties, so the view stays
+        // at the reference state after the map is removed.
+        if (view is View3D view3D)
+            visualizationViewReference.Reset(document, view3D);
+
+        if (view.HasDetailLevel() && view.HasDisplayStyle())
+            logger.LogInformation(
+                "The findings heat map starts in view {ViewName} with detail {DetailLevel}, display " +
+                "{DisplayStyle}, template {ViewTemplateId}",
+                view.Name, view.DetailLevel, view.DisplayStyle, view.ViewTemplateId);
+
+        ICollection<ElementId> existingFilters = view.GetFilters();
+        if (existingFilters.Count > 0)
+            logger.LogInformation(
+                "The findings heat map view still has {FilterCount} filters: {FilterNames}",
+                existingFilters.Count,
+                string.Join(", ", existingFilters.Select(
+                    filterId => document.GetElement(filterId)?.Name ?? filterId.ToString())));
+
         if (!view.AreGraphicsOverridesAllowed())
             throw new InvalidOperationException(
                 $"Graphics overrides are not allowed in view '{view.Name}'.");
@@ -53,11 +105,13 @@ internal sealed class ElementHeatmapService(
             .WhereElementIsNotElementType()
             .ToElements();
         HashSet<ElementId> displayedElementIds = displayedElements.Select(element => element.Id).ToHashSet();
+        logger.LogInformation(
+            "The findings heat map collected {ElementCount} displayed elements at {ElapsedMilliseconds:F0} ms",
+            displayedElements.Count, stopwatch.Elapsed.TotalMilliseconds);
 
         Dictionary<ElementId, FindingHeatmapEntry> values = Normalize(entries);
         int skippedCount = 0;
         Dictionary<(DiagnosticSeverity Severity, int Level), List<ElementId>> groups = [];
-        HashSet<ElementId> coloredElementIds = [];
         foreach (FindingHeatmapEntry entry in values.Values)
         {
             if (!CanBeColored(document, view, entry.ElementId, displayedElementIds))
@@ -75,10 +129,9 @@ internal sealed class ElementHeatmapService(
             }
 
             elementIds.Add(entry.ElementId);
-            coloredElementIds.Add(entry.ElementId);
         }
 
-        int coloredCount = coloredElementIds.Count;
+        int coloredCount = groups.Values.Sum(elementIds => elementIds.Count);
         if (groups.Count == 0)
         {
             logger.LogInformation(
@@ -88,50 +141,130 @@ internal sealed class ElementHeatmapService(
             return new ElementHeatmapSession(document, [], 0, skippedCount, logger);
         }
 
-        // Every other visible model element becomes the transparent background. Per-element overrides
-        // keep the coloured findings completely opaque: their own override never inherits the
-        // transparency of a category or a neighbouring element.
-        List<ElementId> uncoloredElementIds = displayedElements
-            .Where(element => !coloredElementIds.Contains(element.Id))
+        logger.LogInformation(
+            "The findings heat map classified {EntryCount} findings at {ElapsedMilliseconds:F0} ms: " +
+            "{ColoredCount} coloured in {GroupCount} groups, {SkippedCount} skipped",
+            values.Count, stopwatch.Elapsed.TotalMilliseconds, coloredCount, groups.Count, skippedCount);
+
+        // Model categories become the transparent background. One override per category replaces the
+        // thousands of per-element overrides a large model would need. Only categories with elements
+        // outside the findings are changed, so a map over a few categories does not touch every
+        // category Revit knows.
+        //
+        // The finding filters win over these category overrides only when they set a value that
+        // differs from the Revit default. A surface transparency of 0 is such a default, so the
+        // finding style uses 1 percent: otherwise the category's nearly transparent override leaves
+        // the finding with a red line and no visible surface.
+        HashSet<ElementId> coloredIds = [.. groups.Values.SelectMany(elementIds => elementIds)];
+        List<ElementId> backgroundCategoryIds = [.. displayedElements
+            .Where(element => !coloredIds.Contains(element.Id))
+            .Where(element => element is not (MEPSystem or SpatialElement or RevitLinkInstance))
             .Where(element => element.Category is { CategoryType: CategoryType.Model })
+            .Select(element => element.Category!.Id)
+            .Distinct()];
+
+        // An MEP element takes its line colour from MEPSystemType.LineColor, which overrides the line
+        // colour of a category override. A 3D view also refuses to hide the system categories, so the
+        // MEP elements need one background filter: a filter override beats the system colour. Every
+        // element that can belong to a system is collected, because a system's own element list does
+        // not always contain flexible ducts and other connected parts.
+        bool systemsEnabled = document.Application.IsSystemsEnabled;
+        HashSet<ElementId> backgroundSystemIds = [.. displayedElements
+            .Where(element => IsMepElement(element, systemsEnabled))
             .Select(element => element.Id)
-            .ToList();
+            .Concat(displayedElements
+                .OfType<MEPSystem>()
+                .SelectMany(system => system.Elements.Cast<Element>()
+                    .Select(element => element.Id)))
+            .Where(displayedElementIds.Contains)
+            .Where(elementId => !coloredIds.Contains(elementId))
+            .Distinct()];
 
         using TransactionGroup? transactionGroup = VisualizationTransactions.StartGroup(
             document, ElementVisualizationLocalizations.GetString("heatmapApply_transactionGroup"));
         List<IRestoreSession> sessions = [];
         try
         {
-            // Levels, scope boxes and grids are hidden for the duration of the map. A linked model is
-            // hidden as well unless one of its instances is a finding target: linked content cannot be
-            // coloured, so an untargeted link only hides the findings.
+            // A failed restore can leave the filters of an earlier map in the document. They keep the
+            // findings coloured even when no session owns them any more, so the app's filters are
+            // removed before the new map creates its own.
+            DeleteStaleFilters(document);
+
+            // The map shows only model geometry: levels, grids, systems, links and every analytical and
+            // annotation category are hidden for the duration of the map.
             List<BuiltInCategory> hiddenCategories = [.. AlwaysHiddenCategories];
-            if (!HasLinkedInstanceTarget(document, values))
-                hiddenCategories.Add(BuiltInCategory.OST_RvtLinks);
+            hiddenCategories.AddRange(document.Settings.Categories.Cast<Category>()
+                .Where(category => category.Parent is null)
+                .Where(category => category.CategoryType is
+                    CategoryType.AnalyticalModel or CategoryType.Annotation)
+                .Select(category => ToBuiltInCategory(category.Id)));
+            foreach (BuiltInCategory mainCategoryId in MepMainCategories)
+            {
+                Category? mainCategory = Category.GetCategory(document, mainCategoryId);
+                if (mainCategory is null) continue;
+                hiddenCategories.AddRange(mainCategory.SubCategories.Cast<Category>()
+                    .Select(subcategory => ToBuiltInCategory(subcategory.Id)));
+            }
+
+            hiddenCategories = [.. hiddenCategories.Distinct()];
             sessions.Add(setCategoryVisibilityService.Apply(
                 document, view, hiddenCategories, CategoryVisibilityMode.Hide));
 
-            if (uncoloredElementIds.Count > 0)
+            foreach (BuiltInCategory category in AlwaysHiddenCategories)
             {
-                sessions.Add(overrideElementGraphicsService.Apply(
-                    document, view, uncoloredElementIds, CreateUncoloredStyle(view)));
+                Category? categoryElement = Category.GetCategory(document, category);
+                if (categoryElement is not { } element)
+                {
+                    logger.LogInformation(
+                        "The findings heat map category {Category} is not present in the document",
+                        category);
+                    continue;
+                }
+
+                logger.LogInformation(
+                    "The findings heat map category {Category}: can hide {CanHide}, hidden {Hidden}",
+                    category,
+                    view.CanCategoryBeHidden(element.Id),
+                    view.GetCategoryHidden(element.Id));
+            }
+
+            ViewGraphicsStyle uncoloredStyle = CreateUncoloredStyle(view);
+            sessions.Add(categoryOverrideService.Apply(
+                document, view, backgroundCategoryIds, uncoloredStyle));
+            logger.LogInformation(
+                "The findings heat map applied the background to {CategoryCount} model categories at " +
+                "{ElapsedMilliseconds:F0} ms",
+                backgroundCategoryIds.Count, stopwatch.Elapsed.TotalMilliseconds);
+
+            if (backgroundSystemIds.Count > 0)
+            {
+                sessions.Add(overrideFilterGraphicsService.Apply(
+                    document, view, backgroundSystemIds, uncoloredStyle));
+                logger.LogInformation(
+                    "The findings heat map applied the background to {SystemCount} MEP elements " +
+                    "at {ElapsedMilliseconds:F0} ms",
+                    backgroundSystemIds.Count, stopwatch.Elapsed.TotalMilliseconds);
             }
 
             foreach (KeyValuePair<(DiagnosticSeverity Severity, int Level), List<ElementId>> group in groups)
             {
                 FindingHeatmapColor color =
                     FindingHeatmapScale.GetColor(group.Key.Severity, CountOfLevel(group.Key.Level));
-                sessions.Add(overrideElementGraphicsService.Apply(
+                sessions.Add(overrideFilterGraphicsService.Apply(
                     document, view, group.Value, CreateStyle(color)));
             }
+
+            logger.LogInformation(
+                "The findings heat map applied {GroupCount} colour filters at {ElapsedMilliseconds:F0} ms",
+                groups.Count, stopwatch.Elapsed.TotalMilliseconds);
 
             VisualizationTransactions.Assimilate(transactionGroup);
 
             logger.LogInformation(
                 "Applied the findings heat map in view {ViewName} of document {DocumentTitle}: " +
-                "{ColoredCount} elements in {GroupCount} colour groups, {UncoloredCount} background " +
-                "elements, {SkippedCount} elements skipped, {ElapsedMilliseconds:F0} ms",
-                view.Name, document.Title, coloredCount, groups.Count, uncoloredElementIds.Count,
+                "{ColoredCount} elements in {GroupCount} colour groups, {CategoryCount} categories in " +
+                "the background, {SkippedCount} elements skipped, {ElapsedMilliseconds:F0} ms",
+                view.Name, document.Title, coloredCount, groups.Count, backgroundCategoryIds.Count,
                 skippedCount, stopwatch.Elapsed.TotalMilliseconds);
             return new ElementHeatmapSession(document, sessions, coloredCount, skippedCount, logger);
         }
@@ -158,8 +291,12 @@ internal sealed class ElementHeatmapService(
         return new ViewGraphicsStyle
         {
             Halftone = false,
-            Transparency = 0,
+            // Revit treats a surface transparency of 0 as "no override", so a category override
+            // would still make the finding nearly transparent. One percent is invisible and does
+            // override the category.
+            Transparency = 1,
             ProjectionLines = new LineGraphicsStyle { Color = revitColor },
+            CutLines = new LineGraphicsStyle { Color = revitColor },
             SurfaceForeground = new PatternGraphicsStyle
             {
                 Color = revitColor,
@@ -173,6 +310,23 @@ internal sealed class ElementHeatmapService(
                 IsVisible = true,
             },
         };
+    }
+
+    // The map can run inside an outer transaction, so the cleanup opens its own only when the
+    // document is still editable.
+    private static void DeleteStaleFilters(Document document)
+    {
+        if (document.IsModifiable)
+        {
+            VisualizationFilters.DeleteStale(document);
+            return;
+        }
+
+        using Transaction cleanup = new(
+            document, ElementVisualizationLocalizations.GetString("heatmapCleanup_transaction"));
+        cleanup.Start();
+        VisualizationFilters.DeleteStale(document);
+        cleanup.Commit();
     }
 
     // The background surfaces become almost invisible through transparency, but line graphics have no
@@ -225,12 +379,25 @@ internal sealed class ElementHeatmapService(
         return values;
     }
 
-    // Linked content is recoloured per instance as a whole, so a link instance only stays visible when a
-    // finding targets that instance itself.
-    private static bool HasLinkedInstanceTarget(
-        Document document,
-        IReadOnlyDictionary<ElementId, FindingHeatmapEntry> values) =>
-        values.Keys.Any(elementId => document.GetElement(elementId) is RevitLinkInstance);
+    // MEP curves (insulation and lining included), systems and MEP family instances take the line
+    // colour from the system type instead of from the category override. MEPModel is available only
+    // when a systems discipline is enabled, so a Revit without MEP skips that check.
+    private static bool IsMepElement(Element element, bool systemsEnabled) =>
+        element is MEPSystem or MEPCurve
+        || (element.Category is { } category
+            && MepMainCategories.Contains(ToBuiltInCategory(category.Id)))
+        || (systemsEnabled
+            && element is FamilyInstance familyInstance
+            && familyInstance.MEPModel is not null);
+
+    // The service addresses categories by BuiltInCategory; document categories carry the same value
+    // in their element id.
+    private static BuiltInCategory ToBuiltInCategory(ElementId categoryId) =>
+#if AFTER2024
+        (BuiltInCategory)categoryId.Value;
+#else
+        (BuiltInCategory)categoryId.IntegerValue;
+#endif
 
     private static void DisposeSessions(IEnumerable<IRestoreSession> sessions)
     {
@@ -247,7 +414,7 @@ internal sealed class ElementHeatmapService(
         }
     }
 
-    private bool CanBeColored(
+    private static bool CanBeColored(
         Document document,
         View view,
         ElementId elementId,
@@ -255,10 +422,14 @@ internal sealed class ElementHeatmapService(
     {
         Element? element = document.GetElement(elementId);
         if (element is null or ElementType) return false;
+        // Systems, spatial elements and links have no model geometry of their own: they draw system
+        // lines or fills, which the graphic overrides do not colour the same way as geometry.
+        if (element is MEPSystem or SpatialElement or RevitLinkInstance) return false;
         if (element.Category is not { CategoryType: CategoryType.Model }) return false;
         if (!displayedElements.Contains(elementId)) return false;
 
-        GeometryElement? geometry = documentQueries.GetGeometry(element, view);
-        return geometry is not null && geometry.Any();
+        // The bounding box is enough to skip elements without geometry; extracting the full geometry
+        // of every finding made a large collision report take minutes.
+        return element.get_BoundingBox(view) is not null;
     }
 }

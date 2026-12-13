@@ -155,7 +155,8 @@ XAML compiles keep their registrations hand-written, as the
 `Revit.Linter.OpenedDocuments` owns the shared opened-document selector of the report and fix panes. It
 exposes the selector through `IOpenedDocuments` and the stable `OpenedDocument` item model, so the panes
 bind to the contract and never reference the selector view model; the view model keeps the Revit-aware
-refresh of the open document list.
+refresh of the open document list. A save under another name refreshes the list, and the presenters
+rename the rows that already show the findings of that document, so the findings stay in place.
 
 Each presenter project keeps the design-time data of its views next to them in `DesignData/`
 (`<ViewName>DesignData` classes wired through `d:DataContext` with `IsDesignTimeCreatable`); they exist

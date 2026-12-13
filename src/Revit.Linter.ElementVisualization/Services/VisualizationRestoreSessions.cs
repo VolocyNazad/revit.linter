@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
+using System.Diagnostics;
 
 namespace Revit.Linter.ElementVisualization.Services;
 
@@ -39,45 +40,52 @@ internal sealed class VisualizationRestoreSessions(
                 "Sessions: {SessionCount}",
                 pipelineName, diagnosticCode, sessionCount);
 
-        // A closed document invalidates the stored Document wrapper, and starting a transaction
-        // group from it would throw before the sessions are classified. The sessions restore
-        // nothing without their document, so they are restored individually instead.
+        Stopwatch stopwatch = Stopwatch.StartNew();
         Document? sessionDocument = _sessionDocument;
-        using TransactionGroup? transactionGroup = sessionDocument is { IsValidObject: true }
-            ? VisualizationTransactions.StartGroup(
-                sessionDocument,
+
+        // A closed document invalidates the stored Document wrapper, and starting a transaction from it
+        // would throw before the sessions are classified. The sessions restore nothing without their
+        // document, so they are restored individually instead.
+        bool ownsTransaction = sessionDocument is { IsValidObject: true, IsModifiable: false };
+        using Transaction? transaction = ownsTransaction
+            ? new Transaction(
+                sessionDocument!,
                 ElementVisualizationLocalizations.GetString("restoreVisualization_transactionGroup", pipelineName))
             : null;
+        if (transaction is not null && transaction.Start() != TransactionStatus.Started)
+            throw new InvalidOperationException("Failed to start the visualization restore transaction.");
+
+        // One commit for the whole restore makes Revit regenerate the view once. A sub-transaction per
+        // session keeps a single failed session rollback-able, and the rest are still committed.
+        bool useSubTransactions = transaction is not null
+            || sessionDocument is { IsValidObject: true, IsModifiable: true };
         List<IRestoreSession> restoredSessions = [];
         List<Exception> errors = [];
-        for (int index = _sessions.Count - 1; index >= 0; index--)
+        try
         {
-            IRestoreSession session = _sessions[index];
-            try
+            for (int index = _sessions.Count - 1; index >= 0; index--)
             {
-                session.Restore();
+                IRestoreSession session = _sessions[index];
+                Exception? failure = RestoreSession(
+                    index + 1, session, useSubTransactions ? sessionDocument : null);
+                if (failure is not null)
+                {
+                    errors.Add(failure);
+                    continue;
+                }
+
+                restoredSessions.Add(session);
             }
-            catch (Autodesk.Revit.Exceptions.InvalidObjectException exception)
-            {
-                // The Revit objects this session compensates no longer exist: they were deleted, or
-                // their creation was undone (for example the user undid the visualization view
-                // creation). The state to restore went with them, so the session counts as restored
-                // instead of failing identically on every retry.
-                logger.LogWarning(
-                    exception,
-                    "Visualization session {SessionNumber} of pipeline {VisualizationName} for " +
-                    "diagnostic {DiagnosticCode} refers to deleted objects; treating it as restored",
-                    index + 1, pipelineName, diagnosticCode);
-            }
-            catch (Exception exception)
-            {
-                errors.Add(new InvalidOperationException(
-                    $"Failed to restore visualization session {index + 1}.", exception));
-                continue;
-            }
-            restoredSessions.Add(session);
+
+            if (transaction is not null && transaction.Commit() != TransactionStatus.Committed)
+                throw new InvalidOperationException("Failed to commit the visualization restore transaction.");
         }
-        VisualizationTransactions.Assimilate(transactionGroup);
+        catch
+        {
+            if (transaction is { } started && started.GetStatus() == TransactionStatus.Started)
+                started.RollBack();
+            throw;
+        }
 
         foreach (IRestoreSession session in restoredSessions)
         {
@@ -125,7 +133,91 @@ internal sealed class VisualizationRestoreSessions(
 
         if (sessionCount > 0)
             logger.LogInformation(
-                "Visualization pipeline {VisualizationName} for diagnostic {DiagnosticCode} restored",
-                pipelineName, diagnosticCode);
+                "Visualization pipeline {VisualizationName} for diagnostic {DiagnosticCode} restored in " +
+                "{ElapsedMilliseconds:F0} ms",
+                pipelineName, diagnosticCode, stopwatch.Elapsed.TotalMilliseconds);
+    }
+
+    // Restores one session inside its own sub-transaction when a transaction is open, so one failed
+    // session does not roll back the others. Returns the failure kept for a retry, or null when the
+    // session counts as restored.
+    private Exception? RestoreSession(
+        int sessionNumber,
+        IRestoreSession session,
+        Document? parentTransactionDocument)
+    {
+        Stopwatch stopwatch = Stopwatch.StartNew();
+        Exception? failure;
+        if (parentTransactionDocument is null)
+        {
+            failure = RestoreSessionCore(sessionNumber, session);
+        }
+        else
+        {
+            using SubTransaction subTransaction = new(parentTransactionDocument);
+            subTransaction.Start();
+            failure = RestoreSessionCore(sessionNumber, session);
+            if (failure is null)
+            {
+                if (subTransaction.Commit() != TransactionStatus.Committed)
+                    throw new InvalidOperationException(
+                        $"Failed to commit the restore of visualization session {sessionNumber}.");
+            }
+            else
+            {
+                subTransaction.RollBack();
+            }
+        }
+
+        if (failure is null)
+            logger.LogInformation(
+                "Visualization session {SessionNumber} of pipeline {VisualizationName} for " +
+                "diagnostic {DiagnosticCode} restored in {ElapsedMilliseconds:F0} ms",
+                sessionNumber, pipelineName, diagnosticCode, stopwatch.Elapsed.TotalMilliseconds);
+
+        return failure;
+    }
+
+    // Restores the session and classifies its failure. Deleted objects and a view Revit refuses to
+    // change count as restored: both would fail identically on every retry and block every later
+    // request.
+    private Exception? RestoreSessionCore(int sessionNumber, IRestoreSession session)
+    {
+        try
+        {
+            session.Restore();
+            return null;
+        }
+        catch (Autodesk.Revit.Exceptions.InvalidObjectException exception)
+        {
+            // The Revit objects this session compensates no longer exist: they were deleted, or their
+            // creation was undone (for example the user undid the visualization view creation). The
+            // state to restore went with them.
+            logger.LogWarning(
+                exception,
+                "Visualization session {SessionNumber} of pipeline {VisualizationName} for " +
+                "diagnostic {DiagnosticCode} refers to deleted objects; treating it as restored",
+                sessionNumber, pipelineName, diagnosticCode);
+            return null;
+        }
+        catch (Autodesk.Revit.Exceptions.InvalidOperationException exception)
+        {
+            // Revit refuses the restore when the view state no longer allows it, for example when a
+            // view template started to control the detail level while the visualization was shown.
+            // The requested visualization wins and the view keeps whatever the session could not
+            // return.
+            logger.LogWarning(
+                exception,
+                "Visualization session {SessionNumber} of pipeline {VisualizationName} for " +
+                "diagnostic {DiagnosticCode} cannot be restored in the current view state; " +
+                "treating it as restored",
+                sessionNumber, pipelineName, diagnosticCode);
+            return null;
+        }
+        catch (Exception exception)
+        {
+            return new InvalidOperationException(
+                $"Failed to restore visualization session {sessionNumber}.", exception);
+        }
     }
 }

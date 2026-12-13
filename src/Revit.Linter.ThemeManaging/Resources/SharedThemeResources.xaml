@@ -571,6 +571,15 @@
     </Style>
 
     <!--  Selectable read-only text of a table cell: no box around it.  -->
+    <ControlTemplate x:Key="LinterReadOnlyCellTextBoxTemplate" TargetType="{x:Type TextBox}">
+        <ScrollViewer
+            x:Name="PART_ContentHost"
+            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+            Focusable="False"
+            HorizontalScrollBarVisibility="Hidden"
+            VerticalScrollBarVisibility="Hidden" />
+    </ControlTemplate>
+
     <Style
         x:Key="LinterReadOnlyCellTextBox"
         BasedOn="{StaticResource LinterTextBox}"
@@ -580,6 +589,7 @@
         <Setter Property="IsReadOnly" Value="True" />
         <Setter Property="IsReadOnlyCaretVisible" Value="False" />
         <Setter Property="Padding" Value="0" />
+        <Setter Property="Template" Value="{StaticResource LinterReadOnlyCellTextBoxTemplate}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 

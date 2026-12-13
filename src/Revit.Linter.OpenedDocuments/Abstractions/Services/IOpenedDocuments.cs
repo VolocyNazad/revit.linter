@@ -19,4 +19,8 @@ public interface IOpenedDocuments : INotifyPropertyChanged
     /// Gets the selectable documents, starting with the entry that represents all documents.
     /// </summary>
     IReadOnlyList<OpenedDocument> Documents { get; }
+
+    /// <summary>Re-reads the open documents, for example before a run starts.</summary>
+    /// <remarks>Use it after a save that changed a title, when the selector must match the active document.</remarks>
+    void Refresh();
 }

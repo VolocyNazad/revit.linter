@@ -12,9 +12,10 @@ instead of leaving the diagnosis to a later debugging session.
 - Configure Serilog once, in the application composition root where the host is built. Modules,
   presenters and services receive `ILogger<T>` from the Microsoft logging abstractions and never
   create a sink, logger or level filter of their own.
-- The runtime configuration sets `Information` as the minimum level and writes a rolling file in
-  every build; the console and debug sinks are added in a Debug build only. Do not compensate for a
-  missing sink inside a module.
+- The runtime configuration sets `Debug` as the minimum level in a Debug build and in the
+  `Development` host environment, and `Information` in every other case; it writes a rolling file in
+  every build, and the console and debug sinks are added in a Debug build only. Do not compensate for
+  a missing sink inside a module.
 - Use the static `Serilog.Log` logger only where the host logger cannot be resolved: the fatal
   startup path and a shutdown failure after the host has been disposed.
 - Enrichment adds environment and Revit context - the document, model path and add-in identity - to
@@ -91,6 +92,8 @@ how interesting a message looks.
   active and what the report contains. See [adding a built-in diagnostic](../diagnostics/adding.md).
 - Adding temporary detailed logging inside the check is allowed while the failure is being
   diagnosed: log what the code sees, what it compares and what it decides on.
+- Keep the temporary records at `Debug`: a Debug build and the `Development` host environment write
+  them to the log, and a Release build in any other environment drops them.
 - Remove the temporary logging once the failure is fixed, before the change is finished.
 
 ## Where the logs are

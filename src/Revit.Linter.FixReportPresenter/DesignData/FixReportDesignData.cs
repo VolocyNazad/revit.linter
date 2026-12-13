@@ -5,7 +5,6 @@ using Revit.Linter.Behaviors;
 using Revit.Linter.Localization;
 using Revit.Linter.OpenedDocuments.Abstractions.Models;
 using Revit.Linter.Presentation.DesignData;
-using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.ReportMessaging;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -72,6 +71,9 @@ internal sealed class FixReportDesignData : PaneDesignDataBase
 
     /// <summary>Gets the collection view the grid reads its rows from.</summary>
     public CollectionViewSource CollectionViewSource { get; }
+
+    /// <summary>Gets the clock the sample row ages are measured against.</summary>
+    public DateTime AgeRefreshTime { get; } = DateTime.Now;
 
     /// <summary>Gets or sets the row the grid shows as selected.</summary>
     public FixReportRowDesignData? SelectedFixReport { get; set; }

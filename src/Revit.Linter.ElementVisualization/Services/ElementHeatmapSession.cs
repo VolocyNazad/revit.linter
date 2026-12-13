@@ -36,8 +36,9 @@ internal sealed class ElementHeatmapSession(
             return;
         }
 
-        // The sessions are restored in reverse order of their application: the background overrides
-        // disappear before the category visibility, so no element briefly keeps a stale transparency.
+        // The sessions are restored in reverse order of their application: the colour filters and the
+        // category overrides disappear before the category visibility, so no element briefly keeps a
+        // stale transparency.
         using TransactionGroup? transactionGroup = VisualizationTransactions.StartGroup(
             document, ElementVisualizationLocalizations.GetString("heatmapRestore_transactionGroup"));
         List<Exception> errors = [];

@@ -209,6 +209,9 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
     /// <summary>Gets the collection view the table binds to, filled with representative rows.</summary>
     public CollectionViewSource CollectionViewSource { get; } = new() { Source = Rows };
 
+    /// <summary>Gets the clock the sample row ages are measured against.</summary>
+    public DateTime AgeRefreshTime { get; } = DateTime.Now;
+
     /// <summary>Gets the localized name of the document selector.</summary>
     public string DocumentText => LocalizationResourceReader.GetString(ResourceBaseName, "document_text");
 

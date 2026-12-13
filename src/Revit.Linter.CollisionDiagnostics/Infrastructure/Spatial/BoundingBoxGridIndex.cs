@@ -1,3 +1,4 @@
+using Revit.Linter.CollisionDiagnostics.Infrastructure.Extensions;
 using Revit.Sugar;
 
 namespace Revit.Linter.CollisionDiagnostics.Infrastructure.Spatial;
@@ -67,17 +68,18 @@ internal sealed class BoundingBoxGridIndex
     }
 
     /// <summary>
-    /// Returns every element whose bounding box may overlap <paramref name="box"/>: the elements sharing
-    /// a grid cell with it plus the elements that couldn't be cell-indexed (see the class remarks), each
-    /// kept only when its stored bounds touch or overlap the query bounds.
+    /// Returns every element whose bounding box overlaps <paramref name="box"/> in the model: the elements
+    /// sharing a grid cell with it plus the elements that couldn't be cell-indexed (see the class remarks),
+    /// each kept only when its stored bounds touch or overlap the query bounds.
     /// </summary>
     /// <remarks>
-    /// The bounds are copied into plain numbers when the index is built, so this pre-check costs no Revit
-    /// API call and no cache lookup per candidate. That matters for the elements that are candidates of
-    /// every query: with long elements such as pipes there can be hundreds of them, and checking each
-    /// through the cached bounding-box service made that lookup the dominant cost of a collision rule.
-    /// The pre-check never rejects a pair that could collide, so callers keep their exact bounding-box
-    /// and solid checks for what is returned.
+    /// Both the stored bounds and the query box are world-space corners copied into plain numbers when the
+    /// index is built, so this check costs no Revit API call and no cache lookup per candidate. That matters
+    /// for the elements that are candidates of every query: with long elements such as pipes there can be
+    /// hundreds of them, and checking each through the cached bounding-box service made that lookup the
+    /// dominant cost of a collision rule.
+    /// The check accepts the same pairs as <c>BoundingBoxXYZExtensions.Overlaps</c>, so a caller goes straight
+    /// from this result to the exact geometry check.
     /// </remarks>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("SonarAnalyzer", "S3267",
         Justification = "Lazy iterator with dedup side effects; explicit loops avoid closure and enumerator overhead in the collision hot path.")]
@@ -195,16 +197,22 @@ internal sealed class BoundingBoxGridIndex
 
     private sealed record Entry(Element Element, long Id, Bounds Bounds);
 
-    // A bounding box copied into plain numbers, so comparing two of them calls nothing in the Revit API.
+    // A bounding box copied into plain world-space numbers, so comparing two of them calls nothing in
+    // the Revit API. Min and Max are defined in the coordinate space of the box, so the corners are
+    // computed through the box Transform: comparing the raw Min and Max of two elements with different
+    // axes mixes coordinate systems and admits pairs whose boxes do not touch in the model.
     // IsRegular is stored rather than derived: a query compares its bounds with every element that does
     // not fit the grid cells, and recomputing the flag there doubled the cost of each comparison.
-    private readonly record struct Bounds(
+    internal readonly record struct Bounds(
         double MinX, double MinY, double MinZ, double MaxX, double MaxY, double MaxZ, bool IsRegular)
     {
+        // The default tolerance of BoundingBoxXYZExtensions.Overlaps. With the same value the pre-check
+        // accepts exactly the candidates that check accepts, so the caller does not repeat it.
+        private const double Tolerance = 1e-9;
+
         public static Bounds From(BoundingBoxXYZ box)
         {
-            XYZ min = box.Min;
-            XYZ max = box.Max;
+            box.GetWorldBounds(out XYZ min, out XYZ max);
             double minX = min.X, minY = min.Y, minZ = min.Z;
             double maxX = max.X, maxY = max.Y, maxZ = max.Z;
 
@@ -217,12 +225,12 @@ internal sealed class BoundingBoxGridIndex
         }
 
         // Touching boxes count as overlapping and an irregular box overlaps everything: the check may
-        // keep a pair that the exact test rejects later, but it never drops a pair that could collide.
+        // keep a pair that the exact check rejects, but it never drops a pair that could collide.
         public bool MayOverlap(Bounds other) =>
             !IsRegular || !other.IsRegular ||
-            (MinX <= other.MaxX && other.MinX <= MaxX &&
-             MinY <= other.MaxY && other.MinY <= MaxY &&
-             MinZ <= other.MaxZ && other.MinZ <= MaxZ);
+            (MinX <= other.MaxX + Tolerance && other.MinX <= MaxX + Tolerance &&
+             MinY <= other.MaxY + Tolerance && other.MinY <= MaxY + Tolerance &&
+             MinZ <= other.MaxZ + Tolerance && other.MinZ <= MaxZ + Tolerance);
 
         private static bool IsFiniteNumber(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     }

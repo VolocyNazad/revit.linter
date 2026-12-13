@@ -425,7 +425,7 @@ public sealed class FormulaConfigurationErrorTests
 
     private sealed class ThrowingConnectedElementIdsService : IGetConnectedElementIdsService
     {
-        public HashSet<long> Execute(Element element) =>
+        public HashSet<long> Execute(Element element, bool includeNestedFamilies = false) =>
             throw new NotSupportedException();
     }
 }

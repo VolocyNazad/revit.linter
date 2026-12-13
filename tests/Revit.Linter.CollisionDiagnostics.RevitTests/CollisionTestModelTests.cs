@@ -339,6 +339,36 @@ public sealed class CollisionTestModelTests : RevitApiTest
     }
 
     [Test]
+    public async Task Joined_ducts_are_silent_with_both_flags()
+    {
+        (_, Duct second, _) = CreateConnectedDuctPair(_host!);
+        CollisionElementDiagnostic diagnostic = CreateDiagnostic(
+            "instance and (builtincategory('OST_DuctCurves') or builtincategory('OST_DuctFitting'))",
+            includeLinks: false,
+            ignoreConnectedElements: true,
+            ignoreNestedFamilies: true);
+
+        DiagnosticFeedback feedback = diagnostic.Execute(_host!, null, second).Single();
+
+        await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+    }
+
+    [Test]
+    public async Task Connected_element_set_stops_after_one_connector_step()
+    {
+        (Duct first, Duct second, Duct third) = CreateDuctChain(_host!);
+        var service = new GetConnectedElementIdsService(TestDocumentQueries.Create());
+
+        HashSet<long> direct = service.Execute(first);
+        HashSet<long> withNested = service.Execute(first, includeNestedFamilies: true);
+
+        await Assert.That(direct).Contains(second.Id.Value());
+        await Assert.That(direct).DoesNotContain(third.Id.Value());
+        await Assert.That(withNested).Contains(second.Id.Value());
+        await Assert.That(withNested).DoesNotContain(third.Id.Value());
+    }
+
+    [Test]
     public async Task Joined_ducts_are_reported_without_flag()
     {
         // The coincident pair genuinely overlaps: without the flag the joint
@@ -369,15 +399,25 @@ public sealed class CollisionTestModelTests : RevitApiTest
             DuctLining lining = CreateDuctLining(document, first);
             CollisionElementDiagnostic withFlag = CreateDiagnostic(
                 "instance", includeLinks: false, ignoreConnectedElements: true);
+            CollisionElementDiagnostic withBothFlags = CreateDiagnostic(
+                "instance",
+                includeLinks: false,
+                ignoreConnectedElements: true,
+                ignoreNestedFamilies: true);
             CollisionElementDiagnostic withoutFlag = CreateDiagnostic(
                 "instance", includeLinks: false, ignoreConnectedElements: false);
             var connectedIds = new GetConnectedElementIdsService(TestDocumentQueries.Create());
 
             DiagnosticFeedback fromDuct = withFlag.Execute(document, null, second).Single();
             DiagnosticFeedback fromInsulation = withFlag.Execute(document, null, insulation).Single();
+            DiagnosticFeedback fromDuctWithBothFlags = withBothFlags.Execute(document, null, second).Single();
+            DiagnosticFeedback fromInsulationWithBothFlags =
+                withBothFlags.Execute(document, null, insulation).Single();
             DiagnosticFeedback withoutFlagFeedback = withoutFlag.Execute(document, null, second).Single();
             HashSet<long> idsOfSecond = connectedIds.Execute(second);
             HashSet<long> idsOfLining = connectedIds.Execute(lining);
+            HashSet<long> idsOfSecondWithNested = connectedIds.Execute(second, includeNestedFamilies: true);
+            HashSet<long> idsOfLiningWithNested = connectedIds.Execute(lining, includeNestedFamilies: true);
             long[] dependencyIds =
             [
                 .. withoutFlagFeedback.AdditionalTargetDependencies
@@ -387,11 +427,16 @@ public sealed class CollisionTestModelTests : RevitApiTest
 
             await Assert.That(fromDuct.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
             await Assert.That(fromInsulation.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromDuctWithBothFlags.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+            await Assert.That(fromInsulationWithBothFlags.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
             await Assert.That(withoutFlagFeedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
             await Assert.That(dependencyIds).Contains(insulation.Id.Value());
             await Assert.That(idsOfSecond).Contains(insulation.Id.Value());
             await Assert.That(idsOfSecond).Contains(lining.Id.Value());
             await Assert.That(idsOfLining).Contains(second.Id.Value());
+            await Assert.That(idsOfSecondWithNested).Contains(insulation.Id.Value());
+            await Assert.That(idsOfSecondWithNested).Contains(lining.Id.Value());
+            await Assert.That(idsOfLiningWithNested).Contains(second.Id.Value());
         }
         finally
         {
@@ -542,6 +587,28 @@ public sealed class CollisionTestModelTests : RevitApiTest
         return (first, second, crossing);
     }
 
+    // Three collinear ducts joined end to end by direct connector joints. The middle duct is
+    // one connector step from the first, the last duct is two steps away.
+    private static (Duct First, Duct Second, Duct Third) CreateDuctChain(Document document)
+    {
+        Level level = new FilteredElementCollector(document).OfClass(typeof(Level)).Cast<Level>().First();
+        MechanicalSystemType systemType = FirstType<MechanicalSystemType>(document);
+        DuctType ductType = FirstType<DuctType>(document);
+
+        using Transaction transaction = new(document, "Create connected duct chain for collision tests");
+        transaction.Start();
+        Duct first = Duct.Create(
+            document, systemType.Id, ductType.Id, level.Id, new XYZ(100, 140, 9), new XYZ(110, 140, 9));
+        Duct second = Duct.Create(
+            document, systemType.Id, ductType.Id, level.Id, new XYZ(110, 140, 9), new XYZ(120, 140, 9));
+        Duct third = Duct.Create(
+            document, systemType.Id, ductType.Id, level.Id, new XYZ(120, 140, 9), new XYZ(130, 140, 9));
+        FindConnectorNear(first, new XYZ(110, 140, 9)).ConnectTo(FindConnectorNear(second, new XYZ(110, 140, 9)));
+        FindConnectorNear(second, new XYZ(120, 140, 9)).ConnectTo(FindConnectorNear(third, new XYZ(120, 140, 9)));
+        transaction.Commit();
+        return (first, second, third);
+    }
+
     // Two coincident ducts joined end to end by a direct connector joint: the pair
     // genuinely overlaps, so it is reported unless connected elements are ignored.
     // Placed clear of every other test-model element.
@@ -676,11 +743,13 @@ public sealed class CollisionTestModelTests : RevitApiTest
         string take,
         bool includeLinks,
         bool ignoreConnectedElements = false,
+        bool ignoreNestedFamilies = false,
         bool ignoreInsulationHostCollisions = true) =>
         CollisionDiagnosticFactory.Create(
             take,
             "'all'",
             includeLinks: includeLinks,
             ignoreConnectedElements: ignoreConnectedElements,
+            ignoreNestedFamilies: ignoreNestedFamilies,
             ignoreInsulationHostCollisions: ignoreInsulationHostCollisions);
 }

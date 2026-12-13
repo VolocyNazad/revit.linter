@@ -2,6 +2,7 @@ using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 using Microsoft.Xaml.Behaviors;
 
@@ -32,6 +33,7 @@ public sealed partial class FirstMatchRowHighlightBehavior : Behavior<DataGrid>
 {
     private INotifyCollectionChanged? _observedItems;
     private DependencyPropertyDescriptor? _itemsSourceDescriptor;
+    private bool _refreshPending;
 
     /// <inheritdoc />
     protected override void OnAttached()
@@ -84,7 +86,23 @@ public sealed partial class FirstMatchRowHighlightBehavior : Behavior<DataGrid>
 
     private void OnUnloaded(object sender, RoutedEventArgs args) => UnsubscribeFromItems();
 
-    private void OnLoadingRow(object? sender, DataGridRowEventArgs args) => EvaluateRealizedRows();
+    private void OnLoadingRow(object? sender, DataGridRowEventArgs args) => ScheduleEvaluation();
+
+    // A row raises LoadingRow before it joins the rows presenter, so the evaluation waits one
+    // dispatcher pass. Several rows loaded in that pass share one refresh.
+    private void ScheduleEvaluation()
+    {
+        if (AssociatedObject is null || _refreshPending) return;
+
+        _refreshPending = true;
+        _ = AssociatedObject.Dispatcher.BeginInvoke(
+            DispatcherPriority.Background,
+            new Action(() =>
+            {
+                _refreshPending = false;
+                EvaluateRealizedRows();
+            }));
+    }
 
     private static void OnUnloadingRow(object? sender, DataGridRowEventArgs args)
         => OnboardingHighlight.SetKey(args.Row, null);

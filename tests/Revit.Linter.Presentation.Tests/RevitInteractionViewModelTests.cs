@@ -35,6 +35,18 @@ public sealed class RevitInteractionViewModelTests
     }
 
     [Fact]
+    public void Saving_reaches_its_subscribers_without_the_interaction_events()
+    {
+        var source = new FakeRevitEventSource();
+        List<string> titles = [];
+        source.Saving += titles.Add;
+
+        source.RaiseSaving("Project.rvt");
+
+        Assert.Equal(["Project.rvt"], titles);
+    }
+
+    [Fact]
     public async Task EveryRevitEventType_ReachesTheViewModel()
     {
         var source = new FakeRevitEventSource();
@@ -61,6 +73,10 @@ public sealed class RevitInteractionViewModelTests
     {
         public event Action<RevitEventType>? Changed;
 
+        public event Action<string>? Saving;
+
         public void Raise(RevitEventType revitEventType) => Changed?.Invoke(revitEventType);
+
+        public void RaiseSaving(string documentTitle) => Saving?.Invoke(documentTitle);
     }
 }

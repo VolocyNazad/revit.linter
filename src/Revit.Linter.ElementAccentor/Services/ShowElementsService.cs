@@ -30,7 +30,7 @@ internal sealed class ShowElementsService(ILogger<ShowElementsService> logger) :
             .FirstOrDefault(candidate => candidate.ViewId.Equals(viewId));
         IList<XYZ>? previousCorners = uiView?.GetZoomCorners();
         if (uiView is null || !ZoomToElements(document, uiView, elementIds))
-            return new RestoreSession(static () => { });
+            return RestoreSession.Empty;
 
         return new RestoreSession(() =>
         {

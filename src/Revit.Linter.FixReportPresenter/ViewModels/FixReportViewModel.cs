@@ -9,6 +9,7 @@ using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.FixReportProvider.Abstractions.Models;
 using Revit.Linter.FixReportProvider.Abstractions.Services;
 using Revit.Linter.Localization;
+using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.OpenedDocuments.Abstractions.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -18,13 +19,13 @@ using System.Windows.Threading;
 namespace Revit.Linter.FixReportPresenter.ViewModels;
 
 [GenerateLocalizedProperties]
-internal sealed partial class FixReportViewModel : InitializableObservableObject
+internal sealed partial class FixReportViewModel : RevitInteractionViewModel
 {
     private readonly IRevitContext _revitContext;
     private readonly IFixReportReceiver _fixReportReceiver;
     private readonly IEnumerable<IAccentElementsService> _accentElementsServices;
-    private readonly Core.Abstractions.Services.IDocumentationLauncher _documentationLauncher;
-    private readonly Core.Abstractions.Services.IUserInterfaceActivityStream _activityStream;
+    private readonly IDocumentationLauncher _documentationLauncher;
+    private readonly IUserInterfaceActivityStream _activityStream;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
     private FilteredRowCollection<FixReportItemViewModel>? _rows;
@@ -32,17 +33,19 @@ internal sealed partial class FixReportViewModel : InitializableObservableObject
     private ReportRowAgeTicker? _rowAgeTicker;
     private SearchOptionsViewModel? _searchOptions;
     private bool _isRestoringView;
+    private string? _lastActiveDocumentTitle;
 
     private static readonly Core.Abstractions.Models.DocumentationPage PanePage = new("Fix reports pane", "Панель результатов исправлений");
 
     public FixReportViewModel(
-        IRevitContext revitContext, IFixReportReceiver fixReportReceiver,
+        IRevitContext revitContext, IRevitEventSource revitEventSource, IFixReportReceiver fixReportReceiver,
         IEnumerable<IAccentElementsService> accentElementsServices,
-        Core.Abstractions.Services.IDocumentationLauncher documentationLauncher,
-        Core.Abstractions.Services.IUserInterfaceActivityStream activityStream,
+        IDocumentationLauncher documentationLauncher,
+        IUserInterfaceActivityStream activityStream,
         IOpenedDocuments openedDocuments,
         ITableColumnsService tableColumnsService,
         ITableStateService tableState)
+        : base(revitEventSource)
     {
         _documentationLauncher = documentationLauncher;
         _fixReportReceiver = fixReportReceiver;
@@ -53,12 +56,17 @@ internal sealed partial class FixReportViewModel : InitializableObservableObject
         _tableState = tableState;
         Collection = [];
         OpenedDocuments = openedDocuments;
+        AgeRefreshTime = DateTime.Now;
     }
 
     /// <summary>
     /// Gets the opened-document selector displayed by the view.
     /// </summary>
     public IOpenedDocuments OpenedDocuments { get; }
+
+    /// <summary>Gets the moment the visible row ages are measured against.</summary>
+    [ObservableProperty]
+    public partial DateTime AgeRefreshTime { get; private set; }
 
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
@@ -199,9 +207,35 @@ internal sealed partial class FixReportViewModel : InitializableObservableObject
         }
     }
 
+    protected override void OnRevitChanged(RevitEventType revitEventType)
+    {
+        string? previousTitle = _lastActiveDocumentTitle;
+        string? currentTitle = _revitContext.ActiveDocument?.Title;
+        _lastActiveDocumentTitle = currentTitle;
+        if (revitEventType is not RevitEventType.DocumentSaved) return;
+
+        RenameRowsForSavedDocument(previousTitle, currentTitle);
+    }
+
+    private void RenameRowsForSavedDocument(string? oldTitle, string? newTitle)
+    {
+        if (oldTitle is null || newTitle is null) return;
+        if (string.Equals(oldTitle, newTitle, StringComparison.Ordinal)) return;
+
+        if (string.Equals(TargetDocumentTitle, oldTitle, StringComparison.Ordinal))
+            TargetDocumentTitle = newTitle;
+
+        bool renamed = false;
+        foreach (FixReportItemViewModel row in Collection)
+            renamed |= row.RenameDocument(oldTitle, newTitle);
+
+        if (renamed) Rows.Refresh();
+    }
+
     protected async override Task OnInitializing(CancellationToken cancellationToken = default)
     {
         await base.OnInitializing(cancellationToken);
+        _lastActiveDocumentTitle = _revitContext.ActiveDocument?.Title;
         RestoreViewState();
         // The rows outlive the fix that created them, so their relative creation time is refreshed
         // while the pane is open instead of freezing at the moment each cell first appeared.
@@ -216,11 +250,7 @@ internal sealed partial class FixReportViewModel : InitializableObservableObject
         _fixReportReceiver.ReportSent -= FixReportReceiver_FixReportSent;
     }
 
-    private void RefreshRowAges()
-    {
-        foreach (FixReportItemViewModel row in Collection)
-            row.RefreshCreatedText();
-    }
+    private void RefreshRowAges() => AgeRefreshTime = DateTime.Now;
 
     private void FixReportReceiver_FixReportSent(object? sender, FixMessageSentEventArgs e)
     {

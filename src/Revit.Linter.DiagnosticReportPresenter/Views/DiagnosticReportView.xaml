@@ -4,18 +4,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:behaviors="clr-namespace:Revit.Linter.Behaviors;assembly=Revit.Linter.Behaviors"
     xmlns:composition="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation"
-    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
-    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
     xmlns:controls="clr-namespace:Revit.Linter.ThemeManaging.Controls;assembly=Revit.Linter.ThemeManaging"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:designData="clr-namespace:Revit.Linter.DiagnosticReportPresenter.DesignData"
     xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:messaging="clr-namespace:Revit.Linter.ReportMessaging;assembly=Revit.Linter.ReportMessaging"
+    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
+    xmlns:presentationInfrastructure="clr-namespace:Revit.Linter.Presentation.Infrastructure;assembly=Revit.Linter.Presentation"
     xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
+    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
     xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
     behaviors:HelpToolTip.HelpCommand="{Binding OpenHelpCommand}"
-    d:DataContext="{d:DesignInstance Type={x:Type designData:DiagnosticReportDesignData}, IsDesignTimeCreatable=True}"
+    d:DataContext="{d:DesignInstance Type={x:Type designData:DiagnosticReportDesignData},
+                                     IsDesignTimeCreatable=True}"
     d:DesignHeight="450"
     d:DesignWidth="1400"
     Style="{DynamicResource LinterViewRoot}"
@@ -170,9 +172,9 @@
             <!--  The fix and visualization columns stay frozen so row refreshes on a narrow pane never scroll them partially out of view.  -->
             <DataGrid
                 x:Name="FindingsGrid"
+                state:TableColumns.Source="{Binding Columns}"
                 AutoGenerateColumns="False"
                 CanUserAddRows="False"
-                state:TableColumns.Source="{Binding Columns}"
                 FrozenColumnCount="2"
                 IsReadOnly="True"
                 IsSynchronizedWithCurrentItem="True"
@@ -181,30 +183,37 @@
                 <i:Interaction.Behaviors>
                     <behaviors:DataGridRowNavigationBehavior ActivateCommand="{Binding ShowCurrentVisualizationCommand}" />
                     <behaviors:FirstMatchRowHighlightBehavior HighlightKey="InspectFinding" TargetCode="TOUR001" />
+                    <behaviors:DataGridRowsRecyclingBehavior />
                 </i:Interaction.Behaviors>
                 <DataGrid.RowStyle>
-                    <Style BasedOn="{StaticResource LinterDataGridRow}" TargetType="DataGridRow">
-                        <Setter Property="ContextMenu">
-                            <Setter.Value>
-                                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" ItemsSource="{Binding Fixes}">
-                                    <ContextMenu.ItemContainerStyle>
-                                        <Style BasedOn="{StaticResource LinterMenuItem}" TargetType="MenuItem">
-                                            <Setter Property="Header" Value="{Binding Title}" />
-                                            <Setter Property="Command" Value="{Binding FixCommand}" />
-                                            <Setter Property="Icon" Value="{Binding Icon}" />
-                                        </Style>
-                                    </ContextMenu.ItemContainerStyle>
-                                </ContextMenu>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
+                    <Style BasedOn="{StaticResource LinterDataGridRow}" TargetType="DataGridRow" />
                 </DataGrid.RowStyle>
                 <DataGrid.Resources>
                     <composition:BindingProxy x:Key="proxy" DataContext="{Binding}" />
                     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+                    <presentationInfrastructure:ReportRowAgeMultiConverter x:Key="ReportRowAgeConverter" />
+                    <Style
+                        x:Key="LinterFixMenuItem"
+                        BasedOn="{StaticResource LinterMenuItem}"
+                        TargetType="{x:Type MenuItem}">
+                        <Setter Property="Header" Value="{Binding Title}" />
+                        <Setter Property="Command" Value="{Binding FixCommand}" />
+                        <Setter Property="Icon" Value="{Binding Icon}" />
+                    </Style>
+                    <Style
+                        x:Key="LinterVisualizationMenuItem"
+                        BasedOn="{StaticResource LinterMenuItem}"
+                        TargetType="{x:Type MenuItem}">
+                        <Setter Property="Header" Value="{Binding Title}" />
+                        <Setter Property="Command" Value="{Binding ShowFromMenuCommand}" />
+                        <Setter Property="IsChecked" Value="{Binding IsActive, Mode=OneWay}" />
+                    </Style>
                 </DataGrid.Resources>
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn MinWidth="{StaticResource LinterGridIconColumnWidth}" MaxWidth="{StaticResource LinterGridIconColumnWidth}" CanUserResize="False">
+                    <DataGridTemplateColumn
+                        MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                        MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                        CanUserResize="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
@@ -215,7 +224,10 @@
                                     Foreground="{DynamicResource LinterHighlightIconBrush}"
                                     Visibility="{Binding HasFixes, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <i:Interaction.Behaviors>
-                                        <behaviors:OpenContextMenuOnClickBehavior OpenOnClick="{Binding HasMultipleFixes}" />
+                                        <behaviors:LazyContextMenuBehavior
+                                            ItemContainerStyle="{StaticResource LinterFixMenuItem}"
+                                            ItemsSourceMember="Fixes"
+                                            OpenOnClick="{Binding HasMultipleFixes}" />
                                     </i:Interaction.Behaviors>
                                     <Button.Style>
                                         <Style BasedOn="{StaticResource LinterGridIconButton}" TargetType="Button">
@@ -226,22 +238,14 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
-                                    <Button.ContextMenu>
-                                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" ItemsSource="{Binding Fixes}">
-                                            <ContextMenu.ItemContainerStyle>
-                                                <Style BasedOn="{StaticResource LinterMenuItem}" TargetType="MenuItem">
-                                                    <Setter Property="Header" Value="{Binding Title}" />
-                                                    <Setter Property="Command" Value="{Binding FixCommand}" />
-                                                    <Setter Property="Icon" Value="{Binding Icon}" />
-                                                </Style>
-                                            </ContextMenu.ItemContainerStyle>
-                                        </ContextMenu>
-                                    </Button.ContextMenu>
                                 </Button>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn MinWidth="{StaticResource LinterGridIconColumnWidth}" MaxWidth="{StaticResource LinterGridIconColumnWidth}" CanUserResize="False">
+                    <DataGridTemplateColumn
+                        MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                        MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                        CanUserResize="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
@@ -252,7 +256,10 @@
                                     Content="{controls:Icon Kind=Eye}"
                                     IsEnabled="{Binding HasVisualizationPipelines}">
                                     <i:Interaction.Behaviors>
-                                        <behaviors:OpenContextMenuOnClickBehavior OpenOnClick="{Binding HasMultipleVisualizationPipelines}" />
+                                        <behaviors:LazyContextMenuBehavior
+                                            ItemContainerStyle="{StaticResource LinterVisualizationMenuItem}"
+                                            ItemsSourceMember="VisualizationPipelines"
+                                            OpenOnClick="{Binding HasMultipleVisualizationPipelines}" />
                                     </i:Interaction.Behaviors>
                                     <Button.Style>
                                         <Style BasedOn="{StaticResource LinterGridIconButton}" TargetType="Button">
@@ -267,17 +274,6 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
-                                    <Button.ContextMenu>
-                                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" ItemsSource="{Binding VisualizationPipelines}">
-                                            <ContextMenu.ItemContainerStyle>
-                                                <Style BasedOn="{StaticResource LinterMenuItem}" TargetType="MenuItem">
-                                                    <Setter Property="Header" Value="{Binding Title}" />
-                                                    <Setter Property="Command" Value="{Binding ShowFromMenuCommand}" />
-                                                    <Setter Property="IsChecked" Value="{Binding IsActive, Mode=OneWay}" />
-                                                </Style>
-                                            </ContextMenu.ItemContainerStyle>
-                                        </ContextMenu>
-                                    </Button.ContextMenu>
                                 </Button>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -304,14 +300,32 @@
                             <DataTemplate>
                                 <DataTemplate.Resources>
                                     <Style BasedOn="{StaticResource LinterReportHyperlink}" TargetType="Hyperlink" />
+                                    <!--
+                                        The expanded list is only needed after the expander is clicked, so its
+                                        viewer waits for the popup instead of being built for every row.
+                                    -->
+                                    <DataTemplate x:Key="ExpandedReportMessageTemplate">
+                                        <DataTemplate.Resources>
+                                            <Style BasedOn="{StaticResource LinterReportHyperlink}" TargetType="Hyperlink" />
+                                        </DataTemplate.Resources>
+                                        <messaging:ReportMessageView
+                                            MaxHeight="240"
+                                            HorizontalScrollBarVisibility="Disabled"
+                                            IsObsolete="{Binding IsObsolete}"
+                                            IsSelectionEnabled="True"
+                                            LinkCommand="{Binding AccentElementCommand}"
+                                            Parts="{Binding ExpandedListParts}"
+                                            ToolTipFormat="{Binding ShowElementToolTipFormat}"
+                                            VerticalScrollBarVisibility="Auto" />
+                                    </DataTemplate>
                                 </DataTemplate.Resources>
                                 <Grid>
                                     <messaging:ReportMessageView
                                         x:Name="FoldedMessage"
                                         VerticalAlignment="Center"
-                                        Foreground="{DynamicResource LinterForegroundBrush}"
                                         ExpanderCommand="{Binding ExpandListCommand}"
                                         ExpanderToolTip="{Binding ExpandListToolTip}"
+                                        Foreground="{DynamicResource LinterForegroundBrush}"
                                         HorizontalScrollBarVisibility="Disabled"
                                         IsObsolete="{Binding IsObsolete}"
                                         IsSelectionEnabled="True"
@@ -338,15 +352,18 @@
                                             BorderBrush="{DynamicResource LinterStrongBorderBrush}"
                                             BorderThickness="1"
                                             TextElement.Foreground="{DynamicResource LinterForegroundBrush}">
-                                            <messaging:ReportMessageView
-                                                MaxHeight="240"
-                                                HorizontalScrollBarVisibility="Disabled"
-                                                IsObsolete="{Binding IsObsolete}"
-                                                IsSelectionEnabled="True"
-                                                LinkCommand="{Binding AccentElementCommand}"
-                                                Parts="{Binding ExpandedListParts}"
-                                                ToolTipFormat="{Binding ShowElementToolTipFormat}"
-                                                VerticalScrollBarVisibility="Auto" />
+                                            <ContentControl Content="{Binding}">
+                                                <ContentControl.Style>
+                                                    <Style TargetType="{x:Type ContentControl}">
+                                                        <Setter Property="ContentTemplate" Value="{x:Null}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsListExpanded}" Value="True">
+                                                                <Setter Property="ContentTemplate" Value="{StaticResource ExpandedReportMessageTemplate}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ContentControl.Style>
+                                            </ContentControl>
                                         </Border>
                                     </Popup>
                                 </Grid>
@@ -373,7 +390,14 @@
                         SortMemberPath="Created">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}" Text="{Binding CreatedText, Mode=OneWay}" />
+                                <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}">
+                                    <TextBox.Text>
+                                        <MultiBinding Converter="{StaticResource ReportRowAgeConverter}" Mode="OneWay">
+                                            <Binding Path="Created" />
+                                            <Binding Path="DataContext.AgeRefreshTime" Source="{StaticResource proxy}" />
+                                        </MultiBinding>
+                                    </TextBox.Text>
+                                </TextBox>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -381,8 +405,8 @@
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridTagsColumnMinWidth}"
                         state:TableColumns.Key="{x:Static models:TableColumnKeys.Tags}"
-                        SortMemberPath="TagsText"
-                        Header="{Binding DataContext.TagsHeader, Source={StaticResource proxy}}">
+                        Header="{Binding DataContext.TagsHeader, Source={StaticResource proxy}}"
+                        SortMemberPath="TagsText">
                         <DataGridTemplateColumn.HeaderStyle>
                             <Style BasedOn="{StaticResource LinterDataGridColumnHeader}" TargetType="{x:Type DataGridColumnHeader}">
                                 <Setter Property="behaviors:HelpToolTip.Title" Value="{Binding DataContext.TagsHeader, Source={StaticResource proxy}, Mode=OneWay}" />
@@ -399,19 +423,32 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button
-                                                behaviors:HelpToolTip.Description="{Binding DataContext.TagsDescription, Source={StaticResource proxy}, Mode=OneWay}"
-                                                Command="{Binding DataContext.FilterByTagCommand, Source={StaticResource proxy}}"
-                                                CommandParameter="{Binding}"
-                                                Content="{Binding}"
-                                                Style="{StaticResource LinterTagChipButton}" />
+                                            <Border
+                                                Margin="0,0,6,0"
+                                                Padding="5,1"
+                                                Background="{DynamicResource LinterSelectionBrush}"
+                                                BorderBrush="{DynamicResource LinterAccentBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="2">
+                                                <TextBlock FontSize="10" Foreground="{DynamicResource LinterAccentBrush}">
+                                                    <Hyperlink
+                                                        Command="{Binding DataContext.FilterByTagCommand, Source={StaticResource proxy}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource LinterReportHyperlink}">
+                                                        <Run Text="{Binding Mode=OneWay}" />
+                                                    </Hyperlink>
+                                                </TextBlock>
+                                            </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn MinWidth="{StaticResource LinterGridIconColumnWidth}" MaxWidth="{StaticResource LinterGridIconColumnWidth}" CanUserResize="False">
+                    <DataGridTemplateColumn
+                        MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                        MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                        CanUserResize="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button

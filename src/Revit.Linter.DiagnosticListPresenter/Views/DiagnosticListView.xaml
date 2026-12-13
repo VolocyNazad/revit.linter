@@ -4,7 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:behaviors="clr-namespace:Revit.Linter.Behaviors;assembly=Revit.Linter.Behaviors"
     xmlns:composition="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation"
-    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
     xmlns:controls="clr-namespace:Revit.Linter.ThemeManaging.Controls;assembly=Revit.Linter.ThemeManaging"
     xmlns:core="clr-namespace:Revit.Linter.Core.Abstractions.Models;assembly=Revit.Linter.Core.Abstractions"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -15,6 +14,7 @@
     xmlns:messaging="clr-namespace:Revit.Linter.ReportMessaging;assembly=Revit.Linter.ReportMessaging"
     xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
     xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
+    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
     x:Name="Root"
@@ -168,6 +168,9 @@
                 CanUserAddRows="False"
                 FrozenColumnCount="1"
                 ItemsSource="{Binding CollectionViewSource.View}">
+                <i:Interaction.Behaviors>
+                    <behaviors:DataGridRowsRecyclingBehavior />
+                </i:Interaction.Behaviors>
                 <DataGrid.Resources>
                     <composition:BindingProxy x:Key="proxy" DataContext="{Binding}" />
                 </DataGrid.Resources>

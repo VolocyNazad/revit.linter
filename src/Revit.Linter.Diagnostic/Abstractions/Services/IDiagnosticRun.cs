@@ -26,13 +26,20 @@ public interface IDiagnosticRun : IDisposable
 
     /// <summary>Executes the next planned step.</summary>
     /// <param name="cancellationToken">The token that asks the run to stop at the next safe point.</param>
+    /// <param name="progress">
+    /// Receives the run progress while a long element diagnostic visits its elements, or <see langword="null"/>
+    /// when the caller only reads <see cref="Progress"/> after the step.
+    /// </param>
     /// <returns>The outcome of the run after the step.</returns>
     /// <remarks>
     /// Call this method in a Revit API context and on the thread that created the run. Calling it after
     /// <see cref="IsCompleted"/> returns the current result without doing any work. The run checks the token
     /// before a step and between elements; a diagnostic that runs for seconds observes it between its own
     /// probes when it implements <c>ICancellableElementDiagnostic</c>. A diagnostic that does not implement the
-    /// interface finishes before the run stops.
+    /// interface finishes before the run stops. Progress reports arrive on the calling thread; a caller that
+    /// shows them in a window dispatches them to that window's thread.
     /// </remarks>
-    DiagnosticServiceResult ExecuteNextStep(CancellationToken cancellationToken = default);
+    DiagnosticServiceResult ExecuteNextStep(
+        CancellationToken cancellationToken = default,
+        IProgress<DiagnosticRunProgress>? progress = null);
 }

@@ -1,4 +1,7 @@
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 
 namespace Revit.Linter.Behaviors;
 
@@ -18,23 +21,43 @@ public static class FirstMatchRowHighlight
     /// <param name="highlightKey">The onboarding key to set on the matching row.</param>
     public static void Refresh(DataGrid grid, Func<object?, bool> isMatch, string highlightKey)
     {
-        int firstMatchIndex = FindFirstMatchIndex(grid, isMatch);
-        for (int index = 0; index < grid.Items.Count; index++)
+        if (FindRowsPresenter(grid) is not { } presenter) return;
+
+        DataGridRow? firstMatch = null;
+        int firstMatchIndex = int.MaxValue;
+
+        foreach (UIElement child in presenter.Children)
         {
-            if (grid.ItemContainerGenerator.ContainerFromIndex(index) is not DataGridRow row) continue;
-            int rowIndex = grid.ItemContainerGenerator.IndexFromContainer(row);
+            if (child is not DataGridRow row) continue;
+
+            int index = grid.ItemContainerGenerator.IndexFromContainer(row);
+            if (index < 0 || index >= firstMatchIndex || !isMatch(row.Item)) continue;
+
+            firstMatch = row;
+            firstMatchIndex = index;
+        }
+
+        foreach (UIElement child in presenter.Children)
+        {
+            if (child is not DataGridRow row) continue;
+
             OnboardingHighlight.SetKey(
                 row,
-                rowIndex >= 0 && rowIndex == firstMatchIndex ? highlightKey : null);
+                ReferenceEquals(row, firstMatch) ? highlightKey : null);
         }
     }
 
-    private static int FindFirstMatchIndex(DataGrid grid, Func<object?, bool> isMatch)
+    private static DataGridRowsPresenter? FindRowsPresenter(DependencyObject parent)
     {
-        for (int index = 0; index < grid.Items.Count; index++)
-            if (isMatch(grid.Items[index]))
-                return index;
+        int childCount = VisualTreeHelper.GetChildrenCount(parent);
+        for (int index = 0; index < childCount; index++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, index);
+            if (child is DataGridRowsPresenter presenter) return presenter;
 
-        return -1;
+            if (FindRowsPresenter(child) is { } nested) return nested;
+        }
+
+        return null;
     }
 }

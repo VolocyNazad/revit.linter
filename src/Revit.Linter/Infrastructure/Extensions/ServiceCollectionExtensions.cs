@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Revit.Context.Abstractions.Services;
 using Revit.Linter.Core.Abstractions;
 using Revit.Linter.SerilogEnrichers;
@@ -23,14 +24,23 @@ internal static class ServiceCollectionExtensions
 
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddAndConfigureSerilog()
+        public IServiceCollection AddAndConfigureSerilog(IHostEnvironment environment)
         {
             string logDirectory = LogDirectory;
             Directory.CreateDirectory(logDirectory);
             string logPath = Path.Combine(logDirectory, "revit-linter-.log");
 
+            // A Debug build is the development build of this add-in, so it keeps routine per-element
+            // details in the log even when the host environment is not Development.
+            LogEventLevel minimumLevel =
+#if DEBUG
+                LogEventLevel.Debug;
+#else
+                environment.IsDevelopment() ? LogEventLevel.Debug : LogEventLevel.Information;
+#endif
+
             var loggerConfiguration = new LoggerConfiguration()
-                .MinimumLevel.Information()
+                .MinimumLevel.Is(minimumLevel)
                 .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
                 .MinimumLevel.Override("System", LogEventLevel.Warning)
                 .Enrich.WithProperty("isDebug", Debugger.IsAttached)

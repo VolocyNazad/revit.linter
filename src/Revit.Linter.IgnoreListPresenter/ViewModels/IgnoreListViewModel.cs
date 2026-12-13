@@ -227,6 +227,16 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
 
     protected override void OnRevitChanged(RevitEventType revitEventType)
     {
+        // Only the stored entries or the active document can change the list. A view switch or a
+        // family load cannot, and reloading on them reads one element per entry for nothing.
+        if (revitEventType is not (RevitEventType.DocumentChanged
+            or RevitEventType.DocumentOpened
+            or RevitEventType.DocumentCreated
+            or RevitEventType.DocumentClosed
+            or RevitEventType.DocumentFocusChanged
+            or RevitEventType.DocumentSaved))
+            return;
+
         // Own mutations reload explicitly; every other document change may still affect the list
         // (undo, external edits, another pane), so the list is reloaded either way. Missing entries
         // are purged on settled loads only, never inside a change storm an undo may still revert.

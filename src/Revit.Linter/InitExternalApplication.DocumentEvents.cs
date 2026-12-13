@@ -108,6 +108,50 @@ internal sealed partial class InitExternalApplication
         GetService<IPracticalTour>().HidePaneIfInactive();
     }
 
+    // A visualization is view state that must not be written to the file or the central model. The
+    // save events are raised while the document may still be modified, so the report restores its
+    // visualization before Revit writes the document.
+    private static void App_DocumentSaving(object? sender, DocumentSavingEventArgs e)
+        => RevitEvents.RaiseSaving(e.Document.Title);
+
+    private static void App_DocumentSavingAs(object? sender, DocumentSavingAsEventArgs e)
+        => RevitEvents.RaiseSaving(e.Document.Title);
+
+    private static void App_DocumentSynchronizingWithCentral(
+        object? sender, DocumentSynchronizingWithCentralEventArgs e)
+        => RevitEvents.RaiseSaving(e.Document.Title);
+
+    // A save under another name changes the document title without changing the model, so the panes
+    // that show the title or select a document by it hear about the save itself.
+    private static void App_DocumentSaved(object? sender, DocumentSavedEventArgs e)
+    {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+        if (e.Status != RevitAPIEventStatus.Succeeded) return;
+        PublishDocumentSaved();
+    }
+
+    private static void App_DocumentSavedAs(object? sender, DocumentSavedAsEventArgs e)
+    {
+        if (GetService<IDocumentEventSuppression>().IsActive) return;
+        if (e.Status != RevitAPIEventStatus.Succeeded) return;
+        PublishDocumentSaved();
+    }
+
+    // Revit updates the title and path of a document saved under another name after the save event
+    // returns, so the panes read them on the next idle step instead of inside the event handler.
+    private static void PublishDocumentSaved()
+    {
+        try
+        {
+            _ = GetService<IRevitIdlingScheduler>().RunAsync(
+                _ => RevitEvents.Raise(RevitEventType.DocumentSaved));
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Failed to publish the document-saved event");
+        }
+    }
+
     // A probe commits a transaction to make Revit validate a change and then rolls the whole change
     // back. The document ends as it was, so the panes must not treat the probe as an edit: the
     // incremental refresh and the ignore list would reload for every probe of a long check.
@@ -116,6 +160,13 @@ internal sealed partial class InitExternalApplication
         if (e.Operation is UndoOperation.TransactionRolledBack or UndoOperation.TransactionGroupRolledBack)
             return;
         if (e.GetTransactionNames().Contains(DiagnosticProbeTransaction.Name)) return;
+
+        if (e.Operation == UndoOperation.TransactionUndone)
+            RevitEvents.RaiseDocumentChanged(new RevitDocumentChange(
+                e.GetDocument().Title,
+                true,
+                [.. e.GetTransactionNames()],
+                [.. e.GetModifiedElementIds().Select(elementId => elementId.ToString())]));
 
         RevitEvents.Raise(RevitEventType.DocumentChanged);
     }

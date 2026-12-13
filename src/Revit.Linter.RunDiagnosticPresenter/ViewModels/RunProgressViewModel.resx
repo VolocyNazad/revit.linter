@@ -8,6 +8,7 @@
   <data name="checking_text" xml:space="preserve"><value>Checking {0}.</value></data>
   <data name="progress_line" xml:space="preserve"><value>Checked {0} of {1} checks.</value></data>
   <data name="currentCheck_line" xml:space="preserve"><value>Now: {0}.</value></data>
+  <data name="currentCheckProgress_line" xml:space="preserve"><value>Now: {0}. Checked {1} of {2} elements.</value></data>
   <data name="collecting_text" xml:space="preserve"><value>Collecting the elements the checks read.</value></data>
   <data name="cancelling_text" xml:space="preserve"><value>Stopping after the current check.</value></data>
   <data name="cancel_text" xml:space="preserve"><value>Stop</value></data>
