@@ -1,1 +1,0 @@
-The findings heat map now paints the model background with category graphic overrides and one temporary selection filter for MEP elements, and the findings with one temporary selection filter per colour group instead of an override on every element, so the map applies and clears faster in large models.

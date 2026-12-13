@@ -1,1 +1,0 @@
-A diagnostic visualization stays applied while you edit or draw in the model and switch views or documents, and the eye returns to its view instead of turning it off; the app restores the visualization before saving or synchronizing so its colours and temporary filter do not reach the file or the central model.

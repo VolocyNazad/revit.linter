@@ -1,1 +1,0 @@
-The visualization view now starts every show from a reference state: no view template, fine detail, shaded display, no section box, and all categories visible. Revit's Temporary View Properties mode discards the view changes, and hiding a visualization returns the view to that reference state.
