@@ -174,7 +174,7 @@ this repository keeps no copy.
 - `wiki/reference/` contains diagnostic and formula reference material.
 - `wiki/interface/` contains the UI, panes, and ribbon-button documentation.
 - `wiki/examples/` contains configuration files users can copy and edit; the welcome wizard installs the same single `diagnostics.config.yaml`. Keep the discipline `section` comment markers in pairs, and keep the English file and its `ru/` counterpart in step.
-- `wiki/assets/` contains static images shared by Obsidian and GitHub Wiki.
+- `wiki/assets/` contains the wiki screenshots, with an English and a Russian file when the interface is localized. Pages link them as `assets/<file>`, and `Prepare-Wiki.ps1` writes the absolute URL into the published page; the [wiki policy](policies/wiki.md) defines the names and the rule to retake them when the interface changes.
 - The repository front page and the published wiki reflect `main`: GitHub renders `README.md` from
   the default branch, and the wiki is published only from `main` (see the
   [wiki policy](policies/wiki.md)); a documentation change merged to `dev` becomes publicly visible

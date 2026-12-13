@@ -46,6 +46,14 @@ This repository uses **page per file**: every `wiki/**/*.md` becomes a wiki page
   its own anchor slug, so the same link can miss the section after publishing. Link the page instead.
 - Keep shared content and navigation in Markdown.
 
+## Images
+
+- Store an image in `wiki/assets/`. When the screenshot shows a localized interface, keep one file per language, named `<place>-en.png` and `<place>-ru.png`, and use the file of the page's language. An image that shows the same text for both languages, such as the installer window, can serve both pages.
+- Name the file after the place it shows, in lowercase kebab-case: `diagnostics-pane-en.png`, not `image1.png`.
+- Reference the image from the page by its path in the vault, `assets/<file>`, for example `assets/diagnostics-pane-en.png`, so Obsidian shows it. `Prepare-Wiki.ps1` replaces that path with the absolute URL on `main` in the published page; do not write the absolute URL in the source.
+- Show only the window, pane or dialog the page explains. Crop the desktop, the model and unrelated controls, and keep user names, real project names and file paths out of the image.
+- When a change alters what an image shows, retake it in every language pair in the same change. A published page that shows an outdated control, label or layout is a defect.
+
 The practical checklist is in the [wiki writing guide](../wiki/README.md).
 
 The rest of the workflow is defined by the [development policy](development.md).

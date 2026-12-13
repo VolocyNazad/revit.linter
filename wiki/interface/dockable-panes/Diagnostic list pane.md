@@ -6,6 +6,8 @@ lang: en
 
 Revit shows this pane as **Diagnostic list**.
 
+![The Diagnostic list pane with the check table](assets/diagnostics-pane-en.png)
+
 Panel with the list of all available checks.
 
 ---

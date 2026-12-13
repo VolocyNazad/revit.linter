@@ -12,6 +12,9 @@ Revit Linter installs for the current user from one MSI and updates itself throu
 2. Open the [Revit Linter releases](https://github.com/VolocyNazad/revit.linter/releases) page.
 3. Download the Revit Linter MSI installer.
 4. Run the installer, review the detected Revit versions, and adjust the selected components if needed.
+
+    ![The installer shows the detected Revit versions](assets/installation-versions.png)
+
 5. Start Revit and find the commands on the **Diagnostics** ribbon tab.
 
 The single per-user installer includes Revit 2021 through 2027 builds and the shared updater. It does not require elevation. Application files are installed under the current user's local application data, while Revit manifests are registered separately for each supported year.
