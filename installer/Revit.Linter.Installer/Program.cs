@@ -119,6 +119,7 @@ Project project = new()
     },
     Platform = WixSharp.Platform.x64,
     UI = WUI.WixUI_FeatureTree,
+    LicenceFile = Path.Combine(AppContext.BaseDirectory, "Resources", "License.rtf"),
     Scope = InstallScope.perUser,
     Dirs =
     [
