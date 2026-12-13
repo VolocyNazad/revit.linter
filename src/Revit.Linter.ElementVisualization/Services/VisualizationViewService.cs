@@ -23,6 +23,7 @@ internal sealed class VisualizationViewService(ILogger<VisualizationViewService>
         View3D? existingView = FindVisualizationView(document);
         if (existingView is not null)
         {
+            VisualizationWorksets.EnsureEditable(document, existingView);
             PrepareVisualizationView(document, existingView);
             return existingView;
         }
@@ -91,11 +92,9 @@ internal sealed class VisualizationViewService(ILogger<VisualizationViewService>
                 view.Name, view.DisplayStyle);
         }
 
-        if ((!detailLevelDiffers || !canSetDetailLevel)
-            && (!displayStyleDiffers || !canSetDisplayStyle))
-        {
-            return;
-        }
+        bool needsDetailLevel = detailLevelDiffers && canSetDetailLevel;
+        bool needsDisplayStyle = displayStyleDiffers && canSetDisplayStyle;
+        if (!needsDetailLevel && !needsDisplayStyle) return;
 
         using var transaction = new Transaction(
             document, ElementVisualizationLocalizations.GetString("visualizationView_prepare_transaction"));

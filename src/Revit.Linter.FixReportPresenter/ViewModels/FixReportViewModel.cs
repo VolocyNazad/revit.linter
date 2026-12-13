@@ -24,8 +24,8 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     private readonly IRevitContext _revitContext;
     private readonly IFixReportReceiver _fixReportReceiver;
     private readonly IEnumerable<IAccentElementsService> _accentElementsServices;
-    private readonly Core.Abstractions.Services.IDocumentationLauncher _documentationLauncher;
-    private readonly Core.Abstractions.Services.IUserInterfaceActivityStream _activityStream;
+    private readonly IDocumentationLauncher _documentationLauncher;
+    private readonly IUserInterfaceActivityStream _activityStream;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
     private FilteredRowCollection<FixReportItemViewModel>? _rows;
@@ -40,8 +40,8 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     public FixReportViewModel(
         IRevitContext revitContext, IRevitEventSource revitEventSource, IFixReportReceiver fixReportReceiver,
         IEnumerable<IAccentElementsService> accentElementsServices,
-        Core.Abstractions.Services.IDocumentationLauncher documentationLauncher,
-        Core.Abstractions.Services.IUserInterfaceActivityStream activityStream,
+        IDocumentationLauncher documentationLauncher,
+        IUserInterfaceActivityStream activityStream,
         IOpenedDocuments openedDocuments,
         ITableColumnsService tableColumnsService,
         ITableStateService tableState)

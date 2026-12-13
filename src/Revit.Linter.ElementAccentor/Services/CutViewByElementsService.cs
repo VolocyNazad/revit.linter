@@ -21,14 +21,14 @@ internal sealed class CutViewByElementsService(ILogger<CutViewByElementsService>
         IReadOnlyCollection<ElementId> elementIds)
     {
         if (view is not View3D view3D)
-            return new RestoreSession(static () => { });
+            return RestoreSession.Empty;
 
         bool wasActive = view3D.IsSectionBoxActive;
         BoundingBoxXYZ? previousSectionBox = view3D.GetSectionBox();
         if (!Execute(document, view, elementIds.ToArray()))
         {
             previousSectionBox?.Dispose();
-            return new RestoreSession(static () => { });
+            return RestoreSession.Empty;
         }
 
         return new RestoreSession(() =>
@@ -90,7 +90,19 @@ internal sealed class CutViewByElementsService(ILogger<CutViewByElementsService>
 
         if (!sectionBoxApplied)
         {
-            _logger.LogInformation("Cut view failed. Elements do not have bounding boxes on the view.");
+            IReadOnlyList<ElementId> withoutBoundingBox = [.. elements
+                .Where(element => element.get_BoundingBox(null) is null
+                    && element.get_BoundingBox(view3D) is null)
+                .Select(element => element.Id)];
+            _logger.LogWarning(
+                "Cut view failed. Elements do not have bounding boxes on the view. " +
+                "View {ViewId} '{ViewName}', section box active: {IsSectionBoxActive}, " +
+                "elements without a bounding box ({ElementCount}): {ElementIds}",
+                view3D.Id,
+                view3D.Name,
+                view3D.IsSectionBoxActive,
+                withoutBoundingBox.Count,
+                withoutBoundingBox.Select(elementId => elementId.ToString()).ToArray());
             return false;
         }
 

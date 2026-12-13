@@ -184,9 +184,20 @@ internal sealed partial class DiagnosticReportViewModel
         if (!request.Target.IsValidObject)
             throw new InvalidOperationException("The visualization target is no longer valid.");
 
-        if (ReferenceEquals(_activeVisualizationPipeline, pipeline)
-            && _activeVisualizationTargetId?.Equals(request.TargetId) == true)
+        if (IsActiveVisualization(request, pipeline))
         {
+            // The report row may outlive a view switch or a document switch. When its visualization is
+            // still applied but its view is not on screen, the eye brings the view back instead of
+            // turning the visualization off.
+            if (TryShowActiveVisualizationView(document))
+            {
+                _logger.LogInformation(
+                    "Visualization {VisualizationName} for diagnostic {DiagnosticCode} is active; " +
+                    "activated its view",
+                    pipeline.Value, request.Report.Code);
+                return (true, true);
+            }
+
             _logger.LogInformation(
                 "Visualization {VisualizationName} for diagnostic {DiagnosticCode} is already active; " +
                 "restoring it",
@@ -201,15 +212,45 @@ internal sealed partial class DiagnosticReportViewModel
         // its colours, so the two reversible sessions never write stale graphics over each other.
         RestoreActiveHeatmap();
 
-        bool applied = ExecuteVisualizationMutation(() => ApplyPipeline(request, pipeline));
+        (bool applied, ElementId viewId, bool referenceEnabled) = ApplyPipeline(request, pipeline);
         if (applied)
         {
             _activeVisualizationPipeline = pipeline;
             _activeVisualizationTargetId = request.TargetId;
+            _activeVisualizationDocument = request.Report.Document;
+            _activeVisualizationViewId = viewId;
+            _activeVisualizationReferenceEnabled = referenceEnabled;
+            _activeVisualizationCode = pipeline.Identity.Code;
+            _activeVisualizationTitle = pipeline.Value;
             RefreshVisualizationStates();
         }
 
         return (applied, false);
+    }
+
+    private bool IsActiveVisualization(VisualizationRequest request, IElementVisualizationPipeline pipeline)
+        => _activeVisualizationPipeline is not null
+        && _activeVisualizationDocument is { IsValidObject: true } activeDocument
+        && activeDocument.Equals(request.Report.Document)
+        && string.Equals(_activeVisualizationCode, pipeline.Identity.Code, StringComparison.Ordinal)
+        && string.Equals(_activeVisualizationTitle, pipeline.Value, StringComparison.Ordinal)
+        && _activeVisualizationTargetId?.Equals(request.TargetId) == true
+        && IsActiveVisualizationViewValid(activeDocument);
+
+    private bool IsActiveVisualizationViewValid(Document document)
+        => _activeVisualizationViewId is { } viewId && document.GetElement(viewId) is View;
+
+    // The user may be drawing in a plan or working in another document while the visualization stays
+    // applied in its own view. The eye brings that view back, so the first click after the user leaves
+    // the view shows the finding instead of turning it off.
+    private bool TryShowActiveVisualizationView(Document document)
+    {
+        if (_activeVisualizationViewId is not { } viewId) return false;
+        if (document.GetElement(viewId) is not View view) return false;
+        if (document.ActiveView is { } activeView && activeView.Id.Equals(view.Id)) return false;
+
+        _visualizationViewProvider.Activate(view);
+        return true;
     }
 
     // The previous visualization may no longer be restorable, for example after the user deleted its
@@ -233,7 +274,8 @@ internal sealed partial class DiagnosticReportViewModel
             pipeline.Value);
     }
 
-    private bool ApplyPipeline(VisualizationRequest request, IElementVisualizationPipeline pipeline)
+    private (bool Applied, ElementId ViewId, bool ReferenceEnabled) ApplyPipeline(
+        VisualizationRequest request, IElementVisualizationPipeline pipeline)
     {
         Document document = request.Report.Document;
         var elementSets = new Dictionary<string, IReadOnlyCollection<ElementId>>
@@ -248,7 +290,10 @@ internal sealed partial class DiagnosticReportViewModel
         // Opening the found view is the visualization for a view finding: the target-view pipeline
         // runs in that view, and no three-dimensional visualization view is created.
         if (pipeline is ITargetViewVisualizationPipeline && request.Target is View targetView)
-            return pipeline.Apply(new(document, targetView, elementSets, _visualizationViewProvider.Activate));
+            return (
+                pipeline.Apply(new(document, targetView, elementSets, _visualizationViewProvider.Activate)),
+                targetView.Id,
+                false);
 
         // Visualization views cannot be created in family documents,
         // so the pipeline applies to the active view as-is.
@@ -256,12 +301,35 @@ internal sealed partial class DiagnosticReportViewModel
         {
             if (document.ActiveView is not { } activeView)
                 throw new InvalidOperationException("The family document has no active view.");
-            return pipeline.Apply(new(document, activeView, elementSets));
+            return (pipeline.Apply(new(document, activeView, elementSets)), activeView.Id, false);
         }
 
         View3D visualizationView = _visualizationViewProvider.GetOrCreateView();
-        return pipeline.Apply(
-            new(document, visualizationView, elementSets, _visualizationViewProvider.Activate));
+        bool referenceEnabled;
+        try
+        {
+            referenceEnabled = _visualizationViewReference.Apply(document, visualizationView);
+        }
+        catch
+        {
+            _visualizationViewReference.Release(document, visualizationView);
+            throw;
+        }
+
+        try
+        {
+            bool applied = pipeline.Apply(
+                new(document, visualizationView, elementSets, _visualizationViewProvider.Activate));
+            if (!applied && referenceEnabled)
+                _visualizationViewReference.Release(document, visualizationView);
+            return (applied, visualizationView.Id, applied && referenceEnabled);
+        }
+        catch
+        {
+            if (referenceEnabled)
+                _visualizationViewReference.Release(document, visualizationView);
+            throw;
+        }
     }
 
     private void RestoreActiveVisualization()
@@ -269,27 +337,87 @@ internal sealed partial class DiagnosticReportViewModel
         IElementVisualizationPipeline? pipeline = _activeVisualizationPipeline;
         if (pipeline is not null)
         {
+            ReleaseVisualizationReference();
             _logger.LogInformation(
                 "Restoring active visualization {VisualizationName} for diagnostic {DiagnosticCode}",
                 pipeline.Value, pipeline.Identity.Code);
-            ExecuteVisualizationMutation(pipeline.Restore);
+            pipeline.Restore();
         }
         ClearActiveVisualization();
+    }
+
+    // A manual Undo of the visualization's transaction group returns the view without telling the app.
+    // The view id among the changed elements identifies that undo; a model edit or an undo of an edit
+    // leaves the visualization applied.
+    private void RevitDocumentChangeSource_DocumentChanged(RevitDocumentChange change)
+    {
+        if (!change.IsUndo) return;
+        if (_activeVisualizationPipeline is null) return;
+        if (_activeVisualizationDocument is not { IsValidObject: true } document) return;
+        if (!string.Equals(document.Title, change.DocumentTitle, StringComparison.Ordinal)) return;
+        if (_activeVisualizationViewId is not { } viewId) return;
+
+        bool viewWasChanged = change.ModifiedElementIds.Contains(viewId.ToString());
+        _logger.LogInformation(
+            "Undo changed {ElementCount} elements while visualization {VisualizationName} is active; " +
+            "visualization view {ViewId} is {ViewState}",
+            change.ModifiedElementIds.Count,
+            _activeVisualizationPipeline.Value,
+            viewId,
+            viewWasChanged ? "included" : "not included");
+        if (!viewWasChanged) return;
+
+        _logger.LogInformation(
+            "Undo changed visualization view {ViewId}; clearing the active visualization", viewId);
+        try
+        {
+            RestoreActiveVisualization();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Failed to restore the active visualization after undo");
+            ClearActiveVisualization();
+        }
+    }
+
+    private void ReleaseVisualizationReference()
+    {
+        if (!_activeVisualizationReferenceEnabled) return;
+        if (_activeVisualizationDocument is not { IsValidObject: true } document) return;
+        if (_activeVisualizationViewId is not { } viewId) return;
+        if (document.GetElement(viewId) is not View3D view) return;
+
+        try
+        {
+            _visualizationViewReference.Release(document, view);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Failed to release the reference state of visualization view {ViewId}",
+                viewId);
+        }
     }
 
     private void ClearActiveVisualization()
     {
         _activeVisualizationPipeline = null;
         _activeVisualizationTargetId = null;
+        _activeVisualizationDocument = null;
+        _activeVisualizationViewId = null;
+        _activeVisualizationReferenceEnabled = false;
+        _activeVisualizationCode = null;
+        _activeVisualizationTitle = null;
         RefreshVisualizationStates();
     }
 
-    // Marks the rows whose pipeline matches the applied visualization. Mutations happen on the
-    // Revit thread, the Idling scheduler and WPF handlers, so the refresh marshals to the view.
+    // Marks the rows whose data matches the applied visualization. The live check recreates a row when
+    // its target changes, so the match uses the diagnostic code, the target and the pipeline name
+    // instead of the row or pipeline object.
     private void RefreshVisualizationStates()
     {
-        IElementVisualizationPipeline? pipeline = _activeVisualizationPipeline;
-        ElementId? targetId = _activeVisualizationTargetId;
+        (string? documentTitle, string? code, ElementId? targetId, string? title) = ActiveVisualizationState();
         Dispatcher? dispatcher = _dispatcher;
         if (dispatcher is null || dispatcher.HasShutdownStarted) return;
         if (!dispatcher.CheckAccess())
@@ -299,28 +427,70 @@ internal sealed partial class DiagnosticReportViewModel
         }
 
         foreach (DiagnosticReportItemViewModel item in Collection.ToArray())
-            item.RefreshVisualizationState(pipeline, targetId);
+            item.RefreshVisualizationState(documentTitle, code, targetId, title);
     }
 
-    private T ExecuteVisualizationMutation<T>(Func<T> action)
+    private void RefreshVisualizationState(DiagnosticReportItemViewModel item)
     {
-        _visualizationMutationDepth++;
+        (string? documentTitle, string? code, ElementId? targetId, string? title) = ActiveVisualizationState();
+        item.RefreshVisualizationState(documentTitle, code, targetId, title);
+    }
+
+    private (string? DocumentTitle, string? Code, ElementId? TargetId, string? Title) ActiveVisualizationState()
+        => (
+            _activeVisualizationDocument is { IsValidObject: true } document ? document.Title : null,
+            _activeVisualizationCode,
+            _activeVisualizationTargetId,
+            _activeVisualizationTitle);
+
+    // The live check removes the row of a changed target and adds a new one only when the finding is
+    // still there. A visualization whose finding disappears has no eye left to turn it off, so it is
+    // restored as soon as the check finishes.
+    private void ClearActiveVisualizationIfItsFindingDisappeared(Document document)
+    {
+        if (_activeVisualizationPipeline is null) return;
+        if (_activeVisualizationDocument is not { IsValidObject: true } activeDocument) return;
+        if (!activeDocument.Equals(document)) return;
+        if (HasRowForActiveVisualization(document)) return;
+
+        // An on-demand check did not run during the live refresh, so a missing row only means its
+        // target changed. Keeping the visualization lets the user keep drawing in it; a real run
+        // clears the report and restores it through the explicit path.
+        if (ActiveVisualizationRunsOnDemand()) return;
+
+        _logger.LogInformation(
+            "The finding of the active visualization is no longer in the report; restoring the visualization");
         try
         {
-            return action();
+            RestoreActiveVisualization();
         }
-        finally
+        catch (Exception exception)
         {
-            _visualizationMutationDepth--;
+            _logger.LogError(
+                exception,
+                "Failed to restore a visualization whose finding disappeared from the report");
+            ClearActiveVisualization();
         }
     }
 
-    private void ExecuteVisualizationMutation(Action action) =>
-        ExecuteVisualizationMutation(() =>
-        {
-            action();
-            return true;
-        });
+    private bool HasRowForActiveVisualization(Document document)
+    {
+        if (_activeVisualizationCode is not { } code) return false;
+        if (_activeVisualizationTargetId is not { } targetId) return false;
+        string documentTitle = document.Title;
+        return Collection.Any(item =>
+            string.Equals(item.DocumentTitle, documentTitle, StringComparison.Ordinal)
+            && string.Equals(item.Code, code, StringComparison.Ordinal)
+            && item.TargetElementId?.Equals(targetId) == true);
+    }
+
+    private bool ActiveVisualizationRunsOnDemand()
+    {
+        if (_activeVisualizationCode is not { } code) return false;
+        ElementDiagnosticRegistration? registration = _catalogLease?.Snapshot?.ElementDiagnostics
+            .FirstOrDefault(item => string.Equals(item.Identity.Code, code, StringComparison.Ordinal));
+        return registration?.Identity.RunsOnDemand == true;
+    }
 
     // Restoring a visualization starts a transaction, which Revit allows only in an API context, while the
     // report can be cleared from a WPF handler or a configuration-change notification. A failed restore

@@ -25,12 +25,21 @@ internal sealed class SelectElementsService(ILogger<SelectElementsService> logge
         UIDocument uiDocument = new(document);
         ElementId[] previousSelection = uiDocument.Selection.GetElementIds().ToArray();
         if (!RunOnce(document, elementIds.ToArray()))
-            return new RestoreSession(static () => { });
+            return RestoreSession.Empty;
 
         return new RestoreSession(() =>
         {
-            if (document.IsValidObject)
-                new UIDocument(document).Selection.SetElementIds(previousSelection);
+            if (!document.IsValidObject) return;
+
+            // A visualization in another document is restored when the user shows a finding in the
+            // active one. Revit only changes the selection of the active document, so the selection
+            // of the inactive document is left as it is.
+            using UIDocument uiDocument = new(document);
+            if (uiDocument.Application?.ActiveUIDocument?.Document is not { } activeDocument
+                || !activeDocument.Equals(document))
+                return;
+
+            uiDocument.Selection.SetElementIds(previousSelection);
         });
     }
 }

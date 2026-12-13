@@ -47,6 +47,23 @@ public sealed class ExampleConfigurationTests
     [Theory]
     [InlineData("")]
     [InlineData("ru")]
+    public void The_mep_example_shows_insulation_in_the_cut_visualization(string languageFolder)
+    {
+        DiagnosticConfigurationFile file = Assert.IsType<DiagnosticConfigurationFile>(
+            Read(languageFolder, ConfigurationPathUtils.DiagnosticsConfigFileName));
+        DiagnosticRule rule = Assert.Single(file.Rules, candidate => candidate.Code == "CLSN101");
+        ElementVisualizationStepDefinition step = Assert.Single(
+            rule.Visualizations.SelectMany(pipeline => pipeline.Steps),
+            candidate => candidate.Type == "SetCategoryVisibility");
+
+        Assert.Contains("OST_DuctInsulations", step.Categories);
+        Assert.Contains("OST_DuctLinings", step.Categories);
+        Assert.Contains("OST_PipeInsulations", step.Categories);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("ru")]
     public void Comments_example_rule_declares_a_parameter_fix(string languageFolder)
     {
         DiagnosticConfigurationFile file = Assert.IsType<DiagnosticConfigurationFile>(

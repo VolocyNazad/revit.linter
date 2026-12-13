@@ -8,6 +8,8 @@
   <data name="restoreDisplayStyle_transaction" xml:space="preserve"><value>Restore visualization display style</value></data>
   <data name="applyCategoryVisibility_transaction" xml:space="preserve"><value>Apply visualization category visibility</value></data>
   <data name="restoreCategoryVisibility_transaction" xml:space="preserve"><value>Restore visualization category visibility</value></data>
+  <data name="applyCategoryOverrides_transaction" xml:space="preserve"><value>Apply visualization category graphics</value></data>
+  <data name="restoreCategoryOverrides_transaction" xml:space="preserve"><value>Restore visualization category graphics</value></data>
   <data name="applyElementGraphics_transaction" xml:space="preserve"><value>Apply diagnostic visualization</value></data>
   <data name="restoreElementGraphics_transaction" xml:space="preserve"><value>Restore diagnostic visualization</value></data>
   <data name="applyFilterGraphics_transaction" xml:space="preserve"><value>Apply diagnostic visualization filter</value></data>
