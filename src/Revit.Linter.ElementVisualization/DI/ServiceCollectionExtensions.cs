@@ -14,6 +14,7 @@ public static class ServiceCollectionExtensions
         public IServiceCollection AddElementVisualization() => services
             .AddSingleton<IElementVisualizationPipelineFactory, ElementVisualizationPipelineFactory>()
             .AddSingleton<IElementHeatmapService, ElementHeatmapService>()
-            .AddSingleton<IVisualizationViewService, VisualizationViewService>();
+            .AddSingleton<IVisualizationViewService, VisualizationViewService>()
+            .AddSingleton<IVisualizationViewReference, VisualizationViewReference>();
     }
 }

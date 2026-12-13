@@ -18,6 +18,7 @@ public static class ServiceCollectionExtensions
            .AddSingleton<IAccentElementsService, CutViewByElementsService>()
            .AddSingleton<IOverrideElementGraphicsService, OverrideElementGraphicsService>()
            .AddSingleton<IOverrideFilterGraphicsService, OverrideFilterGraphicsService>()
+           .AddSingleton<ICategoryOverrideService, CategoryOverrideService>()
            .AddSingleton<ISetCategoryVisibilityService, SetCategoryVisibilityService>()
            .AddSingleton<IViewSettingsService, ViewSettingsService>()
        ;

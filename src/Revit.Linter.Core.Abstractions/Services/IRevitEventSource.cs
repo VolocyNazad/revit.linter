@@ -12,4 +12,12 @@ public interface IRevitEventSource
 {
     /// <summary>Occurs when Revit raises one of the observed application events.</summary>
     event Action<RevitEventType>? Changed;
+
+    /// <summary>Occurs when Revit is about to save or synchronize a document.</summary>
+    /// <remarks>
+    /// The argument is the title of the document being saved. The event is separate from
+    /// <see cref="Changed"/> so that a view model can restore document-bound state before the
+    /// save without every interaction view model reacting to saves.
+    /// </remarks>
+    event Action<string>? Saving;
 }

@@ -266,7 +266,8 @@ internal sealed partial class DiagnosticReportViewModel
                         string message = GetLocalizedString(hasErrors
                             ? "fixElementsFailed_message"
                             : "fixElementsSucceeded_message");
-                        _fixReportSender.Send(new FixReport(i.Identity.Code, report.Document.Title, new(message)));
+                        _fixReportSender.Send(new FixReport(
+                            i.Identity.Code, report.Document.Title, new(message)));
                         if (!hasErrors) ReportFixApplied(report.Code);
 
                         if (hasErrors)

@@ -37,13 +37,13 @@ A built-in check names only `Target` in its `Select` step, so its visualization 
 | --- | --- | --- |
 | `Show` | none | Zooms to the elements in the current view without opening another view; restores the previous zoom rectangle. |
 | `Select` | none | Selects the elements; restores the previous selection. |
-| `Isolate` | none | Temporarily isolates the elements; disables the isolation on rollback. It does not replace an isolation already active before the pipeline. |
+| `Isolate` | none | Temporarily isolates the elements; disables the isolation on rollback. The reference state clears a temporary isolation in the view before the steps run, and Revit offers no way to restore it. |
 | `Cut` | none | Fits a 3D section box to the elements; restores the previous box and its active state. |
 | `OverrideElements` | `style` | Applies per-element view overrides; restores each element's previous overrides. |
 | `OverrideFilter` | `style` | Creates a temporary `SelectionFilterElement`; removes only that filter on rollback. |
 | `DetailLevel` | `detailLevel` | Sets the view detail level; restores the previous level. |
 | `DisplayStyle` | `displayStyle` | Sets the view display style; restores the previous style. |
-| `SetCategoryVisibility` | `categories`; optional `mode` | `onlyVisible` (the default) shows the listed categories and hides every other hideable category; `onlyHidden` hides the listed categories and shows the rest; `show` and `hide` change only the listed categories. Rollback restores the previous visibility of every category it changed. It composes with an isolation already active before the pipeline. |
+| `SetCategoryVisibility` | `categories`; optional `mode` | `onlyVisible` (the default) shows the listed categories and hides every other hideable category; `onlyHidden` hides the listed categories and shows the rest; `show` and `hide` change only the listed categories. Every listed category brings its subcategories, including the line styles under `Lines` and the materials under `Materials`, so list the parent when the pipeline needs them. Rollback restores the previous visibility of every category it changed. It composes with an `Isolate` step of the same pipeline. |
 
 `style` is invalid on `Show`, `Select`, `Isolate`, and `Cut`. It is required on both override steps. `style` and `elementSets` are invalid on `DetailLevel` and `DisplayStyle`: view steps address the whole view. `style` and `elementSets` are invalid on `SetCategoryVisibility`: it takes `categories`, a list of `BuiltInCategory` names such as `OST_Walls`, matched case-insensitively, and an optional `mode`. `mode` accepts `onlyVisible` (the default; `only` is accepted as an alias), `onlyHidden`, `show` or `hide`, and is invalid on every other step. Categories absent from the document are ignored.
 
@@ -173,13 +173,21 @@ visualizations:
         elementSets: ["Target"]
 ```
 
-Only one pipeline is active at a time. Starting another pipeline first restores the active one. Closing or clearing the report and changing the active Revit context also restore the visualization.
+Only one pipeline is active at a time. Starting another pipeline first restores the active one. The visualization stays applied while you edit or draw in the model and switch views or documents, so you can keep working with the finding on screen. It is restored when you click the eye again, start another visualization, clear or close the report, save or synchronize the document, delete the target, or close the document.
 
-> **Note:** The eye button is a toggle for the active pipeline and finding. Clicking it again restores the recorded state. `Show` changes the view framing; it does not promise keyboard focus for the Warnings pane or the Revit canvas.
+> **Note:** The eye button is a toggle for the active pipeline and finding. If the visualization is applied but its view is not on screen, the click brings that view back. If the view is on screen, the click restores the recorded state. Every applied pipeline opens the visualization view, because the finding is not visible without it; a pipeline that only selects elements also opens the view. `Show` changes the view framing; it does not promise keyboard focus for the Warnings pane or the Revit canvas.
 
-> **Note:** A pipeline is skipped when its report document is closed, invalid, or not currently active. If a later step fails, completed steps are restored in reverse order; restoration failures are retained for a later retry and written to the application log.
+> **Note:** Undoing the visualization's view changes in Revit clears the eye: the app notices that the undo changed its three-dimensional view and restores the active state. Undoing a model edit leaves the visualization applied.
+
+> **Note:** A pipeline is skipped when its report document is closed, invalid, or not currently active. If a later step fails, completed steps are restored in reverse order. An unexpected restoration failure is retained for a later retry and written to the application log. Two cases count as restored, with a warning in the log: the objects to restore were deleted or their creation was undone, or Revit refuses the change because the view no longer allows it, for example when a view template started to control the detail level. In the second case the view keeps what the step could not return, and the next show resets it to the reference state.
 
 > **Note:** The app reuses one 3D view named `Revit Linter — Visualization` per project. It opens with fine detail and shaded display so the configured colours and geometry read clearly; the `DetailLevel` and `DisplayStyle` steps can change both. The built-in `Cut, show and select` and `Show and select` pipelines hide the Scope Boxes category; a configured pipeline can do the same. Steps run in the order you declare them.
+
+> **Note:** The visualization view starts every show from a reference state: no view template, fine detail, shaded display, no section box, no view filters, and all categories and their subcategories visible. Revit's Temporary View Properties mode discards the view changes made while a visualization is shown; the pipeline sessions still remove the isolation it applied, return the element overrides and delete its temporary filter. Hiding a visualization returns the view to that reference state. Model edits and new elements stay. The app returns the view to the reference state before it saves or synchronizes the document, so the colours and the temporary filter are not written to the file or the central model.
+
+> **Note:** In a workshared model the app does not change a visualization view owned by another user. Applying a visualization to such a view stops with an error, the application log names the owner, and the view and the model stay as they were.
+
+> **Note:** When a live check recreates the row of a changed target, the eye stays active on the new row. If a live check no longer finds the finding, the app restores the visualization. A check that runs only on request keeps the visualization until you run the check again.
 
 > **Note:** When a built-in check reports a view or a sheet, the eye button opens the found view or sheet instead of switching to the `Revit Linter — Visualization` 3D view. This covers findings such as an unplaced view, a view without a template, an empty sheet or a view with hidden elements, and any built-in check that later starts reporting views. Only built-in checks behave this way; a configured rule keeps the visualizations it declares.
 

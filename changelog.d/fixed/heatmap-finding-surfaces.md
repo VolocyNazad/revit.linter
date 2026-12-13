@@ -1,0 +1,1 @@
+The findings heat map now shows the surfaces of a coloured element, fades the lines of MEP elements to the background colour and hides the MEP subcategories that draw centre lines, contours and rise and drop symbols.

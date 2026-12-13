@@ -8,5 +8,9 @@
   <data name="visualizationView_create_transaction" xml:space="preserve"><value>Создание вида визуализации Revit Linter</value></data>
   <data name="visualizationView_prepare_transaction" xml:space="preserve"><value>Подготовка вида визуализации Revit Linter</value></data>
   <data name="heatmapApply_transactionGroup" xml:space="preserve"><value>Применение тепловой карты находок</value></data>
+  <data name="heatmapCleanup_transaction" xml:space="preserve"><value>Удаление оставшихся фильтров визуализации</value></data>
   <data name="heatmapRestore_transactionGroup" xml:space="preserve"><value>Восстановление тепловой карты находок</value></data>
+  <data name="visualizationReference_apply_transaction" xml:space="preserve"><value>Сброс вида визуализации к эталону</value></data>
+  <data name="visualizationReference_enable_transaction" xml:space="preserve"><value>Включение временных свойств вида</value></data>
+  <data name="visualizationReference_release_transaction" xml:space="preserve"><value>Выключение временных свойств вида</value></data>
 </root>

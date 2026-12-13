@@ -53,7 +53,9 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
         // under another name. The document of the run becomes the displayed one here, instead of
         // waiting for the next Revit event to update the selector and hide the new rows.
         TargetDocumentTitle = documentTitle;
-        RestoreActiveVisualizationOrSchedule();
+        if (_activeVisualizationDocument is { IsValidObject: true } activeDocument
+            && string.Equals(activeDocument.Title, documentTitle, StringComparison.Ordinal))
+            RestoreActiveVisualizationOrSchedule();
         RestoreHeatmapOrSchedule();
         List<DiagnosticReportItemViewModel> remaining =
             Collection.Where(i => i.DocumentTitle != documentTitle).ToList();
@@ -87,7 +89,9 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
         int removedCount = Collection.Count - remaining.Count;
         if (removedCount == 0) return;
 
-        if (string.Equals(_activeVisualizationPipeline?.Identity.Code, diagnosticCode, StringComparison.Ordinal))
+        if (string.Equals(_activeVisualizationPipeline?.Identity.Code, diagnosticCode, StringComparison.Ordinal)
+            && _activeVisualizationDocument is { IsValidObject: true } activeDocument
+            && activeDocument.Equals(_revitContext.ActiveDocument))
             RestoreActiveVisualizationOrSchedule();
 
         // Removing items one by one makes the sorted collection view handle every item separately, which
@@ -141,6 +145,8 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
 internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewModel
 {
     private readonly IRevitContext _revitContext;
+    private readonly IRevitEventSource _revitEventSource;
+    private readonly IRevitDocumentChangeSource _revitDocumentChangeSource;
     private readonly IFixReportSender _fixReportSender;
     private readonly IEnumerable<IAccentElementsService> _accentElementsServices;
     private readonly IDiagnosticReportReceiver _diagnosticReportReceiver;
@@ -154,6 +160,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly IDocumentationLauncher _documentationLauncher;
     private readonly IUserInterfaceActivityStream _activityStream;
     private readonly IVisualizationViewProvider _visualizationViewProvider;
+    private readonly IVisualizationViewReference _visualizationViewReference;
     private readonly IElementHeatmapService _heatmapService;
     private readonly ILogger<DiagnosticReportViewModel> _logger;
     private readonly IConfirmationDialog _confirmationDialog;
@@ -175,7 +182,11 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly Dictionary<string, IReadOnlyList<string>> _tagsByCode = new(StringComparer.Ordinal);
     private IElementVisualizationPipeline? _activeVisualizationPipeline;
     private ElementId? _activeVisualizationTargetId;
-    private int _visualizationMutationDepth;
+    private Document? _activeVisualizationDocument;
+    private ElementId? _activeVisualizationViewId;
+    private bool _activeVisualizationReferenceEnabled;
+    private string? _activeVisualizationCode;
+    private string? _activeVisualizationTitle;
     private bool _catalogChangesEnabled;
     private Dispatcher? _dispatcher;
     private ReportRowAgeTicker? _rowAgeTicker;
@@ -187,6 +198,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
     public DiagnosticReportViewModel(
             IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
+            IRevitDocumentChangeSource revitDocumentChangeSource,
             IEnumerable<IAccentElementsService> accentElementsServices,
             IFixReportSender fixReportSender,
             IDiagnosticReportReceiver diagnosticReportReceiver, IElementChangesReceiver elementChangesReceiver,
@@ -197,6 +209,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             IDocumentationLauncher documentationLauncher,
             IUserInterfaceActivityStream activityStream,
             IVisualizationViewProvider visualizationViewProvider,
+            IVisualizationViewReference visualizationViewReference,
             IElementHeatmapService heatmapService,
             IDiagnosticReportExportService exportService, IClipboardService clipboardService,
             IShellLauncher shellLauncher, IValueStore<ReportExportSettings> reportExportSettings,
@@ -210,6 +223,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _diagnosticReportReceiver = diagnosticReportReceiver;
         _elementChangesReceiver = elementChangesReceiver;
         _revitContext = revitContext;
+        _revitEventSource = revitEventSource;
+        _revitDocumentChangeSource = revitDocumentChangeSource;
         _idlingScheduler = idlingScheduler;
         _fixReportSender = fixReportSender;
         _diagnosticCatalog = diagnosticCatalog;
@@ -221,6 +236,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _documentationLauncher = documentationLauncher;
         _activityStream = activityStream;
         _visualizationViewProvider = visualizationViewProvider;
+        _visualizationViewReference = visualizationViewReference;
         _heatmapService = heatmapService;
         _logger = logger;
         _confirmationDialog = confirmationDialog;
@@ -484,6 +500,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _catalogChangesEnabled = true;
         _diagnosticCatalog.Changed += DiagnosticCatalog_Changed;
 
+        _revitEventSource.Saving += RevitEventSource_Saving;
+        _revitDocumentChangeSource.DocumentChanged += RevitDocumentChangeSource_DocumentChanged;
         _diagnosticReportReceiver.ReportSent += DiagnosticReportReceiver_DiagnosticReportSent;
         _diagnosticReportReceiver.ReportsSent += DiagnosticReportReceiver_DiagnosticReportsSent;
         _elementChangesReceiver.Sent += ElementChangesReceiver_ElementChangesSent;
@@ -502,6 +520,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         await RestoreHeatmapScheduledAsync(cancellationToken);
         _catalogChangesEnabled = false;
         _diagnosticCatalog.Changed -= DiagnosticCatalog_Changed;
+        _revitEventSource.Saving -= RevitEventSource_Saving;
+        _revitDocumentChangeSource.DocumentChanged -= RevitDocumentChangeSource_DocumentChanged;
         _diagnosticReportReceiver.ReportSent -= DiagnosticReportReceiver_DiagnosticReportSent;
         _diagnosticReportReceiver.ReportsSent -= DiagnosticReportReceiver_DiagnosticReportsSent;
         _elementChangesReceiver.Sent -= ElementChangesReceiver_ElementChangesSent;
@@ -564,22 +584,11 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             _tagsByCode[identity.Code] = identity.Tags;
     }
 
-    protected override void OnRevitChanged(RevitEventType revitEventType) {
-        if (_visualizationMutationDepth > 0 &&
-            revitEventType is RevitEventType.DocumentChanged or RevitEventType.ViewActivated)
-        {
-            _logger.LogDebug(
-                "Ignoring {RevitEventType} raised by the active visualization operation",
-                revitEventType);
-        }
-        else
-        {
-            if (_activeVisualizationPipeline is not null)
-                _logger.LogInformation(
-                    "Scheduling active visualization restoration after {RevitEventType}",
-                    revitEventType);
-            _ = RestoreActiveVisualizationAsync();
-        }
+    // A finding visualization stays applied while the user keeps working in its document: they may
+    // draw, edit and switch views without losing it. An explicit request, a deleted view or target,
+    // a save and a live check that no longer finds the finding drop it.
+    protected override void OnRevitChanged(RevitEventType revitEventType)
+    {
         string? previousTitle = _lastActiveDocumentTitle;
         string? currentTitle = _revitContext.ActiveDocument?.Title;
         _lastActiveDocumentTitle = currentTitle;
@@ -588,11 +597,58 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         if (revitEventType is RevitEventType.DocumentSaved)
             RenameRowsForSavedDocument(previousTitle, currentTitle);
 
+        if (revitEventType is RevitEventType.DocumentClosed)
+            ClearActiveVisualizationIfItsDocumentClosed();
+        else if (revitEventType is RevitEventType.DocumentChanged)
+            ClearActiveVisualizationIfItsViewWasDeleted();
+
         // A heat map belongs to the document whose view it colours, so switching to another document or
         // closing that document drops it. Any other Revit event, including a model change, keeps the
         // snapshot as it is.
         if (revitEventType is RevitEventType.DocumentFocusChanged or RevitEventType.DocumentClosed)
             RestoreHeatmapIfDocumentChanged();
+    }
+
+    // The report restores its visualization before Revit writes the document, so the view overrides
+    // and the temporary filter never reach the file or the central model. The save event runs in an
+    // API context where the document may still be modified.
+    private void RevitEventSource_Saving(string documentTitle)
+    {
+        if (_activeVisualizationPipeline is null) return;
+        if (_activeVisualizationDocument is not { IsValidObject: true } document) return;
+        if (!string.Equals(document.Title, documentTitle, StringComparison.Ordinal)) return;
+
+        try
+        {
+            RestoreActiveVisualization();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Failed to restore the active visualization before saving document {DocumentTitle}",
+                documentTitle);
+        }
+    }
+
+    private void ClearActiveVisualizationIfItsDocumentClosed()
+    {
+        if (_activeVisualizationPipeline is null) return;
+        if (_activeVisualizationDocument is { IsValidObject: true }) return;
+
+        _logger.LogInformation("The visualization document was closed; clearing the active visualization");
+        ClearActiveVisualization();
+    }
+
+    private void ClearActiveVisualizationIfItsViewWasDeleted()
+    {
+        if (_activeVisualizationPipeline is null) return;
+        if (_activeVisualizationDocument is not { IsValidObject: true } document) return;
+        if (_activeVisualizationViewId is not { } viewId) return;
+        if (document.GetElement(viewId) is View) return;
+
+        _logger.LogInformation("The visualization view was deleted; clearing the active visualization");
+        ClearActiveVisualization();
     }
 
     private void ElementChangesReceiver_ElementChangesSent(object? sender, ElementChangesSentEventArgs e)
@@ -741,6 +797,17 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             }
         }
 
+        if (_activeVisualizationPipeline is not null
+            && _activeVisualizationDocument is { IsValidObject: true } activeDocument
+            && activeDocument.Equals(targetDocument)
+            && _activeVisualizationTargetId is { } activeTargetId
+            && deleted.Any(id => id.Equals(activeTargetId)))
+        {
+            _logger.LogInformation(
+                "The visualization target was deleted; restoring the visualization");
+            RestoreActiveVisualizationOrSchedule();
+        }
+
         _refreshScheduler.QueueRefresh(targetDocument, toRefresh);
         _logger.LogDebug(
             "Applied model changes to the report of {DocumentTitle}: {ModifiedCount} modified, {CreatedCount} created, {DeletedCount} deleted elements; removed {RemovedRowCount} of {ReportCount} rows in {ElapsedMilliseconds} ms",
@@ -821,6 +888,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
                 RemoveDocumentRows(document);
                 _diagnosticService.ExecuteDocumentDiagnostics(document);
+                ClearActiveVisualizationIfItsFindingDisappeared(document);
                 continue;
             }
 
@@ -829,6 +897,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             if (batch.IncludeDocumentDiagnostics) RemoveDocumentRows(document);
             _diagnosticService.Execute(
                 document, batch.ElementIds, includeDocumentDiagnostics: batch.IncludeDocumentDiagnostics);
+            ClearActiveVisualizationIfItsFindingDisappeared(document);
         }
     }
 
@@ -852,7 +921,11 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     }
 
     private void DiagnosticReportReceiver_DiagnosticReportSent(object? sender, DiagnosticMessageSentEventArgs e)
-        => Collection.Add(CreateItem(e.Report, e.Report.Document.Title));
+    {
+        DiagnosticReportItemViewModel item = CreateItem(e.Report, e.Report.Document.Title);
+        Collection.Add(item);
+        RefreshVisualizationState(item);
+    }
 
     // The rows of a batch are created first and added with one collection notification. The two parts are
     // timed apart and reported by Refresh, because only the second one is saved by batching.
@@ -881,6 +954,9 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         else
             foreach (DiagnosticReportItemViewModel item in items)
                 Collection.Add(item);
+
+        foreach (DiagnosticReportItemViewModel item in items)
+            RefreshVisualizationState(item);
 
         _batchRowCount += items.Count;
         _batchCreationTicks += created - started;

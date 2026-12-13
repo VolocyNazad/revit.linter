@@ -19,6 +19,39 @@ namespace Revit.Linter.ElementVisualization.RevitTests;
 public sealed class SetCategoryVisibilityServiceTests : ElementVisualizationTestBase
 {
     [Test]
+    public async Task Only_visible_shows_subcategories_of_a_listed_category()
+    {
+        Document document = _document!;
+        View3D view = _view!;
+        Category walls = document.Settings.Categories.get_Item(BuiltInCategory.OST_Walls);
+        Category subcategory;
+        using (Transaction transaction = new(document, "Create a subcategory"))
+        {
+            transaction.Start();
+            subcategory = document.Settings.Categories.NewSubcategory(walls, "Test insulation");
+            transaction.Commit();
+        }
+
+        ElementId insulationId = subcategory.Id;
+        using (Transaction transaction = new(document, "Hide insulation"))
+        {
+            transaction.Start();
+            view.SetCategoryHidden(insulationId, true);
+            transaction.Commit();
+        }
+
+        using ServiceProvider services = CreateServices();
+        ISetCategoryVisibilityService service = services.GetRequiredService<ISetCategoryVisibilityService>();
+        using IRestoreSession session = service.Apply(
+            document, view, [BuiltInCategory.OST_Walls], CategoryVisibilityMode.OnlyVisible);
+
+        await Assert.That(view.GetCategoryHidden(insulationId)).IsFalse();
+
+        session.Restore();
+        await Assert.That(view.GetCategoryHidden(insulationId)).IsTrue();
+    }
+
+    [Test]
     public async Task Only_listed_categories_stay_visible()
     {
         using ServiceProvider services = CreateServices();

@@ -1,8 +1,10 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementAccentor.Abstractions.Models;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
+using Revit.Linter.ElementAccentor.DI;
 using Revit.Linter.ElementVisualization.Abstractions.Models;
 using Revit.Linter.ElementVisualization.Abstractions.Services;
 
@@ -222,6 +224,63 @@ public sealed class ElementVisualizationPipelineTests : ProjectDocumentTestBase
         await Assert.That(logger.Levels.Contains(LogLevel.Error)).IsFalse();
     }
 
+    [Test]
+    public async Task Restore_treats_a_view_revit_cannot_modify_as_restored()
+    {
+        // A view template can start controlling the detail level while the visualization is shown,
+        // and Revit then rejects the restore. The retained session used to block every later Apply;
+        // the failed session now counts as restored with a warning.
+        Document document = _document!;
+        View3D view;
+        using (Transaction transaction = new(document, "Create the detail level view"))
+        {
+            transaction.Start();
+            ViewFamilyType viewFamilyType = new FilteredElementCollector(document)
+                .OfClass(typeof(ViewFamilyType))
+                .Cast<ViewFamilyType>()
+                .First(type => type.ViewFamily == ViewFamily.ThreeDimensional);
+            view = View3D.CreateIsometric(document, viewFamilyType.Id);
+            view.DetailLevel = ViewDetailLevel.Coarse;
+            transaction.Commit();
+        }
+
+        using ServiceProvider services = new ServiceCollection()
+            .AddSingleton(typeof(ILogger<>), typeof(NullLogger<>))
+            .AddElementAccentor()
+            .BuildServiceProvider();
+        IViewSettingsService viewSettings = services.GetRequiredService<IViewSettingsService>();
+        CapturingLogger logger = new();
+        using TestPipeline pipeline = new(
+            CreateIdentity(),
+            new RecordingGraphicsService(),
+            [new DetailLevelStep(ViewDetailLevel.Fine, [])],
+            logger: logger,
+            viewSettingsService: viewSettings);
+        ElementVisualizationContext context = new(
+            document, view, new Dictionary<string, IReadOnlyCollection<ElementId>>());
+
+        bool applied = pipeline.Apply(context);
+
+        using (Transaction transaction = new(document, "Lock the detail level with a template"))
+        {
+            transaction.Start();
+            View template = view.CreateViewTemplate();
+            template.DetailLevel = ViewDetailLevel.Fine;
+            view.ViewTemplateId = template.Id;
+            transaction.Commit();
+        }
+
+        await Assert.That(view.CanModifyDetailLevel()).IsFalse();
+        Exception? restore = CaptureException(pipeline.Restore);
+        bool reapplied = pipeline.Apply(context);
+
+        await Assert.That(applied).IsTrue();
+        await Assert.That(restore).IsNull();
+        await Assert.That(reapplied).IsTrue();
+        await Assert.That(logger.Levels.Count(level => level == LogLevel.Warning)).IsEqualTo(1);
+        await Assert.That(logger.Levels.Contains(LogLevel.Error)).IsFalse();
+    }
+
     private static Wall CreateWall(Document document)
     {
         using Transaction transaction = new(document, "Create an element for the restore test");
@@ -296,10 +355,11 @@ public sealed class ElementVisualizationPipelineTests : ProjectDocumentTestBase
         IReadOnlyList<ElementVisualizationStep> steps,
         IEnumerable<IAccentElementsService>? accentServices = null,
         ILogger? logger = null,
-        ISetCategoryVisibilityService? categoriesService = null)
+        ISetCategoryVisibilityService? categoriesService = null,
+        IViewSettingsService? viewSettingsService = null)
         : ElementVisualizationPipelineBase(
             identity, "Test", accentServices ?? [], graphicsService, new UnusedFilterService(),
-            categoriesService ?? new UnusedCategoriesService(), new UnusedViewSettingsService(),
+            categoriesService ?? new UnusedCategoriesService(), viewSettingsService ?? new UnusedViewSettingsService(),
             logger ?? NullLogger<ElementVisualizationPipelineBase>.Instance)
     {
         protected override IReadOnlyList<ElementVisualizationStep> Steps { get; } = steps;

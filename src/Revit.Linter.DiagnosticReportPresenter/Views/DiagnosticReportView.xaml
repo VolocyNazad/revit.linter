@@ -4,19 +4,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:behaviors="clr-namespace:Revit.Linter.Behaviors;assembly=Revit.Linter.Behaviors"
     xmlns:composition="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation"
-    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
-    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
     xmlns:controls="clr-namespace:Revit.Linter.ThemeManaging.Controls;assembly=Revit.Linter.ThemeManaging"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:designData="clr-namespace:Revit.Linter.DiagnosticReportPresenter.DesignData"
     xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:messaging="clr-namespace:Revit.Linter.ReportMessaging;assembly=Revit.Linter.ReportMessaging"
-    xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
-    xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
+    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
     xmlns:presentationInfrastructure="clr-namespace:Revit.Linter.Presentation.Infrastructure;assembly=Revit.Linter.Presentation"
+    xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
+    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
+    xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
     behaviors:HelpToolTip.HelpCommand="{Binding OpenHelpCommand}"
-    d:DataContext="{d:DesignInstance Type={x:Type designData:DiagnosticReportDesignData}, IsDesignTimeCreatable=True}"
+    d:DataContext="{d:DesignInstance Type={x:Type designData:DiagnosticReportDesignData},
+                                     IsDesignTimeCreatable=True}"
     d:DesignHeight="450"
     d:DesignWidth="1400"
     Style="{DynamicResource LinterViewRoot}"
@@ -171,9 +172,9 @@
             <!--  The fix and visualization columns stay frozen so row refreshes on a narrow pane never scroll them partially out of view.  -->
             <DataGrid
                 x:Name="FindingsGrid"
+                state:TableColumns.Source="{Binding Columns}"
                 AutoGenerateColumns="False"
                 CanUserAddRows="False"
-                state:TableColumns.Source="{Binding Columns}"
                 FrozenColumnCount="2"
                 IsReadOnly="True"
                 IsSynchronizedWithCurrentItem="True"
@@ -209,7 +210,10 @@
                     </Style>
                 </DataGrid.Resources>
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn MinWidth="{StaticResource LinterGridIconColumnWidth}" MaxWidth="{StaticResource LinterGridIconColumnWidth}" CanUserResize="False">
+                    <DataGridTemplateColumn
+                        MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                        MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                        CanUserResize="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
@@ -238,7 +242,10 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn MinWidth="{StaticResource LinterGridIconColumnWidth}" MaxWidth="{StaticResource LinterGridIconColumnWidth}" CanUserResize="False">
+                    <DataGridTemplateColumn
+                        MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                        MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                        CanUserResize="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button
@@ -316,9 +323,9 @@
                                     <messaging:ReportMessageView
                                         x:Name="FoldedMessage"
                                         VerticalAlignment="Center"
-                                        Foreground="{DynamicResource LinterForegroundBrush}"
                                         ExpanderCommand="{Binding ExpandListCommand}"
                                         ExpanderToolTip="{Binding ExpandListToolTip}"
+                                        Foreground="{DynamicResource LinterForegroundBrush}"
                                         HorizontalScrollBarVisibility="Disabled"
                                         IsObsolete="{Binding IsObsolete}"
                                         IsSelectionEnabled="True"
@@ -398,8 +405,8 @@
                         Width="Auto"
                         MinWidth="{StaticResource LinterGridTagsColumnMinWidth}"
                         state:TableColumns.Key="{x:Static models:TableColumnKeys.Tags}"
-                        SortMemberPath="TagsText"
-                        Header="{Binding DataContext.TagsHeader, Source={StaticResource proxy}}">
+                        Header="{Binding DataContext.TagsHeader, Source={StaticResource proxy}}"
+                        SortMemberPath="TagsText">
                         <DataGridTemplateColumn.HeaderStyle>
                             <Style BasedOn="{StaticResource LinterDataGridColumnHeader}" TargetType="{x:Type DataGridColumnHeader}">
                                 <Setter Property="behaviors:HelpToolTip.Title" Value="{Binding DataContext.TagsHeader, Source={StaticResource proxy}, Mode=OneWay}" />
@@ -438,7 +445,10 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn MinWidth="{StaticResource LinterGridIconColumnWidth}" MaxWidth="{StaticResource LinterGridIconColumnWidth}" CanUserResize="False">
+                    <DataGridTemplateColumn
+                        MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                        MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                        CanUserResize="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button

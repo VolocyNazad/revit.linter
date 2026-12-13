@@ -8,6 +8,8 @@
   <data name="restoreDisplayStyle_transaction" xml:space="preserve"><value>Восстановление стиля отображения визуализации</value></data>
   <data name="applyCategoryVisibility_transaction" xml:space="preserve"><value>Применение видимости категорий визуализации</value></data>
   <data name="restoreCategoryVisibility_transaction" xml:space="preserve"><value>Восстановление видимости категорий визуализации</value></data>
+  <data name="applyCategoryOverrides_transaction" xml:space="preserve"><value>Применение графики категорий визуализации</value></data>
+  <data name="restoreCategoryOverrides_transaction" xml:space="preserve"><value>Восстановление графики категорий визуализации</value></data>
   <data name="applyElementGraphics_transaction" xml:space="preserve"><value>Применение визуализации диагностики</value></data>
   <data name="restoreElementGraphics_transaction" xml:space="preserve"><value>Восстановление визуализации диагностики</value></data>
   <data name="applyFilterGraphics_transaction" xml:space="preserve"><value>Применение фильтра визуализации диагностики</value></data>

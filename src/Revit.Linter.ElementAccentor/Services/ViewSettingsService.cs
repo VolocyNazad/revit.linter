@@ -11,7 +11,7 @@ internal sealed class ViewSettingsService(ILogger<ViewSettingsService> logger) :
     {
         ViewDetailLevel previousLevel = view.DetailLevel;
         if (previousLevel == level)
-            return new RestoreSession(static () => { });
+            return RestoreSession.Empty;
 
         TransactionExecutor.Execute(document, ElementAccentorLocalizations.GetString("applyDetailLevel_transaction"), () => view.DetailLevel = level);
         _logger.LogInformation(
@@ -32,7 +32,7 @@ internal sealed class ViewSettingsService(ILogger<ViewSettingsService> logger) :
     {
         DisplayStyle previousStyle = view.DisplayStyle;
         if (previousStyle == style)
-            return new RestoreSession(static () => { });
+            return RestoreSession.Empty;
 
         TransactionExecutor.Execute(document, ElementAccentorLocalizations.GetString("applyDisplayStyle_transaction"), () => view.DisplayStyle = style);
         _logger.LogInformation(

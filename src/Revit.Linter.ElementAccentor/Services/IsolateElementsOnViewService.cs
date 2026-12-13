@@ -28,7 +28,7 @@ internal sealed class IsolateElementsOnViewService(ILogger<IsolateElementsOnView
                 view.Name);
 
         if (!Execute(document, view, elementIds.ToArray()))
-            return new RestoreSession(static () => { });
+            return RestoreSession.Empty;
 
         return new RestoreSession(() =>
         {
