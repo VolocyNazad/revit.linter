@@ -8,6 +8,20 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+### Changed
+
+- A diagnostic visualization now stays applied while you edit or draw in the model and switch views or documents, and the eye returns to its view. The app restores the visualization before saving or synchronizing, so its colours and temporary filter do not reach the file or the central model. Every show starts from a reference state: no view template, fine detail, shaded display, no section box, all categories and their subcategories visible, and no view filters. Hiding a visualization returns the view to that state and restores all step changes in one transaction. Undo clears the eye when it reverts the view changes but leaves an edit applied, a view another user owns stops the show with the owner in the log, and a restore that Revit refuses no longer blocks later visualizations.
+- The findings heat map paints the model background with category graphic overrides and one temporary selection filter for MEP elements, and the findings with one temporary selection filter per colour group, so it applies and clears faster in large models. It starts from the visualization reference state, shows the surfaces of a coloured element, fades the lines of MEP elements to the background colour and hides the MEP subcategories that draw centre lines, contours and rise and drop symbols. Linked models, analytical and annotation categories are hidden, and piping, duct and MEP-zone systems are skipped because they have no model geometry and would draw their system lines over the colours.
+- The progress window now shows how many elements a long element check has visited, so a collision run no longer looks frozen.
+- The MEP collision example now shows duct, pipe and fabrication insulation and lining categories in its **Cut and inspect** visualization.
+
+### Fixed
+
+- Collision rules compare element bounding boxes in model coordinates, so a rotated element neither adds candidates that cannot collide nor hides a collision that exists, and a long check no longer reads every candidate's bounding box through the cache.
+- Collision rules with both `ignoreConnectedElements` and `ignoreNestedFamilies` now skip the nested families of a connected element and their insulation, while an element connected to a connected element is still checked.
+- The Warnings pane does less work on large reports: rows are recycled while scrolling, bulk row changes arrive as one update, and row menus load on demand. It offers its severity and state filters from the start and shows the findings of a run as they arrive. The document selector keeps the selected document when it is saved under another name, updates the shown title, and leaves the findings and fix rows in their lists.
+- A run stopped during its last diagnostic no longer reports itself as completed, so the log shows a stopped run instead of a successful one.
+
 ## [3.2.3] - 2026-12-09
 
 ### Changed
