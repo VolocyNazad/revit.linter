@@ -8,6 +8,8 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-13
+
 ### Changed
 
 - A diagnostic visualization now stays applied while you edit or draw in the model and switch views or documents, and the eye returns to its view. The app restores the visualization before saving or synchronizing, so its colours and temporary filter do not reach the file or the central model. Every show starts from a reference state: no view template, fine detail, shaded display, no section box, all categories and their subcategories visible, and no view filters. Hiding a visualization returns the view to that state and restores all step changes in one transaction. Undo clears the eye when it reverts the view changes but leaves an edit applied, a view another user owns stops the show with the owner in the log, and a restore that Revit refuses no longer blocks later visualizations.
