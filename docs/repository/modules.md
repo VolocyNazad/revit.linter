@@ -14,8 +14,10 @@ contracts are in [module boundaries](../architecture.md#module-boundaries).
 
 `Revit.Linter` is the add-in host: the `IExternalApplication`, the composition root, the ribbon and its
 commands, the dockable panes, the logging setup and the Revit event adapters. Its
-`Infrastructure/Services` implements the host seams that the modules consume, and the host references
-`Revit.Linter.DevDiagnostics` only in a Debug configuration.
+`Infrastructure/Services` implements the host seams that the modules consume, and
+`RevitApplicationEvents` is its Revit event adapter: it takes the Revit objects from `IRevitContext`,
+owns the single subscription to the application events and their handlers, and pairs every add with its
+removal. The host references `Revit.Linter.DevDiagnostics` only in a Debug configuration.
 
 ## Core and shared contracts
 
@@ -296,8 +298,8 @@ no test-tooling panel.
 
 ## Element operations
 
-`Revit.Linter.ElementChangesMonitor` subscribes to the Revit `DocumentChanged` event, ignores rolled-back
-transactions and diagnostic probes, and sends the added, modified and deleted elements through
+The host observes the Revit `DocumentChanged` event, ignores rolled-back transactions and diagnostic
+probes, and sends the added, modified and deleted elements through
 `Revit.Linter.ElementChangesProvider`, the in-memory hub that raises them to the subscribers that refresh
 a report. `Revit.Linter.ElementDependencyDefiners` defines which dependent elements count as part of a
 change, covering hosts and their types, groups, inserts, insulation, MEP connections and nested families,
