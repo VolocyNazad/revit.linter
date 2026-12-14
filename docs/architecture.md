@@ -62,13 +62,23 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
 - The host owns the single subscription to the observed Revit application events (`DocumentCreated`,
   `DocumentOpened`, `DocumentClosing`, `DocumentClosed`, `DocumentChanged`, `DocumentSaved`,
   `FamilyLoadedIntoDocument`, `ViewActivated`) and publishes them through `IRevitEventSource`; interaction
-  view models only observe that contract. The save and synchronize events are published as
+  view models only observe that contract. `RevitApplicationEvents` takes the Revit objects from
+  `IRevitContext` and is the only place that adds and removes the handlers, pairing every subscription
+  with its removal. A module never subscribes to a Revit application event;
+  `Revit.Linter.Architecture.Tests` fails when one does. Two scoped handlers stay outside the adapter:
+  `RevitIdlingScheduler` owns `UIApplication.Idling`, and `BatchCheckRunner` subscribes
+  `Application.FailuresProcessing` for the documents it opens. When the Revit context starts proxying the
+  application events, this adapter is removed and the handlers observe the proxy. The save and synchronize
+  events are published as
   `IRevitEventSource.Saving` with the document title, so a presenter can restore document-bound state before
   Revit writes the document without every interaction view model reacting to saves. After a successful save
   under another name, the host publishes `DocumentSaved` on the next idle step, so a pane reads the final
   title and path instead of the transient values of the save event. A feature that opens documents for its
   own work suppresses their document events through `IDocumentEventSuppression`, so the host does not
   publish them as documents the user opened or closed.
+- The document-changed handler applies the rollback and diagnostic-probe filter once and then sends the
+  added, modified and deleted elements through `IElementChangesSender`, so the subscribers that refresh a
+  report see the same change the panes do and no second subscription exists on the hottest Revit event.
 - Services that use `RevitAPIUI` (`UIApplication`, `UIDocument`, `UIView`, `Selection`) stay thin adapters
   over logic that depends only on `RevitAPI` or plain data whenever that logic is substantial enough to
   test. A UI-only call must not make document operations, selection rules, state calculation or restoration

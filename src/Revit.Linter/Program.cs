@@ -20,7 +20,6 @@ using Revit.Linter.DevDiagnostics.DI;
 using Revit.Linter.SizeTableDiagnostics.DI;
 using Revit.Linter.DocumentQueries.DI;
 using Revit.Linter.ElementAccentor.DI;
-using Revit.Linter.ElementChangesMonitor.DI;
 using Revit.Linter.ElementChangesProvider.DI;
 using Revit.Linter.ElementDiagnostics.DI;
 using Revit.Linter.ElementFixing.DI;
@@ -134,7 +133,7 @@ internal sealed class Program
                 .AddRevitContext().AddEvents().AddTransactionMemoryCache().AddDocumentQueries()
                 .AddElementAccentor().AddElementFixing().AddElementVisualization()
                 .AddConfigurationPathModule()
-                .AddDiagnosticModule().AddElementChangesMonitorModule().AddElementIgnoringModule().AddProjectParameterManagingModule()
+                .AddDiagnosticModule().AddElementIgnoringModule().AddProjectParameterManagingModule()
                 .AddElementDiagnostics().AddDocumentDiagnostics().AddSizeTableDiagnostics().AddTypeCatalogDiagnostics()
 #if DEBUG
                 .AddDevDiagnostics()
