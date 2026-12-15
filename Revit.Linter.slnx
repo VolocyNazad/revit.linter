@@ -30,6 +30,9 @@
     <Project Path="src/Revit.Linter.TypeCatalogDiagnostics/Revit.Linter.TypeCatalogDiagnostics.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.FragileFamilyParametersDiagnostics/Revit.Linter.FragileFamilyParametersDiagnostics.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.ElementDiagnostics/Revit.Linter.ElementDiagnostics.csproj">
       <Platform Project="x64" />
     </Project>
@@ -57,6 +60,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.PreviewFeaturesPresenter.Interactions/Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.BatchCheckPresenter.Interactions/Revit.Linter.BatchCheckPresenter.Interactions.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.DiagnosticReportProvider/Revit.Linter.DiagnosticReportProvider.csproj">
@@ -92,6 +98,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.ElementVisualization/Revit.Linter.ElementVisualization.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.ElementHeatmap/Revit.Linter.ElementHeatmap.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.ElementDependencyDefiners/Revit.Linter.ElementDependencyDefiners.csproj">
@@ -175,6 +184,12 @@
     <Project Path="tests/Revit.Linter.ElementVisualization.RevitTests/Revit.Linter.ElementVisualization.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="tests/Revit.Linter.ElementHeatmap.RevitTests/Revit.Linter.ElementHeatmap.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests/Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="tests/Revit.Linter.ElementChangesProvider.RevitTests/Revit.Linter.ElementChangesProvider.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
@@ -250,11 +265,17 @@
     <Project Path="tests/Revit.Linter.PreviewFeaturesPresenter.Tests/Revit.Linter.PreviewFeaturesPresenter.Tests.csproj">
       <Platform Project="x64" />
     </Project>
-    <Project Path="tests/Revit.Linter.PreviewFeaturesPresenter.RevitTests/Revit.Linter.PreviewFeaturesPresenter.RevitTests.csproj">
+    <Project Path="tests/Revit.Linter.BatchCheckPresenter.Tests/Revit.Linter.BatchCheckPresenter.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.BatchCheckPresenter.RevitTests/Revit.Linter.BatchCheckPresenter.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
   </Folder>
   <Folder Name="/ui/">
+    <Project Path="src/Revit.Linter.BatchCheckPresenter/Revit.Linter.BatchCheckPresenter.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.Behaviors/Revit.Linter.Behaviors.csproj">
       <Platform Project="x64" />
     </Project>

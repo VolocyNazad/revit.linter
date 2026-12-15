@@ -25,7 +25,7 @@ public sealed class RevitEventSubscriptionTests
     [
         "src/Revit.Linter/Infrastructure/Services/RevitApplicationEvents.cs",
         "src/Revit.Linter/Infrastructure/Services/RevitIdlingScheduler.cs",
-        "src/Revit.Linter.PreviewFeaturesPresenter/Services/BatchCheckRunner.cs",
+        "src/Revit.Linter.BatchCheckPresenter/Services/BatchCheckRunner.cs",
     ];
 
     [Fact]

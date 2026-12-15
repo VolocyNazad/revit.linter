@@ -279,6 +279,13 @@ path rule and the file watch live in `tests/Revit.Linter.TypeCatalogDiagnostics.
 and does not use `DocumentQueries`. Its Revit tests live in
 `tests/Revit.Linter.SizeTableDiagnostics.RevitTests`.
 
+`Revit.Linter.FragileFamilyParametersDiagnostics` owns the fragile family parameter check (`SHRD0043`),
+its filters, its select-only visualization pipeline and the probing helpers that change and roll back the
+family. It registers through `AddFragileFamilyParametersDiagnostics`, depends on `Revit.Linter.Core`,
+`Revit.Linter.DocumentQueries`, `Revit.Linter.ElementAccentor`, `Revit.Linter.ElementVisualization` and
+`Revit.Linter.Localization`, and uses the Revit API. Its Revit tests live in
+`tests/Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests`.
+
 `Revit.Linter.DiagnosticReportExporting.Core` owns the Revit-free and WPF-free report export: the shared
 export document contract, the CSV/JSON/YAML/HTML exporters behind `IDiagnosticReportExporter`, and
 `IDiagnosticReportExportWriter`, which writes a report to a caller-chosen path.
@@ -307,15 +314,22 @@ so a change to one element refreshes the findings of the elements that depend on
 
 `Revit.Linter.ElementAccentor` owns atomic, reversible element interaction and graphics operations such
 as show, select, isolate, crop, per-element and per-category overrides and temporary-filter overrides.
+It also owns the visualization transaction, stale-filter cleanup and workshare-check helpers shared by the
+visualization pipelines and the heat map.
 `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines and
 restores their sessions in reverse order; the session and reversal rules are in
-[element highlighting](../architecture.md#element-highlighting). It also owns the findings heat map: it
-filters the report targets to the model elements that the visualization view displays, groups them by the
-fixed severity and count colours, colours them through reversible per-element overrides, makes every other
-model element 99% transparent through its own reversible override, and hides the levels, scope boxes, grids
-and untargeted linked models while the map is applied. It also assembles the element diagnostic
+[element highlighting](../architecture.md#element-highlighting). It also assembles the element diagnostic
 registrations of a module from that module's implementation types, so the built-in and type catalog checks
-share one registration path.
+share one registration path, and provides the select-only pipeline base for findings with no model geometry
+to show.
+
+`Revit.Linter.ElementHeatmap` owns the findings heat map: it filters the report targets to the model
+elements that the visualization view displays, groups them by the fixed severity and count colours, colours
+them through reversible per-element overrides, makes every other model element 99% transparent through its
+own reversible override, and hides the levels, scope boxes, grids and untargeted linked models while the map
+is applied. It registers through `AddElementHeatmap`, depends on `Revit.Linter.Core`,
+`Revit.Linter.ElementAccentor` and `Revit.Linter.Localization`, and its Revit tests live in
+`tests/Revit.Linter.ElementHeatmap.RevitTests`.
 
 The diagnostic report presenter obtains the persistent `Revit Linter — Visualization` isometric view
 and passes it to the pipeline. The host owns the `RevitAPIUI` seam and activation behind
@@ -346,34 +360,36 @@ storage and cache rules are in [element ignoring](../architecture.md#element-ign
 ## Experimental features
 
 `Revit.Linter.PreviewFeaturesPresenter` owns the mode for whole features that are still in development and
-the windows behind it. The mode is separate from the preview checks: `PreviewFeaturesMode` stores the
+its settings window. The mode is separate from the preview checks: `PreviewFeaturesMode` stores the
 per-user choice in `previewFeatures.yml` and publishes it through `IPreviewFeaturesMode`, the modeless
 settings window switched from the ribbon **Settings** button explains the experimental features, and the shared run
 control of the panes shows its batch-check button only while the mode is on. The window keeps one instance;
 a second call brings the open one forward. The feature entry point is `IPreviewFeatures` of
 `Revit.Linter.PreviewFeaturesPresenter.Interactions`, so the ribbon command and the run presenter never
-reference the window implementation.
+reference the window implementation. Its `ShowBatchCheck` delegates to the `IBatchCheckPresenter` contract of
+`Revit.Linter.BatchCheckPresenter.Interactions`, so the preview presenter never references the batch-check
+implementation. Its headless tests are `tests/Revit.Linter.PreviewFeaturesPresenter.Tests`.
 
-Its first feature is the batch check of saved family files: the window asks for `.rfa` files, the runner
-opens each file with `Application.OpenDocumentFile`, which keeps the document invisible, runs every enabled
-check through `IDiagnosticService.Collect` and closes the document without a save, one file per Revit idle
-step. The window is modeless, shows the state of every file, stops between files on **Cancel** and closing
-it cancels the batch. The runner takes the idle step and the Revit application through the narrow
-`IRevitStepScheduler` and `IRevitDocumentHost` seams, so neither the runner nor its Revit tests touch the
-Revit UI assembly. While a file is open, the batch suppresses the document events of the host, so the
-panes, the document selector and a guided session do not react to a document the batch opened for itself.
-Findings are rendered while the document is open and kept as plain rows, so they
+`Revit.Linter.BatchCheckPresenter` owns the batch check of saved family files: the window asks for `.rfa`
+files, the runner opens each file with `Application.OpenDocumentFile`, which keeps the document invisible,
+runs every enabled check through `IDiagnosticService.Collect` and closes the document without a save, one
+file per Revit idle step. The window is modeless, shows the state of every file, stops between files on
+**Cancel** and closing it cancels the batch. The runner takes the idle step and the Revit application
+through the narrow `IRevitStepScheduler` and `IRevitDocumentHost` seams, so neither the runner nor its Revit
+tests touch the Revit UI assembly. While a file is open, the batch suppresses the document events of the
+host, so the panes, the document selector and a guided session do not react to a document the batch opened
+for itself. Findings are rendered while the document is open and kept as plain rows, so they
 outlive it; a file that is already open or is not a family document gets a report row, and a file that
 cannot be read gets an error row instead of stopping the batch. At the end the window offers one report
 through `IDiagnosticReportExportService`. Run durations are not recorded, because the checks pane shows the
 active document only.
 
 The project depends on `Revit.Linter.Diagnostic`, `Revit.Linter.DiagnosticReportExporting`,
-`Revit.Linter.ReportMessaging`, `Revit.Linter.DialogPresenter`, `Revit.Linter.Presentation`,
-`Revit.Linter.Localization`, `Revit.Linter.ThemeManaging`, `Revit.Linter.Behaviors`, the Core projects and
-the Revit API. Its headless tests are `tests/Revit.Linter.PreviewFeaturesPresenter.Tests`; the Revit-side
-tests of opening, checking and closing a family are in
-`tests/Revit.Linter.PreviewFeaturesPresenter.RevitTests`.
+`Revit.Linter.DiagnosticReportProvider`, `Revit.Linter.ReportMessaging`, `Revit.Linter.DialogPresenter`,
+`Revit.Linter.Presentation.State`, `Revit.Linter.Localization`, `Revit.Linter.ThemeManaging`,
+`Revit.Linter.Behaviors`, the Core projects and the Revit API. Its headless tests are
+`tests/Revit.Linter.BatchCheckPresenter.Tests`; the Revit-side tests of opening, checking and closing a
+family are in `tests/Revit.Linter.BatchCheckPresenter.RevitTests`.
 
 ## Onboarding
 

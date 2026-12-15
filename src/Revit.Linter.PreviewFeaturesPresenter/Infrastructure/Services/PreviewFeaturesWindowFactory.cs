@@ -6,7 +6,7 @@ using System.Windows;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.Infrastructure.Services;
 
-/// <summary>Creates the windows of the preview features and binds them to their view models.</summary>
+/// <summary>Creates the settings window of the preview features and binds it to its view model.</summary>
 /// <remarks>
 /// Window creation stays on the module composition boundary, so no view model references a concrete view.
 /// The shared <see cref="WindowOwner"/> mechanic keeps a window above the window the user works in.
@@ -17,21 +17,8 @@ internal sealed class PreviewFeaturesWindowFactory(IThemeService themeService, I
     public Window CreateSettings(object dataContext)
     {
         SettingsView window = new() { DataContext = dataContext };
-        Apply(window);
-        return window;
-    }
-
-    /// <summary>Creates the batch-check window for the given view model.</summary>
-    public Window CreateBatchCheck(object dataContext)
-    {
-        BatchCheckView window = new() { DataContext = dataContext };
-        Apply(window);
-        return window;
-    }
-
-    private void Apply(Window window)
-    {
         themeService.Register(window);
         WindowOwner.Apply(window, revitContext.UIApplication?.MainWindowHandle ?? IntPtr.Zero);
+        return window;
     }
 }

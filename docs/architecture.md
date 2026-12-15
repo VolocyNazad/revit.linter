@@ -160,9 +160,12 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   mode, separate from the preview checks. `PreviewFeaturesMode` in `Revit.Linter.PreviewFeaturesPresenter` stores
   the choice and publishes it through `IPreviewFeaturesMode`; the modeless settings window behind the ribbon
   command switches it. The shared run control reads the mode and shows its batch-check button only while the
-  mode is on; the button reaches the feature through the `IPreviewFeatures` contract of the module's
-  `Interactions` project, so the run presenter never references the preview presentation. Closing the
-  settings or the batch window disposes the view model that window created. A batch check opens each family
+  mode is on; the button reaches the feature through the `IPreviewFeatures` contract of the presenter's
+  `Interactions` project, so the run presenter never references the preview presentation. `IPreviewFeatures`
+  delegates the batch-check window to the `IBatchCheckPresenter` contract of
+  `Revit.Linter.BatchCheckPresenter.Interactions`, so the preview presenter never references the batch-check
+  implementation either. Closing the settings or the batch window disposes the view model that window
+  created. `Revit.Linter.BatchCheckPresenter` owns the batch check of saved family files: it opens each family
   file in memory and closes it without saving in one Revit idle step per file; while a file is open, the
   `IDocumentEventSuppression` counter keeps the host from publishing its document events, so the panes, the
   document selector and a guided session never treat the batch documents as documents the user opened. The
@@ -204,6 +207,11 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   element diagnostics in the same way. It owns their identities, message resources, the catalog reader and
   writer and the fixes that move types or parameters between the family and the catalog, and registers its
   own provider through `AddTypeCatalogDiagnostics`; the host composes it with the element diagnostics.
+- `Revit.Linter.FragileFamilyParametersDiagnostics` keeps the family parameter probing check separate from
+  the general element diagnostics in the same way. It owns its identity, message resources, filters, the
+  select-only visualization pipeline and the probing helpers that change and roll back the family, and
+  registers its own provider through `AddFragileFamilyParametersDiagnostics`; the host composes it with the
+  element diagnostics.
 - `Revit.Linter.DiagnosticReportExporting.Core` owns the report export contract and file writing.
   `IDiagnosticReportExportWriter` writes a report to a caller-chosen path, so a script, an editor or CI can
   export without a user interface. `Revit.Linter.DiagnosticReportExporting` adds the interactive path:
@@ -297,8 +305,11 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
 
 ## Element highlighting
 
-- `Revit.Linter.ElementAccentor` owns atomic, reversible Revit view and selection operations.
-- `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines.
+- `Revit.Linter.ElementAccentor` owns atomic, reversible Revit view and selection operations and the
+  transaction, stale-filter and workshare-check helpers shared by visualization and the heat map.
+- `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines and
+  provides the select-only pipeline base for findings that have no model geometry to show.
+- `Revit.Linter.ElementHeatmap` owns the findings heat map of the report pane.
 - Every visualization session records enough state to restore what it changed. Composite sessions restore
   steps in reverse order.
 - Pipeline steps keep the order the configuration declares. The steps that change the document share one
@@ -318,7 +329,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   either setting no longer fails the visualization. The pipeline itself delegates transactions, step
   dispatch and session bookkeeping to small collaborators, so it only states the run order.
 - The report pane builds the findings heat map from its displayed report: `Revit.Linter.Core.Abstractions`
-  owns the Revit-free aggregation and the fixed colour table, `Revit.Linter.ElementVisualization` filters
+  owns the Revit-free aggregation and the fixed colour table, `Revit.Linter.ElementHeatmap` filters
   the targets to the model elements the visualization view displays, applies the reversible per-element
   overrides so the coloured findings stay opaque, makes every other model element 99% transparent through
   its own reversible override, hides the levels, scope boxes and grids for the duration of the map and hides

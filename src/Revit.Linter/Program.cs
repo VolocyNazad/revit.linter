@@ -24,7 +24,10 @@ using Revit.Linter.ElementChangesProvider.DI;
 using Revit.Linter.ElementDiagnostics.DI;
 using Revit.Linter.ElementFixing.DI;
 using Revit.Linter.ElementIgnoring.DI;
+using Revit.Linter.BatchCheckPresenter.DI;
+using Revit.Linter.ElementHeatmap.DI;
 using Revit.Linter.ElementVisualization.DI;
+using Revit.Linter.FragileFamilyParametersDiagnostics.DI;
 using Revit.Linter.FixReportPresenter.DI;
 using Revit.Linter.FixReportProvider.DI;
 using Revit.Linter.IgnoreListPresenter.DI;
@@ -131,10 +134,10 @@ internal sealed class Program
                 .AddAndConfigureSerilog(context.HostingEnvironment)
                 .AddLinterHostServices()
                 .AddRevitContext().AddEvents().AddTransactionMemoryCache().AddDocumentQueries()
-                .AddElementAccentor().AddElementFixing().AddElementVisualization()
+                .AddElementAccentor().AddElementFixing().AddElementVisualization().AddElementHeatmap()
                 .AddConfigurationPathModule()
                 .AddDiagnosticModule().AddElementIgnoringModule().AddProjectParameterManagingModule()
-                .AddElementDiagnostics().AddDocumentDiagnostics().AddSizeTableDiagnostics().AddTypeCatalogDiagnostics()
+                .AddElementDiagnostics().AddFragileFamilyParametersDiagnostics().AddDocumentDiagnostics().AddSizeTableDiagnostics().AddTypeCatalogDiagnostics()
 #if DEBUG
                 .AddDevDiagnostics()
 #endif
@@ -146,7 +149,7 @@ internal sealed class Program
                 .AddDiagnosticListPresenterModule().AddFixReportPresenterModule().AddIgnoreListPresenterModule().AddDialogModule()
                 .AddWelcomePresenterModule()
                 .AddPracticalTourPresenterModule()
-                .AddPreviewFeaturesPresenterModule()
+                .AddPreviewFeaturesPresenterModule().AddBatchCheckPresenterModule()
                 .AddOpenedDocumentsModule()
                 .AddThemeManagingModule()
                 .AddTableColumnsModule().AddTableStateModule().AddAlertModule().AddSuppressedNoticesModule()

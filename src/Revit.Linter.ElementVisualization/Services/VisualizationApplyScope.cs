@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
+using Revit.Linter.ElementAccentor.Abstractions.Services;
 using Revit.Linter.ElementVisualization.Abstractions.Models;
 
 namespace Revit.Linter.ElementVisualization.Services;
