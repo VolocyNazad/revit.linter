@@ -360,34 +360,36 @@ storage and cache rules are in [element ignoring](../architecture.md#element-ign
 ## Experimental features
 
 `Revit.Linter.PreviewFeaturesPresenter` owns the mode for whole features that are still in development and
-the windows behind it. The mode is separate from the preview checks: `PreviewFeaturesMode` stores the
+its settings window. The mode is separate from the preview checks: `PreviewFeaturesMode` stores the
 per-user choice in `previewFeatures.yml` and publishes it through `IPreviewFeaturesMode`, the modeless
 settings window switched from the ribbon **Settings** button explains the experimental features, and the shared run
 control of the panes shows its batch-check button only while the mode is on. The window keeps one instance;
 a second call brings the open one forward. The feature entry point is `IPreviewFeatures` of
 `Revit.Linter.PreviewFeaturesPresenter.Interactions`, so the ribbon command and the run presenter never
-reference the window implementation.
+reference the window implementation. Its `ShowBatchCheck` delegates to the `IBatchCheckPresenter` contract of
+`Revit.Linter.BatchCheckPresenter.Interactions`, so the preview presenter never references the batch-check
+implementation. Its headless tests are `tests/Revit.Linter.PreviewFeaturesPresenter.Tests`.
 
-Its first feature is the batch check of saved family files: the window asks for `.rfa` files, the runner
-opens each file with `Application.OpenDocumentFile`, which keeps the document invisible, runs every enabled
-check through `IDiagnosticService.Collect` and closes the document without a save, one file per Revit idle
-step. The window is modeless, shows the state of every file, stops between files on **Cancel** and closing
-it cancels the batch. The runner takes the idle step and the Revit application through the narrow
-`IRevitStepScheduler` and `IRevitDocumentHost` seams, so neither the runner nor its Revit tests touch the
-Revit UI assembly. While a file is open, the batch suppresses the document events of the host, so the
-panes, the document selector and a guided session do not react to a document the batch opened for itself.
-Findings are rendered while the document is open and kept as plain rows, so they
+`Revit.Linter.BatchCheckPresenter` owns the batch check of saved family files: the window asks for `.rfa`
+files, the runner opens each file with `Application.OpenDocumentFile`, which keeps the document invisible,
+runs every enabled check through `IDiagnosticService.Collect` and closes the document without a save, one
+file per Revit idle step. The window is modeless, shows the state of every file, stops between files on
+**Cancel** and closing it cancels the batch. The runner takes the idle step and the Revit application
+through the narrow `IRevitStepScheduler` and `IRevitDocumentHost` seams, so neither the runner nor its Revit
+tests touch the Revit UI assembly. While a file is open, the batch suppresses the document events of the
+host, so the panes, the document selector and a guided session do not react to a document the batch opened
+for itself. Findings are rendered while the document is open and kept as plain rows, so they
 outlive it; a file that is already open or is not a family document gets a report row, and a file that
 cannot be read gets an error row instead of stopping the batch. At the end the window offers one report
 through `IDiagnosticReportExportService`. Run durations are not recorded, because the checks pane shows the
 active document only.
 
 The project depends on `Revit.Linter.Diagnostic`, `Revit.Linter.DiagnosticReportExporting`,
-`Revit.Linter.ReportMessaging`, `Revit.Linter.DialogPresenter`, `Revit.Linter.Presentation`,
-`Revit.Linter.Localization`, `Revit.Linter.ThemeManaging`, `Revit.Linter.Behaviors`, the Core projects and
-the Revit API. Its headless tests are `tests/Revit.Linter.PreviewFeaturesPresenter.Tests`; the Revit-side
-tests of opening, checking and closing a family are in
-`tests/Revit.Linter.PreviewFeaturesPresenter.RevitTests`.
+`Revit.Linter.DiagnosticReportProvider`, `Revit.Linter.ReportMessaging`, `Revit.Linter.DialogPresenter`,
+`Revit.Linter.Presentation.State`, `Revit.Linter.Localization`, `Revit.Linter.ThemeManaging`,
+`Revit.Linter.Behaviors`, the Core projects and the Revit API. Its headless tests are
+`tests/Revit.Linter.BatchCheckPresenter.Tests`; the Revit-side tests of opening, checking and closing a
+family are in `tests/Revit.Linter.BatchCheckPresenter.RevitTests`.
 
 ## Onboarding
 

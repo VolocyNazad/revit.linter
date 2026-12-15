@@ -24,6 +24,7 @@ using Revit.Linter.ElementChangesProvider.DI;
 using Revit.Linter.ElementDiagnostics.DI;
 using Revit.Linter.ElementFixing.DI;
 using Revit.Linter.ElementIgnoring.DI;
+using Revit.Linter.BatchCheckPresenter.DI;
 using Revit.Linter.ElementHeatmap.DI;
 using Revit.Linter.ElementVisualization.DI;
 using Revit.Linter.FragileFamilyParametersDiagnostics.DI;
@@ -148,7 +149,7 @@ internal sealed class Program
                 .AddDiagnosticListPresenterModule().AddFixReportPresenterModule().AddIgnoreListPresenterModule().AddDialogModule()
                 .AddWelcomePresenterModule()
                 .AddPracticalTourPresenterModule()
-                .AddPreviewFeaturesPresenterModule()
+                .AddPreviewFeaturesPresenterModule().AddBatchCheckPresenterModule()
                 .AddOpenedDocumentsModule()
                 .AddThemeManagingModule()
                 .AddTableColumnsModule().AddTableStateModule().AddAlertModule().AddSuppressedNoticesModule()

@@ -160,9 +160,12 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   mode, separate from the preview checks. `PreviewFeaturesMode` in `Revit.Linter.PreviewFeaturesPresenter` stores
   the choice and publishes it through `IPreviewFeaturesMode`; the modeless settings window behind the ribbon
   command switches it. The shared run control reads the mode and shows its batch-check button only while the
-  mode is on; the button reaches the feature through the `IPreviewFeatures` contract of the module's
-  `Interactions` project, so the run presenter never references the preview presentation. Closing the
-  settings or the batch window disposes the view model that window created. A batch check opens each family
+  mode is on; the button reaches the feature through the `IPreviewFeatures` contract of the presenter's
+  `Interactions` project, so the run presenter never references the preview presentation. `IPreviewFeatures`
+  delegates the batch-check window to the `IBatchCheckPresenter` contract of
+  `Revit.Linter.BatchCheckPresenter.Interactions`, so the preview presenter never references the batch-check
+  implementation either. Closing the settings or the batch window disposes the view model that window
+  created. `Revit.Linter.BatchCheckPresenter` owns the batch check of saved family files: it opens each family
   file in memory and closes it without saving in one Revit idle step per file; while a file is open, the
   `IDocumentEventSuppression` counter keeps the host from publishing its document events, so the panes, the
   document selector and a guided session never treat the batch documents as documents the user opened. The
