@@ -79,6 +79,8 @@
 		<EmbeddedResource Include="..\Revit.Linter.ElementAccentor\ElementAccentorLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.ElementAccentor.ElementAccentorLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.ElementVisualization\ElementVisualizationLocalizations.resx" LogicalName="Revit.Linter.Localization.ElementVisualization.ElementVisualizationLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.ElementVisualization\ElementVisualizationLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.ElementVisualization.ElementVisualizationLocalizations.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.ElementHeatmap\ElementHeatmapLocalizations.resx" LogicalName="Revit.Linter.Localization.ElementHeatmap.ElementHeatmapLocalizations.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.ElementHeatmap\ElementHeatmapLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.ElementHeatmap.ElementHeatmapLocalizations.resources" />
 	</ItemGroup>
 	<ItemGroup>
 	  <!-- This project aggregates every localized resource; referencing the analyzer here avoids incomplete per-project resource groups. -->

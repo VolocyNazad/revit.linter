@@ -94,6 +94,9 @@
     <Project Path="src/Revit.Linter.ElementVisualization/Revit.Linter.ElementVisualization.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.ElementHeatmap/Revit.Linter.ElementHeatmap.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.ElementDependencyDefiners/Revit.Linter.ElementDependencyDefiners.csproj">
       <Platform Project="x64" />
     </Project>
@@ -173,6 +176,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.ElementVisualization.RevitTests/Revit.Linter.ElementVisualization.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.ElementHeatmap.RevitTests/Revit.Linter.ElementHeatmap.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.ElementChangesProvider.RevitTests/Revit.Linter.ElementChangesProvider.RevitTests.csproj">

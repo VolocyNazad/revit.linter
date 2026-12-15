@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
 
-namespace Revit.Linter.ElementVisualization.Services;
+namespace Revit.Linter.ElementHeatmap.Services;
 
 /// <summary>Owns the graphics of one applied findings heat map and restores them.</summary>
 internal sealed class ElementHeatmapSession(
@@ -40,7 +40,7 @@ internal sealed class ElementHeatmapSession(
         // category overrides disappear before the category visibility, so no element briefly keeps a
         // stale transparency.
         using TransactionGroup? transactionGroup = VisualizationTransactions.StartGroup(
-            document, ElementVisualizationLocalizations.GetString("heatmapRestore_transactionGroup"));
+            document, ElementHeatmapLocalizations.GetString("heatmapRestore_transactionGroup"));
         List<Exception> errors = [];
         for (int index = sessions.Count - 1; index >= 0; index--)
         {

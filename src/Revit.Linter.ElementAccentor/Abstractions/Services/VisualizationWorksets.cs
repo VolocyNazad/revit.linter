@@ -1,7 +1,7 @@
-namespace Revit.Linter.ElementVisualization.Services;
+namespace Revit.Linter.ElementAccentor.Abstractions.Services;
 
 /// <summary>Tells whether a view can be changed in a workshared document.</summary>
-internal static class VisualizationWorksets
+public static class VisualizationWorksets
 {
     /// <summary>Stops the caller when another user owns the view.</summary>
     /// <exception cref="System.InvalidOperationException">Another user owns the view.</exception>

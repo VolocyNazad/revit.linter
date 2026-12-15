@@ -5,7 +5,7 @@ using Revit.Linter.ElementAccentor.Abstractions.Models;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
 using System.Diagnostics;
 
-namespace Revit.Linter.ElementVisualization.Services;
+namespace Revit.Linter.ElementHeatmap.Services;
 
 /// <summary>
 /// Colours diagnostic target elements by the severity and the number of their failed checks.
@@ -209,7 +209,7 @@ internal sealed class ElementHeatmapService(
         }
 
         using TransactionGroup? transactionGroup = VisualizationTransactions.StartGroup(
-            document, ElementVisualizationLocalizations.GetString("heatmapApply_transactionGroup"));
+            document, ElementHeatmapLocalizations.GetString("heatmapApply_transactionGroup"));
         List<IRestoreSession> sessions = [];
         try
         {
@@ -362,7 +362,7 @@ internal sealed class ElementHeatmapService(
         }
 
         using Transaction cleanup = new(
-            document, ElementVisualizationLocalizations.GetString("heatmapCleanup_transaction"));
+            document, ElementHeatmapLocalizations.GetString("heatmapCleanup_transaction"));
         cleanup.Start();
         VisualizationFilters.DeleteStale(document);
         cleanup.Commit();

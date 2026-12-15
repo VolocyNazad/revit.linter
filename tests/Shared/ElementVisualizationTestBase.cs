@@ -1,4 +1,4 @@
-namespace Revit.Linter.ElementVisualization.RevitTests;
+namespace Revit.Linter.Testing;
 
 /// <summary>
 /// Shared fixture for the element visualization tests: a project document with a wall and a 3D view.

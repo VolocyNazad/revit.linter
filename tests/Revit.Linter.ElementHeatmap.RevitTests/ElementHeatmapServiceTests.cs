@@ -5,9 +5,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.ElementAccentor.DI;
+using Revit.Linter.ElementHeatmap.DI;
 using Revit.Linter.ElementVisualization.DI;
 
-namespace Revit.Linter.ElementVisualization.RevitTests;
+namespace Revit.Linter.ElementHeatmap.RevitTests;
 
 /// <summary>
 /// Covers the background and the colour filters of the findings heat map: category overrides paint the
@@ -272,6 +273,7 @@ public sealed class ElementHeatmapServiceTests : ElementVisualizationTestBase
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddElementAccentor();
         services.AddElementVisualization();
+        services.AddElementHeatmap();
         return services.BuildServiceProvider();
     }
 }

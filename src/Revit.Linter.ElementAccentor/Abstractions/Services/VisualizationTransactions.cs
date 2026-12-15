@@ -1,11 +1,11 @@
-namespace Revit.Linter.ElementVisualization.Services;
+namespace Revit.Linter.ElementAccentor.Abstractions.Services;
 
 /// <summary>Starts, commits and rolls back the transactions a visualization owns.</summary>
 /// <remarks>
 /// A visualization keeps the document unchanged for the user between the two commits a pipeline may
 /// need, so these helpers are the only place that knows the transaction rules.
 /// </remarks>
-internal static class VisualizationTransactions
+public static class VisualizationTransactions
 {
     /// <summary>Starts a transaction group that makes the pipeline atomic.</summary>
     /// <param name="document">The document the visualization changes.</param>

@@ -307,15 +307,21 @@ so a change to one element refreshes the findings of the elements that depend on
 
 `Revit.Linter.ElementAccentor` owns atomic, reversible element interaction and graphics operations such
 as show, select, isolate, crop, per-element and per-category overrides and temporary-filter overrides.
+It also owns the visualization transaction, stale-filter cleanup and workshare-check helpers shared by the
+visualization pipelines and the heat map.
 `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines and
 restores their sessions in reverse order; the session and reversal rules are in
-[element highlighting](../architecture.md#element-highlighting). It also owns the findings heat map: it
-filters the report targets to the model elements that the visualization view displays, groups them by the
-fixed severity and count colours, colours them through reversible per-element overrides, makes every other
-model element 99% transparent through its own reversible override, and hides the levels, scope boxes, grids
-and untargeted linked models while the map is applied. It also assembles the element diagnostic
+[element highlighting](../architecture.md#element-highlighting). It also assembles the element diagnostic
 registrations of a module from that module's implementation types, so the built-in and type catalog checks
 share one registration path.
+
+`Revit.Linter.ElementHeatmap` owns the findings heat map: it filters the report targets to the model
+elements that the visualization view displays, groups them by the fixed severity and count colours, colours
+them through reversible per-element overrides, makes every other model element 99% transparent through its
+own reversible override, and hides the levels, scope boxes, grids and untargeted linked models while the map
+is applied. It registers through `AddElementHeatmap`, depends on `Revit.Linter.Core`,
+`Revit.Linter.ElementAccentor` and `Revit.Linter.Localization`, and its Revit tests live in
+`tests/Revit.Linter.ElementHeatmap.RevitTests`.
 
 The diagnostic report presenter obtains the persistent `Revit Linter — Visualization` isometric view
 and passes it to the pipeline. The host owns the `RevitAPIUI` seam and activation behind

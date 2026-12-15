@@ -1,7 +1,7 @@
-namespace Revit.Linter.ElementVisualization.Services;
+namespace Revit.Linter.ElementAccentor.Abstractions.Services;
 
 /// <summary>Finds and removes the temporary filters the app creates for a visualization.</summary>
-internal static class VisualizationFilters
+public static class VisualizationFilters
 {
     private const string NamePrefix = "Revit Linter visualization ";
 

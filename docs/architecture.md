@@ -297,8 +297,10 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
 
 ## Element highlighting
 
-- `Revit.Linter.ElementAccentor` owns atomic, reversible Revit view and selection operations.
+- `Revit.Linter.ElementAccentor` owns atomic, reversible Revit view and selection operations and the
+  transaction, stale-filter and workshare-check helpers shared by visualization and the heat map.
 - `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines.
+- `Revit.Linter.ElementHeatmap` owns the findings heat map of the report pane.
 - Every visualization session records enough state to restore what it changed. Composite sessions restore
   steps in reverse order.
 - Pipeline steps keep the order the configuration declares. The steps that change the document share one
@@ -318,7 +320,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   either setting no longer fails the visualization. The pipeline itself delegates transactions, step
   dispatch and session bookkeeping to small collaborators, so it only states the run order.
 - The report pane builds the findings heat map from its displayed report: `Revit.Linter.Core.Abstractions`
-  owns the Revit-free aggregation and the fixed colour table, `Revit.Linter.ElementVisualization` filters
+  owns the Revit-free aggregation and the fixed colour table, `Revit.Linter.ElementHeatmap` filters
   the targets to the model elements the visualization view displays, applies the reversible per-element
   overrides so the coloured findings stay opaque, makes every other model element 99% transparent through
   its own reversible override, hides the levels, scope boxes and grids for the duration of the map and hides

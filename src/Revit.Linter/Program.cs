@@ -24,6 +24,7 @@ using Revit.Linter.ElementChangesProvider.DI;
 using Revit.Linter.ElementDiagnostics.DI;
 using Revit.Linter.ElementFixing.DI;
 using Revit.Linter.ElementIgnoring.DI;
+using Revit.Linter.ElementHeatmap.DI;
 using Revit.Linter.ElementVisualization.DI;
 using Revit.Linter.FixReportPresenter.DI;
 using Revit.Linter.FixReportProvider.DI;
@@ -131,7 +132,7 @@ internal sealed class Program
                 .AddAndConfigureSerilog(context.HostingEnvironment)
                 .AddLinterHostServices()
                 .AddRevitContext().AddEvents().AddTransactionMemoryCache().AddDocumentQueries()
-                .AddElementAccentor().AddElementFixing().AddElementVisualization()
+                .AddElementAccentor().AddElementFixing().AddElementVisualization().AddElementHeatmap()
                 .AddConfigurationPathModule()
                 .AddDiagnosticModule().AddElementIgnoringModule().AddProjectParameterManagingModule()
                 .AddElementDiagnostics().AddDocumentDiagnostics().AddSizeTableDiagnostics().AddTypeCatalogDiagnostics()
