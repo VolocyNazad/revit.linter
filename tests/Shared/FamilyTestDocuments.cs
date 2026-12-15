@@ -1,8 +1,7 @@
 using Autodesk.Revit.ApplicationServices;
 using Autodesk.Revit.DB.Structure;
-using Revit.Linter.Testing;
 
-namespace Revit.Linter.Diagnostic.RevitTests;
+namespace Revit.Linter.Testing;
 
 internal static class FamilyTestDocuments
 {

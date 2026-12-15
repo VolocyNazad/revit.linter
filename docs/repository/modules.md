@@ -279,6 +279,13 @@ path rule and the file watch live in `tests/Revit.Linter.TypeCatalogDiagnostics.
 and does not use `DocumentQueries`. Its Revit tests live in
 `tests/Revit.Linter.SizeTableDiagnostics.RevitTests`.
 
+`Revit.Linter.FragileFamilyParametersDiagnostics` owns the fragile family parameter check (`SHRD0043`),
+its filters, its select-only visualization pipeline and the probing helpers that change and roll back the
+family. It registers through `AddFragileFamilyParametersDiagnostics`, depends on `Revit.Linter.Core`,
+`Revit.Linter.DocumentQueries`, `Revit.Linter.ElementAccentor`, `Revit.Linter.ElementVisualization` and
+`Revit.Linter.Localization`, and uses the Revit API. Its Revit tests live in
+`tests/Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests`.
+
 `Revit.Linter.DiagnosticReportExporting.Core` owns the Revit-free and WPF-free report export: the shared
 export document contract, the CSV/JSON/YAML/HTML exporters behind `IDiagnosticReportExporter`, and
 `IDiagnosticReportExportWriter`, which writes a report to a caller-chosen path.
@@ -313,7 +320,8 @@ visualization pipelines and the heat map.
 restores their sessions in reverse order; the session and reversal rules are in
 [element highlighting](../architecture.md#element-highlighting). It also assembles the element diagnostic
 registrations of a module from that module's implementation types, so the built-in and type catalog checks
-share one registration path.
+share one registration path, and provides the select-only pipeline base for findings with no model geometry
+to show.
 
 `Revit.Linter.ElementHeatmap` owns the findings heat map: it filters the report targets to the model
 elements that the visualization view displays, groups them by the fixed severity and count colours, colours

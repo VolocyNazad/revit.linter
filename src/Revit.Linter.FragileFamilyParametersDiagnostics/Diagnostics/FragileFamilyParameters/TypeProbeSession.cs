@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // What one probe of one value returned: whether the value broke the family, the text of the failure
 // Revit raised, how many times the failure preprocessor ran, and whether Revit refused the parameter

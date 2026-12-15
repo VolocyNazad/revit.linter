@@ -1,4 +1,4 @@
-namespace Revit.Linter.Diagnostic.RevitTests;
+namespace Revit.Linter.Testing;
 
 /// <summary>Shared fixture for the diagnostic tests that need a model family document.</summary>
 public abstract class ModelFamilyDocumentTestBase : FamilyDocumentTestBase

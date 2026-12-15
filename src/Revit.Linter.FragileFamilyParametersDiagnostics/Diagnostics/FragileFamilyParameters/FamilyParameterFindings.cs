@@ -1,4 +1,4 @@
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // One row per family type and parameter: every invalid range and point of that parameter is listed
 // in its message, so a fragile parameter does not flood the report.
@@ -11,7 +11,7 @@ internal static class FamilyParameterFindings
         Units units,
         ProbeDomain domain)
     {
-        string separator = ElementDiagnosticLocalizations.GetString("SHRD0043_listSeparator");
+        string separator = FragileFamilyParametersDiagnosticLocalizations.GetString("SHRD0043_listSeparator");
         List<string> parts = new(regions.Count);
         string error = string.Empty;
         foreach (InvalidRegion region in regions)

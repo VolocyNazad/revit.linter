@@ -6,6 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Shared\CollisionDiagnosticFactory.cs" Link="CollisionDiagnosticFactory.cs" />
+    <Compile Include="..\Shared\FamilyDocumentTestBase.cs" Link="FamilyDocumentTestBase.cs" />
+    <Compile Include="..\Shared\FamilyTestDocuments.cs" Link="FamilyTestDocuments.cs" />
+    <Compile Include="..\Shared\ModelFamilyDocumentTestBase.cs" Link="ModelFamilyDocumentTestBase.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Shared\TestElementVisualizationPipeline.cs" Link="TestElementVisualizationPipeline.cs" />

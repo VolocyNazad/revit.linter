@@ -1,4 +1,4 @@
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // An invalid run of the parameter. A Range breaks between Low and High, and a null end means the run
 // continues to the tested cap. A run narrower than twice the reporting precision is one Point.

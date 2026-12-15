@@ -1,4 +1,4 @@
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // Collects the parameters that drive geometry: the label of a dimension, which is a length or an
 // angle, and the label of an array, which is an integer setting the number of members. A parameter

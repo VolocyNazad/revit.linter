@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // The wording of one invalid region lives in the resources, so the list reads naturally in every
 // language. The placeholders are named, unlike string.Format positional ones, so they are filled by
@@ -10,16 +10,16 @@ internal static class RegionFormatting
     public static string Format(InvalidRegion region, Units units, ProbeDomain domain) => region switch
     {
         InvalidRegion.Point point => Fill(
-            ElementDiagnosticLocalizations.GetString("SHRD0043_regionAt"),
+            FragileFamilyParametersDiagnosticLocalizations.GetString("SHRD0043_regionAt"),
             ("value", FormatValue(point.Value, units, domain))),
         InvalidRegion.Range { Low: null, High: { } high } => Fill(
-            ElementDiagnosticLocalizations.GetString("SHRD0043_regionBelow"),
+            FragileFamilyParametersDiagnosticLocalizations.GetString("SHRD0043_regionBelow"),
             ("value", FormatValue(high, units, domain))),
         InvalidRegion.Range { High: null, Low: { } low } => Fill(
-            ElementDiagnosticLocalizations.GetString("SHRD0043_regionAbove"),
+            FragileFamilyParametersDiagnosticLocalizations.GetString("SHRD0043_regionAbove"),
             ("value", FormatValue(low, units, domain))),
         InvalidRegion.Range { Low: { } rangeLow, High: { } rangeHigh } => Fill(
-            ElementDiagnosticLocalizations.GetString("SHRD0043_regionBetween"),
+            FragileFamilyParametersDiagnosticLocalizations.GetString("SHRD0043_regionBetween"),
             ("low", FormatValue(rangeLow, units, domain)),
             ("high", FormatValue(rangeHigh, units, domain))),
         _ => throw new InvalidOperationException("The invalid region kind is unknown."),

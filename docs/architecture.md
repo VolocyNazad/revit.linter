@@ -204,6 +204,11 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   element diagnostics in the same way. It owns their identities, message resources, the catalog reader and
   writer and the fixes that move types or parameters between the family and the catalog, and registers its
   own provider through `AddTypeCatalogDiagnostics`; the host composes it with the element diagnostics.
+- `Revit.Linter.FragileFamilyParametersDiagnostics` keeps the family parameter probing check separate from
+  the general element diagnostics in the same way. It owns its identity, message resources, filters, the
+  select-only visualization pipeline and the probing helpers that change and roll back the family, and
+  registers its own provider through `AddFragileFamilyParametersDiagnostics`; the host composes it with the
+  element diagnostics.
 - `Revit.Linter.DiagnosticReportExporting.Core` owns the report export contract and file writing.
   `IDiagnosticReportExportWriter` writes a report to a caller-chosen path, so a script, an editor or CI can
   export without a user interface. `Revit.Linter.DiagnosticReportExporting` adds the interactive path:
@@ -299,7 +304,8 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
 
 - `Revit.Linter.ElementAccentor` owns atomic, reversible Revit view and selection operations and the
   transaction, stale-filter and workshare-check helpers shared by visualization and the heat map.
-- `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines.
+- `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines and
+  provides the select-only pipeline base for findings that have no model geometry to show.
 - `Revit.Linter.ElementHeatmap` owns the findings heat map of the report pane.
 - Every visualization session records enough state to restore what it changed. Composite sessions restore
   steps in reverse order.

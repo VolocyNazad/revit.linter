@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.Core.Abstractions.Models;
-using Revit.Linter.ElementDiagnostics;
-using Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+using Revit.Linter.FragileFamilyParametersDiagnostics;
+using Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 using Revit.TransactionMemoryCache.Abstractions.Services;
 
-namespace Revit.Linter.Diagnostic.RevitTests;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests;
 
 public sealed class FragileFamilyParametersTests : ModelFamilyDocumentTestBase
 {
@@ -161,7 +161,7 @@ public sealed class FragileFamilyParametersTests : ModelFamilyDocumentTestBase
     [Test]
     public async Task Check_is_in_preview_and_runs_on_demand()
     {
-        ElementDiagnosticId identity = ElementDiagnosticIdCollector.FragileFamilyParameters;
+        ElementDiagnosticId identity = FragileFamilyParametersDiagnosticIdCollector.FragileFamilyParameters;
 
         await Assert.That(identity.IsActive).IsTrue();
         await Assert.That(identity.IsPreview).IsTrue();

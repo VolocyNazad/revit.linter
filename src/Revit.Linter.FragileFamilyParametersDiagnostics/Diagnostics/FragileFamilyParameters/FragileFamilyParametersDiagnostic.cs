@@ -4,7 +4,7 @@ using Revit.Linter.DocumentQueries.Abstractions.Models;
 using Revit.TransactionMemoryCache.Abstractions.Services;
 using Revit.TransactionMemoryCache.Services;
 
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 /// <summary>
 /// Finds the values of a parameter that labels a dimension or an array that break the family: it
@@ -30,7 +30,7 @@ internal sealed class FragileFamilyParametersDiagnostic(
     IRevitTransactionMemoryCacheInitializer? cacheInitializer = null)
     : IElementDiagnostic, ICancellableElementDiagnostic
 {
-    public ElementDiagnosticId Identity => ElementDiagnosticIdCollector.FragileFamilyParameters;
+    public ElementDiagnosticId Identity => FragileFamilyParametersDiagnosticIdCollector.FragileFamilyParameters;
 
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
         => Execute(document, view, targetElement, CancellationToken.None);

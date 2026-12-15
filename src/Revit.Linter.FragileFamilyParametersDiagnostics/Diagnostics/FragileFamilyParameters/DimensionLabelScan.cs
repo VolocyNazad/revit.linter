@@ -1,4 +1,4 @@
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // Only the parameters that drive a dimension can break the geometry by a value change. A reporting
 // parameter reads the dimension instead of driving it, and a formula parameter is read-only:

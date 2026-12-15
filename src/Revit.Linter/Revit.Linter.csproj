@@ -81,6 +81,7 @@
 		<ProjectReference Include="..\Revit.Linter.ElementHeatmap\Revit.Linter.ElementHeatmap.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ElementChangesProvider\Revit.Linter.ElementChangesProvider.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ElementDiagnostics\Revit.Linter.ElementDiagnostics.csproj" />
+		<ProjectReference Include="..\Revit.Linter.FragileFamilyParametersDiagnostics\Revit.Linter.FragileFamilyParametersDiagnostics.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ElementFixing\Revit.Linter.ElementFixing.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ElementDependencyDefiners\Revit.Linter.ElementDependencyDefiners.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ElementIgnoring\Revit.Linter.ElementIgnoring.csproj" />

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 internal static class ProbeSignature
 {

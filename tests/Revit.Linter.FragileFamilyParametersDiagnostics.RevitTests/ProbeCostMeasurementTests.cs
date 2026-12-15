@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
-using Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+using Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
-namespace Revit.Linter.Diagnostic.RevitTests;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests;
 
 /// <summary>
 /// Measures where one probe spends its time. Four routes run on the same family and the same

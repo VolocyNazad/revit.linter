@@ -30,6 +30,9 @@
     <Project Path="src/Revit.Linter.TypeCatalogDiagnostics/Revit.Linter.TypeCatalogDiagnostics.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.FragileFamilyParametersDiagnostics/Revit.Linter.FragileFamilyParametersDiagnostics.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.ElementDiagnostics/Revit.Linter.ElementDiagnostics.csproj">
       <Platform Project="x64" />
     </Project>
@@ -179,6 +182,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.ElementHeatmap.RevitTests/Revit.Linter.ElementHeatmap.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests/Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.ElementChangesProvider.RevitTests/Revit.Linter.ElementChangesProvider.RevitTests.csproj">

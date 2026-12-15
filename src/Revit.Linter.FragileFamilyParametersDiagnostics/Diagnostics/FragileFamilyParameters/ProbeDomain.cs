@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // The tested domain of one numeric family parameter. A length is tested from zero to ten metres,
 // an angle in degrees on both sides of zero, any other quantity from zero to one hundred in its own

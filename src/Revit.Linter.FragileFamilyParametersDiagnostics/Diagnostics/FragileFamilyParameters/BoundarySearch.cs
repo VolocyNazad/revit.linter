@@ -1,4 +1,4 @@
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 // The result of probing one parameter in one family type: the invalid regions and the map of every
 // probed value, which is the diagnostic trace of the pair.

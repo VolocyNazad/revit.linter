@@ -1,8 +1,8 @@
-namespace Revit.Linter.ElementDiagnostics.Diagnostics.FragileFamilyParameters;
+namespace Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 
 internal sealed class FragileFamilyParametersDiagnosticFilter : IElementDiagnosticFilter
 {
-    public ElementDiagnosticId Identity => ElementDiagnosticIdCollector.FragileFamilyParameters;
+    public ElementDiagnosticId Identity => FragileFamilyParametersDiagnosticIdCollector.FragileFamilyParameters;
 
     // Nested loaded families have their own parameters, invisible to the host FamilyManager:
     // only the owning family is checked.

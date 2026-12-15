@@ -1,4 +1,4 @@
-namespace Revit.Linter.Diagnostic.RevitTests;
+namespace Revit.Linter.Testing;
 
 /// <summary>
 /// Shared fixture for the diagnostic tests that work on a fresh family document. The derived class
