@@ -11,11 +11,12 @@ internal sealed class GetConnectedElementIdsService(IDocumentQueryService docume
     : IGetConnectedElementIdsService
 {
     public HashSet<long> Execute(Element element, bool includeNestedFamilies = false)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<HashSet<long>, (GetConnectedElementIdsService Self, Element Element, bool IncludeNestedFamilies)>(
             DocumentQueryKey.Create(
                 element.Document, CollisionQuery.ConnectedElementIds.CacheName(), elementId: element.Id,
                 argument: includeNestedFamilies ? "nested" : "direct"),
-            () => CollectIgnoredIds(element, includeNestedFamilies));
+            (this, element, includeNestedFamilies),
+            static state => state.Self.CollectIgnoredIds(state.Element, state.IncludeNestedFamilies));
 
     private HashSet<long> CollectIgnoredIds(Element element, bool includeNestedFamilies)
     {
@@ -60,10 +61,11 @@ internal sealed class GetConnectedElementIdsService(IDocumentQueryService docume
     // overlap the run's joint by design exactly like the run itself. One scan per document
     // replaces the dependent-element query per connected element and target.
     private Dictionary<long, HashSet<long>> InsulationIdsByHostId(Document document) =>
-        documentQueries.GetOrCreate(
+        documentQueries.GetOrCreate<Dictionary<long, HashSet<long>>, Document>(
             DocumentQueryKey.Create(
                 document, CollisionQuery.InsulationAndLiningIdsByHost.CacheName()),
-            () => CollectInsulationIdsByHostId(document));
+            document,
+            static currentDocument => CollectInsulationIdsByHostId(currentDocument));
 
     private static Dictionary<long, HashSet<long>> CollectInsulationIdsByHostId(Document document)
     {

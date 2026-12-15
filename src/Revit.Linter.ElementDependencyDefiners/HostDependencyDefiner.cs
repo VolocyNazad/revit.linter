@@ -19,7 +19,7 @@ public IElementsDependencyDefiner Inversed => DefinerInstance<InsertsDependencyD
 		if (element is not FamilyInstance familyInstance) return elements;
 
 		Element host = familyInstance.Host;
-		if (host != null) elements.Add(host);
+		if (host is not null) elements.Add(host);
 		return elements;
 	}
 

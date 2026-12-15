@@ -252,7 +252,13 @@ internal sealed class RevitApplicationEvents(
     {
         if (e.Operation is UndoOperation.TransactionRolledBack or UndoOperation.TransactionGroupRolledBack)
             return;
-        if (e.GetTransactionNames().Contains(DiagnosticProbeTransaction.Name)) return;
+
+        var transactionNames = e.GetTransactionNames();
+        foreach (string transactionName in transactionNames)
+        {
+            if (transactionName == DiagnosticProbeTransaction.Name)
+                return;
+        }
 
         ICollection<ElementId> created = e.GetAddedElementIds();
         ICollection<ElementId> modified = e.GetModifiedElementIds();
@@ -262,11 +268,21 @@ internal sealed class RevitApplicationEvents(
                 e.GetDocument(), created, modified, deleted, e.Operation));
 
         if (e.Operation == UndoOperation.TransactionUndone)
+        {
+            List<string> names = [];
+            foreach (string transactionName in transactionNames)
+                names.Add(transactionName);
+
+            List<string> modifiedIds = new(modified.Count);
+            foreach (ElementId elementId in modified)
+                modifiedIds.Add(elementId.ToString());
+
             eventSource.RaiseDocumentChanged(new RevitDocumentChange(
                 e.GetDocument().Title,
                 true,
-                [.. e.GetTransactionNames()],
-                [.. modified.Select(elementId => elementId.ToString())]));
+                names,
+                modifiedIds));
+        }
 
         eventSource.Raise(RevitEventType.DocumentChanged);
     }

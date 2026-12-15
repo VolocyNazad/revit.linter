@@ -14,7 +14,7 @@ namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
 internal sealed partial class DiagnosticReportViewModel
 {
-    private List<FixViewModel> CreateFixes(DiagnosticReport report)
+    internal List<FixViewModel> CreateFixes(DiagnosticReport report)
     {
         if (report.Target is Element element)
         {

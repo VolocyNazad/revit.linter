@@ -76,7 +76,7 @@ internal static class ElementDiagnosticIdCollector
         new(typeof(ElementDiagnosticIdCollector)
             .GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(field => field.FieldType == typeof(ElementDiagnosticId))
-            .Select(field => (ElementDiagnosticId)field.GetValue(null)!).Where(i => i != null)
+            .Select(field => (ElementDiagnosticId)field.GetValue(null)!).Where(i => i is not null)
             .ToList);
 
     internal static IReadOnlyList<ElementDiagnosticId> GetAllDiagnosticIds() => _allDiagnosticIds.Value;

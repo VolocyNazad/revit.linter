@@ -28,10 +28,7 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     private readonly IUserInterfaceActivityStream _activityStream;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private FilteredRowCollection<FixReportItemViewModel>? _rows;
-    private TableColumnsViewModel? _columns;
     private ReportRowAgeTicker? _rowAgeTicker;
-    private SearchOptionsViewModel? _searchOptions;
     private bool _isRestoringView;
     private string? _lastActiveDocumentTitle;
 
@@ -84,7 +81,7 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     public partial CollectionViewSource? CollectionViewSource { get; private set; }
 
     /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
-    public TableColumnsViewModel Columns => _columns ??= new(
+    public TableColumnsViewModel Columns => field ??= new(
         TableColumnIds.FixReport,
         _tableColumnsService,
         [
@@ -111,7 +108,7 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     }
 
     /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => _searchOptions ??= new(OnSearchOptionsChanged);
+    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
 
     private void OnSearchOptionsChanged()
     {
@@ -159,7 +156,7 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
 
     #endregion
 
-    private FilteredRowCollection<FixReportItemViewModel> Rows => _rows ??=
+    private FilteredRowCollection<FixReportItemViewModel> Rows => field ??=
         new(
             [new SortDescription(nameof(FixReportItemViewModel.CodeSortKey), ListSortDirection.Ascending)],
             IsRowVisible,

@@ -7,6 +7,6 @@ internal sealed class LevelNotPinnedDiagnostic : IElementDiagnostic
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
         return DiagnosticFeedbacks.Of(targetElement is Level { Pinned: false }
-            ? new(DiagnosticVerdict.NotValid) : new(DiagnosticVerdict.Valid));
+            ? DiagnosticVerdict.NotValid : DiagnosticVerdict.Valid);
     }
 }

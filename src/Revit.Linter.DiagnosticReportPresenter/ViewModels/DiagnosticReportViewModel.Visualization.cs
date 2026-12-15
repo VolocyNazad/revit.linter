@@ -10,7 +10,7 @@ namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
 internal sealed partial class DiagnosticReportViewModel
 {
-    private IReadOnlyList<VisualizationPipelineViewModel> CreateVisualizationPipelines(DiagnosticReport report)
+    internal IReadOnlyList<VisualizationPipelineViewModel> CreateVisualizationPipelines(DiagnosticReport report)
     {
         if (report.Target is not Element target)
         {
@@ -86,8 +86,29 @@ internal sealed partial class DiagnosticReportViewModel
 
     // Row creation and pipeline creation both resolve the diagnostic by its report code.
     private ElementDiagnosticRegistration? FindElementRegistration(string code) =>
-        GetCatalogSnapshot().ElementDiagnostics.SingleOrDefault(
-            item => string.Equals(item.Identity.Code, code, StringComparison.Ordinal));
+        _elementRegistrationsByCode.TryGetValue(code, out ElementDiagnosticRegistration? registration)
+            ? registration
+            : null;
+
+    // Row creation only needs to know whether pipelines exist and how many; building the arrays per
+    // row allocated on every finding. The arrays themselves are built lazily when the menu opens.
+    private static int CountVisualizationPipelines(
+        ElementDiagnosticRegistration registration, Element target)
+    {
+        IReadOnlyList<IElementVisualizationPipeline> pipelines = registration.VisualizationPipelines;
+        int targetViewCount = 0;
+        for (int index = 0; index < pipelines.Count; index++)
+        {
+            if (pipelines[index] is ITargetViewVisualizationPipeline)
+                targetViewCount++;
+        }
+
+        if (target is View && targetViewCount > 0)
+            return targetViewCount;
+
+        int otherCount = pipelines.Count - targetViewCount;
+        return otherCount > 0 ? otherCount : pipelines.Count;
+    }
 
     private async Task ShowVisualizationAsync(
         VisualizationRequest request,

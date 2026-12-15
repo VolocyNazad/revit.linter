@@ -49,8 +49,12 @@ public abstract partial class ReportRowViewModel : ObservableObject
     /// <summary>Gets the named values substituted into the message template.</summary>
     public required Dictionary<string, object> Args { get; init; }
 
-    /// <summary>Gets the action that highlights an element of the report target.</summary>
-    public required Action<ElementId> AccentElementDelegate { get; init; }
+    /// <summary>Gets the optional action that highlights an element of the report target.</summary>
+    /// <remarks>
+    /// A derived row whose owner already knows how to select an element overrides
+    /// <see cref="OnAccentElement"/> instead of allocating a delegate per row.
+    /// </remarks>
+    public Action<ElementId>? AccentElementDelegate { get; init; }
 
     /// <summary>Gets the time the row was created.</summary>
     public required DateTime Created { get; init; }
@@ -71,10 +75,9 @@ public abstract partial class ReportRowViewModel : ObservableObject
     /// <summary>Re-raises <see cref="CreatedText"/> so a bound cell re-reads the age against the current time.</summary>
     public void RefreshCreatedText() => OnPropertyChanged(nameof(CreatedText));
 
-    private ReportMessageDisplay? _display;
     private IReadOnlyList<ReportTextPart>? _expandedListParts;
 
-    private ReportMessageDisplay Display => _display ??= new ReportMessageDisplay(
+    private ReportMessageDisplay Display => field ??= new ReportMessageDisplay(
         Template,
         Args,
         LinkProvider,
@@ -127,10 +130,15 @@ public abstract partial class ReportRowViewModel : ObservableObject
     [RelayCommand]
     private void CollapseList() => IsListExpanded = false;
 
+    /// <summary>Highlights an element referenced by the row.</summary>
+    /// <param name="elementId">The element identifier to highlight.</param>
+    protected virtual void OnAccentElement(ElementId elementId) =>
+        AccentElementDelegate?.Invoke(elementId);
+
     [RelayCommand]
     private void AccentElement(object? parameter)
     {
         if (parameter is not ElementId elementId) return;
-        AccentElementDelegate(elementId);
+        OnAccentElement(elementId);
     }
 }

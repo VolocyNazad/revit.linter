@@ -104,7 +104,9 @@ internal sealed class ElementHeatmapService(
         IList<Element> displayedElements = new FilteredElementCollector(document, view.Id)
             .WhereElementIsNotElementType()
             .ToElements();
-        HashSet<ElementId> displayedElementIds = displayedElements.Select(element => element.Id).ToHashSet();
+        HashSet<ElementId> displayedElementIds = new(displayedElements.Count);
+        for (int index = 0; index < displayedElements.Count; index++)
+            displayedElementIds.Add(displayedElements[index].Id);
         logger.LogInformation(
             "The findings heat map collected {ElementCount} displayed elements at {ElapsedMilliseconds:F0} ms",
             displayedElements.Count, stopwatch.Elapsed.TotalMilliseconds);
@@ -131,7 +133,9 @@ internal sealed class ElementHeatmapService(
             elementIds.Add(entry.ElementId);
         }
 
-        int coloredCount = groups.Values.Sum(elementIds => elementIds.Count);
+        int coloredCount = 0;
+        foreach (List<ElementId> groupIds in groups.Values)
+            coloredCount += groupIds.Count;
         if (groups.Count == 0)
         {
             logger.LogInformation(
@@ -155,13 +159,25 @@ internal sealed class ElementHeatmapService(
         // differs from the Revit default. A surface transparency of 0 is such a default, so the
         // finding style uses 1 percent: otherwise the category's nearly transparent override leaves
         // the finding with a red line and no visible surface.
-        HashSet<ElementId> coloredIds = [.. groups.Values.SelectMany(elementIds => elementIds)];
-        List<ElementId> backgroundCategoryIds = [.. displayedElements
-            .Where(element => !coloredIds.Contains(element.Id))
-            .Where(element => element is not (MEPSystem or SpatialElement or RevitLinkInstance))
-            .Where(element => element.Category is { CategoryType: CategoryType.Model })
-            .Select(element => element.Category!.Id)
-            .Distinct()];
+        HashSet<ElementId> coloredIds = [];
+        foreach (List<ElementId> groupIds in groups.Values)
+        {
+            for (int index = 0; index < groupIds.Count; index++)
+                coloredIds.Add(groupIds[index]);
+        }
+
+        HashSet<ElementId> backgroundCategoryIdSet = [];
+        List<ElementId> backgroundCategoryIds = [];
+        for (int index = 0; index < displayedElements.Count; index++)
+        {
+            Element element = displayedElements[index];
+            if (coloredIds.Contains(element.Id)) continue;
+            if (element is MEPSystem or SpatialElement or RevitLinkInstance) continue;
+            if (element.Category is not { CategoryType: CategoryType.Model } category) continue;
+
+            if (backgroundCategoryIdSet.Add(category.Id))
+                backgroundCategoryIds.Add(category.Id);
+        }
 
         // An MEP element takes its line colour from MEPSystemType.LineColor, which overrides the line
         // colour of a category override. A 3D view also refuses to hide the system categories, so the
@@ -169,16 +185,28 @@ internal sealed class ElementHeatmapService(
         // element that can belong to a system is collected, because a system's own element list does
         // not always contain flexible ducts and other connected parts.
         bool systemsEnabled = document.Application.IsSystemsEnabled;
-        HashSet<ElementId> backgroundSystemIds = [.. displayedElements
-            .Where(element => IsMepElement(element, systemsEnabled))
-            .Select(element => element.Id)
-            .Concat(displayedElements
-                .OfType<MEPSystem>()
-                .SelectMany(system => system.Elements.Cast<Element>()
-                    .Select(element => element.Id)))
-            .Where(displayedElementIds.Contains)
-            .Where(elementId => !coloredIds.Contains(elementId))
-            .Distinct()];
+        HashSet<ElementId> backgroundSystemIds = [];
+        for (int index = 0; index < displayedElements.Count; index++)
+        {
+            Element element = displayedElements[index];
+            if (!IsMepElement(element, systemsEnabled)) continue;
+            if (coloredIds.Contains(element.Id)) continue;
+
+            backgroundSystemIds.Add(element.Id);
+        }
+
+        for (int index = 0; index < displayedElements.Count; index++)
+        {
+            if (displayedElements[index] is not MEPSystem system) continue;
+
+            foreach (Element element in system.Elements)
+            {
+                ElementId elementId = element.Id;
+                if (!displayedElementIds.Contains(elementId) || coloredIds.Contains(elementId)) continue;
+
+                backgroundSystemIds.Add(elementId);
+            }
+        }
 
         using TransactionGroup? transactionGroup = VisualizationTransactions.StartGroup(
             document, ElementVisualizationLocalizations.GetString("heatmapApply_transactionGroup"));
@@ -193,20 +221,31 @@ internal sealed class ElementHeatmapService(
             // The map shows only model geometry: levels, grids, systems, links and every analytical and
             // annotation category are hidden for the duration of the map.
             List<BuiltInCategory> hiddenCategories = [.. AlwaysHiddenCategories];
-            hiddenCategories.AddRange(document.Settings.Categories.Cast<Category>()
-                .Where(category => category.Parent is null)
-                .Where(category => category.CategoryType is
-                    CategoryType.AnalyticalModel or CategoryType.Annotation)
-                .Select(category => ToBuiltInCategory(category.Id)));
+            HashSet<BuiltInCategory> hiddenCategorySet = [.. AlwaysHiddenCategories];
+            foreach (Category category in document.Settings.Categories)
+            {
+                if (category.Parent is not null) continue;
+                if (category.CategoryType is not (CategoryType.AnalyticalModel or CategoryType.Annotation))
+                    continue;
+
+                BuiltInCategory categoryId = ToBuiltInCategory(category.Id);
+                if (hiddenCategorySet.Add(categoryId))
+                    hiddenCategories.Add(categoryId);
+            }
+
             foreach (BuiltInCategory mainCategoryId in MepMainCategories)
             {
                 Category? mainCategory = Category.GetCategory(document, mainCategoryId);
                 if (mainCategory is null) continue;
-                hiddenCategories.AddRange(mainCategory.SubCategories.Cast<Category>()
-                    .Select(subcategory => ToBuiltInCategory(subcategory.Id)));
+
+                foreach (Category subcategory in mainCategory.SubCategories)
+                {
+                    BuiltInCategory categoryId = ToBuiltInCategory(subcategory.Id);
+                    if (hiddenCategorySet.Add(categoryId))
+                        hiddenCategories.Add(categoryId);
+                }
             }
 
-            hiddenCategories = [.. hiddenCategories.Distinct()];
             sessions.Add(setCategoryVisibilityService.Apply(
                 document, view, hiddenCategories, CategoryVisibilityMode.Hide));
 
@@ -399,13 +438,13 @@ internal sealed class ElementHeatmapService(
         (BuiltInCategory)categoryId.IntegerValue;
 #endif
 
-    private static void DisposeSessions(IEnumerable<IRestoreSession> sessions)
+    private static void DisposeSessions(IReadOnlyList<IRestoreSession> sessions)
     {
-        foreach (IRestoreSession session in sessions.Reverse())
+        for (int index = sessions.Count - 1; index >= 0; index--)
         {
             try
             {
-                session.Dispose();
+                sessions[index].Dispose();
             }
             catch (Exception)
             {

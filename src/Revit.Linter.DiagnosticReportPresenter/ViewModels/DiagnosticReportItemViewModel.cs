@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Behaviors;
+using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.ViewModels;
 
@@ -9,7 +10,7 @@ namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel, IHasDiagnosticCode
 {
     public required DiagnosticSeverity Severity { get; init; }
-    public string SeverityText => DiagnosticSeverityLocalizations.GetString(Severity.ToString());
+    public string SeverityText => field ??= DiagnosticSeverityLocalizations.GetString(Severity.ToString());
     public required object? Target { get; init; }
     public required object[]? TargetDependencies { get; init; }
     public required ElementId? TargetElementId { get; init; }
@@ -19,19 +20,19 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     /// <summary>Gets the tags of the diagnostic that reported the finding.</summary>
     public required IReadOnlyList<string> Tags { get; init; }
     /// <summary>Gets the tags as one text, used to sort the column.</summary>
-    public string TagsText => string.Join(", ", Tags);
-    public required Func<IEnumerable<FixViewModel>?> FixesFactory { get; init; }
-    public required Func<IReadOnlyList<VisualizationPipelineViewModel>> VisualizationPipelinesFactory { get; init; }
-    public required Action OpenDocumentationDelegate { get; init; }
+    public string TagsText => field ??= string.Join(", ", Tags);
+    /// <summary>Gets the source report; fixes and visualizations read it lazily on first use.</summary>
+    public required DiagnosticReport Report { get; init; }
+    /// <summary>Gets the report view model that creates the row's fixes and visualizations.</summary>
+    public required DiagnosticReportViewModel Owner { get; init; }
 
     // Fixes and visualizations are built on first use rather than with the row. A report can hold tens
     // of thousands of rows, each fix owns an icon control and several delegates, and only the rows the
     // list actually shows, or the user acts on, ever need them.
     private bool _fixesCreated;
-    private IEnumerable<FixViewModel>? _fixes;
     private IReadOnlyList<VisualizationPipelineViewModel>? _visualizationPipelines;
 
-    public IEnumerable<FixViewModel>? Fixes
+    public IReadOnlyList<FixViewModel>? Fixes
     {
         get
         {
@@ -39,18 +40,18 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
             {
                 try
                 {
-                    _fixes = FixesFactory();
+                    field = Owner.CreateFixes(Report);
                 }
                 catch (Autodesk.Revit.Exceptions.InvalidObjectException)
                 {
                     // The report target was deleted or undone after the row was created. A row
                     // without fixes stays visible instead of breaking the bound list.
-                    _fixes = [];
+                    field = Array.Empty<FixViewModel>();
                 }
                 _fixesCreated = true;
             }
 
-            return _fixes;
+            return field;
         }
     }
 
@@ -61,15 +62,15 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     {
         try
         {
-            return VisualizationPipelinesFactory();
+            return Owner.CreateVisualizationPipelines(Report);
         }
         catch (Autodesk.Revit.Exceptions.InvalidObjectException)
         {
             // Same stale-target race as for fixes: the row stays visible without visualizations.
-            return [];
+            return Array.Empty<VisualizationPipelineViewModel>();
         }
     }
-    public bool HasFixes => Fixes?.Any() == true;
+    public bool HasFixes => Fixes is { Count: > 0 };
 
     /// <summary>
     /// Gets whether the finding offers more than one fix, so the fix button opens a menu instead of running a fix.
@@ -78,7 +79,7 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     /// Evaluating this property builds the fix list on first use, same as <see cref="HasFixes"/>;
     /// the list is created once and then kept.
     /// </remarks>
-    public bool HasMultipleFixes => (Fixes?.Skip(1).Any() == true);
+    public bool HasMultipleFixes => Fixes is { Count: > 1 };
 
     /// <summary>Gets whether the show button is enabled for the row.</summary>
     /// <remarks>
@@ -138,7 +139,9 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     }
 
     [RelayCommand]
-    private void OpenDocumentation() => OpenDocumentationDelegate();
+    private void OpenDocumentation() => Owner.OpenDocumentation(Report.Code);
+
+    protected override void OnAccentElement(ElementId elementId) => Owner.SelectElement(elementId);
 
     /// <summary>
     /// Runs the only fix of the finding; when several fixes exist the button opens their menu instead.
@@ -150,8 +153,8 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     [RelayCommand]
     private async Task ShowPrimaryFix(CancellationToken cancellationToken)
     {
-        FixViewModel[] fixes = Fixes?.ToArray() ?? [];
-        if (fixes.Length == 1)
+        IReadOnlyList<FixViewModel>? fixes = Fixes;
+        if (fixes is { Count: 1 })
             await fixes[0].FixCommand.ExecuteAsync(null);
     }
 

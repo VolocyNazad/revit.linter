@@ -59,28 +59,30 @@ internal sealed class FragileFamilyParametersDiagnostic(
         IRevitTransactionMemoryCache transactionCache = cache ?? NullRevitTransactionMemoryCache.Instance;
         IRevitTransactionMemoryCacheInitializer lifecycle = ResolveCacheLifecycle();
 
-        bool computed = false;
-        IReadOnlyList<DiagnosticFeedback> result = transactionCache.GetOrCreate(
-            CreateCacheKey(document),
-            () =>
-            {
-                computed = true;
-                lifecycle.Deinitialize();
-                try
-                {
-                    return Compute(document, manager, cancellationToken);
-                }
-                finally
-                {
-                    lifecycle.Initialize();
-                }
-            }) ?? DiagnosticFeedbacks.Valid;
-        cancellationToken.ThrowIfCancellationRequested();
-        if (!computed)
+        DocumentQueryKey cacheKey = CreateCacheKey(document);
+        if (transactionCache.TryGetValue(cacheKey, out IReadOnlyList<DiagnosticFeedback>? cached))
         {
+            cancellationToken.ThrowIfCancellationRequested();
             logger.LogInformation("SHRD0043 cached result in {DocumentTitle}", document.Title);
+            return cached ?? DiagnosticFeedbacks.Valid;
         }
 
+        lifecycle.Deinitialize();
+        IReadOnlyList<DiagnosticFeedback> result;
+        try
+        {
+            result = Compute(document, manager, cancellationToken);
+        }
+        finally
+        {
+            lifecycle.Initialize();
+        }
+
+        result = transactionCache.GetOrCreate<IReadOnlyList<DiagnosticFeedback>, IReadOnlyList<DiagnosticFeedback>>(
+            cacheKey,
+            result,
+            static computedResult => computedResult) ?? DiagnosticFeedbacks.Valid;
+        cancellationToken.ThrowIfCancellationRequested();
         return result;
     }
 

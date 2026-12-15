@@ -125,9 +125,10 @@ internal sealed class DocumentDiagnostic(
     }
 
     private Dictionary<string, ParameterElement> GetParameterElementsByName(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<Dictionary<string, ParameterElement>, (DocumentDiagnostic Self, Document Document)>(
             DocumentQueryKey.Create(document, ParameterElementsByNameQuery),
-            () => BuildParameterElementsByName(document));
+            (this, document),
+            static state => state.Self.BuildParameterElementsByName(state.Document));
 
     private Dictionary<string, ParameterElement> BuildParameterElementsByName(Document document)
     {
@@ -140,9 +141,10 @@ internal sealed class DocumentDiagnostic(
     }
 
     private Dictionary<Guid, SharedParameterElement> GetSharedParameterElementsByGuid(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<Dictionary<Guid, SharedParameterElement>, (DocumentDiagnostic Self, Document Document)>(
             DocumentQueryKey.Create(document, SharedParameterElementsByGuidQuery),
-            () => BuildSharedParameterElementsByGuid(document));
+            (this, document),
+            static state => state.Self.BuildSharedParameterElementsByGuid(state.Document));
 
     private Dictionary<Guid, SharedParameterElement> BuildSharedParameterElementsByGuid(Document document)
     {

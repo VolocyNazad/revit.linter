@@ -32,8 +32,40 @@ public static class DocumentElementCollectorCache
     internal static IReadOnlyList<Element> GetOrCreate(
         Document document,
         string collectorKey,
-        Func<IEnumerable<Element>> factory)
-        => Queries.GetOrCreate(
+        Func<Element[]> factory)
+        => Queries.GetOrCreate<IReadOnlyList<Element>, Func<Element[]>>(
             DocumentQueryKey.Create(document, CollectorQuery, argument: collectorKey),
-            () => factory().ToArray());
+            factory,
+            static typedFactory => typedFactory());
+
+    internal static IReadOnlyList<Element> GetOrCreate<TState>(
+        Document document,
+        string collectorKey,
+        TState state,
+        Func<TState, Element[]> factory)
+        => Queries.GetOrCreate<IReadOnlyList<Element>, (TState State, Func<TState, Element[]> Factory)>(
+            DocumentQueryKey.Create(document, CollectorQuery, argument: collectorKey),
+            (state, factory),
+            static pair => pair.Factory(pair.State));
+
+    internal static IReadOnlyList<Element> GetOrCreate(
+        Document document,
+        string collectorKey,
+        ElementId elementId,
+        Func<Element[]> factory)
+        => Queries.GetOrCreate<IReadOnlyList<Element>, Func<Element[]>>(
+            DocumentQueryKey.Create(document, CollectorQuery, elementId: elementId, argument: collectorKey),
+            factory,
+            static typedFactory => typedFactory());
+
+    internal static IReadOnlyList<Element> GetOrCreate<TState>(
+        Document document,
+        string collectorKey,
+        ElementId elementId,
+        TState state,
+        Func<TState, Element[]> factory)
+        => Queries.GetOrCreate<IReadOnlyList<Element>, (TState State, Func<TState, Element[]> Factory)>(
+            DocumentQueryKey.Create(document, CollectorQuery, elementId: elementId, argument: collectorKey),
+            (state, factory),
+            static pair => pair.Factory(pair.State));
 }

@@ -1,5 +1,5 @@
 using System.Globalization;
-using Revit.Linter.ParameterValues.Infrastructure;
+using Revit.Sugar;
 using Revit.Linter.ParameterValues.Models;
 
 namespace Revit.Linter.ParameterValues.Services;
@@ -9,7 +9,7 @@ namespace Revit.Linter.ParameterValues.Services;
 /// The formula value model is the one the diagnostic configuration formulas use: a string parameter is a
 /// <see cref="string"/>, an integer parameter is a <see cref="double"/>, a double parameter is a
 /// <see cref="double"/> in the project unit of that parameter, and an element identifier parameter is an
-/// <see cref="ElementId"/>. Reading never changes a value. Writing applies the inverse conversion and
+/// <see cref="Autodesk.Revit.DB.ElementId"/>. Reading never changes a value. Writing applies the inverse conversion and
 /// refuses a value it cannot store instead of writing a default.
 /// </remarks>
 public static class ParameterValueConverter
@@ -17,7 +17,7 @@ public static class ParameterValueConverter
     /// <summary>Reads the value of a parameter in the formula value model.</summary>
     /// <param name="parameter">The parameter to read, or <see langword="null"/> for a missing parameter.</param>
     /// <returns>The value, or <see langword="null"/> when the parameter is missing or has no value.</returns>
-    /// <exception cref="InvalidOperationException">The parameter has no value storage type.</exception>
+    /// <exception cref="System.InvalidOperationException">The parameter has no value storage type.</exception>
     /// <remarks>
     /// A <c>Double</c> value is converted from Revit internal units to the unit of the parameter, the same
     /// way the formulas compare it.
@@ -42,38 +42,30 @@ public static class ParameterValueConverter
     /// <param name="rawValue">The value returned by the matching <c>Parameter.As</c> method.</param>
     /// <param name="unitTypeId">The unit of the parameter; required for <see cref="StorageType.Double"/>.</param>
     /// <returns>The value in the formula value model.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="unitTypeId"/> is missing for a double value.</exception>
-    /// <exception cref="ArgumentException">The raw value does not fit the storage type.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The storage type has no formula value.</exception>
-    public static object? FromStorage(StorageType storageType, object? rawValue, ForgeTypeId? unitTypeId)
-    {
-        switch (storageType)
+    /// <exception cref="System.ArgumentNullException"><paramref name="unitTypeId"/> is missing for a double value.</exception>
+    /// <exception cref="System.ArgumentException">The raw value does not fit the storage type.</exception>
+    /// <exception cref="System.ArgumentOutOfRangeException">The storage type has no formula value.</exception>
+    public static object? FromStorage(StorageType storageType, object? rawValue, ForgeTypeId? unitTypeId) =>
+        storageType switch
         {
-            case StorageType.String when rawValue is null or string:
-                return rawValue;
+            StorageType.String when rawValue is null or string => rawValue,
 
-            case StorageType.Integer when rawValue is int integerValue:
-                return Convert.ToDouble(integerValue);
+            StorageType.Integer when rawValue is int integerValue => Convert.ToDouble(integerValue),
 
-            case StorageType.Double when rawValue is double doubleValue:
-                if (unitTypeId is null)
-                    throw new ArgumentNullException(
-                        nameof(unitTypeId), "A double value requires the unit of its parameter.");
-                return UnitUtils.ConvertFromInternalUnits(doubleValue, unitTypeId);
+            StorageType.Double when rawValue is double doubleValue => unitTypeId is null
+                ? throw new ArgumentNullException(
+                    nameof(unitTypeId), "A double value requires the unit of its parameter.")
+                : UnitUtils.ConvertFromInternalUnits(doubleValue, unitTypeId),
 
-            case StorageType.ElementId when rawValue is null or ElementId:
-                return rawValue;
+            StorageType.ElementId when rawValue is null or ElementId => rawValue,
 
-            case StorageType.None:
-                throw new ArgumentOutOfRangeException(
-                    nameof(storageType), storageType, "The storage type has no formula value.");
+            StorageType.None => throw new ArgumentOutOfRangeException(
+                nameof(storageType), storageType, "The storage type has no formula value."),
 
-            default:
-                throw new ArgumentException(
-                    $"A value of type '{rawValue?.GetType().Name ?? "null"}' does not fit storage type '{storageType}'.",
-                    nameof(rawValue));
-        }
-    }
+            _ => throw new ArgumentException(
+                $"A value of type '{rawValue?.GetType().Name ?? "null"}' does not fit storage type '{storageType}'.",
+                nameof(rawValue)),
+        };
 
     /// <summary>Converts a formula value into the raw storage value of a parameter.</summary>
     /// <param name="value">The value to convert; <see langword="null"/> is rejected.</param>
@@ -83,7 +75,7 @@ public static class ParameterValueConverter
     /// <param name="storageValue">The value ready for the matching <c>Parameter.Set</c> overload.</param>
     /// <param name="error">The reason of a rejected conversion, or <see langword="null"/> when it succeeded.</param>
     /// <returns><see langword="true"/> when the value converts; otherwise <see langword="false"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="unitTypeId"/> is missing for a double value.</exception>
+    /// <exception cref="System.ArgumentNullException"><paramref name="unitTypeId"/> is missing for a double value.</exception>
     /// <remarks>
     /// A number reaches a string parameter in the invariant culture, the same way the formula
     /// <c>str</c> function formats it. Text never reaches a numeric parameter: parsing text needs an

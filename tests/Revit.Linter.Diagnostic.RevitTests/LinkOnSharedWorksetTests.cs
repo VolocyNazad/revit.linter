@@ -1,6 +1,6 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LinkOnSharedWorkset;
-using Revit.Linter.ElementDiagnostics.Infrastructure.Extensions;
+using Revit.Sugar;
 using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;

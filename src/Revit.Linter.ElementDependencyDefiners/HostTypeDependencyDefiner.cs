@@ -20,7 +20,7 @@ public IElementsDependencyDefiner Inversed => DefinerInstance<InstanceInsertsDep
 
 		Element host = familyInstance.Host;
 		Element? type = host?.FindElementType();
-		if (type != null)
+		if (type is not null)
 			elements.Add(type);
 
 		return elements;
