@@ -1,8 +1,4 @@
-﻿#if !AFTER2024
 using Revit.Sugar;
-#endif
-
-using Revit.Linter.ElementDiagnostics.Infrastructure.Extensions;
 
 namespace Revit.Linter.ElementDiagnostics.Diagnostics.DetailCurveExists;
 
@@ -11,6 +7,6 @@ internal sealed class DetailCurveExistsDiagnosticFilter : IElementDiagnosticFilt
     public ElementDiagnosticId Identity => ElementDiagnosticIdCollector.DetailCurveExists;
 
     public bool IsRelevantFor(Document document, Element element)
-        => element is DetailCurve && element.Category != null
+        => element is DetailCurve && element.Category is not null
         && element.Category.IsBuiltInCategory(BuiltInCategory.OST_Lines);
 }

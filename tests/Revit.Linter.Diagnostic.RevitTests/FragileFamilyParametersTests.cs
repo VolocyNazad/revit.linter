@@ -306,6 +306,33 @@ public sealed class FragileFamilyParametersTests : ModelFamilyDocumentTestBase
             return value;
         }
 
+        public TItem? GetOrCreate<TItem, TState>(object key, TState state, Func<TState, TItem> factory)
+        {
+            if (_values.TryGetValue(key, out object? cached))
+            {
+                Hits++;
+                return (TItem?)cached;
+            }
+
+            FactoryCalls++;
+            TItem value = factory(state);
+            _values[key] = value;
+            return value;
+        }
+
+        public bool TryGetValue<TItem>(object key, out TItem? value)
+        {
+            if (_values.TryGetValue(key, out object? cached))
+            {
+                Hits++;
+                value = (TItem?)cached;
+                return true;
+            }
+
+            value = default;
+            return false;
+        }
+
         public void Initialize() => InitializeCalls++;
 
         public void Deinitialize() => DeinitializeCalls++;

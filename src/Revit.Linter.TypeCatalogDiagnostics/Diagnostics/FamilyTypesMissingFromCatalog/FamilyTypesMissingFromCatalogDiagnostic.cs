@@ -22,7 +22,7 @@ internal sealed class FamilyTypesMissingFromCatalogDiagnostic : IElementDiagnost
 
         if (missing.Count == 0) return DiagnosticFeedbacks.Valid;
 
-        return DiagnosticFeedbacks.Of(new(DiagnosticVerdict.NotValid,
+        return DiagnosticFeedbacks.Of(new DiagnosticFeedback(DiagnosticVerdict.NotValid,
             new Dictionary<string, object>
             {
                 ["familyName"] = FamilyTypeCatalogReader.ReadFamilyName(document),

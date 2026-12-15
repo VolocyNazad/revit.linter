@@ -30,7 +30,7 @@ internal sealed class ManyFamilyTypesDiagnostic : IElementDiagnostic
         };
         if (catalogPath is not null) arguments["catalogName"] = Path.GetFileName(catalogPath);
 
-        return DiagnosticFeedbacks.Of(new(DiagnosticVerdict.NotValid, arguments)
+        return DiagnosticFeedbacks.Of(new DiagnosticFeedback(DiagnosticVerdict.NotValid, arguments)
         {
             MessageFormat = TypeCatalogDiagnosticLocalizations.GetString(
                 catalogPath is null ? "SHRD0046_message" : "SHRD0046_message_with_catalog"),

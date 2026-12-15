@@ -42,7 +42,7 @@ public sealed class DependencyDefinerTests : RevitApiTest
         int factoryCalls = 0;
         const string collectorKey = "test:walls";
 
-        IEnumerable<Element> Factory()
+        Element[] Factory()
         {
             factoryCalls++;
             return [_firstWall!, _secondWall!];

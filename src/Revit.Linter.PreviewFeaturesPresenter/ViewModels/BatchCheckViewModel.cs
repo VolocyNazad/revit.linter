@@ -530,7 +530,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
             .GroupBy(GetReportDocument, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(group => group.Key, group => group.Count(), StringComparer.OrdinalIgnoreCase);
 
-        var items = new List<DiagnosticReportExportItem>();
+        List<DiagnosticReportExportItem> items = [];
         foreach (BatchCheckFileResult result in results)
         {
             string document = GetReportDocument(result);

@@ -6,6 +6,6 @@ internal sealed class ImportInstanceExistsDiagnostic : IElementDiagnostic
 
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {   
-        return DiagnosticFeedbacks.Of(new(DiagnosticVerdict.NotValid));
+        return DiagnosticFeedbacks.Of(DiagnosticVerdict.NotValid);
     }
 }

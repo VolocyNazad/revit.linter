@@ -19,7 +19,7 @@ internal sealed class FamilyTypeCatalogInUseDiagnostic : IElementDiagnostic
         int ownTypeCount = Math.Max(0, document.FamilyManager.Types.Size - 1);
         if (ownTypeCount == 0) return DiagnosticFeedbacks.Valid;
 
-        return DiagnosticFeedbacks.Of(new(DiagnosticVerdict.NotValid,
+        return DiagnosticFeedbacks.Of(new DiagnosticFeedback(DiagnosticVerdict.NotValid,
             new Dictionary<string, object>
             {
                 ["familyName"] = FamilyTypeCatalogReader.ReadFamilyName(document),

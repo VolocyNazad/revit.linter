@@ -83,7 +83,7 @@ public static class LocalizationResourceReader
     private static IReadOnlyDictionary<string, string> GetResources(string baseName, CultureInfo culture) =>
         Resources.GetOrAdd((baseName, culture.Name), static item => ReadResources(item.BaseName, item.Culture));
 
-    private static IReadOnlyDictionary<string, string> ReadResources(string baseName, string cultureName)
+    private static Dictionary<string, string> ReadResources(string baseName, string cultureName)
     {
         Assembly assembly = ResourceAssembly;
         if (!string.IsNullOrEmpty(cultureName))
@@ -94,12 +94,12 @@ public static class LocalizationResourceReader
             }
             catch (FileNotFoundException)
             {
-                return new Dictionary<string, string>();
+                return new();
             }
         }
 
         using Stream? stream = assembly.GetManifestResourceStream($"{baseName}.resources");
-        if (stream is null) return new Dictionary<string, string>();
+        if (stream is null) return new();
 
         using ResourceReader reader = new(stream);
         Dictionary<string, string> values = new(StringComparer.Ordinal);

@@ -81,7 +81,8 @@ public sealed class ProjectParameterCatalog
     /// <returns>The project parameter catalog of the document.</returns>
     /// <remarks>The document must not be a family document: <see cref="Document.ParameterBindings"/> throws there.</remarks>
     public static ProjectParameterCatalog Get(IDocumentQueryService documentQueries, Document document) =>
-        documentQueries.GetOrCreate(DocumentQueryKey.Create(document, QueryName), () => Create(document));
+        documentQueries.GetOrCreate<ProjectParameterCatalog, Document>(
+            DocumentQueryKey.Create(document, QueryName), document, static currentDocument => Create(currentDocument));
 
     private static ProjectParameterCatalog Create(Document document)
     {

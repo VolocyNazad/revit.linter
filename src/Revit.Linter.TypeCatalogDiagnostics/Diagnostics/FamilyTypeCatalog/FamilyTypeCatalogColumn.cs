@@ -14,7 +14,7 @@ internal sealed record FamilyTypeCatalogColumn(string Header, string ParameterNa
         ForgeTypeId? unit = null;
         if (suffix >= 0)
         {
-            string[] parts = header.Substring(suffix + 2).Split(new[] { "##" }, StringSplitOptions.None);
+            string[] parts = header.Substring(suffix + 2).Split(["##"], StringSplitOptions.None);
             if (parts.Length >= 2) unit = FamilyTypeCatalogUnits.FindUnit(parts[1].Trim());
         }
         return new(header, name, unit);

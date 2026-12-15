@@ -18,41 +18,42 @@ internal sealed class DocumentQueryService(IRevitTransactionMemoryCache transact
     private static readonly Options DefaultGeometryOptions = new();
 
     public IReadOnlyList<Element> GetElements(Document document, View? view = null)
-        => GetOrCreate(
+        => GetOrCreate<IReadOnlyList<Element>, (DocumentQueryService Self, Document Document, View? View)>(
             DocumentQueryKey.Create(document, DocumentQuery.Elements.CacheName(), view),
-            () => CreateCollector(document, view)
-                .WherePasses(_allElementsFilter ??= ElementFilterUtils.AllFilter())
-                .ToElements()
-                .ToArray());
+            (this, document, view),
+            static state => state.Self.CreateElements(state.Document, state.View));
 
     public IReadOnlyList<TElement> GetElementsOfClass<TElement>(Document document)
         where TElement : Element
-        => GetOrCreate(
+        => GetOrCreate<IReadOnlyList<TElement>, Document>(
             DocumentQueryKey.Create(
                 document, DocumentQuery.ElementsOfClass.CacheName(), argument: typeof(TElement).FullName),
-            () => new FilteredElementCollector(document)
-                .OfClass(typeof(TElement))
-                .Cast<TElement>()
-                .ToArray());
+            document,
+            static document => CreateElementsOfClass<TElement>(document));
 
     public IReadOnlyList<Element> GetElementTypes(Document document)
-        => GetOrCreate(
+        => GetOrCreate<IReadOnlyList<Element>, Document>(
             DocumentQueryKey.Create(document, DocumentQuery.ElementTypes.CacheName()),
-            () => new FilteredElementCollector(document)
+            document,
+            static document => new FilteredElementCollector(document)
                 .WhereElementIsElementType()
                 .ToElements()
                 .ToArray());
 
     // An element without geometry yields null, so this query bypasses the non-null guard of GetOrCreate.
     public GeometryElement? GetGeometry(Element element, View? view = null)
-        => GetOrCreateCounted(
+        => GetOrCreateCounted<GeometryElement, (Element Element, View? View)>(
             DocumentQueryKey.Create(
                 element.Document, DocumentQuery.Geometry.CacheName(), view, element.Id),
-            () => element.get_Geometry(view is null ? DefaultGeometryOptions : new Options { View = view }));
+            (element, view),
+            static state => GetGeometryCore(state.Element, state.View)!);
 
     public TItem GetOrCreate<TItem>(DocumentQueryKey key, Func<TItem> factory)
+        => GetOrCreate<TItem, Func<TItem>>(key, factory, static typedFactory => typedFactory());
+
+    public TItem GetOrCreate<TItem, TState>(DocumentQueryKey key, TState state, Func<TState, TItem> factory)
     {
-        TItem? item = GetOrCreateCounted(key, factory);
+        TItem? item = GetOrCreateCounted(key, state, factory);
         if (item is null)
             throw new InvalidOperationException(
                 $"The transaction cache produced no value for the '{key.Query}' query.");
@@ -74,43 +75,52 @@ internal sealed class DocumentQueryService(IRevitTransactionMemoryCache transact
         return statistics;
     }
 
-    // The factory runs only on a cache miss, so whether it ran tells a hit from a miss.
-    private TItem? GetOrCreateCounted<TItem>(DocumentQueryKey key, Func<TItem> factory)
+    private TItem? GetOrCreateCounted<TItem, TState>(
+        DocumentQueryKey key,
+        TState state,
+        Func<TState, TItem> factory)
     {
-        bool missed = false;
-        long missTicks = 0;
-        TItem? item = transactionMemoryCache.GetOrCreate<TItem>(key, () =>
+        if (transactionMemoryCache.TryGetValue<TItem>(key, out TItem? cached))
         {
-            missed = true;
-            long started = Stopwatch.GetTimestamp();
-            try
-            {
-                return factory();
-            }
-            finally
-            {
-                missTicks = Stopwatch.GetTimestamp() - started;
-            }
-        });
-
-        if (!_counters.TryGetValue(key.Query, out QueryCounter? counter))
-        {
-            counter = new QueryCounter();
-            _counters[key.Query] = counter;
+            GetCounter(key.Query).Hits++;
+            return cached;
         }
 
-        if (missed)
-        {
-            counter.Misses++;
-            counter.MissTicks += missTicks;
-        }
-        else
-        {
-            counter.Hits++;
-        }
+        long started = Stopwatch.GetTimestamp();
+        TItem? item = transactionMemoryCache.GetOrCreate<TItem, TState>(key, state, factory);
+        long missTicks = Stopwatch.GetTimestamp() - started;
 
+        QueryCounter counter = GetCounter(key.Query);
+        counter.Misses++;
+        counter.MissTicks += missTicks;
         return item;
     }
+
+    private QueryCounter GetCounter(string query)
+    {
+        if (_counters.TryGetValue(query, out QueryCounter? counter))
+            return counter;
+
+        counter = new QueryCounter();
+        _counters[query] = counter;
+        return counter;
+    }
+
+    private IReadOnlyList<Element> CreateElements(Document document, View? view)
+        => CreateCollector(document, view)
+            .WherePasses(_allElementsFilter ??= ElementFilterUtils.AllFilter())
+            .ToElements()
+            .ToArray();
+
+    private static IReadOnlyList<TElement> CreateElementsOfClass<TElement>(Document document)
+        where TElement : Element
+        => new FilteredElementCollector(document)
+            .OfClass(typeof(TElement))
+            .Cast<TElement>()
+            .ToArray();
+
+    private static GeometryElement? GetGeometryCore(Element element, View? view)
+        => element.get_Geometry(view is null ? DefaultGeometryOptions : new Options { View = view });
 
     private static FilteredElementCollector CreateCollector(Document document, View? view)
         => view is null

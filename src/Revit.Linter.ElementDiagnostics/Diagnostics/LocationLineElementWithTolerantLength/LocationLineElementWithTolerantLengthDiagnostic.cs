@@ -1,6 +1,9 @@
+using Revit.Linter.DocumentQueries.Abstractions.Services;
+
 namespace Revit.Linter.ElementDiagnostics.Diagnostics.LocationLineElementWithTolerantLength;
 
-internal sealed class LocationLineElementWithTolerantLengthDiagnostic : IElementDiagnostic
+internal sealed class LocationLineElementWithTolerantLengthDiagnostic(
+    IDocumentQueryService? documentQueries = null) : IElementDiagnostic
 {
     public ElementDiagnosticId Identity => ElementDiagnosticIdCollector.LocationLineElementWithTolerantLength;
 
@@ -11,10 +14,13 @@ internal sealed class LocationLineElementWithTolerantLengthDiagnostic : IElement
         XYZ firstEnd = line.GetEndPoint(1);
         XYZ secondEnd = line.GetEndPoint(0);
 
-        double[] lengthCollection = [
-                firstEnd.X  - secondEnd.X, firstEnd.Y  - secondEnd.Y, firstEnd.Z  - secondEnd.Z,
-            ];
-
-        return DiagnosticFeedbacks.Of(TolerantLengthCheck.Check(document, lengthCollection));
+        return DiagnosticFeedbacks.Of(TolerantLengthCheck.Check(
+            document,
+            documentQueries,
+            firstEnd.X - secondEnd.X,
+            firstEnd.Y - secondEnd.Y,
+            firstEnd.Z - secondEnd.Z)
+            ? DiagnosticVerdict.Valid
+            : DiagnosticVerdict.NotValid);
     }
 }

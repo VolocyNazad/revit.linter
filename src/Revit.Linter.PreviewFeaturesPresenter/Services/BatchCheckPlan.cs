@@ -34,7 +34,7 @@ internal static class BatchCheckPlan
             documents.Select(document => NormalizeName(document.Title)).Where(name => name.Length > 0),
             StringComparer.OrdinalIgnoreCase);
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var plan = new List<BatchCheckFilePlan>();
+        List<BatchCheckFilePlan> plan = [];
 
         foreach (string filePath in filePaths)
         {

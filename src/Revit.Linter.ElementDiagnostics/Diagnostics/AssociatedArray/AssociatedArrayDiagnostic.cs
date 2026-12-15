@@ -8,6 +8,6 @@ internal sealed class AssociatedArrayDiagnostic : IElementDiagnostic
     {
         // Copies made without association leave no array element behind,
         // so any BaseArray is an associated (Group And Associate) array.
-        return DiagnosticFeedbacks.Of(targetElement is BaseArray ? new(DiagnosticVerdict.NotValid) : new(DiagnosticVerdict.Valid));
+        return DiagnosticFeedbacks.Of(targetElement is BaseArray ? DiagnosticVerdict.NotValid : DiagnosticVerdict.Valid);
     }
 }

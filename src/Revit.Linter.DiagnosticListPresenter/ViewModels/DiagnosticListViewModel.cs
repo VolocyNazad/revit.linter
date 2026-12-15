@@ -42,11 +42,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private readonly IAlertService _alertService;
     private readonly INewDiagnosticOffer _newDiagnosticOffer;
     private readonly IPreviewMode _previewMode;
-    private FilteredRowCollection<DiagnosticItemViewModel>? _rows;
-    private TableColumnsViewModel? _columns;
     private IDiagnosticCatalogSnapshotLease? _catalogLease;
     private DiagnosticSearchQuery? _searchQuery;
-    private SearchOptionsViewModel? _searchOptions;
     private bool _catalogChangesEnabled;
     private bool _isResettingFilters;
     private bool _isRestoringView;
@@ -145,7 +142,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
 
     /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
     /// <remarks>The action columns have no key, so they are not listed and always stay visible.</remarks>
-    public TableColumnsViewModel Columns => _columns ??= new(
+    public TableColumnsViewModel Columns => field ??= new(
         TableColumnIds.Diagnostics,
         _tableColumnsService,
         [
@@ -171,7 +168,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     }
 
     /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => _searchOptions ??= new(OnSearchOptionsChanged);
+    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
 
     private void OnSearchOptionsChanged()
     {
@@ -425,7 +422,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         }
     }
 
-    private FilteredRowCollection<DiagnosticItemViewModel> Rows => _rows ??=
+    private FilteredRowCollection<DiagnosticItemViewModel> Rows => field ??=
         new(
             [
                 new SortDescription(nameof(DiagnosticItemViewModel.IsTour), ListSortDirection.Descending),
