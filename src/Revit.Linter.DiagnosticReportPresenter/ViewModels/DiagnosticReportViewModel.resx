@@ -25,6 +25,14 @@
   <data name="ignore_scope_activeView_text" xml:space="preserve"><value>Elements in active view</value></data>
   <data name="ignore_scope_allElements_text" xml:space="preserve"><value>All elements</value></data>
   <data name="scopeEmpty_message" xml:space="preserve"><value>No findings of this check match the selected scope.</value></data>
+  <data name="checkSettings_title" xml:space="preserve"><value>Check settings</value></data>
+  <data name="checkSettings_disableCheck_text" xml:space="preserve"><value>Disable check</value></data>
+  <data name="checkSettings_enableCheck_text" xml:space="preserve"><value>Enable check</value></data>
+  <data name="checkSettings_severity_text" xml:space="preserve"><value>Severity: {0}</value></data>
+  <data name="checkSettings_openRule_text" xml:space="preserve"><value>Open rule configuration</value></data>
+  <data name="checkSettings_resetToDefaults_text" xml:space="preserve"><value>Reset check to defaults</value></data>
+  <data name="checkSettings_saveFailed_message" xml:space="preserve"><value>The check settings could not be saved.&#xA;&#xA;{0}</value></data>
+  <data name="checkSettings_resetFailed_message" xml:space="preserve"><value>The check could not be reset to its defaults.&#xA;&#xA;{0}</value></data>
   <data name="ignoreFix_title" xml:space="preserve"><value>Ignore</value></data>
   <data name="ignoreElementFailed_message" xml:space="preserve"><value>Failed to ignore element '{elementId}'.</value></data><data name="ignoreElementSucceeded_message" xml:space="preserve"><value>Element '{elementId}' was ignored successfully.</value></data>
   <data name="ignoreElementsFailed_message" xml:space="preserve"><value>Some elements could not be ignored.</value></data><data name="ignoreElementsSucceeded_message" xml:space="preserve"><value>Elements were ignored successfully.</value></data>

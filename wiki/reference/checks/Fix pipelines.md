@@ -73,7 +73,7 @@ A missing parameter, a read-only parameter, an empty value and a value type that
 > When the finding is an element type, the step writes the type parameter, so every instance of that type changes; the log records a warning.
 
 > [!note]
-> The light-bulb button immediately runs a single available fix. With multiple fixes it opens a choice menu instead. This behavior is the same as the eye button used for visualization pipelines.
+> The light-bulb button opens the finding menu with its fixes, ignore actions and check settings. The fix entries behave like the eye button used for visualization pipelines: a single available fix runs directly, while several fixes open a choice menu.
 
 > [!note]
 > Each fix has an in-scope submenu described in the [[Warnings pane]]. It applies to findings of the same check in the document of the selected finding; a scope with no findings reports that and changes nothing. Successful changes are kept when another finding fails; retry skips elements that are already fixed or no longer valid.

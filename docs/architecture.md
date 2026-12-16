@@ -240,7 +240,9 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   the file is parsed once per catalog revision and each rule is dispatched by its `type` (`custom`,
   `collision`, `parameter`, `builtIn`). Providers do not watch their own files.
 - The effective state of a diagnostic (`isActive`, `severity`, `isHidden`) lives in the configuration file.
-  The Diagnostics pane writes it back through `IDiagnosticConfigurationWriter`, which patches only the
+  The Diagnostics pane writes it back through `IDiagnosticConfigurationWriter`; the finding menu of the
+  report uses `IDiagnosticStateEditor`, which wraps the writer and updates the shared `DiagnosticState`
+  only after a successful write, so a failed write keeps the previous state. The writer patches only the
   affected YAML fields so comments and rule order survive. There is no separate override store.
 - A session can narrow the published catalog to one check without touching the configuration:
   `IDiagnosticCatalogScope` is session state, and a change republishes the snapshot with the `Scope` change

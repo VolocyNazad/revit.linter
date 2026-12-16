@@ -106,6 +106,19 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
                         new DiagnosticReportFixDesignData { Title = "All elements" },
                     ],
                 },
+                new DiagnosticReportFixDesignData
+                {
+                    Title = "Check settings",
+                    Children =
+                    [
+                        new DiagnosticReportFixDesignData { Title = "Disable check" },
+                        new DiagnosticReportFixDesignData { Title = "Severity: Error", IsChecked = true },
+                        new DiagnosticReportFixDesignData { Title = "Severity: Warning" },
+                        new DiagnosticReportFixDesignData { Title = "Severity: Message" },
+                        new DiagnosticReportFixDesignData { Title = "Open rule configuration" },
+                        new DiagnosticReportFixDesignData { Title = "Reset check to defaults" },
+                    ],
+                },
             ],
             VisualizationPipelines =
             [
@@ -430,6 +443,9 @@ internal sealed class DiagnosticReportFixDesignData
 
     /// <summary>Gets the scope choices of a fix, or an empty list when the fix has no scope menu.</summary>
     public IReadOnlyList<DiagnosticReportFixDesignData> Children { get; init; } = [];
+
+    /// <summary>Gets whether a check-setting menu item marks the active choice.</summary>
+    public bool IsChecked { get; init; }
 }
 
 /// <summary>Provides a representative visualization action of a finding row.</summary>
