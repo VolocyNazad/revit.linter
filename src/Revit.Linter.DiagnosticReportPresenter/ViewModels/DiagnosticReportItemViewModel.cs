@@ -165,32 +165,3 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
             await VisualizationPipelines[0].Show(cancellationToken);
     }
 }
-
-internal sealed partial class VisualizationPipelineViewModel : ObservableObject
-{
-    public required string Title { get; init; }
-    public required IElementVisualizationPipeline Pipeline { get; init; }
-    public required Func<bool, CancellationToken, Task> ShowDelegate { get; init; }
-
-    [ObservableProperty]
-    private bool _isActive;
-
-    [RelayCommand]
-    public async Task Show(CancellationToken cancellationToken)
-        => await ShowDelegate(false, cancellationToken);
-
-    [RelayCommand]
-    private async Task ShowFromMenu(CancellationToken cancellationToken)
-        => await ShowDelegate(true, cancellationToken);
-}
-
-internal sealed partial class FixViewModel
-{
-    public required object Icon { get; init; }
-    public required string Title { get; init; }
-    public required Func<CancellationToken, Task> FixDelegate { get; init; }
-
-    [RelayCommand]
-    private async Task Fix(CancellationToken cancellationToken)
-        => await FixDelegate(cancellationToken);
-}

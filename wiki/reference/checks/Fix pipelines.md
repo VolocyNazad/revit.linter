@@ -40,7 +40,7 @@ For safety, an omitted or empty `elementSets` list selects only `Target`. Unknow
 | `SetParameter` | Writes one parameter value for every element selected through `elementSets`. |
 | `Delete` | Deletes the elements selected through `elementSets` and any elements that Revit considers fully dependent on them. No confirmation is shown by Revit, and pinned elements can also be deleted. |
 
-`Delete` is terminal and must be the final pipeline step. A `SetParameter` step is allowed before it, and a pipeline may contain several of them. If a step fails, its changes are undone. The **fix all** action keeps fixes that succeeded for other findings and reports individual failures.
+`Delete` is terminal and must be the final pipeline step. A `SetParameter` step is allowed before it, and a pipeline may contain several of them. If a step fails, its changes are undone. An in-scope fix keeps fixes that succeeded for other findings and reports individual failures.
 
 ## SetParameter
 
@@ -76,6 +76,6 @@ A missing parameter, a read-only parameter, an empty value and a value type that
 > The light-bulb button immediately runs a single available fix. With multiple fixes it opens a choice menu instead. This behavior is the same as the eye button used for visualization pipelines.
 
 > [!note]
-> **Fix all** processes every finding with the same check code, not only the rows currently visible after filtering. Successful changes are kept when another finding fails; retry skips elements that are already fixed or no longer valid.
+> Each fix has an in-scope submenu described in the [[Warnings pane]]. It applies to findings of the same check in the document of the selected finding; a scope with no findings reports that and changes nothing. Successful changes are kept when another finding fails; retry skips elements that are already fixed or no longer valid.
 
 [[Documentation|← Documentation index]]

@@ -277,6 +277,10 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     [ObservableProperty]
     public partial CollectionViewSource? CollectionViewSource { get; private set; }
 
+    /// <summary>Gets the report rows currently selected in the table.</summary>
+    /// <remarks>The selection behavior of the table keeps this list in step with the grid.</remarks>
+    public ObservableCollection<DiagnosticReportItemViewModel> SelectedReports { get; } = [];
+
     /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
     /// <remarks>The action columns have no key, so they are not listed and always stay visible.</remarks>
     public TableColumnsViewModel Columns => field ??= new(
