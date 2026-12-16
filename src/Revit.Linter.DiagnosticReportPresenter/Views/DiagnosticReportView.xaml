@@ -201,6 +201,7 @@
                         <Setter Property="Header" Value="{Binding Title}" />
                         <Setter Property="Command" Value="{Binding FixCommand}" />
                         <Setter Property="Icon" Value="{Binding Icon}" />
+                        <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
                     </Style>
                     <Style
                         x:Key="LinterFixMenuItem"

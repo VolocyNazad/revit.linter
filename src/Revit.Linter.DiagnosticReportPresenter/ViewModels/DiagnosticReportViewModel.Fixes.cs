@@ -81,7 +81,7 @@ internal sealed partial class DiagnosticReportViewModel
                     RunIgnoreInScopeAsync(report, element, elementId, scope, cancellationToken);
             IReadOnlyList<FixViewModel> ignoreScopeFixes = CreateIgnoreScopeFixes(ignoreApply);
 
-            return GetCatalogSnapshot().ElementDiagnostics.SelectMany(registration => registration.Fixes)
+            List<FixViewModel> result = GetCatalogSnapshot().ElementDiagnostics.SelectMany(registration => registration.Fixes)
                 .Where(i => i.Identity.Code == report.Code)
                 .SelectMany(i =>
                 {
@@ -140,12 +140,15 @@ internal sealed partial class DiagnosticReportViewModel
                             RunFixInScopeAsync(i, report, scope, cancellationToken)));
                     return fixes;
                 }).Append(ignoreFix).Concat(ignoreScopeFixes).ToList();
+            if (CreateCheckSettingsFix(report) is { } checkSettings)
+                result.Add(checkSettings);
+            return result;
         }
         else if (report.Target is Document document)
         {
             if (document is not { IsValidObject: true }) return [];
             string documentTitle = document.Title;
-            return GetCatalogSnapshot().DocumentDiagnostics.SelectMany(registration => registration.Fixes)
+            List<FixViewModel> result = GetCatalogSnapshot().DocumentDiagnostics.SelectMany(registration => registration.Fixes)
                 .Where(i => i.Identity.Code == report.Code)
                 .Where(i => i is not IDocumentFixAvailability availability
                     || availability.IsAvailable(document))
@@ -223,6 +226,9 @@ internal sealed partial class DiagnosticReportViewModel
                     };
                     return fix;
                 }).Append(CreateDocumentIgnoreFix(report, document, documentTitle)).ToList();
+            if (CreateCheckSettingsFix(report) is { } checkSettings)
+                result.Add(checkSettings);
+            return result;
         }
         return [];
     }

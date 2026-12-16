@@ -25,6 +25,14 @@
   <data name="ignore_scope_activeView_text" xml:space="preserve"><value>Элементов на активном виде</value></data>
   <data name="ignore_scope_allElements_text" xml:space="preserve"><value>Всех элементов</value></data>
   <data name="scopeEmpty_message" xml:space="preserve"><value>В выбранной области нет замечаний этой проверки.</value></data>
+  <data name="checkSettings_title" xml:space="preserve"><value>Настройка проверки</value></data>
+  <data name="checkSettings_disableCheck_text" xml:space="preserve"><value>Отключить проверку</value></data>
+  <data name="checkSettings_enableCheck_text" xml:space="preserve"><value>Включить проверку</value></data>
+  <data name="checkSettings_severity_text" xml:space="preserve"><value>Серьёзность: {0}</value></data>
+  <data name="checkSettings_openRule_text" xml:space="preserve"><value>Открыть правило</value></data>
+  <data name="checkSettings_resetToDefaults_text" xml:space="preserve"><value>Сбросить проверку к значениям по умолчанию</value></data>
+  <data name="checkSettings_saveFailed_message" xml:space="preserve"><value>Не удалось сохранить настройки проверки.&#xA;&#xA;{0}</value></data>
+  <data name="checkSettings_resetFailed_message" xml:space="preserve"><value>Не удалось сбросить проверку к значениям по умолчанию.&#xA;&#xA;{0}</value></data>
   <data name="ignoreFix_title" xml:space="preserve"><value>Игнорировать</value></data>
   <data name="ignoreElementFailed_message" xml:space="preserve"><value>Не удалось игнорировать элемент «{elementId}».</value></data><data name="ignoreElementSucceeded_message" xml:space="preserve"><value>Элемент «{elementId}» успешно проигнорирован.</value></data>
   <data name="ignoreElementsFailed_message" xml:space="preserve"><value>Не удалось игнорировать некоторые элементы.</value></data><data name="ignoreElementsSucceeded_message" xml:space="preserve"><value>Элементы успешно проигнорированы.</value></data>

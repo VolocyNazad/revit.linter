@@ -9,8 +9,19 @@ namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
 internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel, IHasDiagnosticCode
 {
-    public required DiagnosticSeverity Severity { get; init; }
-    public string SeverityText => field ??= DiagnosticSeverityLocalizations.GetString(Severity.ToString());
+    public required DiagnosticSeverity Severity
+    {
+        get => field;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            OnPropertyChanged(nameof(Severity));
+            OnPropertyChanged(nameof(SeverityText));
+        }
+    }
+
+    public string SeverityText => DiagnosticSeverityLocalizations.GetString(Severity.ToString());
     public required object? Target { get; init; }
     public required object[]? TargetDependencies { get; init; }
     public required ElementId? TargetElementId { get; init; }

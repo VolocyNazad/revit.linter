@@ -172,6 +172,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
     private readonly IDiagnosticRefreshScheduler _refreshScheduler;
+    private readonly IDiagnosticStateEditor _diagnosticStateEditor;
+    private readonly INewDiagnosticOffer _newDiagnosticOffer;
     private DiagnosticSearchQuery? _searchQuery;
     private IDiagnosticCatalogSnapshotLease? _catalogLease;
     private bool _isRestoringView;
@@ -179,6 +181,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     // on large reports.
     private readonly Dictionary<string, IReadOnlyList<string>> _tagsByCode = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ElementDiagnosticRegistration> _elementRegistrationsByCode =
+        new(StringComparer.Ordinal);
+    private readonly Dictionary<string, DocumentDiagnosticRegistration> _documentRegistrationsByCode =
         new(StringComparer.Ordinal);
     private IElementVisualizationPipeline? _activeVisualizationPipeline;
     private ElementId? _activeVisualizationTargetId;
@@ -217,6 +221,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             ITableColumnsService tableColumnsService,
             ITableStateService tableState,
             IDiagnosticRefreshScheduler refreshScheduler,
+            IDiagnosticStateEditor diagnosticStateEditor,
+            INewDiagnosticOffer newDiagnosticOffer,
             ILogger<DiagnosticReportViewModel> logger) : base(revitEventSource)
     {
         _accentElementsServices = accentElementsServices;
@@ -247,6 +253,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
         _refreshScheduler = refreshScheduler;
+        _diagnosticStateEditor = diagnosticStateEditor;
+        _newDiagnosticOffer = newDiagnosticOffer;
         OpenedDocuments = openedDocuments;
 
         Collection = new BatchObservableCollection<DiagnosticReportItemViewModel>();
@@ -580,6 +588,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     {
         _tagsByCode.Clear();
         _elementRegistrationsByCode.Clear();
+        _documentRegistrationsByCode.Clear();
         DiagnosticCatalogSnapshot? snapshot = _catalogLease?.Snapshot;
         if (snapshot is null) return;
 
@@ -595,8 +604,10 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         IReadOnlyList<DocumentDiagnosticRegistration> documentRegistrations = snapshot.DocumentDiagnostics;
         for (int index = 0; index < documentRegistrations.Count; index++)
         {
-            IDiagnosticIdentity identity = documentRegistrations[index].Identity;
+            DocumentDiagnosticRegistration registration = documentRegistrations[index];
+            IDiagnosticIdentity identity = registration.Identity;
             _tagsByCode[identity.Code] = identity.Tags;
+            _documentRegistrationsByCode[identity.Code] = registration;
         }
     }
 

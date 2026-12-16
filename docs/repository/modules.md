@@ -63,7 +63,9 @@ enrichers in its logging setup.
 `Revit.Linter.DiagnosticConfiguration` owns the configuration file envelope, YAML reading,
 type-specific rule validation and the comment-preserving text editor used to write configuration
 changes. It is Revit-independent; `Revit.Linter.ConfigurationPath` keeps the Revit-version-aware paths
-behind `IConfigurationPaths`, file discovery and change watching, and delegates format work to it.
+behind `IConfigurationPaths`, file discovery and change watching, delegates format work to it, and applies
+check state changes through `DiagnosticStateEditor`, which updates the shared diagnostic state after a
+successful write.
 The startup migration of the legacy split files and the validation and dispatch rules are in
 [configuration and diagnostics](../architecture.md#diagnostics-and-reports).
 
@@ -237,8 +239,8 @@ off, and a new preview check is offered together with the mode or, with the mode
 announced. The gear popup of the pane shows the mode.
 
 `Revit.Linter.DiagnosticReportPresenter` owns the Diagnostic results pane: its view model and rows, the
-refresh scheduler, the severity filter, navigation and visualization actions, fixes and the findings heat
-map.
+refresh scheduler, the severity filter, navigation and visualization actions, fixes, check settings and the
+findings heat map.
 
 `Revit.Linter.FixReportPresenter` owns the Fix results pane: its view model, the rows of one session and
 the element selection actions.

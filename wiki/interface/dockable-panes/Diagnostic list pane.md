@@ -14,7 +14,7 @@ Panel with the list of all available checks.
 Actions:
 - View the code and description of a check
 - Enable/disable a check
-- Change the severity level of a check
+- Change the severity level of a check; the same actions are available in the **Check settings** submenu of a finding menu in the [[Warnings pane]]
 - Open the YAML rule configuration of a row with the document button of that row; the button opens a menu with **Open**, **Open with…** (the Windows application chooser), **Open in Notepad** and **Show in File Explorer**. The same menu returns a built-in check to its default values (**Reset to defaults**) or deletes an example or your own rule (**Delete diagnostic**); deleting asks for confirmation. The change is saved to `diagnostics.config.yaml` when you toggle a check or change its severity
 - Open the documentation of a row with the question-mark button of that row
 - Open the configuration folder with the folder button at the right edge of the tool bar
