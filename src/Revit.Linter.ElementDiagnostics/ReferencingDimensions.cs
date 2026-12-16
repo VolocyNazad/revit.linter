@@ -27,9 +27,11 @@ internal static class ReferencingDimensions
     private static IReadOnlyCollection<Dimension> GetReferencingDimensions(
         IDocumentQueryService documentQueries, Document document, ElementId elementId)
     {
-        Dictionary<ElementId, HashSet<Dimension>> dimensionsByElement = documentQueries.GetOrCreate(
-            DocumentQueryKey.Create(document, QueryKey),
-            () => BuildReferenceMap(documentQueries, document));
+        Dictionary<ElementId, HashSet<Dimension>> dimensionsByElement =
+            documentQueries.GetOrCreate<Dictionary<ElementId, HashSet<Dimension>>, (IDocumentQueryService Queries, Document Document)>(
+                DocumentQueryKey.Create(document, QueryKey),
+                (documentQueries, document),
+                static state => BuildReferenceMap(state.Queries, state.Document));
         return dimensionsByElement.TryGetValue(elementId, out HashSet<Dimension>? dimensions)
             ? dimensions
             : [];

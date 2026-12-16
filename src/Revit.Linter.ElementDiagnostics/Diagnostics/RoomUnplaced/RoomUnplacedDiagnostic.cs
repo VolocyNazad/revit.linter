@@ -9,6 +9,6 @@ internal sealed class RoomUnplacedDiagnostic : IElementDiagnostic
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
         var room = (Room)targetElement;
-        return DiagnosticFeedbacks.Of(room.Location is null ? new(DiagnosticVerdict.NotValid) : new(DiagnosticVerdict.Valid));
+        return DiagnosticFeedbacks.Of(room.Location is null ? DiagnosticVerdict.NotValid : DiagnosticVerdict.Valid);
     }
 }

@@ -37,8 +37,9 @@ internal sealed class UnfilledFamilyParametersDiagnostic : IElementDiagnostic
                 unfilled.Add($"{type.Name}: {string.Join(", ", names)}");
         }
         return DiagnosticFeedbacks.Of(unfilled.Count == 0
-            ? new(DiagnosticVerdict.Valid)
-            : new(DiagnosticVerdict.NotValid,
+            ? DiagnosticFeedback.Valid
+            : new DiagnosticFeedback(
+                DiagnosticVerdict.NotValid,
                 new Dictionary<string, object> { ["details"] = string.Join("; ", unfilled) }));
     }
 

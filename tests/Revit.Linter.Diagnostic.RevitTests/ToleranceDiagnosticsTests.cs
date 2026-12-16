@@ -1,9 +1,12 @@
 using Revit.Linter.Core.Abstractions.Models;
+using Revit.Linter.DocumentQueries.Abstractions.Models;
+using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LocationLineElementWithTolerantCoordinates;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LocationLineElementWithTolerantLength;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LevelHeightIsTolerant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.WallHeightIsTolerant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.WallTopOffsetUnconnected;
+using Revit.Linter.Testing;
 using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
@@ -128,6 +131,47 @@ public sealed class ToleranceDiagnosticsTests : ProjectDocumentTestBase
         DiagnosticFeedback feedback = diagnostic.Execute(_document!, null, wall).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+    }
+
+    [Test]
+    public async Task Line_coordinate_check_reuses_cached_length_unit_and_base_point()
+    {
+        Wall wall = CreateOffsetWall(_document!, 0, 10);
+        IDocumentQueryService queries = TestDocumentQueries.Create();
+        var diagnostic = new LocationLineElementWithTolerantCoordinatesDiagnostic(queries);
+
+        DiagnosticFeedback first = diagnostic.Execute(_document!, null, wall).Single();
+        DiagnosticFeedback second = diagnostic.Execute(_document!, null, wall).Single();
+        IReadOnlyList<DocumentQueryStatistics> statistics = queries.TakeStatistics();
+        DocumentQueryStatistics unit = statistics.Single(
+            item => item.Query == "element-diagnostics:length-unit");
+        DocumentQueryStatistics basePoint = statistics.Single(
+            item => item.Query == "element-diagnostics:project-base-point");
+
+        await Assert.That(first.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        await Assert.That(second.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        await Assert.That(unit.Misses).IsEqualTo(1);
+        await Assert.That(unit.Hits).IsEqualTo(1);
+        await Assert.That(basePoint.Misses).IsEqualTo(1);
+        await Assert.That(basePoint.Hits).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Wall_height_check_reuses_cached_length_unit()
+    {
+        Wall wall = CreateWall(_document!, 0, 3000);
+        IDocumentQueryService queries = TestDocumentQueries.Create();
+        var diagnostic = new WallHeightIsTolerantDiagnostic(queries);
+
+        DiagnosticFeedback first = diagnostic.Execute(_document!, null, wall).Single();
+        DiagnosticFeedback second = diagnostic.Execute(_document!, null, wall).Single();
+        DocumentQueryStatistics unit = queries.TakeStatistics().Single(
+            item => item.Query == "element-diagnostics:length-unit");
+
+        await Assert.That(first.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        await Assert.That(second.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
+        await Assert.That(unit.Misses).IsEqualTo(1);
+        await Assert.That(unit.Hits).IsEqualTo(1);
     }
 
     [Test]

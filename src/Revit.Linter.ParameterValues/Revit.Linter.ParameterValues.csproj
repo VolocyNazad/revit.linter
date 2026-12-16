@@ -1,6 +1,7 @@
 <Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
 	<ItemGroup>
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
+		<PackageReference Include="VolocyNazad.Revit.Sugar" />
 	</ItemGroup>
 
 </Project>

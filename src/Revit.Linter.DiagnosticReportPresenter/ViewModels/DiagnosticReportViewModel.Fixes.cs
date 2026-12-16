@@ -1,5 +1,6 @@
 // Fix creation and execution, ignore fixes and transaction helpers.
 
+using Autodesk.Revit.UI;
 using Revit.Linter.ThemeManaging.Controls;
 using Microsoft.Extensions.Logging;
 using Revit.Async;
@@ -8,13 +9,14 @@ using Revit.Linter.DiagnosticReportPresenter.Infrastructure;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.ElementIgnoring.Abstractions.Models;
 using Revit.Linter.FixReportProvider.Abstractions.Models;
+using Revit.Linter.Presentation.ViewModels;
 using System.Text;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
 internal sealed partial class DiagnosticReportViewModel
 {
-    private List<FixViewModel> CreateFixes(DiagnosticReport report)
+    internal List<FixViewModel> CreateFixes(DiagnosticReport report)
     {
         if (report.Target is Element element)
         {
@@ -74,95 +76,20 @@ internal sealed partial class DiagnosticReportViewModel
                 }
             };
 
-            icon = CreateLightbulbIcon();
-            async Task RunIgnoreFixAll(CancellationToken cancellationToken)
-            {
-                if (doc is null or { IsValidObject: false }) return;
+            Func<ReportActionScope, CancellationToken, Task> ignoreApply =
+                (scope, cancellationToken) =>
+                    RunIgnoreInScopeAsync(report, element, elementId, scope, cancellationToken);
+            IReadOnlyList<FixViewModel> ignoreScopeFixes = CreateIgnoreScopeFixes(ignoreApply);
 
-                if (!element.IsValidObject) return;
-
-                StringBuilder feedbackMessage = new();
-                bool hasErrors = false;
-                string transactionName = GetLocalizedString("ignoreElements_transaction");
-
-                // The targets are collected before the transaction: the provider call is atomic, so
-                // a failure rolls nothing back, and a success makes every collected row stale at once.
-                List<(Element Element, ElementId Id)> targets = [];
-                foreach (DiagnosticReportItemViewModel reportItem in Collection)
-                {
-                    if (reportItem.Code != report.Code) continue;
-                    if (reportItem.Target is not Element targetElement) continue;
-                    if (TryGetElementId(targetElement) is not { } rowId) continue;
-                    targets.Add((targetElement, rowId));
-                }
-
-                await ExecuteTransaction(doc, transactionName, () => {
-                        try
-                        {
-                            var feedback = _ignoreElementProvider.IgnoreMany(
-                                report.Code, targets.Select(target => target.Element));
-                            if (!string.IsNullOrEmpty(feedback.Message))
-                            {
-                                feedbackMessage.Append(feedback.Message);
-                                feedbackMessage.Append(Environment.NewLine);
-                            }
-                            if (feedback.Result == IgnoreElementResult.Failed) hasErrors = true;
-                        }
-                        catch (Exception ex)
-                        {
-                            hasErrors = true;
-                            _logger.LogDebug(
-                                ex,
-                                "Failed to ignore elements for diagnostic {DiagnosticCode}",
-                                report.Code);
-                            feedbackMessage.Append(ex.Message);
-                            feedbackMessage.Append(Environment.NewLine);
-                        }
-                        return true;
-                    }, cancellationToken);
-
-                string message = GetLocalizedString(hasErrors
-                    ? "ignoreElementsFailed_message"
-                    : "ignoreElementsSucceeded_message");
-                _fixReportSender.Send(new FixReport(
-                    report.Code, report.Document.Title, new(message, ("elementId", elementId))));
-                if (!hasErrors)
-                {
-                    ReportIgnoreApplied(report.Code);
-                    RemoveIgnoredRows(
-                        doc, report.Code, targets.Select(target => target.Id));
-                }
-
-                if (hasErrors)
-                {
-                    string dialogMessage = message + Environment.NewLine
-                        + GetLocalizedString("details_message", feedbackMessage.ToString());
-
-                    bool retry = await _confirmationDialog.Show(
-                        new ConfirmationDialogRequest(dialogMessage, RetryTitle), cancellationToken);
-
-                    // Already-ignored elements will disappear from the report (the diagnostic will no
-                    // longer trigger for them), so a retry will only affect the remaining problem elements.
-                    if (retry) await RunIgnoreFixAll(cancellationToken);
-                }
-            }
-
-            FixViewModel ignoreFixAll = new()
-            {
-                Icon = icon,
-                Title = GetLocalizedString("all_title", IgnoreFixTitle),
-                FixDelegate = RunIgnoreFixAll
-            };
-
-            return GetCatalogSnapshot().ElementDiagnostics.SelectMany(registration => registration.Fixes)
+            List<FixViewModel> result = GetCatalogSnapshot().ElementDiagnostics.SelectMany(registration => registration.Fixes)
                 .Where(i => i.Identity.Code == report.Code)
                 .SelectMany(i =>
                 {
                     List<FixViewModel> fixes = [];
 
-                    PathIcon icon = CreateLightbulbIcon();
+                    PathIcon fixIcon = CreateLightbulbIcon();
                     FixViewModel fix = new() {
-                        Icon = icon,
+                        Icon = fixIcon,
                         Title = i.Value,
                         FixDelegate = async (cancellationToken) => {
                             if (doc is null or { IsValidObject: false }) return;
@@ -206,99 +133,22 @@ internal sealed partial class DiagnosticReportViewModel
                         }
                     };
                     fixes.Add(fix);
-
-                    icon = CreateLightbulbIcon();
-                    async Task RunFixAll(CancellationToken cancellationToken)
-                    {
-                        if (doc is null or { IsValidObject: false }) return;
-
-                        if (i is IElementFixConfirmation confirmation
-                            && !await _confirmationDialog.Show(
-                                new ConfirmationDialogRequest(
-                                    confirmation.ConfirmationMessage,
-                                    confirmation.ConfirmationButtonText),
-                                cancellationToken))
-                        {
-                            return;
-                        }
-
-                        StringBuilder errors = new();
-                        bool hasErrors = false;
-                        string transactionName = GetLocalizedString("all_title", i.Value);
-
-                        // The transaction is always committed (we return true) so that successfully fixed
-                        // elements are not rolled back just because some elements could not be fixed.
-                        await ExecuteTransaction(doc, transactionName, () => {
-                                foreach (var reportItem in Collection)
-                                {
-                                    if (reportItem.Code != report.Code) continue;
-                                    if (reportItem.Target is not Element element) continue;
-
-                                    ElementId? rowElementId = TryGetElementId(element);
-                                    if (rowElementId is null) continue;
-
-                                    try
-                                    {
-                                        bool result = ExecuteFix(
-                                            i, CreateFixContext(doc, reportItem.TargetDependencies, element), element);
-                                        if (!result)
-                                        {
-                                            hasErrors = true;
-                                            errors.AppendLine(GetLocalizedString(
-                                                "fixElementFailed_message") + $" (id: {rowElementId})");
-                                        }
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        hasErrors = true;
-                                        _logger.LogDebug(
-                                            ex,
-                                            "Bulk fix {FixCode} failed for element {ElementId} of diagnostic {DiagnosticCode}",
-                                            i.Identity.Code,
-                                            rowElementId,
-                                            report.Code);
-                                        errors.AppendLine($"id {rowElementId}: {ex.Message}");
-                                    }
-                                }
-                                return true;
-                            }, cancellationToken);
-
-                        string message = GetLocalizedString(hasErrors
-                            ? "fixElementsFailed_message"
-                            : "fixElementsSucceeded_message");
-                        _fixReportSender.Send(new FixReport(
-                            i.Identity.Code, report.Document.Title, new(message)));
-                        if (!hasErrors) ReportFixApplied(report.Code);
-
-                        if (hasErrors)
-                        {
-                            string dialogMessage = message + Environment.NewLine
-                                + GetLocalizedString("details_message", errors.ToString());
-
-                            bool retry = await _confirmationDialog.Show(
-                                new ConfirmationDialogRequest(dialogMessage, RetryTitle), cancellationToken);
-
-                            // Already-fixed elements have become invalid (IsValidObject == false) and will
-                            // be skipped on the next pass — a retry will only affect the remaining problem elements.
-                            if (retry) await RunFixAll(cancellationToken);
-                        }
-                    }
-
-                    FixViewModel fixAll = new() {
-                        Icon = icon,
-                        Title = GetLocalizedString("all_title", i.Value),
-                        FixDelegate = RunFixAll
-                    };
-                    fixes.Add(fixAll);
-
+                    fixes.Add(CreateScopeFix(
+                        CreateLightbulbIcon(),
+                        i.Value,
+                        (scope, cancellationToken) =>
+                            RunFixInScopeAsync(i, report, scope, cancellationToken)));
                     return fixes;
-                }).Append(ignoreFix).Append(ignoreFixAll).ToList();
+                }).Append(ignoreFix).Concat(ignoreScopeFixes).ToList();
+            if (CreateCheckSettingsFix(report) is { } checkSettings)
+                result.Add(checkSettings);
+            return result;
         }
         else if (report.Target is Document document)
         {
             if (document is not { IsValidObject: true }) return [];
             string documentTitle = document.Title;
-            return GetCatalogSnapshot().DocumentDiagnostics.SelectMany(registration => registration.Fixes)
+            List<FixViewModel> result = GetCatalogSnapshot().DocumentDiagnostics.SelectMany(registration => registration.Fixes)
                 .Where(i => i.Identity.Code == report.Code)
                 .Where(i => i is not IDocumentFixAvailability availability
                     || availability.IsAvailable(document))
@@ -376,9 +226,346 @@ internal sealed partial class DiagnosticReportViewModel
                     };
                     return fix;
                 }).Append(CreateDocumentIgnoreFix(report, document, documentTitle)).ToList();
+            if (CreateCheckSettingsFix(report) is { } checkSettings)
+                result.Add(checkSettings);
+            return result;
         }
         return [];
     }
+
+    private static FixViewModel CreateScopeFix(
+        object icon,
+        string title,
+        Func<ReportActionScope, CancellationToken, Task> apply)
+        => CreateScopeMenu(
+            icon,
+            GetLocalizedString("scope_title", title),
+            [
+                (ReportActionScope.VisibleRows, GetLocalizedString("scope_visibleRows_text")),
+                (ReportActionScope.SelectedRows, GetLocalizedString("scope_selectedRows_text")),
+                (ReportActionScope.SelectedElements, GetLocalizedString("scope_selectedElements_text")),
+                (ReportActionScope.ActiveView, GetLocalizedString("scope_activeView_text")),
+                (ReportActionScope.AllFindings, GetLocalizedString("scope_allFindings_text")),
+            ],
+            apply);
+
+    private static IReadOnlyList<FixViewModel> CreateIgnoreScopeFixes(
+        Func<ReportActionScope, CancellationToken, Task> apply)
+        =>
+        [
+            CreateScopeMenu(
+                CreateLightbulbIcon(),
+                GetLocalizedString("ignore_only_title"),
+                [
+                    (ReportActionScope.VisibleRows, GetLocalizedString("scope_visibleRows_text")),
+                    (ReportActionScope.SelectedRows, GetLocalizedString("scope_selectedRows_text")),
+                ],
+                apply),
+            CreateScopeMenu(
+                CreateLightbulbIcon(),
+                GetLocalizedString("ignore_for_title"),
+                [
+                    (ReportActionScope.SelectedElements, GetLocalizedString("ignore_scope_selectedElements_text")),
+                    (ReportActionScope.ActiveView, GetLocalizedString("ignore_scope_activeView_text")),
+                    (ReportActionScope.AllFindings, GetLocalizedString("ignore_scope_allElements_text")),
+                ],
+                apply),
+        ];
+
+    private static FixViewModel CreateScopeMenu(
+        object icon,
+        string title,
+        IReadOnlyList<(ReportActionScope Scope, string Label)> items,
+        Func<ReportActionScope, CancellationToken, Task> apply)
+        => new()
+        {
+            Icon = icon,
+            Title = title,
+            ChildrenFactory = () =>
+            [
+                .. items.Select(item => new FixViewModel
+                {
+                    Title = item.Label,
+                    FixDelegate = cancellationToken => apply(item.Scope, cancellationToken)
+                })
+            ]
+        };
+
+    private async Task RunFixInScopeAsync(
+        IElementFix fix,
+        DiagnosticReport report,
+        ReportActionScope scope,
+        CancellationToken cancellationToken)
+    {
+        Document? document = report.Document;
+        if (document is null or { IsValidObject: false }) return;
+
+        IReadOnlyList<DiagnosticReportItemViewModel> targets =
+            await ResolveScopeRowsAsync(report, scope);
+        targets = [.. targets.Where(row => row.Target is Element element && TryGetElementId(element) is not null)];
+        if (targets.Count == 0)
+        {
+            await ShowEmptyScopeMessageAsync(cancellationToken);
+            return;
+        }
+
+        if (fix is IElementFixConfirmation confirmation
+            && !await _confirmationDialog.Show(
+                new ConfirmationDialogRequest(
+                    confirmation.ConfirmationMessage,
+                    confirmation.ConfirmationButtonText),
+                cancellationToken))
+        {
+            return;
+        }
+
+        StringBuilder errors = new();
+        bool hasErrors = false;
+        string transactionName = GetLocalizedString("scope_title", fix.Value);
+        _logger.LogInformation(
+            "Applying fix {FixTitle} to {TargetCount} findings in scope {Scope} for diagnostic {DiagnosticCode}",
+            fix.Value, targets.Count, scope, report.Code);
+
+        // The transaction is always committed (we return true) so that successfully fixed
+        // elements are not rolled back just because some elements could not be fixed.
+        (bool applied, string? error) = await ExecuteTransactionWithError(document, transactionName, () =>
+        {
+            foreach (DiagnosticReportItemViewModel reportItem in targets)
+            {
+                if (reportItem.Target is not Element element) continue;
+
+                ElementId? rowElementId = TryGetElementId(element);
+                if (rowElementId is null) continue;
+
+                try
+                {
+                    bool result = ExecuteFix(
+                        fix, CreateFixContext(document, reportItem.TargetDependencies, element), element);
+                    if (!result)
+                    {
+                        hasErrors = true;
+                        errors.AppendLine(GetLocalizedString(
+                            "fixElementFailed_message") + $" (id: {rowElementId})");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    hasErrors = true;
+                    _logger.LogDebug(
+                        ex,
+                        "Bulk fix {FixCode} failed for element {ElementId} of diagnostic {DiagnosticCode}",
+                        fix.Identity.Code,
+                        rowElementId,
+                        report.Code);
+                    errors.AppendLine($"id {rowElementId}: {ex.Message}");
+                }
+            }
+            return true;
+        }, cancellationToken);
+        if (!applied)
+        {
+            hasErrors = true;
+            if (!string.IsNullOrWhiteSpace(error)) errors.AppendLine(error);
+        }
+
+        string message = GetLocalizedString(hasErrors
+            ? "fixElementsFailed_message"
+            : "fixElementsSucceeded_message");
+        _fixReportSender.Send(new FixReport(
+            fix.Identity.Code, report.Document.Title, new(message)));
+        if (!hasErrors) ReportFixApplied(report.Code);
+
+        if (hasErrors)
+        {
+            string dialogMessage = message + Environment.NewLine
+                + GetLocalizedString("details_message", errors.ToString());
+
+            bool retry = await _confirmationDialog.Show(
+                new ConfirmationDialogRequest(dialogMessage, RetryTitle), cancellationToken);
+
+            // Already-fixed elements have become invalid (IsValidObject == false) and will be
+            // skipped on the next pass — a retry will only affect the remaining problem elements.
+            if (retry) await RunFixInScopeAsync(fix, report, scope, cancellationToken);
+        }
+    }
+
+    private async Task RunIgnoreInScopeAsync(
+        DiagnosticReport report,
+        Element triggerElement,
+        ElementId triggerElementId,
+        ReportActionScope scope,
+        CancellationToken cancellationToken)
+    {
+        Document? doc = report.Document;
+        if (doc is null or { IsValidObject: false }) return;
+        if (!triggerElement.IsValidObject) return;
+
+        IReadOnlyList<DiagnosticReportItemViewModel> scopeRows =
+            await ResolveScopeRowsAsync(report, scope);
+        List<(Element Element, ElementId Id)> targets = [];
+        foreach (DiagnosticReportItemViewModel reportItem in scopeRows)
+        {
+            if (reportItem.Target is not Element targetElement) continue;
+            if (TryGetElementId(targetElement) is not { } rowId) continue;
+            targets.Add((targetElement, rowId));
+        }
+
+        if (targets.Count == 0)
+        {
+            await ShowEmptyScopeMessageAsync(cancellationToken);
+            return;
+        }
+
+        StringBuilder feedbackMessage = new();
+        bool hasErrors = false;
+        string transactionName = GetLocalizedString("ignoreElements_transaction");
+        _logger.LogInformation(
+            "Ignoring {TargetCount} findings in scope {Scope} for diagnostic {DiagnosticCode}",
+            targets.Count, scope, report.Code);
+
+        // The targets are collected before the transaction: the provider call is atomic, so
+        // a failure rolls nothing back, and a success makes every collected row stale at once.
+        (bool applied, string? error) = await ExecuteTransactionWithError(doc, transactionName, () => {
+                try
+                {
+                    var feedback = _ignoreElementProvider.IgnoreMany(
+                        report.Code, targets.Select(target => target.Element));
+                    if (!string.IsNullOrEmpty(feedback.Message))
+                    {
+                        feedbackMessage.Append(feedback.Message);
+                        feedbackMessage.Append(Environment.NewLine);
+                    }
+                    if (feedback.Result == IgnoreElementResult.Failed) hasErrors = true;
+                }
+                catch (Exception ex)
+                {
+                    hasErrors = true;
+                    _logger.LogDebug(
+                        ex,
+                        "Failed to ignore elements for diagnostic {DiagnosticCode}",
+                        report.Code);
+                    feedbackMessage.Append(ex.Message);
+                    feedbackMessage.Append(Environment.NewLine);
+                }
+                return true;
+            }, cancellationToken);
+        if (!applied)
+        {
+            hasErrors = true;
+            if (!string.IsNullOrWhiteSpace(error)) feedbackMessage.Append(error);
+        }
+
+        string message = GetLocalizedString(hasErrors
+            ? "ignoreElementsFailed_message"
+            : "ignoreElementsSucceeded_message");
+        _fixReportSender.Send(new FixReport(
+            report.Code, report.Document.Title, new(message, ("elementId", triggerElementId))));
+        if (!hasErrors)
+        {
+            ReportIgnoreApplied(report.Code);
+            RemoveIgnoredRows(
+                doc, report.Code, targets.Select(target => target.Id));
+        }
+
+        if (hasErrors)
+        {
+            string dialogMessage = message + Environment.NewLine
+                + GetLocalizedString("details_message", feedbackMessage.ToString());
+
+            bool retry = await _confirmationDialog.Show(
+                new ConfirmationDialogRequest(dialogMessage, RetryTitle), cancellationToken);
+
+            // Already-ignored elements will disappear from the report (the diagnostic will
+            // no longer trigger for them), so a retry will only affect the remaining problem elements.
+            if (retry)
+                await RunIgnoreInScopeAsync(report, triggerElement, triggerElementId, scope, cancellationToken);
+        }
+    }
+
+    private async Task<IReadOnlyList<DiagnosticReportItemViewModel>> ResolveScopeRowsAsync(
+        DiagnosticReport report,
+        ReportActionScope scope)
+    {
+        Document document = report.Document;
+        if (document is not { IsValidObject: true }) return [];
+
+        IReadOnlyList<DiagnosticReportItemViewModel> allRows = Array.Empty<DiagnosticReportItemViewModel>();
+        IReadOnlyList<DiagnosticReportItemViewModel> visibleRows = Array.Empty<DiagnosticReportItemViewModel>();
+        IReadOnlyList<DiagnosticReportItemViewModel> selectedRows = Array.Empty<DiagnosticReportItemViewModel>();
+
+        if (scope is ReportActionScope.AllFindings or ReportActionScope.SelectedElements or ReportActionScope.ActiveView)
+        {
+            allRows = [.. Collection];
+        }
+        else if (scope == ReportActionScope.VisibleRows)
+        {
+            visibleRows = CollectionViewSource?.View.Cast<DiagnosticReportItemViewModel>().ToArray() ?? [];
+        }
+        else if (scope == ReportActionScope.SelectedRows)
+        {
+            HashSet<DiagnosticReportItemViewModel> currentRows = [.. Collection];
+            selectedRows = [.. SelectedReports.Where(currentRows.Contains)];
+        }
+
+        IEnumerable<ElementId>? elementIds = null;
+        if (scope is ReportActionScope.SelectedElements or ReportActionScope.ActiveView)
+        {
+            try
+            {
+                elementIds = await RevitTask.RunAsync(
+                    application => ResolveScopeElementIds(application, document, scope));
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(
+                    exception,
+                    "Failed to read the element scope {Scope} for diagnostic {DiagnosticCode}",
+                    scope,
+                    report.Code);
+                return [];
+            }
+        }
+
+        string documentTitle = document.Title;
+        return ReportActionScopeSelection.Select(
+            scope,
+            allRows,
+            visibleRows,
+            selectedRows,
+            elementIds,
+            row => row.TargetElementId,
+            row => row.Target is Element
+                && string.Equals(row.Code, report.Code, StringComparison.Ordinal)
+                && string.Equals(row.DocumentTitle, documentTitle, StringComparison.Ordinal));
+    }
+
+    // Runs in the Revit API context because the selection and the active view belong to the active UI document.
+    private static ICollection<ElementId> ResolveScopeElementIds(
+        UIApplication application,
+        Document document,
+        ReportActionScope scope)
+    {
+        UIDocument? uiDocument = application.ActiveUIDocument;
+        if (uiDocument?.Document is not { } activeDocument || !activeDocument.Equals(document))
+            return Array.Empty<ElementId>();
+
+        if (scope == ReportActionScope.SelectedElements)
+            return new HashSet<ElementId>(uiDocument.Selection.GetElementIds());
+        if (scope != ReportActionScope.ActiveView) return Array.Empty<ElementId>();
+
+        View? activeView = uiDocument.ActiveView ?? document.ActiveView;
+        if (activeView is null) return Array.Empty<ElementId>();
+
+        HashSet<ElementId> elementIds = [activeView.Id];
+        elementIds.UnionWith(
+            new FilteredElementCollector(document, activeView.Id)
+                .WhereElementIsNotElementType()
+                .ToElementIds());
+        return elementIds;
+    }
+
+    private Task ShowEmptyScopeMessageAsync(CancellationToken cancellationToken) =>
+        _dialog.Show(new DialogRequest(GetLocalizedString("scopeEmpty_message")), cancellationToken);
 
     /// <summary>
     /// Creates the lightbulb icon that marks a fix menu, colored by the current theme.
@@ -602,4 +789,3 @@ internal sealed partial class DiagnosticReportViewModel
             }
         });
 }
-

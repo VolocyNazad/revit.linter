@@ -6,6 +6,6 @@ internal sealed class ViewOnSheetWithoutTemplateDiagnostic : IElementDiagnostic
 
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
         => DiagnosticFeedbacks.Of(((View)targetElement).ViewTemplateId == ElementId.InvalidElementId
-            ? new(DiagnosticVerdict.NotValid)
-            : new(DiagnosticVerdict.Valid));
+            ? DiagnosticVerdict.NotValid
+            : DiagnosticVerdict.Valid);
 }

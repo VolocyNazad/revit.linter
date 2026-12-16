@@ -27,6 +27,9 @@
     <Content Include="..\..\updater\src\Revit.Linter.Updater\Resources\Icon.ico" Link="Resources\Icon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Resources\License.rtf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\..\src\Revit.Linter.Core.Abstractions\ProductIdentity.cs" Link="ProductIdentity.cs" />

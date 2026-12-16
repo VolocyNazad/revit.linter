@@ -8,6 +8,6 @@ internal sealed class WallTopOffsetUnconnectedDiagnostic : IElementDiagnostic
     {
         var wall = (Wall)targetElement;
         return DiagnosticFeedbacks.Of(wall.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE)?.AsElementId() == ElementId.InvalidElementId
-            ? new(DiagnosticVerdict.NotValid) : new(DiagnosticVerdict.Valid));
+            ? DiagnosticVerdict.NotValid : DiagnosticVerdict.Valid);
     }
 }

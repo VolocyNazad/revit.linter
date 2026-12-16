@@ -114,85 +114,150 @@ internal static class ElementDependencyExtensions
         MepConnections.GetConnectedElements(element);
 
     public static Element? FindRoom(this Element element)
-        => element.FindRooms().FirstOrDefault();
+    {
+        if (element.Location is not LocationPoint location)
+            return null;
+
+        IReadOnlyList<Element> rooms = CollectRooms(element.Document);
+        XYZ point = location.Point;
+        for (int index = 0; index < rooms.Count; index++)
+        {
+            if (rooms[index] is Room room && room.IsPointInRoom(point))
+                return room;
+        }
+
+        return null;
+    }
 
     public static IEnumerable<Element> FindRooms(this Element element)
     {
         if (element.Location is not LocationPoint location)
             yield break;
 
-        foreach (Room room in Collect(
-                     element.Document,
-                     "rooms",
-                     () => new FilteredElementCollector(element.Document)
-                         .WherePasses(RoomFilter)).OfType<Room>()
-                     .Where(room => room.IsPointInRoom(location.Point)))
-            yield return room;
+        IReadOnlyList<Element> rooms = CollectRooms(element.Document);
+        XYZ point = location.Point;
+        for (int index = 0; index < rooms.Count; index++)
+        {
+            if (rooms[index] is Room room && room.IsPointInRoom(point))
+                yield return room;
+        }
     }
 
     public static Element? FindSpace(this Element element)
-        => element.FindSpaces().FirstOrDefault();
+    {
+        if (element.Location is not LocationPoint location)
+            return null;
+
+        IReadOnlyList<Element> spaces = CollectSpaces(element.Document);
+        XYZ point = location.Point;
+        for (int index = 0; index < spaces.Count; index++)
+        {
+            if (spaces[index] is Space space && space.IsPointInSpace(point))
+                return space;
+        }
+
+        return null;
+    }
 
     public static IEnumerable<Element> FindSpaces(this Element element)
     {
         if (element.Location is not LocationPoint location)
             yield break;
 
-        foreach (Space space in Collect(
-                     element.Document,
-                     "spaces",
-                     () => new FilteredElementCollector(element.Document)
-                         .WherePasses(SpaceFilter)).OfType<Space>()
-                     .Where(space => space.IsPointInSpace(location.Point)))
-            yield return space;
+        IReadOnlyList<Element> spaces = CollectSpaces(element.Document);
+        XYZ point = location.Point;
+        for (int index = 0; index < spaces.Count; index++)
+        {
+            if (spaces[index] is Space space && space.IsPointInSpace(point))
+                yield return space;
+        }
     }
 
     public static IEnumerable<Element> FindPlaced<TElement>(this Room room)
         where TElement : Element
-        => FindPlaced<TElement>(room.Document, room.IsPointInRoom);
+        => FindPlaced<TElement>(room.Document, room, space: null);
 
     public static IEnumerable<Element> FindPlaced<TElement>(this Space space)
         where TElement : Element
-        => FindPlaced<TElement>(space.Document, space.IsPointInSpace);
+        => FindPlaced<TElement>(space.Document, room: null, space);
 
-    private static IEnumerable<Element> FindPlaced<TElement>(Document document, Func<XYZ, bool> contains)
+    private static IEnumerable<Element> FindPlaced<TElement>(
+        Document document, Room? room, Space? space)
         where TElement : Element
     {
         foreach (Element element in DocumentElementCollectorCache.Queries
                      .GetElementsOfClass<TElement>(document))
-            if (element.Location is LocationPoint location && contains(location.Point))
+        {
+            if (element.Location is not LocationPoint location) continue;
+
+            XYZ point = location.Point;
+            bool isPlaced = room is not null
+                ? room.IsPointInRoom(point)
+                : space!.IsPointInSpace(point);
+            if (isPlaced)
                 yield return element;
+        }
     }
 
     public static Element? FindScopeBox(this Element element)
-        => element.FindScopeBoxes().FirstOrDefault();
+    {
+        IReadOnlyList<Element> scopeBoxes = CollectScopeBoxes(element.Document);
+        for (int index = 0; index < scopeBoxes.Count; index++)
+        {
+            Element scopeBox = scopeBoxes[index];
+            if (scopeBox.IsElementInScopeBox(element.Id))
+                return scopeBox;
+        }
+
+        return null;
+    }
 
     public static IEnumerable<Element> FindScopeBoxes(this Element element)
     {
-        foreach (Element scopeBox in Collect(
-                     element.Document,
-                     "scope-boxes",
-                     () => new FilteredElementCollector(element.Document)
-                         .WherePasses(ScopeBoxFilter))
-                     .Where(scopeBox => scopeBox.IsElementInScopeBox(element.Id)))
-            yield return scopeBox;
+        IReadOnlyList<Element> scopeBoxes = CollectScopeBoxes(element.Document);
+        for (int index = 0; index < scopeBoxes.Count; index++)
+        {
+            Element scopeBox = scopeBoxes[index];
+            if (scopeBox.IsElementInScopeBox(element.Id))
+                yield return scopeBox;
+        }
     }
 
-    public static IEnumerable<Element> FindPlacedInsideScopeBox(this Element scopeBox)
+    public static IEnumerable<Element> FindPlacedInsideScopeBox(this Element scopeBox) =>
+        GetPlacedInsideScopeBox(scopeBox);
+
+    private static IReadOnlyList<Element> GetPlacedInsideScopeBox(Element scopeBox) =>
+        DocumentElementCollectorCache.GetOrCreate(
+            scopeBox.Document,
+            "scope-box:elements",
+            scopeBox.Id,
+            scopeBox,
+            static currentScopeBox => BuildPlacedInsideScopeBox(currentScopeBox));
+
+    private static Element[] BuildPlacedInsideScopeBox(Element scopeBox)
     {
         Outline? outline = GetScopeBoxOutline(scopeBox);
-        return outline is null
-            ? []
-            : Collect(
-                scopeBox.Document,
-                $"scope-box:{scopeBox.Id}:elements",
-                () => new FilteredElementCollector(scopeBox.Document)
-                    .WhereElementIsNotElementType()
-                    .WherePasses(new BoundingBoxIntersectsFilter(outline)));
+        if (outline is null)
+            return [];
+
+        return new FilteredElementCollector(scopeBox.Document)
+            .WhereElementIsNotElementType()
+            .WherePasses(new BoundingBoxIntersectsFilter(outline))
+            .ToElements()
+            .ToArray();
     }
 
     private static bool IsElementInScopeBox(this Element scopeBox, ElementId elementId)
-        => scopeBox.FindPlacedInsideScopeBox().Any(element => element.Id == elementId);
+    {
+        IReadOnlyList<Element> elements = GetPlacedInsideScopeBox(scopeBox);
+        for (int index = 0; index < elements.Count; index++)
+        {
+            if (elements[index].Id == elementId)
+                return true;
+        }
+
+        return false;
+    }
 
     private static Outline? GetScopeBoxOutline(Element scopeBox)
     {
@@ -203,10 +268,34 @@ internal static class ElementDependencyExtensions
         if (points.Count == 0)
             return null;
 
+        double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
+        double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
+        foreach (XYZ point in points)
+        {
+            minX = Math.Min(minX, point.X);
+            minY = Math.Min(minY, point.Y);
+            minZ = Math.Min(minZ, point.Z);
+            maxX = Math.Max(maxX, point.X);
+            maxY = Math.Max(maxY, point.Y);
+            maxZ = Math.Max(maxZ, point.Z);
+        }
+
         return new Outline(
-            new XYZ(points.Min(point => point.X), points.Min(point => point.Y), points.Min(point => point.Z)),
-            new XYZ(points.Max(point => point.X), points.Max(point => point.Y), points.Max(point => point.Z)));
+            new XYZ(minX, minY, minZ),
+            new XYZ(maxX, maxY, maxZ));
     }
+
+    private static IReadOnlyList<Element> CollectRooms(Document document) =>
+        Collect(document, "rooms", document, static currentDocument =>
+            new FilteredElementCollector(currentDocument).WherePasses(RoomFilter));
+
+    private static IReadOnlyList<Element> CollectSpaces(Document document) =>
+        Collect(document, "spaces", document, static currentDocument =>
+            new FilteredElementCollector(currentDocument).WherePasses(SpaceFilter));
+
+    private static IReadOnlyList<Element> CollectScopeBoxes(Document document) =>
+        Collect(document, "scope-boxes", document, static currentDocument =>
+            new FilteredElementCollector(currentDocument).WherePasses(ScopeBoxFilter));
 
     private static void CollectCurvePoints(GeometryObject geometryObject, ICollection<XYZ> points)
     {
@@ -222,14 +311,16 @@ internal static class ElementDependencyExtensions
         }
     }
 
-    private static IEnumerable<Element> Collect(
+    private static IReadOnlyList<Element> Collect<TState>(
         Document document,
         string collectorKey,
-        Func<FilteredElementCollector> collectorFactory)
+        TState state,
+        Func<TState, FilteredElementCollector> collectorFactory)
         => DocumentElementCollectorCache.GetOrCreate(
             document,
             collectorKey,
-            () => collectorFactory().ToElements());
+            (State: state, Factory: collectorFactory),
+            static pair => pair.Factory(pair.State).ToElements().ToArray());
 
     public static IEnumerable<Element> FindExternalInsulations(this Element element)
         => FindInsulations(element, includeExternal: true, includeInternal: false);

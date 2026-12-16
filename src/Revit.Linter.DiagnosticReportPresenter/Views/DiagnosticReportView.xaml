@@ -179,9 +179,11 @@
                 IsReadOnly="True"
                 IsSynchronizedWithCurrentItem="True"
                 ItemsSource="{Binding CollectionViewSource.View}"
-                SelectedItem="{Binding SelectedReport, Mode=TwoWay}">
+                SelectedItem="{Binding SelectedReport, Mode=TwoWay}"
+                SelectionMode="Extended">
                 <i:Interaction.Behaviors>
                     <behaviors:DataGridRowNavigationBehavior ActivateCommand="{Binding ShowCurrentVisualizationCommand}" />
+                    <behaviors:DataGridSelectedItemsBehavior SelectedItems="{Binding SelectedReports}" />
                     <behaviors:FirstMatchRowHighlightBehavior HighlightKey="InspectFinding" TargetCode="TOUR001" />
                     <behaviors:DataGridRowsRecyclingBehavior />
                 </i:Interaction.Behaviors>
@@ -193,12 +195,20 @@
                     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
                     <presentationInfrastructure:ReportRowAgeMultiConverter x:Key="ReportRowAgeConverter" />
                     <Style
-                        x:Key="LinterFixMenuItem"
+                        x:Key="LinterFixSubMenuItem"
                         BasedOn="{StaticResource LinterMenuItem}"
                         TargetType="{x:Type MenuItem}">
                         <Setter Property="Header" Value="{Binding Title}" />
                         <Setter Property="Command" Value="{Binding FixCommand}" />
                         <Setter Property="Icon" Value="{Binding Icon}" />
+                        <Setter Property="IsChecked" Value="{Binding IsChecked, Mode=OneWay}" />
+                    </Style>
+                    <Style
+                        x:Key="LinterFixMenuItem"
+                        BasedOn="{StaticResource LinterFixSubMenuItem}"
+                        TargetType="{x:Type MenuItem}">
+                        <Setter Property="ItemsSource" Value="{Binding Children}" />
+                        <Setter Property="ItemContainerStyle" Value="{StaticResource LinterFixSubMenuItem}" />
                     </Style>
                     <Style
                         x:Key="LinterVisualizationMenuItem"

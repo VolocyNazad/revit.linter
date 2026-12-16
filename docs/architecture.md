@@ -62,13 +62,23 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
 - The host owns the single subscription to the observed Revit application events (`DocumentCreated`,
   `DocumentOpened`, `DocumentClosing`, `DocumentClosed`, `DocumentChanged`, `DocumentSaved`,
   `FamilyLoadedIntoDocument`, `ViewActivated`) and publishes them through `IRevitEventSource`; interaction
-  view models only observe that contract. The save and synchronize events are published as
+  view models only observe that contract. `RevitApplicationEvents` takes the Revit objects from
+  `IRevitContext` and is the only place that adds and removes the handlers, pairing every subscription
+  with its removal. A module never subscribes to a Revit application event;
+  `Revit.Linter.Architecture.Tests` fails when one does. Two scoped handlers stay outside the adapter:
+  `RevitIdlingScheduler` owns `UIApplication.Idling`, and `BatchCheckRunner` subscribes
+  `Application.FailuresProcessing` for the documents it opens. When the Revit context starts proxying the
+  application events, this adapter is removed and the handlers observe the proxy. The save and synchronize
+  events are published as
   `IRevitEventSource.Saving` with the document title, so a presenter can restore document-bound state before
   Revit writes the document without every interaction view model reacting to saves. After a successful save
   under another name, the host publishes `DocumentSaved` on the next idle step, so a pane reads the final
   title and path instead of the transient values of the save event. A feature that opens documents for its
   own work suppresses their document events through `IDocumentEventSuppression`, so the host does not
   publish them as documents the user opened or closed.
+- The document-changed handler applies the rollback and diagnostic-probe filter once and then sends the
+  added, modified and deleted elements through `IElementChangesSender`, so the subscribers that refresh a
+  report see the same change the panes do and no second subscription exists on the hottest Revit event.
 - Services that use `RevitAPIUI` (`UIApplication`, `UIDocument`, `UIView`, `Selection`) stay thin adapters
   over logic that depends only on `RevitAPI` or plain data whenever that logic is substantial enough to
   test. A UI-only call must not make document operations, selection rules, state calculation or restoration
@@ -150,9 +160,12 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   mode, separate from the preview checks. `PreviewFeaturesMode` in `Revit.Linter.PreviewFeaturesPresenter` stores
   the choice and publishes it through `IPreviewFeaturesMode`; the modeless settings window behind the ribbon
   command switches it. The shared run control reads the mode and shows its batch-check button only while the
-  mode is on; the button reaches the feature through the `IPreviewFeatures` contract of the module's
-  `Interactions` project, so the run presenter never references the preview presentation. Closing the
-  settings or the batch window disposes the view model that window created. A batch check opens each family
+  mode is on; the button reaches the feature through the `IPreviewFeatures` contract of the presenter's
+  `Interactions` project, so the run presenter never references the preview presentation. `IPreviewFeatures`
+  delegates the batch-check window to the `IBatchCheckPresenter` contract of
+  `Revit.Linter.BatchCheckPresenter.Interactions`, so the preview presenter never references the batch-check
+  implementation either. Closing the settings or the batch window disposes the view model that window
+  created. `Revit.Linter.BatchCheckPresenter` owns the batch check of saved family files: it opens each family
   file in memory and closes it without saving in one Revit idle step per file; while a file is open, the
   `IDocumentEventSuppression` counter keeps the host from publishing its document events, so the panes, the
   document selector and a guided session never treat the batch documents as documents the user opened. The
@@ -194,6 +207,11 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   element diagnostics in the same way. It owns their identities, message resources, the catalog reader and
   writer and the fixes that move types or parameters between the family and the catalog, and registers its
   own provider through `AddTypeCatalogDiagnostics`; the host composes it with the element diagnostics.
+- `Revit.Linter.FragileFamilyParametersDiagnostics` keeps the family parameter probing check separate from
+  the general element diagnostics in the same way. It owns its identity, message resources, filters, the
+  select-only visualization pipeline and the probing helpers that change and roll back the family, and
+  registers its own provider through `AddFragileFamilyParametersDiagnostics`; the host composes it with the
+  element diagnostics.
 - `Revit.Linter.DiagnosticReportExporting.Core` owns the report export contract and file writing.
   `IDiagnosticReportExportWriter` writes a report to a caller-chosen path, so a script, an editor or CI can
   export without a user interface. `Revit.Linter.DiagnosticReportExporting` adds the interactive path:
@@ -222,7 +240,9 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   the file is parsed once per catalog revision and each rule is dispatched by its `type` (`custom`,
   `collision`, `parameter`, `builtIn`). Providers do not watch their own files.
 - The effective state of a diagnostic (`isActive`, `severity`, `isHidden`) lives in the configuration file.
-  The Diagnostics pane writes it back through `IDiagnosticConfigurationWriter`, which patches only the
+  The Diagnostics pane writes it back through `IDiagnosticConfigurationWriter`; the finding menu of the
+  report uses `IDiagnosticStateEditor`, which wraps the writer and updates the shared `DiagnosticState`
+  only after a successful write, so a failed write keeps the previous state. The writer patches only the
   affected YAML fields so comments and rule order survive. There is no separate override store.
 - A session can narrow the published catalog to one check without touching the configuration:
   `IDiagnosticCatalogScope` is session state, and a change republishes the snapshot with the `Scope` change
@@ -287,8 +307,11 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
 
 ## Element highlighting
 
-- `Revit.Linter.ElementAccentor` owns atomic, reversible Revit view and selection operations.
-- `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines.
+- `Revit.Linter.ElementAccentor` owns atomic, reversible Revit view and selection operations and the
+  transaction, stale-filter and workshare-check helpers shared by visualization and the heat map.
+- `Revit.Linter.ElementVisualization` composes those operations into diagnostic visualization pipelines and
+  provides the select-only pipeline base for findings that have no model geometry to show.
+- `Revit.Linter.ElementHeatmap` owns the findings heat map of the report pane.
 - Every visualization session records enough state to restore what it changed. Composite sessions restore
   steps in reverse order.
 - Pipeline steps keep the order the configuration declares. The steps that change the document share one
@@ -308,7 +331,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   either setting no longer fails the visualization. The pipeline itself delegates transactions, step
   dispatch and session bookkeeping to small collaborators, so it only states the run order.
 - The report pane builds the findings heat map from its displayed report: `Revit.Linter.Core.Abstractions`
-  owns the Revit-free aggregation and the fixed colour table, `Revit.Linter.ElementVisualization` filters
+  owns the Revit-free aggregation and the fixed colour table, `Revit.Linter.ElementHeatmap` filters
   the targets to the model elements the visualization view displays, applies the reversible per-element
   overrides so the coloured findings stay opaque, makes every other model element 99% transparent through
   its own reversible override, hides the levels, scope boxes and grids for the duration of the map and hides

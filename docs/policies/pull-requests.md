@@ -73,8 +73,9 @@ Before opening a pull request, check every item that applies to the change:
   touched code. The release publish treats warnings as errors.
 - Review compatibility with saved settings, configuration files and upgrade paths when the change
   affects them.
-- Update user documentation and localized strings when user-visible behavior or text changes, as the
-  [documentation policy](documentation.md) requires.
+- Update user documentation, screenshots and localized strings when user-visible behavior, text or an
+  interface shown in a screenshot changes, as the [documentation policy](documentation.md) and
+  [wiki policy](wiki.md) require.
 - Review logging for significant operations, refusals and failures when behavior changes.
 - Add the changelog fragment in `changelog.d/` and update the repository documentation when the
   development policy requires it, following the [changelog policy](changelog.md).

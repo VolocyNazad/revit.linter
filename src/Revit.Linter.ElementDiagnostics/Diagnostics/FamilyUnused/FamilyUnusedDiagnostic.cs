@@ -20,6 +20,6 @@ internal sealed class FamilyUnusedDiagnostic : IElementDiagnostic
                 var type = document.GetElement(typeId);
                 return (type as FamilySymbol)?.Family.Id == family.Id;
             });
-        return DiagnosticFeedbacks.Of(hasInstances ? new(DiagnosticVerdict.Valid) : new(DiagnosticVerdict.NotValid));
+        return DiagnosticFeedbacks.Of(hasInstances ? DiagnosticVerdict.Valid : DiagnosticVerdict.NotValid);
     }
 }

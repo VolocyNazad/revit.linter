@@ -9,6 +9,6 @@ internal sealed class SheetWithoutTitleBlockDiagnostic : IElementDiagnostic
 
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
         => DiagnosticFeedbacks.Of(targetElement.GetDependentElements(_titleBlockFilter).Count == 0
-            ? new(DiagnosticVerdict.NotValid)
-            : new(DiagnosticVerdict.Valid));
+            ? DiagnosticVerdict.NotValid
+            : DiagnosticVerdict.Valid);
 }

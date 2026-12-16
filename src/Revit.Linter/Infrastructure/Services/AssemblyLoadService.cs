@@ -25,7 +25,7 @@ internal static class AssemblyLoadService
             .Where(i => string.Equals(Path.GetExtension(i), ".dll", StringComparison.OrdinalIgnoreCase))
             .FirstOrDefault(i => Path.GetFileNameWithoutExtension(i) == targetName);
 
-        if (target == null) return;
+        if (target is null) return;
 
         AssemblyName targetAssemblyName = AssemblyName.GetAssemblyName(target);
         bool isLoaded = AppDomain.CurrentDomain.GetAssemblies()

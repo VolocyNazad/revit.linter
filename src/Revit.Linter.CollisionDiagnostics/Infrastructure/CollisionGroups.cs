@@ -1,5 +1,6 @@
-using Microsoft.Extensions.Logging;
+using Revit.Linter.CollisionDiagnostics.Abstractions.Infrastructure.Services;
 using Revit.Linter.CollisionDiagnostics.Infrastructure.Extensions;
+using Revit.Sugar;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 
 namespace Revit.Linter.CollisionDiagnostics.Infrastructure;
@@ -9,24 +10,24 @@ namespace Revit.Linter.CollisionDiagnostics.Infrastructure;
 /// </summary>
 /// <remarks>
 /// The partition is cached once per (document, view, formulas): every target element of the run reads
-/// the same groups. Elements without geometry cannot intersect anything and their bounding box cannot
-/// be built, so they stay out of every group instead of failing the spatial index later.
+/// the same groups. Elements without solids cannot intersect anything, so they stay out of every group
+/// instead of being returned as candidates, checked and cached as non-colliding pairs for every target.
 /// </remarks>
 internal sealed class CollisionGroups(
     CollisionElementPool elementPool,
-    IDocumentQueryService documentQueries,
-    ILogger logger,
-    ElementDiagnosticId identity)
+    IGetElementGeometryService getElementGeometry,
+    IDocumentQueryService documentQueries)
 {
     /// <summary>Gets the element groups of the rule, creating them on a cache miss.</summary>
     /// <param name="document">The queried document.</param>
     /// <param name="view">The view the selection is limited to, or <see langword="null"/> for the whole document.</param>
     /// <returns>The cached groups.</returns>
     internal ElementGroups Get(Document document, View? view) =>
-        documentQueries.GetCached(
+        documentQueries.GetCached<ElementGroups, (CollisionGroups Self, CollisionElementPool Pool, Document Document, View? View)>(
             document, view, CollisionQuery.Groups,
-            () => Build(elementPool.Collect(document, view), view),
-            elementPool.TakeFormula, elementPool.GroupByFormula);
+            (this, elementPool, document, view),
+            static state => state.Self.Build(state.Pool.Collect(state.Document, state.View), state.View),
+            elementPool.FormulaArgument);
 
     /// <summary>Gets the group of one target element.</summary>
     /// <param name="groups">The groups of the current run.</param>
@@ -44,20 +45,15 @@ internal sealed class CollisionGroups(
 
     private ElementGroups Build(IList<Element> elements, View? view)
     {
-        // GetGeometry is cached, and the bounding-box service derives from the same cached geometry.
-        List<Element> testable = elements
-            .Where(element => documentQueries.GetGeometry(element, view) is not null)
-            .ToList();
-        if (testable.Count < elements.Count)
+        // Solids are cached, so the target and candidate checks reuse the same arrays. Elements
+        // whose geometry yields no solids cannot collide; keeping them in the groups makes every
+        // target pay a pair-cache lookup and a geometry lookup for each of them.
+        List<Element> testable = new(elements.Count);
+        for (int index = 0; index < elements.Count; index++)
         {
-            // Logged once per rule run: groups are built once per run through the query cache.
-            // Such elements cannot collide, but selecting them still costs a geometry read each,
-            // so narrowing the take filters to the reviewed categories speeds the check up.
-            logger.LogWarning(
-                "Collision diagnostic {DiagnosticCode} skipped {SkippedElementCount} selected elements " +
-                "without geometry; they cannot collide. Narrow the take filters to the reviewed categories " +
-                "to avoid selecting them.",
-                identity.Code, elements.Count - testable.Count);
+            Element element = elements[index];
+            if (getElementGeometry.Execute(element, view).Count > 0)
+                testable.Add(element);
         }
 
         Dictionary<long, string> groupByElementId = new(testable.Count);

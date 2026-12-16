@@ -8,6 +8,8 @@ lang: en
 
 The **Settings** window opens from the **Diagnostics** ribbon tab. It holds the feature switches and the report options.
 
+![The Settings window with the feature switches and report options](assets/settings-en.png)
+
 ## Features
 
 **Experimental features** turns on the features that are still in development. The choice is remembered for the current user. While the mode is off, the controls of the experimental features stay hidden. See [[Experimental features]].

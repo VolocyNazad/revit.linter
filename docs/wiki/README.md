@@ -80,4 +80,5 @@ When the community has no settled Russian term, keep the English term and explai
 2. `powershell ./scripts/Validate-Repository.ps1` checks solution items and repository links.
 3. `powershell ./scripts/Update-Changelog.ps1 -Verify` when the change adds a fragment.
 4. `git diff --check` for whitespace.
-5. Open both language versions and compare their structure, not their words.
+5. If the change alters an interface that a screenshot shows, retake the affected language pairs into `wiki/assets/` and link them as `assets/<file>`. Obsidian shows the file; `Prepare-Wiki.ps1` writes the absolute URL into the published page, as the [wiki policy](../policies/wiki.md) requires.
+6. Open both language versions and compare their structure, not their words.

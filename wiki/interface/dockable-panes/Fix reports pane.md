@@ -6,6 +6,8 @@ lang: en
 
 Revit shows this pane as **Fix list**.
 
+![The Fix list pane with entries](assets/fix-reports-pane-en.png)
+
 Panel with the results of the fixes applied in the current session. Ignoring a finding and removing an ignore entry are reported here as well.
 
 The search box shows only the fixes whose code or message holds the text. The list is updated when you leave the field. The search switches follow the shared table controls in [[Dockable panes]].

@@ -91,6 +91,10 @@ internal sealed class ElementDiagnostic(
     /// </remarks>
     internal Func<Solid, Solid, double?>? IntersectionVolume { get; init; }
 
+    // Reused between target checks on the Revit API thread; FindIntersections finishes consuming it
+    // before the next query.
+    private readonly List<Element> _spatialCandidates = [];
+
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
         IReadOnlyCollection<Solid> targetSolids = getElementGeometry.Execute(targetElement, view);
@@ -111,22 +115,23 @@ internal sealed class ElementDiagnostic(
             ? documentQueries.GetCached(
                 document, null, CollisionQuery.FamilyTreeRoots, static () => new FamilyTrees())
             : null;
+        PairIntersectionCache pairCache = Intersections.GetCache(document, view);
         Collisions collisions = FindIntersections(
-            document, view, spatialIndex, targetElement, targetBoundingBox, targetSolids, connectedIds,
-            familyTrees);
+            view, spatialIndex, targetElement, targetBoundingBox, targetSolids, connectedIds,
+            familyTrees, pairCache);
         LinkCollisions links = IncludeLinks
             ? Links.Find(document, view, targetElement, targetBoundingBox, targetSolids, group)
-            : new LinkCollisions([], []);
+            : LinkCollisions.Empty;
 
         // A verified collision wins: the finding is a real overlap even when other pairs of the same
         // target could not be compared, and those pairs stay visible in the log only.
-        if (collisions.Hits.Count > 0 || links.Hits.Count > 0)
-            return DiagnosticFeedbacks.Of(CreateCollisionFeedback(collisions.Hits, links.Hits));
+        if (collisions.Hits is { Count: > 0 } || links.Hits.Count > 0)
+            return DiagnosticFeedbacks.Of(CreateCollisionFeedback(collisions.Hits ?? [], links.Hits));
 
-        if (collisions.Unverified.Count == 0 && links.Unverified.Count == 0)
+        if (collisions.Unverified is not { Count: > 0 } && links.Unverified.Count == 0)
             return DiagnosticFeedbacks.Valid;
 
-        return DiagnosticFeedbacks.Of(CreateUnverifiedFeedback(collisions.Unverified, links.Unverified));
+        return DiagnosticFeedbacks.Of(CreateUnverifiedFeedback(collisions.Unverified ?? [], links.Unverified));
     }
 
     private CollisionElementPool ElementPool => field ??= new(
@@ -134,7 +139,7 @@ internal sealed class ElementDiagnostic(
 
     private PairIntersections Intersections => field ??= new(documentQueries, logger, IntersectionVolume);
 
-    private CollisionGroups Groups => field ??= new(ElementPool, documentQueries, logger, Identity);
+    private CollisionGroups Groups => field ??= new(ElementPool, getElementGeometry, documentQueries);
 
     private LinkedModelCollisions Links => field ??= new(
         documentQueries, getElementBoundingBox, getElementGeometry, Intersections, ElementPool, logger);
@@ -144,33 +149,40 @@ internal sealed class ElementDiagnostic(
     // (O(N) bounding-box comparisons per target -> O(N^2) total for the group).
     private BoundingBoxGridIndex GetSpatialIndex(
         Document document, View? view, ElementGroups groups, string group) =>
-        documentQueries.GetCached(
+        documentQueries.GetCached<BoundingBoxGridIndex, (ElementDiagnostic Self, IEnumerable<Element> Elements, View? View)>(
             document, view, CollisionQuery.SpatialIndex,
-            () => BoundingBoxGridIndex.Build(
-                groups.ByGroup[group],
-                element => getElementBoundingBox.Execute(element, view)),
-            TakeFormula, GroupByFormula, group);
+            (this, groups.ByGroup[group], view),
+            static state => state.Self.BuildSpatialIndex(state.Elements, state.View),
+            ElementPool.GroupArgument(group));
+
+    private BoundingBoxGridIndex BuildSpatialIndex(IEnumerable<Element> elements, View? view) =>
+        BoundingBoxGridIndex.Build(
+            elements,
+            element => getElementBoundingBox.Execute(element, view));
 
     // Every intersecting element is collected, not only the first one found: the finding then shows
     // the complete set of collisions of the target and does not depend on the order of candidates.
     // A candidate whose solids could not be compared is collected apart from the intersecting ones,
     // because the report must not present it as a collision.
     private Collisions FindIntersections(
-        Document document,
         View? view,
         BoundingBoxGridIndex spatialIndex,
         Element targetElement,
         BoundingBoxXYZ targetBoundingBox,
         IReadOnlyCollection<Solid> targetSolids,
         HashSet<long>? connectedIds,
-        FamilyTrees? familyTrees)
+        FamilyTrees? familyTrees,
+        PairIntersectionCache pairCache)
     {
         long targetElementId = targetElement.Id.IdValue();
-        List<Element> intersections = [];
-        List<Element> unverified = [];
+        // Most targets have no collisions; allocate the result lists only on the first hit.
+        List<Element>? intersections = null;
+        List<Element>? unverified = null;
+        spatialIndex.Query(targetBoundingBox, _spatialCandidates);
 
-        foreach (Element element in spatialIndex.Query(targetBoundingBox))
+        for (int candidateIndex = 0; candidateIndex < _spatialCandidates.Count; candidateIndex++)
         {
+            Element element = _spatialCandidates[candidateIndex];
             long elementId = element.Id.IdValue();
 
             if (elementId == targetElementId) continue;
@@ -193,16 +205,25 @@ internal sealed class ElementDiagnostic(
             // The index compared the world-space bounds of the pair already, so a candidate goes
             // straight to the solids. Asking the bounding-box service here again made the cached
             // lookup, with its document and element reads, the dominant cost of a run.
-            IReadOnlyCollection<Solid> solids = getElementGeometry.Execute(element, view);
-
-            PairIntersectionResult result = Intersections.Intersects(
-                document, view, PairIntersections.HostPair(elementId, targetElementId),
-                solids, targetSolids, elementId, targetElementId);
+            // The pair cache is checked before the solids are fetched: a pair seen from the other
+            // target's side must not pay the geometry cache lookup again.
+            PairIntersectionKey pairKey = PairIntersectionKey.Host(elementId, targetElementId);
+            if (!pairCache.TryGetValue(pairKey, out PairIntersectionResult result))
+            {
+                IReadOnlyCollection<Solid> solids = getElementGeometry.Execute(element, view);
+                result = Intersections.Intersects(
+                    pairCache,
+                    pairKey,
+                    solids,
+                    targetSolids,
+                    elementId,
+                    targetElementId);
+            }
 
             if (result == PairIntersectionResult.Intersects)
-                intersections.Add(element);
+                (intersections ??= []).Add(element);
             else if (result == PairIntersectionResult.Unverified)
-                unverified.Add(element);
+                (unverified ??= []).Add(element);
         }
 
         return new Collisions(intersections, unverified);
@@ -272,6 +293,7 @@ internal sealed class ElementDiagnostic(
         };
 
     // One target's narrow-phase result: the pairs that really overlap and the pairs whose overlap
-    // could not be determined.
-    private sealed record Collisions(List<Element> Hits, List<Element> Unverified);
+    // could not be determined. A value type avoids one object per target; the lists stay null when
+    // the target has no hits of that kind.
+    private readonly record struct Collisions(List<Element>? Hits, List<Element>? Unverified);
 }

@@ -30,7 +30,7 @@ internal static class PropertyFunctionCallDefinitions
                 if (propertyNameExpression is ConstantExpression { Value: string propertyName })
                 {
                     var prop = elementExpression.Type.GetProperty(propertyName);
-                    if (prop != null)
+                    if (prop is not null)
                         return Expression.Property(elementExpression, propertyName);
 
                     return Expression.Call(

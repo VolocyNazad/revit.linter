@@ -235,9 +235,11 @@ internal static class DiagnosticRunSteps
             statistics.CheckMilliseconds += duration;
 
             // One element can produce several findings: each invalid result becomes its own report
-            // row, while a check that reports the element as clean contributes none.
-            foreach (DiagnosticFeedback feedback in feedbacks)
+            // row, while a check that reports the element as clean contributes none. The indexed loop
+            // avoids boxing an enumerator of the IReadOnlyList interface on every checked element.
+            for (int feedbackIndex = 0; feedbackIndex < feedbacks.Count; feedbackIndex++)
             {
+                DiagnosticFeedback feedback = feedbacks[feedbackIndex];
                 if (feedback.Verdict == DiagnosticVerdict.Valid) continue;
 
                 statistics.FindingCount++;

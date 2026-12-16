@@ -22,8 +22,7 @@ internal sealed class CollisionElementPool(
     // Stateless and immutable, so one instance serves every collector.
     private static readonly ElementIsElementTypeFilter NotElementTypeFilter = new(true);
 
-    private ElementFilter? _filter;
-    private Func<Element, object>? _groupBy;
+    private readonly Dictionary<string, string> _groupArguments = new(StringComparer.Ordinal);
 
     /// <summary>Gets the take formula this pool was built for.</summary>
     internal string TakeFormula => takeFormula;
@@ -31,14 +30,28 @@ internal sealed class CollisionElementPool(
     /// <summary>Gets the grouping formula this pool was built for.</summary>
     internal string GroupByFormula => groupByFormula;
 
+    /// <summary>Gets the cache argument that identifies this rule's formulas.</summary>
+    internal string FormulaArgument =>
+        field ??= DocumentQueryServiceExtensions.CombineArguments(takeFormula, groupByFormula);
+
+    /// <summary>Gets the cache argument of one group of this rule, built once per group.</summary>
+    /// <param name="group">The group name.</param>
+    internal string GroupArgument(string group)
+    {
+        if (!_groupArguments.TryGetValue(group, out string? argument))
+            _groupArguments[group] = argument = DocumentQueryServiceExtensions.CombineArguments(FormulaArgument, group);
+        return argument;
+    }
+
     /// <summary>Gets the elements selected by the take formula, or the ones visible in <paramref name="view"/>.</summary>
     /// <param name="document">The queried document.</param>
     /// <param name="view">The view to limit the selection to, or <see langword="null"/> for the whole document.</param>
     /// <returns>The cached element list.</returns>
     internal IList<Element> Collect(Document document, View? view) =>
-        documentQueries.GetCached(
+        documentQueries.GetCached<IList<Element>, (CollisionElementPool Self, Document Document, View? View)>(
             document, view, CollisionQuery.TargetElements,
-            () => CollectUncached(document, view),
+            (this, document, view),
+            static state => state.Self.CollectUncached(state.Document, state.View),
             takeFormula);
 
     /// <summary>Gets the group of one element according to the grouping formula.</summary>
@@ -59,17 +72,18 @@ internal sealed class CollisionElementPool(
             .ToElements();
     }
 
-    private ElementFilter Filter => _filter ??= elementFilterFactory.Create(takeFormula);
+    private ElementFilter Filter => field ??= elementFilterFactory.Create(takeFormula);
 
     private Func<Element, object> GroupBy =>
-        _groupBy ??= elementFunctionFactory.Create<object>(groupByFormula, string.Empty);
+        field ??= elementFunctionFactory.Create<object>(groupByFormula, string.Empty);
 
     // Model categories do not change during a run: the filter is built once per document
     // instead of on every target-elements cache miss (once per unique take formula).
     private LogicalOrFilter GetModelCategoryFilter(Document document) =>
-        documentQueries.GetCached(
+        documentQueries.GetCached<LogicalOrFilter, Document>(
             document, null, CollisionQuery.ModelCategoryFilter,
-            () => BuildModelCategoryFilter(document));
+            document,
+            static currentDocument => BuildModelCategoryFilter(currentDocument));
 
     private static LogicalOrFilter BuildModelCategoryFilter(Document document)
     {

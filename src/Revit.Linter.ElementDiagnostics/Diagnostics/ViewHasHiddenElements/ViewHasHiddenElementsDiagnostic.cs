@@ -1,5 +1,5 @@
 using Revit.Linter.DocumentQueries.Abstractions.Services;
-using Revit.Linter.ElementDiagnostics.Infrastructure.Extensions;
+using Revit.Sugar;
 
 namespace Revit.Linter.ElementDiagnostics.Diagnostics.ViewHasHiddenElements;
 

@@ -20,7 +20,7 @@ internal sealed class SheetEmptyDiagnostic : IElementDiagnostic
                     && viewport.SheetId == targetElement.Id
                     && viewport.ViewId != targetElement.Id));
         return DiagnosticFeedbacks.Of(hasContent
-            ? new(DiagnosticVerdict.Valid)
-            : new(DiagnosticVerdict.NotValid));
+            ? DiagnosticVerdict.Valid
+            : DiagnosticVerdict.NotValid);
     }
 }

@@ -12,13 +12,15 @@ internal sealed class ParameterElementUnusedDiagnostic(
 
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
-        HashSet<ElementId> usedParameterIds = documentQueries.GetOrCreate(
-            DocumentQueryKey.Create(document, UsedParameterIdsQuery),
-            () => BuildUsedParameterIds(document));
+        HashSet<ElementId> usedParameterIds =
+            documentQueries.GetOrCreate<HashSet<ElementId>, (ParameterElementUnusedDiagnostic Self, Document Document)>(
+                DocumentQueryKey.Create(document, UsedParameterIdsQuery),
+                (this, document),
+                static state => state.Self.BuildUsedParameterIds(state.Document));
 
         return DiagnosticFeedbacks.Of(usedParameterIds.Contains(targetElement.Id)
-            ? new(DiagnosticVerdict.Valid)
-            : new(DiagnosticVerdict.NotValid));
+            ? DiagnosticVerdict.Valid
+            : DiagnosticVerdict.NotValid);
     }
 
     // Asking every element for every parameter costs (parameters x elements) Revit API calls. The set of

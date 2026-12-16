@@ -17,8 +17,8 @@ internal sealed class UnusedAppearanceAssetDiagnostic(IDocumentQueryService docu
         {
             IReadOnlyCollection<ElementId> usedAppearanceAssetIds = GetUsedAppearanceAssetIds(document);
             return DiagnosticFeedbacks.Of(usedAppearanceAssetIds.Contains(appearanceAsset.Id)
-                ? new(DiagnosticVerdict.Valid)
-                : new(DiagnosticVerdict.NotValid));
+                ? DiagnosticVerdict.Valid
+                : DiagnosticVerdict.NotValid);
         }
         catch (Autodesk.Revit.Exceptions.ApplicationException)
         {
@@ -29,9 +29,10 @@ internal sealed class UnusedAppearanceAssetDiagnostic(IDocumentQueryService docu
     }
 
     private IReadOnlyCollection<ElementId> GetUsedAppearanceAssetIds(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<IReadOnlyCollection<ElementId>, (UnusedAppearanceAssetDiagnostic Self, Document Document)>(
             DocumentQueryKey.Create(document, UsedAppearanceAssetIdsQuery),
-            () => BuildUsedAppearanceAssetIds(document));
+            (this, document),
+            static state => state.Self.BuildUsedAppearanceAssetIds(state.Document));
 
     private HashSet<ElementId> BuildUsedAppearanceAssetIds(Document document)
         => new(documentQueries.GetElementsOfClass<Material>(document)

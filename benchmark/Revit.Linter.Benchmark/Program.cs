@@ -4,7 +4,6 @@ using BenchmarkDotNet.Exporters;
 using BenchmarkDotNet.Exporters.Csv;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Running;
-using Revit.Linter.Benchmark.Benchmarks;
 using Nice3point.BenchmarkDotNet.Revit;
 using BenchmarkDotNet.Exporters.Json;
 
@@ -21,13 +20,7 @@ var configuration = ManualConfig.Create(DefaultConfig.Instance)
     .AddExporter(MarkdownExporter.GitHub);
 
 
-//BenchmarkRunner.Run<ElementGeometryWithSolidsBenchmarks>(configuration);
-//BenchmarkRunner.Run<ElementGeometryNoSolidsBenchmarks>(configuration);
-//BenchmarkRunner.Run<CollisionPairIntersectionBenchmarks>(configuration);
-//BenchmarkRunner.Run<LinkCandidatePartitionBenchmarks>(configuration);
-BenchmarkRunner.Run<SolidBoundingBoxPrefilterBenchmarks>(configuration);
-//BenchmarkRunner.Run<LinkSolidsTransformBenchmarks>(configuration);
-//BenchmarkRunner.Run<SpatialIndexScanBenchmarks>(configuration);
+BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, configuration);
 
 static string FindBenchmarkDirectory()
 {

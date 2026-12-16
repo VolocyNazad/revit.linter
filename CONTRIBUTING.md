@@ -31,8 +31,8 @@ Before submitting a pull request, check the items that apply to the change:
 - Confirm relevant CI checks pass before merging.
 - Review compatibility with saved settings, configuration files and upgrade paths
   when those are affected.
-- Update user documentation and localized strings when user-visible behavior or
-  text changes.
+- Update user documentation, localized strings and screenshots when user-visible behavior,
+  text or an interface shown in a screenshot changes, following the [wiki policy](docs/policies/wiki.md).
 - Review logging for significant operations, refusals and failures when behavior
   changes; follow the [logging policy](docs/policies/logging.md).
 - Add the changelog fragment and update the repository documentation when required by the

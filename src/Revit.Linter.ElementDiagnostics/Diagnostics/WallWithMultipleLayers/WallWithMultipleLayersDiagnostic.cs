@@ -11,8 +11,8 @@ internal sealed class WallWithMultipleLayersDiagnostic : IElementDiagnostic
         {
             CompoundStructure? compoundStructure = wall.WallType.GetCompoundStructure();
             return DiagnosticFeedbacks.Of(compoundStructure is { LayerCount: > 1 }
-                ? new(DiagnosticVerdict.NotValid)
-                : new(DiagnosticVerdict.Valid));
+                ? DiagnosticVerdict.NotValid
+                : DiagnosticVerdict.Valid);
         }
         catch (Autodesk.Revit.Exceptions.InvalidOperationException)
         {

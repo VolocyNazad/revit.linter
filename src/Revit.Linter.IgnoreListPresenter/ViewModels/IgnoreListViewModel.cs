@@ -34,9 +34,6 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
     private readonly ILogger<IgnoreListViewModel> _logger;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private FilteredRowCollection<IgnoreListItemViewModel>? _rows;
-    private TableColumnsViewModel? _columns;
-    private SearchOptionsViewModel? _searchOptions;
     private bool _isRestoringView;
     private Dispatcher? _dispatcher;
 
@@ -83,7 +80,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
 
     /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
     /// <remarks>The action columns have no key, so they are not listed and always stay visible.</remarks>
-    public TableColumnsViewModel Columns => _columns ??= new(
+    public TableColumnsViewModel Columns => field ??= new(
         TableColumnIds.IgnoreList,
         _tableColumnsService,
         [
@@ -102,7 +99,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
     }
 
     /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => _searchOptions ??= new(OnSearchOptionsChanged);
+    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
 
     private void OnSearchOptionsChanged()
     {
@@ -243,7 +240,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         _ = ReloadAsync(purgeMissing: revitEventType != RevitEventType.DocumentChanged);
     }
 
-    private FilteredRowCollection<IgnoreListItemViewModel> Rows => _rows ??=
+    private FilteredRowCollection<IgnoreListItemViewModel> Rows => field ??=
         new(
             [new SortDescription(nameof(IgnoreListItemViewModel.CodeSortKey), ListSortDirection.Ascending)],
             IsRowVisible,

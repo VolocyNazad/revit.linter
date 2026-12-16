@@ -9,7 +9,6 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DevDiagnostics.Services;
 #endif
 using Revit.Linter.DocumentQueries.Abstractions.Services;
-using Revit.Linter.ElementChangesMonitor.Abstractions.Services;
 using Revit.Linter.ElementDependencyDefiners.Infrastructure;
 using Revit.Linter.Infrastructure.ExternalApplications;
 using Revit.Linter.Infrastructure.Services;
@@ -36,10 +35,7 @@ internal sealed partial class InitExternalApplication : ExternalApplication
 
     private DiagnosticCatalogNotifier? _diagnosticCatalogNotifier;
     private ValueStoreNotifier? _valueStoreNotifier;
-
-    // Cached at startup: the document-changed handler runs very often, so it must not resolve a service
-    // through the host provider on every model change.
-    private static RevitEventSource? _revitEvents;
+    private RevitApplicationEvents? _applicationEvents;
 
     public override void OnStartup()
     {
@@ -96,7 +92,6 @@ internal sealed partial class InitExternalApplication : ExternalApplication
 
         _diagnosticCatalogNotifier = GetService<DiagnosticCatalogNotifier>();
         _valueStoreNotifier = GetService<ValueStoreNotifier>();
-        InitializeRevitEvents();
         RegisterDockablePanes();
         HidePracticalTourPaneWithoutSession();
 
@@ -113,30 +108,14 @@ internal sealed partial class InitExternalApplication : ExternalApplication
 
         AddRibbonButtons(Application, tabName);
 
-        GetService<IElementChangesMonitor>().Run();
         GetService<ITypeCatalogChangesMonitor>().Run();
 
-        var app = Application.ControlledApplication;
-        app.DocumentCreating += App_DocumentCreating;
-        app.DocumentCreated += App_DocumentCreated;
-        app.DocumentOpening += App_DocumentOpening;
-        app.DocumentOpened += App_DocumentOpened;
-        app.DocumentClosing += App_DocumentClosing;
-        app.DocumentClosed += App_DocumentClosed;
-        app.DocumentChanged += App_DocumentChanged;
-        app.DocumentSaving += App_DocumentSaving;
-        app.DocumentSavingAs += App_DocumentSavingAs;
-        app.DocumentSaved += App_DocumentSaved;
-        app.DocumentSavedAs += App_DocumentSavedAs;
-        app.DocumentSynchronizingWithCentral += App_DocumentSynchronizingWithCentral;
-        app.FamilyLoadedIntoDocument += App_FamilyLoadedIntoDocument;
-        Application.ViewActivated += App_ViewActivated;
+        // The event adapter owns every subscription: it takes the Revit objects from the context, so
+        // the add-in host neither subscribes nor handles a Revit application event.
+        _applicationEvents = GetService<RevitApplicationEvents>();
+        _applicationEvents.Start();
 
         GetService<ITutorialSampleCopyService>().CleanupAbandonedCopies(GetService<IConfigurationPaths>().RevitVersion);
-
-#if AFTER2024
-        InitializeThemeHandling();
-#endif
 
         string productVersion = typeof(InitExternalApplication).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
@@ -163,32 +142,14 @@ internal sealed partial class InitExternalApplication : ExternalApplication
             logger = Logger;
             logger.LogInformation("Revit.Linter shutting down");
 
-            GetService<IElementChangesMonitor>().Stop();
             GetService<ITypeCatalogChangesMonitor>().Stop();
             _diagnosticCatalogNotifier?.Dispose();
             _diagnosticCatalogNotifier = null;
             _valueStoreNotifier?.Dispose();
             _valueStoreNotifier = null;
 
-            var app = Application.ControlledApplication;
-            app.DocumentCreating -= App_DocumentCreating;
-            app.DocumentCreated -= App_DocumentCreated;
-            app.DocumentOpening -= App_DocumentOpening;
-            app.DocumentOpened -= App_DocumentOpened;
-            app.DocumentClosing -= App_DocumentClosing;
-            app.DocumentClosed -= App_DocumentClosed;
-            app.DocumentChanged -= App_DocumentChanged;
-            app.DocumentSaving -= App_DocumentSaving;
-            app.DocumentSavingAs -= App_DocumentSavingAs;
-            app.DocumentSaved -= App_DocumentSaved;
-            app.DocumentSavedAs -= App_DocumentSavedAs;
-            app.DocumentSynchronizingWithCentral -= App_DocumentSynchronizingWithCentral;
-            app.FamilyLoadedIntoDocument -= App_FamilyLoadedIntoDocument;
-            Application.ViewActivated -= App_ViewActivated;
-
-#if AFTER2024
-            Application.ThemeChanged -= Application_ThemeChanged;
-#endif
+            _applicationEvents?.Dispose();
+            _applicationEvents = null;
 
             GetService<RevitIdlingScheduler>().Dispose();
             RevitTask.Shutdown();
@@ -217,8 +178,6 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         GetService<IRevitTransactionMemoryCacheInitializer>().Initialize();
         DocumentElementCollectorCache.Initialize(GetService<IDocumentQueryService>());
     }
-
-    private static void InitializeRevitEvents() => _revitEvents = GetService<RevitEventSource>();
 
 
     private static T GetService<T>() where T : notnull => Program.Provider.GetRequiredService<T>();

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="select_visualization" xml:space="preserve"><value>Select</value></data>
+  <data name="open_view_visualization" xml:space="preserve"><value>Open view</value></data>
+  <data name="show_and_select_visualization" xml:space="preserve"><value>Show and select</value></data>
+  <data name="SHRD0043_description" xml:space="preserve"><value>Checks which values of a parameter that labels a dimension or an array break the family. It probes every such parameter in every family type and rolls every change back: a length from 0 to 10 m, an angle from -360° to 360°, and an array count in whole numbers from 0 to 100. A point exactly at zero is not reported for a length or an angle. Types with equal checked values are probed once and the result is cached until the document changes. The check is in preview: it changes one parameter at a time, so a family that breaks only when two parameters change together is not found, and a range narrower than the step between probes can be missed. It runs only when you start the checks, because every probe rebuilds the geometry.</value></data>
+  <data name="SHRD0043_message" xml:space="preserve"><value>Family type '{typeName}' parameter '{parameterName}': invalid values are {ranges}: {error}.</value></data>
+  <data name="SHRD0043_regionAt" xml:space="preserve"><value>at {value}</value></data>
+  <data name="SHRD0043_regionBelow" xml:space="preserve"><value>below {value}</value></data>
+  <data name="SHRD0043_regionAbove" xml:space="preserve"><value>above {value}</value></data>
+  <data name="SHRD0043_regionBetween" xml:space="preserve"><value>between {low} and {high}</value></data>
+  <data name="SHRD0043_listSeparator" xml:space="preserve"><value>, </value></data>
+</root>
