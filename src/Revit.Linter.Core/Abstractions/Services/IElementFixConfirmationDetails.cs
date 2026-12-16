@@ -4,8 +4,8 @@ namespace Revit.Linter.Core.Abstractions.Services;
 /// <remarks>
 /// A fix implements this interface when the warning must name the elements it keeps or deletes, and
 /// those names differ from one finding to another. The report shows the warning before it opens the
-/// transaction, so a declined confirmation changes nothing. A fix-all run shows
-/// <see cref="IElementFixConfirmation.ConfirmationMessage"/> once for every finding instead.
+/// transaction, so a declined confirmation changes nothing. A run that applies the fix to several
+/// findings shows <see cref="IElementFixConfirmation.ConfirmationMessage"/> once for the whole run instead.
 /// </remarks>
 public interface IElementFixConfirmationDetails
 {

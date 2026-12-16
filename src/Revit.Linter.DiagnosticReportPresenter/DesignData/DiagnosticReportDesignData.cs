@@ -7,6 +7,7 @@ using Revit.Linter.Presentation.DesignData;
 using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.ReportMessaging;
 using Revit.Linter.ThemeManaging.Controls;
+using System.Collections;
 using System.Windows.Data;
 using System.Windows.Input;
 
@@ -93,7 +94,18 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
             ExpandListToolTip = ExpandListToolTipTemplate,
             Fixes =
             [
-                new DiagnosticReportFixDesignData { Title = "Assign the next free mark" },
+                new DiagnosticReportFixDesignData
+                {
+                    Title = "Assign the next free mark",
+                    Children =
+                    [
+                        new DiagnosticReportFixDesignData { Title = "Visible rows" },
+                        new DiagnosticReportFixDesignData { Title = "Selected rows" },
+                        new DiagnosticReportFixDesignData { Title = "Selected elements in model" },
+                        new DiagnosticReportFixDesignData { Title = "In active view" },
+                        new DiagnosticReportFixDesignData { Title = "All elements" },
+                    ],
+                },
             ],
             VisualizationPipelines =
             [
@@ -187,6 +199,9 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
 
     /// <summary>Gets or sets the selected finding.</summary>
     public DiagnosticReportRowDesignData? SelectedReport { get; set; } = Rows[0];
+
+    /// <summary>Gets the rows selected in the table.</summary>
+    public IList SelectedReports { get; } = new List<DiagnosticReportRowDesignData> { Rows[0] };
 
     /// <summary>Gets the document selector shown in the filter popup.</summary>
     public OpenedDocumentsDesignData OpenedDocuments { get; } = new();
@@ -412,6 +427,9 @@ internal sealed class DiagnosticReportFixDesignData
 
     /// <summary>Gets the icon of the fix.</summary>
     public object Icon { get; } = new PathIcon { Kind = IconKind.Lightbulb };
+
+    /// <summary>Gets the scope choices of a fix, or an empty list when the fix has no scope menu.</summary>
+    public IReadOnlyList<DiagnosticReportFixDesignData> Children { get; init; } = [];
 }
 
 /// <summary>Provides a representative visualization action of a finding row.</summary>

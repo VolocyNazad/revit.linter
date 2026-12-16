@@ -770,7 +770,7 @@
 
     <!--  Menus  -->
 
-    <!--  Item of a flat menu. Submenus are not drawn: add a popup to this template before nesting menu items.  -->
+    <!--  Item of a menu. An item with nested menu items shows an arrow and opens their popup.  -->
     <Style x:Key="LinterMenuItem" TargetType="{x:Type MenuItem}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontSize" Value="{StaticResource LinterFontSize}" />
@@ -780,57 +780,95 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type MenuItem}">
-                    <Border
-                        x:Name="border"
-                        Padding="{TemplateBinding Padding}"
-                        Background="Transparent"
-                        SnapsToDevicePixels="True">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition
-                                    Width="Auto"
-                                    MinWidth="22"
-                                    SharedSizeGroup="LinterMenuIcon" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" SharedSizeGroup="LinterMenuGesture" />
-                            </Grid.ColumnDefinitions>
-                            <ContentPresenter
-                                Margin="0,0,6,0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                ContentSource="Icon" />
-                            <Path
-                                x:Name="check"
-                                Width="12"
-                                Height="12"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Center"
-                                Data="M 2.5 6 L 5 8.5 L 9.5 3.5"
-                                Stroke="{DynamicResource LinterAccentBrush}"
-                                StrokeEndLineCap="Round"
-                                StrokeLineJoin="Round"
-                                StrokeStartLineCap="Round"
-                                StrokeThickness="1.6"
-                                Visibility="Collapsed" />
-                            <ContentPresenter
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                ContentSource="Header"
-                                RecognizesAccessKey="True" />
-                            <TextBlock
-                                Grid.Column="2"
-                                Margin="16,0,0,0"
-                                VerticalAlignment="Center"
-                                Foreground="{DynamicResource LinterSecondaryForegroundBrush}"
-                                Text="{TemplateBinding InputGestureText}" />
-                        </Grid>
-                    </Border>
+                    <Grid>
+                        <Border
+                            x:Name="border"
+                            Padding="{TemplateBinding Padding}"
+                            Background="Transparent"
+                            SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition
+                                        Width="Auto"
+                                        MinWidth="22"
+                                        SharedSizeGroup="LinterMenuIcon" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" SharedSizeGroup="LinterMenuGesture" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter
+                                    Margin="0,0,6,0"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    ContentSource="Icon" />
+                                <Path
+                                    x:Name="check"
+                                    Width="12"
+                                    Height="12"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Data="M 2.5 6 L 5 8.5 L 9.5 3.5"
+                                    Stroke="{DynamicResource LinterAccentBrush}"
+                                    StrokeEndLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="1.6"
+                                    Visibility="Collapsed" />
+                                <ContentPresenter
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    ContentSource="Header"
+                                    RecognizesAccessKey="True" />
+                                <Path
+                                    x:Name="submenuArrow"
+                                    Grid.Column="2"
+                                    Width="8"
+                                    Height="8"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Data="M 1 1 L 5 5 L 1 9"
+                                    Stroke="{DynamicResource LinterSecondaryForegroundBrush}"
+                                    StrokeEndLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeStartLineCap="Round"
+                                    StrokeThickness="1.4"
+                                    Visibility="Collapsed" />
+                                <TextBlock
+                                    Grid.Column="3"
+                                    Margin="16,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource LinterSecondaryForegroundBrush}"
+                                    Text="{TemplateBinding InputGestureText}" />
+                            </Grid>
+                        </Border>
+                        <Popup
+                            x:Name="PART_Popup"
+                            AllowsTransparency="True"
+                            Focusable="False"
+                            IsOpen="{TemplateBinding IsSubmenuOpen}"
+                            Placement="Right"
+                            PlacementTarget="{Binding ElementName=border}"
+                            PopupAnimation="None">
+                            <Border
+                                Padding="0,2"
+                                Background="{DynamicResource LinterBackgroundBrush}"
+                                BorderBrush="{DynamicResource LinterStrongBorderBrush}"
+                                BorderThickness="1"
+                                Grid.IsSharedSizeScope="True"
+                                TextElement.Foreground="{DynamicResource LinterForegroundBrush}">
+                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            </Border>
+                        </Popup>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource LinterHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="check" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="True">
+                            <Setter TargetName="submenuArrow" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5" />

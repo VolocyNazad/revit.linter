@@ -13,7 +13,18 @@
   <data name="htmlTotal_label" xml:space="preserve"><value>Total findings</value></data><data name="htmlAllDocuments_text" xml:space="preserve"><value>All documents</value></data>
   <data name="htmlSummaryByCode_title" xml:space="preserve"><value>Summary by diagnostic</value></data><data name="htmlCount_header" xml:space="preserve"><value>Count</value></data>
   <data name="htmlDetails_title" xml:space="preserve"><value>Findings</value></data><data name="htmlNoResults_text" xml:space="preserve"><value>No findings match the current filters.</value></data>
-  <data name="all_title" xml:space="preserve"><value>{0} (all)</value></data>
+  <data name="scope_title" xml:space="preserve"><value>{0} in scope</value></data>
+  <data name="scope_visibleRows_text" xml:space="preserve"><value>Visible rows</value></data>
+  <data name="scope_selectedRows_text" xml:space="preserve"><value>Selected rows</value></data>
+  <data name="scope_selectedElements_text" xml:space="preserve"><value>Selected elements in model</value></data>
+  <data name="scope_activeView_text" xml:space="preserve"><value>In active view</value></data>
+  <data name="scope_allFindings_text" xml:space="preserve"><value>All elements</value></data>
+  <data name="ignore_only_title" xml:space="preserve"><value>Ignore only</value></data>
+  <data name="ignore_for_title" xml:space="preserve"><value>Ignore for</value></data>
+  <data name="ignore_scope_selectedElements_text" xml:space="preserve"><value>Selected elements</value></data>
+  <data name="ignore_scope_activeView_text" xml:space="preserve"><value>Elements in active view</value></data>
+  <data name="ignore_scope_allElements_text" xml:space="preserve"><value>All elements</value></data>
+  <data name="scopeEmpty_message" xml:space="preserve"><value>No findings of this check match the selected scope.</value></data>
   <data name="ignoreFix_title" xml:space="preserve"><value>Ignore</value></data>
   <data name="ignoreElementFailed_message" xml:space="preserve"><value>Failed to ignore element '{elementId}'.</value></data><data name="ignoreElementSucceeded_message" xml:space="preserve"><value>Element '{elementId}' was ignored successfully.</value></data>
   <data name="ignoreElementsFailed_message" xml:space="preserve"><value>Some elements could not be ignored.</value></data><data name="ignoreElementsSucceeded_message" xml:space="preserve"><value>Elements were ignored successfully.</value></data>
