@@ -572,6 +572,7 @@
   <Folder Name="/docs/policies/">
     <File Path="docs/policies/README.md" />
     <File Path="docs/policies/development.md" />
+    <File Path="docs/policies/modern-syntax.md" />
     <File Path="docs/policies/branching.md" />
     <File Path="docs/policies/commits.md" />
     <File Path="docs/policies/changelog.md" />
