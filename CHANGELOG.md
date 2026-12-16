@@ -8,6 +8,8 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-16
+
 ### Added
 
 - Change the check that produced a finding from its menu: enable or disable it, set its severity, open its YAML rule and reset a built-in check to its defaults. The change is saved in the configuration file for every document, and a severity change appears at once on the findings already in the report.
