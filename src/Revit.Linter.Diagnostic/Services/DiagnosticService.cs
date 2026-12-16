@@ -17,11 +17,15 @@ internal sealed class DiagnosticService(
     : IDiagnosticService
 {
     public DiagnosticServiceResult Execute(
-        Document document, IEnumerable<ElementId> elementIds, View? view = null, bool includeDocumentDiagnostics = true)
+        Document document, IEnumerable<ElementId> elementIds, View? view = null,
+        bool includeDocumentDiagnostics = true, bool includeIgnored = false)
         => ExecuteSafely(document, () =>
         {
             using IDiagnosticCatalogSnapshotLease lease = diagnosticCatalog.AcquireSnapshot();
             DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
+            DiagnosticRunOptions options = includeIgnored
+                ? DiagnosticRunOptions.IncrementalIncludingIgnored
+                : DiagnosticRunOptions.Incremental;
             // A selected element can disappear before the run starts, for example after an undo or a
             // synchronize; the deleted id must not turn into a null element inside every diagnostic.
             Element[] elements = elementIds
@@ -29,9 +33,9 @@ internal sealed class DiagnosticService(
                 .OfType<Element>()
                 .ToArray();
             bool documentDiagnosticsCompleted = !includeDocumentDiagnostics
-                || RunDocumentDiagnostics(snapshot, document, DiagnosticRunOptions.Incremental, diagnosticReportSender);
+                || RunDocumentDiagnostics(snapshot, document, options, diagnosticReportSender);
             bool elementDiagnosticsCompleted = RunElementDiagnostics(
-                snapshot, document, elements, view, DiagnosticRunOptions.Incremental, diagnosticReportSender);
+                snapshot, document, elements, view, options, diagnosticReportSender);
             return documentDiagnosticsCompleted && elementDiagnosticsCompleted;
         });
 
@@ -59,8 +63,12 @@ internal sealed class DiagnosticService(
         }
     }
 
-    public IDiagnosticRun CreateRun(Document document, View? view = null)
-        => CreateRun(document, view, DiagnosticRunOptions.Full, diagnosticReportSender);
+    public IDiagnosticRun CreateRun(Document document, View? view = null, bool includeIgnored = false)
+        => CreateRun(
+            document,
+            view,
+            includeIgnored ? DiagnosticRunOptions.FullIncludingIgnored : DiagnosticRunOptions.Full,
+            diagnosticReportSender);
 
     private DiagnosticRun CreateRun(
         Document document, View? view, DiagnosticRunOptions options, IDiagnosticReportSender reportSender)
@@ -75,12 +83,15 @@ internal sealed class DiagnosticService(
             documentQueries,
             logger);
 
-    public DiagnosticServiceResult ExecuteDocumentDiagnostics(Document document)
+    public DiagnosticServiceResult ExecuteDocumentDiagnostics(Document document, bool includeIgnored = false)
         => ExecuteSafely(document, () =>
         {
             using IDiagnosticCatalogSnapshotLease lease = diagnosticCatalog.AcquireSnapshot();
             return RunDocumentDiagnostics(
-                lease.Snapshot, document, DiagnosticRunOptions.Incremental, diagnosticReportSender);
+                lease.Snapshot,
+                document,
+                includeIgnored ? DiagnosticRunOptions.IncrementalIncludingIgnored : DiagnosticRunOptions.Incremental,
+                diagnosticReportSender);
         });
 
     public DiagnosticCollection Collect(Document document, View? view = null)
@@ -96,6 +107,24 @@ internal sealed class DiagnosticService(
         catch (Exception ex)
         {
             logger.LogError(ex, "Unexpected failure while running diagnostics for {DocumentTitle}", document.Title);
+            return new DiagnosticCollection(DiagnosticServiceResult.Failed, collector.Reports);
+        }
+    }
+
+    public DiagnosticCollection CollectIgnored(Document document, View? view = null)
+    {
+        var collector = new CollectingDiagnosticReportSender();
+        try
+        {
+            using DiagnosticRun run = CreateRun(
+                document, view, DiagnosticRunOptions.IgnoredOnly, collector);
+            while (!run.IsCompleted) run.ExecuteNextStep();
+            return new DiagnosticCollection(run.Result, collector.Reports);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(
+                ex, "Unexpected failure while collecting ignored diagnostics for {DocumentTitle}", document.Title);
             return new DiagnosticCollection(DiagnosticServiceResult.Failed, collector.Reports);
         }
     }

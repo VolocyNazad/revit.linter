@@ -190,6 +190,12 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   instead of publishing them, so a caller that owns the report, such as the batch check of saved documents,
   leaves the panes of the active document untouched. A collected run does not record the durations the checks
   pane shows, because those belong to the active document.
+- Regular runs skip diagnostics and elements with an ignore entry, so the ignore list costs no extra
+  diagnostic execution. A run can include ignored findings and mark them with `DiagnosticReport.IsIgnored`
+  and `IsDocumentIgnored`, or check only ignored targets: the report pane uses that ignored-only pass on
+  demand when the user selects **Show ignored** in the **Filters** popup, skipping on-demand diagnostics and recording no durations.
+  The report builds ignored rows from that pass and marks rows it ignores itself; ignored findings never
+  take part in the heat map.
 - `IDiagnosticService.CreateRun` returns a stepped run: the caller executes one diagnostic or the element
   collection per step in a Revit API context and can stop between steps. The shared run control uses the steps
   to keep Revit idle between checks, show the progress window and let the user stop after the check that is

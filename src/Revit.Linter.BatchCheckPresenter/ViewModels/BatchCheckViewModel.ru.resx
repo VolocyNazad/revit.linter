@@ -45,6 +45,8 @@
   <data name="reportColumn_document" xml:space="preserve"><value>Документ</value></data>
   <data name="reportColumn_created" xml:space="preserve"><value>Создано</value></data>
   <data name="reportColumn_tags" xml:space="preserve"><value>Теги</value></data>
+  <data name="reportColumn_ignored" xml:space="preserve"><value>Игнорируется</value></data>
+  <data name="reportIgnored_text" xml:space="preserve"><value>Игнорируется</value></data>
   <data name="report_title" xml:space="preserve"><value>Отчёт пакетной проверки семейств</value></data>
   <data name="report_generated" xml:space="preserve"><value>Сформирован</value></data>
   <data name="report_total" xml:space="preserve"><value>Всего находок</value></data>

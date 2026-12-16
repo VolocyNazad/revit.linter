@@ -6,6 +6,11 @@ namespace Revit.Linter.DiagnosticReportPresenter.Interactions.Abstractions.Servi
 public interface IDiagnosticReportPresenter
 {
     /// <summary>
+    /// Gets whether hidden findings of the ignore list are shown and included in runs.
+    /// </summary>
+    bool ShowIgnored { get; }
+
+    /// <summary>
     /// Removes all displayed diagnostic reports.
     /// </summary>
     void Clear();

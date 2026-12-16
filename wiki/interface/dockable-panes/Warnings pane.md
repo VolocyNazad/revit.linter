@@ -13,6 +13,7 @@ You can work with the findings:
 - choose the open document in the **Document** list;
 - search by code, message and tag;
 - filter by severity and state: actual or obsolete;
+- select **Show ignored** in the **Filters** popup to see findings hidden by an ignore entry;
 - sort by any column;
 - navigate to problem elements;
 - run available fixes;
@@ -64,6 +65,7 @@ The button belongs to the shared check controls, so every pane shows it, but it 
     - **Elements in active view** — findings whose target element belongs to the active view of the active document;
     - **All elements** — every finding of the check in that document.
   The selected-elements and active-view scopes read the selection and active view of the active document, so they find nothing while another document is active. A scope with no findings shows a message and changes nothing. A fix that requires confirmation asks once for the whole run.
+- In the menu of an ignored finding, **Cancel ignore** removes the ignore entry that hides it, for its element or for the whole document, so the finding is reported again.
 - Click the eye button to run the only available visualization. If several pipelines are available, the same click opens their menu.
 - Click the question-mark button to open the documentation of the finding's check in the default browser: the page of built-in element or document checks, or the page of the module whose configuration file defines the rule.
 - Click an element link inside the message to locate that element in the active Revit document.
@@ -78,7 +80,7 @@ The thermometer button of the tool bar colours the findings of the active docume
 - the hue is the severity: red is an error, orange is a warning, and blue-grey is an informational message;
 - the brightness grows with the number of distinct checks of that severity that the element fails. Only the most severe checks count, so an element with one error and many warnings uses the error colour with a count of one.
 
-The counts use fixed bands — 1, 2, 3–4, 5–8, 9–16 and 17 or more — so the same number of checks always maps to the same colour. The heat map is built from every finding of the active document in the report; the search and the filters of the table do not change the map.
+The counts use fixed bands — 1, 2, 3–4, 5–8, 9–16 and 17 or more — so the same number of checks always maps to the same colour. The heat map is built from every active finding of the active document in the report, without ignored findings; the search, the filters and **Show ignored** do not change the map.
 
 Only elements with model geometry that the visualization view displays are coloured. Findings whose target is not such an element are skipped, including links, system, spatial, analytical and annotation elements. The visualization view uses fine detail and a shaded display, and it is colourless apart from the findings: the surfaces of the other elements become 99% transparent and their lines are drawn in the background colour. The lines of MEP elements take their colour from the system type, so a separate reversible filter fades them, and the centre lines, contours and rise and drop symbols of MEP elements are hidden. The background is reversible category graphic overrides and MEP filters, and the coloured findings are reversible temporary selection filters, so the map needs one call per category, one call for the MEP elements and one per colour group instead of one per element. The map starts the view from the reference state of a finding visualization: no view template, fine detail, shaded display, no section box, no view filters and all categories visible. Removing the map leaves the view in that reference state. While the map is applied, the levels, the scope boxes, the grids, the MEP zones, the subcategories of the MEP categories, the linked models and every analytical and annotation category are hidden in the visualization view, and the piping and duct systems are skipped. Click the button again to remove the colour and return the view to the reference state, including the visibility of those categories. A new check run, switching to another document and closing the document also remove the map; editing the model does not, so the map stays a snapshot until the button is pressed again.
 
@@ -88,7 +90,9 @@ The map and a finding visualization both colour the same 3D view with graphic ov
 
 The **Columns** button chooses which data columns the table shows: severity, code, tags, message, document and created. See [[Dockable panes]] for the shared rules. The exported report still carries every column.
 
-> **Note:** An ignored finding disappears from the report immediately and is not reported again. Ignored findings are listed in the [[Ignoring pane|Ignore list]], where an entry can be removed to report the finding again; for a check that runs only on demand, the finding comes back after the next run.
+The **Show ignored** checkbox in the **Filters** popup is off by default. When it is selected, findings hidden by the ignore list are loaded on demand for the documents checked in the report and dimmed in the table; clearing the checkbox hides them again. The ignored pass runs only when you ask for it, skips checks that run only on demand, and does not record run durations. Exported reports include ignored findings only while the checkbox is selected and mark them in CSV, JSON, YAML and HTML; the JSON and YAML metadata also records whether ignored findings were included. The [[Ignoring pane|Ignore list]] shows every ignore entry, and an entry can be removed there or through **Cancel ignore** in the finding menu.
+
+> **Note:** An ignored finding disappears from the report immediately while **Show ignored** is off and is not reported again by the normal runs. While the checkbox is selected, ignoring or cancelling an ignore updates the row at once. For a check that runs only on demand, cancelling an ignore brings the finding back after the next run.
 
 > **Note:** A visualization runs only when the report's document is the active Revit document. Clicking the same visualization for the same finding again restores the previous view state instead of applying it twice. Starting another visualization restores the active one first.
 

@@ -41,11 +41,12 @@ public sealed class IgnoreElementManagerTests : RevitApiTest
 
         bool ignored = services.GetRequiredService<IIgnoreElementDetector>()
             .IsElementIgnored("TEST-001", wall);
-        int entries = services.GetRequiredService<IIgnoreListManager>()
-            .GetEntries(_document!).Count;
+        IIgnoreListManager manager = services.GetRequiredService<IIgnoreListManager>();
+        int entries = manager.GetEntries(_document!).Count;
 
         await Assert.That(ignored).IsFalse();
         await Assert.That(entries).IsEqualTo(0);
+        await Assert.That(manager.HasEntries(_document!)).IsFalse();
     }
 
     [Test]
@@ -81,6 +82,7 @@ public sealed class IgnoreElementManagerTests : RevitApiTest
 
         await Assert.That(feedback.Result).IsEqualTo(IgnoreElementResult.Success);
         await Assert.That(detector.IsElementIgnored("TEST-001", wall)).IsTrue();
+        await Assert.That(manager.HasEntries(_document!)).IsTrue();
         await Assert.That(manager.GetEntries(_document!).Count).IsEqualTo(1);
         await Assert.That(manager.GetEntries(_document!)[0].Code).IsEqualTo("TEST-001");
         await Assert.That(manager.GetEntries(_document!)[0].Exists).IsTrue();
@@ -431,6 +433,26 @@ public sealed class IgnoreElementManagerTests : RevitApiTest
         await Assert.That(removed).IsTrue();
         await Assert.That(detector.IsDocumentIgnored("TEST-001", _document!)).IsFalse();
         await Assert.That(detector.IsElementIgnored("TEST-001", wall)).IsTrue();
+    }
+
+    [Test]
+    public async Task HasIgnoredElements_reports_only_element_entries()
+    {
+        Wall wall = CreateWall();
+        using ServiceProvider services = CreateServices();
+        IIgnoreElementProvider provider = services.GetRequiredService<IIgnoreElementProvider>();
+        IIgnoredElements ignored = services.GetRequiredService<IIgnoreElementDetector>().GetIgnoredElements(_document!);
+        using (Transaction transaction = new(_document!, "Ignore"))
+        {
+            transaction.Start();
+            provider.Ignore("TEST-001", wall);
+            provider.IgnoreDocument("DOC-001", _document!);
+            transaction.Commit();
+        }
+
+        await Assert.That(ignored.HasIgnoredElements("TEST-001")).IsTrue();
+        await Assert.That(ignored.HasIgnoredElements("TEST-002")).IsFalse();
+        await Assert.That(ignored.HasIgnoredElements("DOC-001")).IsFalse();
     }
 
     [Test]

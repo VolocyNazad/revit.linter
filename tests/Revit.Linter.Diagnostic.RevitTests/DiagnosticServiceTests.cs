@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
+using Revit.Linter.Diagnostic.Abstractions.Models;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.ElementIgnoring.Abstractions.Services;
@@ -259,6 +260,103 @@ public sealed class DiagnosticServiceTests : DiagnosticTestBase
         await Assert.That(result).IsEqualTo(DiagnosticServiceResult.Success);
         await Assert.That(diagnostic.ExecutionCount).IsEqualTo(0);
         await Assert.That(sender.Reports).IsEmpty();
+    }
+
+    [Test]
+    public async Task Incremental_run_with_include_ignored_marks_ignored_finding()
+    {
+        Element element = CreateLevel();
+        ElementDiagnosticId id = CreateElementId("ELM-INCLUDE");
+        ElementDiagnostic diagnostic = new(id, new(DiagnosticVerdict.NotValid));
+        ReportSender sender = new();
+        using ServiceProvider services = CreateServices(
+            sender,
+            collection => collection.AddSingleton<IIgnoreElementDetector>(new IgnoreElementDetector(true, false)),
+            elementDiagnostics: [CreateElementRegistration(id, diagnostic)]);
+
+        DiagnosticServiceResult result = services.GetRequiredService<IDiagnosticService>()
+            .Execute(_document!, [element.Id], includeIgnored: true);
+
+        await Assert.That(result).IsEqualTo(DiagnosticServiceResult.Success);
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(1);
+        DiagnosticReport report = sender.Reports.Single();
+        await Assert.That(report.IsIgnored).IsTrue();
+        await Assert.That(report.IsDocumentIgnored).IsFalse();
+    }
+
+    [Test]
+    public async Task CollectIgnored_returns_only_ignored_findings()
+    {
+        CreateLevel();
+        ElementDiagnosticId id = CreateElementId("ELM-IGNORED");
+        ElementDiagnostic diagnostic = new(id, new(DiagnosticVerdict.NotValid));
+        using ServiceProvider services = CreateServices(
+            sender: null,
+            collection => collection.AddSingleton<IIgnoreElementDetector>(new IgnoreElementDetector(true, false)),
+            elementDiagnostics: [CreateElementRegistration(id, diagnostic)]);
+
+        DiagnosticCollection collection = services.GetRequiredService<IDiagnosticService>().CollectIgnored(_document!);
+
+        await Assert.That(collection.Result).IsEqualTo(DiagnosticServiceResult.Success);
+        await Assert.That(collection.Reports).IsNotEmpty();
+        await Assert.That(collection.Reports.All(report => report.IsIgnored)).IsTrue();
+        await Assert.That(collection.Reports.All(report => !report.IsDocumentIgnored)).IsTrue();
+        await Assert.That(diagnostic.ExecutionCount).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task CollectIgnored_marks_document_ignored_findings()
+    {
+        DocumentDiagnosticId id = CreateDocumentId("DOC-IGNORED");
+        DocumentDiagnostic diagnostic = new(id, new DiagnosticFeedback(DiagnosticVerdict.NotValid));
+        using ServiceProvider services = CreateServices(
+            sender: null,
+            collection => collection.AddSingleton<IIgnoreElementDetector>(new IgnoreElementDetector(false, true)),
+            documentDiagnostics: [CreateDocumentRegistration(id, diagnostic)]);
+
+        DiagnosticCollection collection = services.GetRequiredService<IDiagnosticService>().CollectIgnored(_document!);
+
+        await Assert.That(collection.Reports.Count).IsEqualTo(1);
+        DiagnosticReport report = collection.Reports[0];
+        await Assert.That(report.IsIgnored).IsTrue();
+        await Assert.That(report.IsDocumentIgnored).IsTrue();
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task CollectIgnored_does_not_run_diagnostics_without_ignores()
+    {
+        CreateLevel();
+        ElementDiagnosticId elementId = CreateElementId("ELM-NOT-IGNORED");
+        ElementDiagnostic elementDiagnostic = new(elementId, new DiagnosticFeedback(DiagnosticVerdict.NotValid));
+        DocumentDiagnosticId documentId = CreateDocumentId("DOC-NOT-IGNORED");
+        DocumentDiagnostic documentDiagnostic = new(documentId, new DiagnosticFeedback(DiagnosticVerdict.NotValid));
+        using ServiceProvider services = CreateServices(
+            elementDiagnostics: [CreateElementRegistration(elementId, elementDiagnostic)],
+            documentDiagnostics: [CreateDocumentRegistration(documentId, documentDiagnostic)]);
+
+        DiagnosticCollection collection = services.GetRequiredService<IDiagnosticService>().CollectIgnored(_document!);
+
+        await Assert.That(collection.Reports).IsEmpty();
+        await Assert.That(elementDiagnostic.ExecutionCount).IsEqualTo(0);
+        await Assert.That(documentDiagnostic.ExecutionCount).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task CollectIgnored_skips_on_demand_diagnostics()
+    {
+        CreateLevel();
+        ElementDiagnosticId id = CreateElementId("ELM-ONDEMAND-IGNORED", runsOnDemand: true);
+        ElementDiagnostic diagnostic = new(id, new DiagnosticFeedback(DiagnosticVerdict.NotValid));
+        using ServiceProvider services = CreateServices(
+            sender: null,
+            collection => collection.AddSingleton<IIgnoreElementDetector>(new IgnoreElementDetector(true, false)),
+            elementDiagnostics: [CreateElementRegistration(id, diagnostic)]);
+
+        DiagnosticCollection collection = services.GetRequiredService<IDiagnosticService>().CollectIgnored(_document!);
+
+        await Assert.That(collection.Reports).IsEmpty();
+        await Assert.That(diagnostic.ExecutionCount).IsEqualTo(0);
     }
 
     [Test]

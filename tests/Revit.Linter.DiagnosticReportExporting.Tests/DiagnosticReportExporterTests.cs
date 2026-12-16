@@ -78,6 +78,46 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     }
 
     [Fact]
+    public void Csv_export_marks_ignored_findings()
+    {
+        string path = Export(new CsvDiagnosticReportExporter(), CreateLabels(), CreateIgnoredDocument());
+
+        string text = File.ReadAllText(path);
+        Assert.Contains("Tags,Ignored", text);
+        Assert.Contains("Project,Ignored\n", text.Replace("\r\n", "\n"));
+    }
+
+    [Fact]
+    public void Json_export_marks_ignored_findings_and_records_their_inclusion()
+    {
+        string path = Export(new JsonDiagnosticReportExporter(), CreateLabels(), CreateIgnoredDocument());
+
+        string text = File.ReadAllText(path);
+        Assert.Contains("\"includeIgnored\": true", text);
+        Assert.Contains("\"isIgnored\": true", text);
+    }
+
+    [Fact]
+    public void Yaml_export_marks_ignored_findings_and_records_their_inclusion()
+    {
+        string path = Export(new YamlDiagnosticReportExporter(), CreateLabels(), CreateIgnoredDocument());
+
+        string text = File.ReadAllText(path);
+        Assert.Contains("includeIgnored: true", text);
+        Assert.Contains("isIgnored: true", text);
+    }
+
+    [Fact]
+    public void Html_export_marks_ignored_findings()
+    {
+        string path = Export(new HtmlDiagnosticReportExporter(), CreateLabels(), CreateIgnoredDocument());
+
+        string text = File.ReadAllText(path);
+        Assert.Contains("data-ignored=\"true\"", text);
+        Assert.Contains("<span class=\"ignored-badge\">Ignored</span>", text);
+    }
+
+    [Fact]
     public void Writer_saves_the_report_to_the_requested_path()
     {
         var writer = new DiagnosticReportExportWriter(
@@ -94,7 +134,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
         Assert.True(result.Completed);
         Assert.Equal(path, result.FilePath);
         Assert.Equal(".json", result.Extension);
-        Assert.Contains("\"schemaVersion\": \"1.1\"", File.ReadAllText(path));
+        Assert.Contains("\"schemaVersion\": \"1.2\"", File.ReadAllText(path));
     }
 
     private static void Verify(
@@ -118,7 +158,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
             new DiagnosticReportExportItem(
                 "Error", "Error", "ELM002", "Wall", "Project A",
                 new DateTimeOffset(2026, 10, 1, 9, 30, 0, TimeSpan.FromHours(5)),
-                false, null, "101", [], ["Project"])
+                false, null, false, "101", [], ["Project"])
         ],
         TotalItemCount: 1,
         TargetDocumentTitle: "Project A",
@@ -147,6 +187,8 @@ public sealed class DiagnosticReportExporterTests : IDisposable
             DocumentHeader = "Document",
             CreatedHeader = "Created",
             TagsHeader = "Tags",
+            IgnoredHeader = "Ignored",
+            IgnoredText = "Ignored",
             ReportTitle = "Diagnostic report",
             GeneratedLabel = "Generated",
             TotalLabel = "Total",
@@ -182,20 +224,20 @@ public sealed class DiagnosticReportExporterTests : IDisposable
                 new(
                     "Error", "Error", "ELM002", "Wall \"W-1\", level 1\nsecond line", "Project A",
                     new DateTimeOffset(2026, 10, 1, 9, 30, 0, offset),
-                    false, null, "101", ["201", "202"], ["Project", "Family"]),
+                    false, null, false, "101", ["201", "202"], ["Project", "Family"]),
                 new(
                     "Warning", "Warning", "ELM001", "Plain message; with semicolon", "Project A",
                     new DateTimeOffset(2026, 10, 1, 9, 31, 5, offset),
-                    true, "Use ELM002", null, [], ["Project"]),
+                    true, "Use ELM002", false, null, [], ["Project"]),
                 new(
                     "Warning", "Warning", "ELM001", "Another", "Project A",
                     new DateTimeOffset(2026, 10, 1, 9, 32, 0, offset),
-                    false, null, "102", [], [])
+                    false, null, false, "102", [], [])
             ]
             : [];
 
         return new DiagnosticReportExportDocument(
-            "1.1",
+            "1.2",
             new DiagnosticReportExportMetadata(
                 new DateTimeOffset(2026, 10, 1, 10, 0, 0, offset),
                 "2025",
@@ -207,5 +249,27 @@ public sealed class DiagnosticReportExporterTests : IDisposable
                 TotalItemCount: 5,
                 ExportedItemCount: items.Length),
             items);
+    }
+
+    private static DiagnosticReportExportDocument CreateIgnoredDocument()
+    {
+        TimeSpan offset = TimeSpan.FromHours(5);
+        DiagnosticReportExportItem item = new(
+            "Warning", "Warning", "ELM001", "Ignored wall", "Project A",
+            new DateTimeOffset(2026, 10, 1, 9, 31, 5, offset),
+            false, null, true, "102", [], ["Project"]);
+        return new DiagnosticReportExportDocument(
+            "1.2",
+            new DiagnosticReportExportMetadata(
+                new DateTimeOffset(2026, 10, 1, 10, 0, 0, offset),
+                "2025",
+                "25.0.2.419",
+                "1.8.0",
+                "Project A",
+                "Document",
+                new DiagnosticReportExportFilters(null, [], ["Active"], IncludeIgnored: true),
+                TotalItemCount: 1,
+                ExportedItemCount: 1),
+            [item]);
     }
 }

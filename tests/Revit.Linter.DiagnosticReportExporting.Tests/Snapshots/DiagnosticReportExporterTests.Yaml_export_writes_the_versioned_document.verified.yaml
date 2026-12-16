@@ -1,4 +1,4 @@
-schemaVersion: 1.1
+schemaVersion: 1.2
 metadata:
   exportedAt:
     dateTime: 2026-10-01T10:00:00.0000000
@@ -33,6 +33,7 @@ metadata:
     - Warning
     states:
     - Active
+    includeIgnored: false
   totalItemCount: 5
   exportedItemCount: 3
 items:
@@ -67,6 +68,7 @@ items:
     year: 2026
   isObsolete: false
   obsoleteDescription: 
+  isIgnored: false
   targetElementId: 101
   dependencyElementIds:
   - 201
@@ -102,6 +104,7 @@ items:
     year: 2026
   isObsolete: true
   obsoleteDescription: Use ELM002
+  isIgnored: false
   targetElementId: 
   dependencyElementIds: &o0 []
   tags:
@@ -134,6 +137,7 @@ items:
     year: 2026
   isObsolete: false
   obsoleteDescription: 
+  isIgnored: false
   targetElementId: 102
   dependencyElementIds: *o0
   tags: *o0

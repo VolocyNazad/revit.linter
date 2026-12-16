@@ -24,7 +24,8 @@ internal sealed class CsvDiagnosticReportExporter : IDiagnosticReportExporter
             labels.MessageHeader,
             labels.DocumentHeader,
             labels.CreatedHeader,
-            labels.TagsHeader);
+            labels.TagsHeader,
+            labels.IgnoredHeader);
 
         foreach (DiagnosticReportExportItem item in document.Items)
             AppendRow(content, delimiter,
@@ -33,7 +34,8 @@ internal sealed class CsvDiagnosticReportExporter : IDiagnosticReportExporter
                 item.Message,
                 item.Document,
                 item.Created.ToString("G", labels.Culture),
-                string.Join("; ", item.Tags));
+                string.Join("; ", item.Tags),
+                item.IsIgnored ? labels.IgnoredText : string.Empty);
 
         File.WriteAllText(fileName, content.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
     }

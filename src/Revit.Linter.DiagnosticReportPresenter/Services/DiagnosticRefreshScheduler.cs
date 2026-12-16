@@ -68,6 +68,16 @@ internal sealed class DiagnosticRefreshScheduler(IRevitIdlingScheduler idlingSch
         ignored.UnionWith(elementIds);
     }
 
+    public void RememberIgnoredElement(Document document, ElementId elementId)
+    {
+        if (!_ignoredElementIds.TryGetValue(document, out HashSet<ElementId>? ignored))
+        {
+            ignored = [];
+            _ignoredElementIds[document] = ignored;
+        }
+        ignored.Add(elementId);
+    }
+
     public IReadOnlyCollection<ElementId> GetIgnoredElements(Document document)
         => _ignoredElementIds.TryGetValue(document, out HashSet<ElementId>? ignored) ? ignored : [];
 

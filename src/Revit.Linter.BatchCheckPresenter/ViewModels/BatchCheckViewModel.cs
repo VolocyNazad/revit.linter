@@ -483,6 +483,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
             DocumentHeader = ReportColumnDocument,
             CreatedHeader = ReportColumnCreated,
             TagsHeader = ReportColumnTags,
+            IgnoredHeader = ReportColumnIgnored,
+            IgnoredText = ReportIgnoredText,
             ReportTitle = ReportTitle,
             GeneratedLabel = ReportGenerated,
             TotalLabel = ReportTotal,
@@ -548,6 +550,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
                     new DateTimeOffset(finding.Created),
                     finding.IsObsolete,
                     finding.ObsoleteDescription,
+                    false,
                     finding.TargetElementId,
                     finding.DependencyElementIds,
                     finding.Tags));

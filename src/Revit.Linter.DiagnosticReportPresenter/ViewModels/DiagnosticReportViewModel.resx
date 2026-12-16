@@ -81,4 +81,15 @@
   <data name="reportClearFilters_text" xml:space="preserve"><value>Clear filters</value></data>
   <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Reset widths</value></data>
   <data name="reportFilteredCount_text" xml:space="preserve"><value>{0} of {1} findings</value></data>
+  <data name="showIgnored_text" xml:space="preserve"><value>Show ignored</value></data>
+  <data name="showIgnored_description" xml:space="preserve"><value>Shows findings hidden by an ignore list entry so their ignore can be cancelled. Turning it off hides them again.</value></data>
+  <data name="ignored_text" xml:space="preserve"><value>Ignored</value></data>
+  <data name="ignored_header" xml:space="preserve"><value>Ignored</value></data>
+  <data name="unignoreFix_title" xml:space="preserve"><value>Cancel ignore</value></data>
+  <data name="unignoreElement_transaction" xml:space="preserve"><value>Cancel ignoring diagnostic for element</value></data>
+  <data name="unignoreDocument_transaction" xml:space="preserve"><value>Cancel ignoring diagnostic for document</value></data>
+  <data name="unignoreElementFailed_message" xml:space="preserve"><value>Failed to cancel ignoring element '{elementId}'.</value></data>
+  <data name="unignoreElementSucceeded_message" xml:space="preserve"><value>Element '{elementId}' is no longer ignored.</value></data>
+  <data name="unignoreDocumentFailed_message" xml:space="preserve"><value>Failed to cancel ignoring document '{documentTitle}'.</value></data>
+  <data name="unignoreDocumentSucceeded_message" xml:space="preserve"><value>Document '{documentTitle}' is no longer ignored.</value></data>
 </root>

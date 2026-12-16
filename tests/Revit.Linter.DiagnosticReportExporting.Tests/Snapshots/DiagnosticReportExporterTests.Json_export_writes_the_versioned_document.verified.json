@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "metadata": {
     "exportedAt": "2026-10-01T10:00:00+05:00",
     "revitVersion": "2025",
@@ -15,7 +15,8 @@
       ],
       "states": [
         "Active"
-      ]
+      ],
+      "includeIgnored": false
     },
     "totalItemCount": 5,
     "exportedItemCount": 3
@@ -30,6 +31,7 @@
       "created": "2026-10-01T09:30:00+05:00",
       "isObsolete": false,
       "obsoleteDescription": null,
+      "isIgnored": false,
       "targetElementId": "101",
       "dependencyElementIds": [
         "201",
@@ -49,6 +51,7 @@
       "created": "2026-10-01T09:31:05+05:00",
       "isObsolete": true,
       "obsoleteDescription": "Use ELM002",
+      "isIgnored": false,
       "targetElementId": null,
       "dependencyElementIds": [],
       "tags": [
@@ -64,6 +67,7 @@
       "created": "2026-10-01T09:32:00+05:00",
       "isObsolete": false,
       "obsoleteDescription": null,
+      "isIgnored": false,
       "targetElementId": "102",
       "dependencyElementIds": [],
       "tags": []

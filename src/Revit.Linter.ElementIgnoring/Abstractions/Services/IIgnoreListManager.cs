@@ -32,6 +32,17 @@ public interface IIgnoreListManager
     IReadOnlyList<IgnoreListEntry> GetEntries(Document document);
 
     /// <summary>
+    /// Determines whether the document has any ignore entry, element-level or document-level.
+    /// </summary>
+    /// <param name="document">The document whose ignore list is checked.</param>
+    /// <returns><see langword="true"/> when at least one entry exists; otherwise, <see langword="false"/>.</returns>
+    /// <remarks>
+    /// Unlike <see cref="GetEntries"/>, this does not resolve the entries into elements and allocates
+    /// neither list, so it is suitable for checking whether an ignored-only pass has work to do.
+    /// </remarks>
+    bool HasEntries(Document document);
+
+    /// <summary>
     /// Removes the ignore entry of an element for the specified diagnostic.
     /// </summary>
     /// <param name="code">The diagnostic code.</param>

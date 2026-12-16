@@ -64,6 +64,8 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
             .AppendLine(".col-resizer:hover{background:#c9d0dc}.col-resizer:hover:before{top:0;right:3px;width:2px;height:100%;margin-top:0;border-radius:0;background:#5d6678}")
             .AppendLine("body.resizing{cursor:col-resize;user-select:none}")
             .AppendLine("tr.hidden{display:none}")
+            .AppendLine("tr[data-ignored=\"true\"] td{color:#5d6678}")
+            .AppendLine(".ignored-badge{display:inline-block;margin-left:6px;padding:1px 5px;border:1px solid #9aa4b2;border-radius:3px;font-size:11px;color:#5d6678;background:#eef1f6;white-space:nowrap}")
             .AppendLine("@media(max-width:700px){main{padding:20px 12px}.cards{grid-template-columns:repeat(2,1fr)}}")
             .AppendLine("@media print{body{background:#fff}main{max-width:none;padding:0}.card,.table-wrap{break-inside:avoid}.table-wrap{overflow:visible}.report-toolbar{display:none}}")
             .AppendLine("</style>")
@@ -151,7 +153,11 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
                 .Append("\" data-document=\"").Append(Encode(item.Document))
                 .Append("\" data-created=\"").Append(Encode(item.Created.ToString("O", CultureInfo.InvariantCulture)))
                 .Append("\" data-tags=\"").Append(Encode(string.Join("|", item.Tags)))
-                .Append("\"><td>").Append(Encode(item.SeverityDisplayName)).Append("</td><td>")
+                .Append("\" data-ignored=\"").Append(item.IsIgnored ? "true" : "false")
+                .Append("\"><td>").Append(Encode(item.SeverityDisplayName));
+            if (item.IsIgnored)
+                content.Append("<span class=\"ignored-badge\">").Append(Encode(labels.IgnoredText)).Append("</span>");
+            content.Append("</td><td>")
                 .Append(Encode(item.Code)).Append("</td><td class=\"message-cell\">")
                 .Append(Encode(item.Message)).Append("</td><td>").Append(Encode(item.Document))
                 .Append("</td><td>").Append(Encode(item.Created.ToString("G", labels.Culture)))

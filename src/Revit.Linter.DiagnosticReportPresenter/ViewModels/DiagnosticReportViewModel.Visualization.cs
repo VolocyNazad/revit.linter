@@ -527,7 +527,7 @@ internal sealed partial class DiagnosticReportViewModel
         }
         catch (Exception)
         {
-            _ = RestoreActiveVisualizationAsync();
+            _ = RestoreActiveVisualizationAsync(CancellationToken.None);
         }
     }
 

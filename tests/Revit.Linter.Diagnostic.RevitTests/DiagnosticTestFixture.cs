@@ -208,13 +208,27 @@ public abstract class DiagnosticTestFixture : RevitApiTest
         public bool Execute(Document targetDocument) => true;
     }
 
-    private protected sealed class IgnoreElementDetector(bool result) : IIgnoreElementDetector, IIgnoredElements
+    private protected sealed class IgnoreElementDetector : IIgnoreElementDetector, IIgnoredElements
     {
-        public bool IsElementIgnored(string code, Element element) => result;
-        public bool IsDocumentIgnored(string code, Document document) => result;
+        private readonly bool _elementIgnored;
+        private readonly bool _documentIgnored;
+
+        public IgnoreElementDetector(bool result) : this(result, result)
+        {
+        }
+
+        public IgnoreElementDetector(bool elementIgnored, bool documentIgnored)
+        {
+            _elementIgnored = elementIgnored;
+            _documentIgnored = documentIgnored;
+        }
+
+        public bool IsElementIgnored(string code, Element element) => _elementIgnored;
+        public bool IsDocumentIgnored(string code, Document document) => _documentIgnored;
         public IIgnoredElements GetIgnoredElements(Document document) => this;
-        public bool IsIgnored(string code, Element element) => result;
-        public bool IsDocumentIgnored(string code) => result;
+        public bool IsIgnored(string code, Element element) => _elementIgnored || _documentIgnored;
+        public bool IsDocumentIgnored(string code) => _documentIgnored;
+        public bool HasIgnoredElements(string code) => _elementIgnored;
     }
 
     private protected sealed class TestRegistrationProvider(

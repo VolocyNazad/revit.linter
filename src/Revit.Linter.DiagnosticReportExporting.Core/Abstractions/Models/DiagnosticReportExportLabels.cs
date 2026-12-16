@@ -35,6 +35,12 @@ public sealed class DiagnosticReportExportLabels
     /// <summary>Gets the tags column header.</summary>
     public required string TagsHeader { get; init; }
 
+    /// <summary>Gets the ignored column header.</summary>
+    public required string IgnoredHeader { get; init; }
+
+    /// <summary>Gets the ignored label shown on an ignored finding.</summary>
+    public required string IgnoredText { get; init; }
+
     /// <summary>Gets the HTML report title.</summary>
     public required string ReportTitle { get; init; }
 

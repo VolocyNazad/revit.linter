@@ -40,7 +40,9 @@ public sealed record DiagnosticReportExportMetadata(
 /// <param name="SearchText">The search text, or <see langword="null"/> when the search box is empty.</param>
 /// <param name="Severities">The active severity names.</param>
 /// <param name="States">The active row states.</param>
+/// <param name="IncludeIgnored">Whether findings hidden by an ignore entry were included in the export.</param>
 public sealed record DiagnosticReportExportFilters(
     string? SearchText,
     IReadOnlyCollection<string> Severities,
-    IReadOnlyCollection<string> States);
+    IReadOnlyCollection<string> States,
+    bool IncludeIgnored = false);

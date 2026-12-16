@@ -72,7 +72,7 @@ internal sealed class DiagnosticRun : IDiagnosticRun
             DiagnosticCatalogSnapshot snapshot = _lease.Snapshot;
             _metrics.LogStarted(logger, document, view is not null, snapshot);
             _ignoredElements = ignoreElementDetector.GetIgnoredElements(document);
-            _steps = CreateSteps(snapshot, options);
+            _steps = CreateSteps(snapshot, options, _ignoredElements);
         }
         catch
         {
@@ -220,10 +220,13 @@ internal sealed class DiagnosticRun : IDiagnosticRun
     }
 
     // A disabled diagnostic contributes no step. An on-demand diagnostic is skipped by an incremental
-    // run; a full run keeps it, which is the only kind of run that reaches this list.
+    // run; a full run keeps it, which is the only kind of run that reaches this list. An ignored-only
+    // pass also drops every diagnostic without an ignore entry, so it never collects the elements of a
+    // document whose ignores cover only document diagnostics.
     private static IReadOnlyList<RunStep> CreateSteps(
-        DiagnosticCatalogSnapshot snapshot, DiagnosticRunOptions options)
+        DiagnosticCatalogSnapshot snapshot, DiagnosticRunOptions options, IIgnoredElements ignoredElements)
     {
+        bool ignoredOnly = options.IgnoredMode == DiagnosticIgnoredMode.IgnoredOnly;
         var steps = new List<RunStep>(
             snapshot.DocumentDiagnostics.Count + snapshot.ElementDiagnostics.Count + 1);
 
@@ -231,15 +234,25 @@ internal sealed class DiagnosticRun : IDiagnosticRun
         {
             if (!registration.State.IsEnabled) continue;
             if (options.SkipOnDemand && registration.Identity.RunsOnDemand) continue;
+            if (ignoredOnly && !ignoredElements.IsDocumentIgnored(registration.Identity.Code)) continue;
             steps.Add(new DocumentStep(registration));
         }
 
-        steps.Add(CollectElementsStep.Instance);
+        if (!ignoredOnly)
+            steps.Add(CollectElementsStep.Instance);
 
         foreach (ElementDiagnosticRegistration registration in snapshot.ElementDiagnostics)
         {
             if (!registration.State.IsEnabled) continue;
             if (options.SkipOnDemand && registration.Identity.RunsOnDemand) continue;
+            if (ignoredOnly
+                && !ignoredElements.IsDocumentIgnored(registration.Identity.Code)
+                && !ignoredElements.HasIgnoredElements(registration.Identity.Code))
+                continue;
+
+            // The elements are collected only when at least one element diagnostic survived the ignores.
+            if (ignoredOnly && (steps.Count == 0 || steps[steps.Count - 1] is not ElementStep))
+                steps.Add(CollectElementsStep.Instance);
             steps.Add(new ElementStep(registration));
         }
 

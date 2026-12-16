@@ -97,7 +97,7 @@ internal sealed partial class DiagnosticReportViewModel
         foreach (DiagnosticReportItemViewModel item in Collection)
         {
             if (!string.Equals(item.DocumentTitle, documentTitle, StringComparison.Ordinal)) continue;
-            if (item.IsObsolete) continue;
+            if (item.IsObsolete || item.IsIgnored) continue;
             if (item.TargetElementId is not { } elementId) continue;
 
             findings.Add(new FindingHeatmapFinding<ElementId>(elementId, item.Severity, item.Code));
@@ -170,7 +170,7 @@ internal sealed partial class DiagnosticReportViewModel
         }
         catch (Exception)
         {
-            _ = RestoreHeatmapScheduledAsync();
+            _ = RestoreHeatmapScheduledAsync(CancellationToken.None);
         }
     }
 

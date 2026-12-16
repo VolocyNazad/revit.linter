@@ -37,6 +37,8 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
 {
     public void Clear()
     {
+        CancelIgnoredLoad();
+        _checkedDocumentTitles.Clear();
         RestoreActiveVisualizationOrSchedule();
         RestoreHeatmapOrSchedule();
         Collection.Clear();
@@ -45,6 +47,7 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
 
     public void Clear(string documentTitle)
     {
+        CancelIgnoredLoad();
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         // The selector can still hold the title it read before a save under another name. Refreshing it
         // here keeps the document filter and the title of the run on the same value.
@@ -108,6 +111,7 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
 
     public int Refresh(string documentTitle)
     {
+        _checkedDocumentTitles.Add(documentTitle);
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         if (_batchRowCount > 0)
         {
@@ -366,7 +370,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         DiagnosticSearchQuery.Parse(SearchField, SearchOptions.ToMatchOptions());
 
     private bool IsRowVisible(DiagnosticReportItemViewModel viewModel)
-        => (string.IsNullOrEmpty(TargetDocumentTitle) || string.Equals(TargetDocumentTitle, viewModel.DocumentTitle))
+        => (ShowIgnored || !viewModel.IsIgnored)
+        && (string.IsNullOrEmpty(TargetDocumentTitle) || string.Equals(TargetDocumentTitle, viewModel.DocumentTitle))
         && DiagnosticFilterMatcher.Matches(SeverityFilters, viewModel)
         && DiagnosticFilterMatcher.Matches(Filters, viewModel)
         && SearchQuery.Matches(viewModel.Code, viewModel.MessageText, viewModel.Tags);
@@ -518,6 +523,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
     protected async override Task OnDeinitializing(CancellationToken cancellationToken = default)
     {
+        CancelIgnoredLoad();
         _rowAgeTicker?.Dispose();
         _rowAgeTicker = null;
         await RestoreActiveVisualizationAsync(cancellationToken);
@@ -879,7 +885,11 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             }
         }
 
-        RemoveRows(stale);
+        if (stale.Count > 0)
+        {
+            RemoveRows(stale);
+            RefreshFilters();
+        }
         _refreshScheduler.QueueRefresh(targetDocument, toRefresh);
     }
 
@@ -897,14 +907,17 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         {
             Document document = batch.Document;
             if (document is not { IsValidObject: true }) continue;
+            _checkedDocumentTitles.Add(document.Title);
+            int rowCountBefore = Collection.Count;
 
             if (batch.ElementIds.Count == 0)
             {
                 if (!batch.IncludeDocumentDiagnostics) continue;
 
                 RemoveDocumentRows(document);
-                _diagnosticService.ExecuteDocumentDiagnostics(document);
+                _diagnosticService.ExecuteDocumentDiagnostics(document, includeIgnored: ShowIgnored);
                 ClearActiveVisualizationIfItsFindingDisappeared(document);
+                if (Collection.Count != rowCountBefore) RefreshFilters();
                 continue;
             }
 
@@ -912,8 +925,10 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             // removal every incremental run of a failing document diagnostic added a row.
             if (batch.IncludeDocumentDiagnostics) RemoveDocumentRows(document);
             _diagnosticService.Execute(
-                document, batch.ElementIds, includeDocumentDiagnostics: batch.IncludeDocumentDiagnostics);
+                document, batch.ElementIds, includeDocumentDiagnostics: batch.IncludeDocumentDiagnostics,
+                includeIgnored: ShowIgnored);
             ClearActiveVisualizationIfItsFindingDisappeared(document);
+            if (Collection.Count != rowCountBefore) RefreshFilters();
         }
     }
 
@@ -938,9 +953,12 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
     private void DiagnosticReportReceiver_DiagnosticReportSent(object? sender, DiagnosticMessageSentEventArgs e)
     {
-        DiagnosticReportItemViewModel item = CreateItem(e.Report, e.Report.Document.Title);
+        string documentTitle = e.Report.Document.Title;
+        DiagnosticReportItemViewModel item = CreateItem(e.Report, documentTitle);
         Collection.Add(item);
         RefreshVisualizationState(item);
+        if (item.IsIgnored) RememberIgnoredRow(item);
+        _checkedDocumentTitles.Add(documentTitle);
     }
 
     // The rows of a batch are created first and added with one collection notification. The two parts are
@@ -959,6 +977,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             {
                 titledDocument = report.Document;
                 documentTitle = report.Document.Title;
+                _checkedDocumentTitles.Add(documentTitle);
             }
 
             items.Add(CreateItem(report, documentTitle));
@@ -973,6 +992,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
 
         foreach (DiagnosticReportItemViewModel item in items)
             RefreshVisualizationState(item);
+        RememberIgnoredRows(items);
 
         _batchRowCount += items.Count;
         _batchCreationTicks += created - started;
@@ -1023,6 +1043,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             ObsoleteDescription = report.ObsoleteDescription,
             Tags = GetTags(report.Code),
         };
+        item.SetIgnoredState(report.IsIgnored, report.IsDocumentIgnored);
         return item;
     }
 

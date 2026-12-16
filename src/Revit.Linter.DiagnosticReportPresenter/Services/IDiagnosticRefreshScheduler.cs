@@ -24,6 +24,11 @@ internal interface IDiagnosticRefreshScheduler
     /// <param name="elementIds">The elements whose rows were removed.</param>
     void RememberIgnoredElements(Document document, IReadOnlyCollection<ElementId> elementIds);
 
+    /// <summary>Remembers one element whose row an ignore removed, without allocating a collection.</summary>
+    /// <param name="document">The document the ignore belongs to.</param>
+    /// <param name="elementId">The element whose row was removed.</param>
+    void RememberIgnoredElement(Document document, ElementId elementId);
+
     /// <summary>Gets the elements whose rows an ignore removed from the report.</summary>
     /// <param name="document">The document the ignore belongs to.</param>
     /// <returns>The remembered elements, or an empty collection when none were ignored.</returns>

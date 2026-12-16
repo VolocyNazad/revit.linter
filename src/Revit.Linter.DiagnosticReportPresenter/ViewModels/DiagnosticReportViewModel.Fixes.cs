@@ -16,7 +16,7 @@ namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
 internal sealed partial class DiagnosticReportViewModel
 {
-    internal List<FixViewModel> CreateFixes(DiagnosticReport report)
+    internal List<FixViewModel> CreateFixes(DiagnosticReport report, bool isIgnored, bool isDocumentIgnored)
     {
         if (report.Target is Element element)
         {
@@ -35,53 +35,7 @@ internal sealed partial class DiagnosticReportViewModel
             }
             ElementId elementId = maybeElementId;
 
-            PathIcon icon = CreateLightbulbIcon();
-            FixViewModel ignoreFix = new()
-            {
-                Icon = icon,
-                Title = IgnoreFixTitle,
-                FixDelegate = async (cancellationToken) =>
-                {
-                    if (doc is null or { IsValidObject: false }) return;
-
-                    if (!element.IsValidObject) return;
-
-                    string? feedbackMessage = null;
-                    string transactionName = GetLocalizedString("ignoreElement_transaction");
-                    bool success = await ExecuteTransaction(doc, transactionName, () => {
-                            var feedback = _ignoreElementProvider.Ignore(report.Code, element);
-                            feedbackMessage = feedback.Message;
-                            return feedback.Result == IgnoreElementResult.Success;
-                        }, cancellationToken);
-
-                    string message = !success
-                        ? IgnoreElementFailedMessage + Environment.NewLine
-                            + GetLocalizedString("details_message", feedbackMessage ?? string.Empty)
-                        : IgnoreElementSucceededMessage;
-                    _fixReportSender.Send(new FixReport(
-                        report.Code, report.Document.Title, new(message, ("elementId", elementId))));
-                    if (success)
-                    {
-                        ReportIgnoreApplied(report.Code);
-                        // The ignore guarantees the next run will not report this finding, and the
-                        // ignored element itself is untouched, so no change event removes the stale row.
-                        RemoveIgnoredRows(doc, report.Code, [elementId]);
-                    }
-
-                    if (!success)
-                    {
-                        string resolvedMessage = message.Replace("{elementId}", elementId.ToString());
-                        await _dialog.Show(new DialogRequest(resolvedMessage), cancellationToken);
-                    }
-                }
-            };
-
-            Func<ReportActionScope, CancellationToken, Task> ignoreApply =
-                (scope, cancellationToken) =>
-                    RunIgnoreInScopeAsync(report, element, elementId, scope, cancellationToken);
-            IReadOnlyList<FixViewModel> ignoreScopeFixes = CreateIgnoreScopeFixes(ignoreApply);
-
-            return GetCatalogSnapshot().ElementDiagnostics.SelectMany(registration => registration.Fixes)
+            List<FixViewModel> result = GetCatalogSnapshot().ElementDiagnostics.SelectMany(registration => registration.Fixes)
                 .Where(i => i.Identity.Code == report.Code)
                 .SelectMany(i =>
                 {
@@ -139,7 +93,60 @@ internal sealed partial class DiagnosticReportViewModel
                         (scope, cancellationToken) =>
                             RunFixInScopeAsync(i, report, scope, cancellationToken)));
                     return fixes;
-                }).Append(ignoreFix).Concat(ignoreScopeFixes).ToList();
+                }).ToList();
+            if (isIgnored)
+            {
+                result.Add(CreateElementUnignoreFix(report, element, elementId, isDocumentIgnored));
+            }
+            else
+            {
+                PathIcon icon = CreateLightbulbIcon();
+                FixViewModel ignoreFix = new()
+                {
+                    Icon = icon,
+                    Title = IgnoreFixTitle,
+                    FixDelegate = async (cancellationToken) =>
+                    {
+                        if (doc is null or { IsValidObject: false }) return;
+
+                        if (!element.IsValidObject) return;
+
+                        string? feedbackMessage = null;
+                        string transactionName = GetLocalizedString("ignoreElement_transaction");
+                        bool success = await ExecuteTransaction(doc, transactionName, () => {
+                                var feedback = _ignoreElementProvider.Ignore(report.Code, element);
+                                feedbackMessage = feedback.Message;
+                                return feedback.Result == IgnoreElementResult.Success;
+                            }, cancellationToken);
+
+                        string message = !success
+                            ? IgnoreElementFailedMessage + Environment.NewLine
+                                + GetLocalizedString("details_message", feedbackMessage ?? string.Empty)
+                            : IgnoreElementSucceededMessage;
+                        _fixReportSender.Send(new FixReport(
+                            report.Code, report.Document.Title, new(message, ("elementId", elementId))));
+                        if (success)
+                        {
+                            ReportIgnoreApplied(report.Code);
+                            // The ignore guarantees the next run will not report this finding, and the
+                            // ignored element itself is untouched, so no change event removes the stale row.
+                            RemoveIgnoredRows(doc, report.Code, [elementId]);
+                        }
+
+                        if (!success)
+                        {
+                            string resolvedMessage = message.Replace("{elementId}", elementId.ToString());
+                            await _dialog.Show(new DialogRequest(resolvedMessage), cancellationToken);
+                        }
+                    }
+                };
+                Func<ReportActionScope, CancellationToken, Task> ignoreApply =
+                    (scope, cancellationToken) =>
+                        RunIgnoreInScopeAsync(report, element, elementId, scope, cancellationToken);
+                result.Add(ignoreFix);
+                result.AddRange(CreateIgnoreScopeFixes(ignoreApply));
+            }
+            return result;
         }
         else if (report.Target is Document document)
         {
@@ -222,7 +229,9 @@ internal sealed partial class DiagnosticReportViewModel
                         }
                     };
                     return fix;
-                }).Append(CreateDocumentIgnoreFix(report, document, documentTitle)).ToList();
+                }).Append(isIgnored
+                    ? CreateDocumentUnignoreFix(report, document, documentTitle)
+                    : CreateDocumentIgnoreFix(report, document, documentTitle)).ToList();
         }
         return [];
     }
@@ -576,6 +585,160 @@ internal sealed partial class DiagnosticReportViewModel
         return icon;
     }
 
+    private FixViewModel CreateElementUnignoreFix(
+        DiagnosticReport report,
+        Element element,
+        ElementId elementId,
+        bool isDocumentIgnored)
+    {
+        PathIcon icon = CreateLightbulbIcon();
+        return new()
+        {
+            Icon = icon,
+            Title = UnignoreFixTitle,
+            FixDelegate = async cancellationToken =>
+            {
+                Document? document = report.Document;
+                if (document is not { IsValidObject: true }) return;
+                if (!isDocumentIgnored && !element.IsValidObject) return;
+
+                string documentTitle = document.Title;
+                List<DiagnosticReportItemViewModel> affectedRows = Collection
+                    .Where(item => IsIgnoredRow(item, report.Code, documentTitle)
+                        && (isDocumentIgnored
+                            ? item.IsDocumentIgnored
+                            : item.TargetElementId is { } targetId && targetId.Equals(elementId)))
+                    .ToList();
+                string transactionName = GetLocalizedString(isDocumentIgnored
+                    ? "unignoreDocument_transaction"
+                    : "unignoreElement_transaction");
+                (bool success, string? error) = await ExecuteTransactionWithError(
+                    document,
+                    transactionName,
+                    () => isDocumentIgnored
+                        ? _ignoreListManager.RemoveDocument(report.Code, document)
+                        : _ignoreListManager.Remove(report.Code, element),
+                    cancellationToken);
+
+                string messageKey = (isDocumentIgnored, success) switch
+                {
+                    (true, true) => "unignoreDocumentSucceeded_message",
+                    (true, false) => "unignoreDocumentFailed_message",
+                    (false, true) => "unignoreElementSucceeded_message",
+                    (false, false) => "unignoreElementFailed_message",
+                };
+                string message = GetLocalizedString(messageKey);
+                _fixReportSender.Send(new FixReport(
+                    report.Code,
+                    documentTitle,
+                    isDocumentIgnored
+                        ? new(message, ("documentTitle", documentTitle))
+                        : new(message, ("elementId", elementId))));
+                if (!success)
+                {
+                    string resolvedMessage = isDocumentIgnored
+                        ? message.Replace("{documentTitle}", documentTitle)
+                        : message.Replace("{elementId}", elementId.ToString());
+                    string dialogMessage = string.IsNullOrWhiteSpace(error)
+                        ? resolvedMessage
+                        : resolvedMessage + Environment.NewLine
+                            + GetLocalizedString("details_message", error ?? string.Empty);
+                    await _dialog.Show(new DialogRequest(dialogMessage), cancellationToken);
+                    return;
+                }
+
+                ApplyUnignoredRows(report.Code, affectedRows);
+            }
+        };
+    }
+
+    private FixViewModel CreateDocumentUnignoreFix(
+        DiagnosticReport report,
+        Document document,
+        string documentTitle)
+    {
+        PathIcon icon = CreateLightbulbIcon();
+        return new()
+        {
+            Icon = icon,
+            Title = UnignoreFixTitle,
+            FixDelegate = async cancellationToken =>
+            {
+                if (document is not { IsValidObject: true }) return;
+
+                List<DiagnosticReportItemViewModel> affectedRows = Collection
+                    .Where(item => IsIgnoredRow(item, report.Code, documentTitle) && item.IsDocumentIgnored)
+                    .ToList();
+                string transactionName = GetLocalizedString("unignoreDocument_transaction");
+                (bool success, string? error) = await ExecuteTransactionWithError(
+                    document,
+                    transactionName,
+                    () => _ignoreListManager.RemoveDocument(report.Code, document),
+                    cancellationToken);
+
+                string message = GetLocalizedString(success
+                    ? "unignoreDocumentSucceeded_message"
+                    : "unignoreDocumentFailed_message");
+                _fixReportSender.Send(new FixReport(
+                    report.Code, documentTitle, new(message, ("documentTitle", documentTitle))));
+                if (!success)
+                {
+                    string resolvedMessage = message.Replace("{documentTitle}", documentTitle);
+                    string dialogMessage = string.IsNullOrWhiteSpace(error)
+                        ? resolvedMessage
+                        : resolvedMessage + Environment.NewLine
+                            + GetLocalizedString("details_message", error ?? string.Empty);
+                    await _dialog.Show(new DialogRequest(dialogMessage), cancellationToken);
+                    return;
+                }
+
+                ApplyUnignoredRows(report.Code, affectedRows);
+            }
+        };
+    }
+
+    private static bool IsIgnoredRow(DiagnosticReportItemViewModel item, string code, string documentTitle) =>
+        string.Equals(item.Code, code, StringComparison.Ordinal)
+        && string.Equals(item.DocumentTitle, documentTitle, StringComparison.Ordinal)
+        && item.IsIgnored;
+
+    // The removal event fires inside the writing transaction and may already have dropped the stale
+    // rows before the command returns. An on-demand check does not run again in the background, so its
+    // row is put back as an active finding; a check that updates automatically gets its row recreated
+    // by the scheduled refresh, which avoids a duplicate.
+    private void ApplyUnignoredRows(string code, IReadOnlyList<DiagnosticReportItemViewModel> rows)
+    {
+        if (rows.Count == 0) return;
+
+        // A single un-ignore normally affects one row, so a linear Contains avoids copying the whole
+        // report into a hash set. A document-level un-ignore can affect thousands of rows and pays for
+        // the set once instead of scanning the report per row.
+        HashSet<DiagnosticReportItemViewModel>? present = null;
+        bool? onDemand = null;
+        bool changed = false;
+        foreach (DiagnosticReportItemViewModel row in rows)
+        {
+            bool isPresent = rows.Count == 1
+                ? Collection.Contains(row)
+                : (present ??= [.. Collection]).Contains(row);
+            if (!isPresent)
+            {
+                onDemand ??= IsOnDemand(code);
+                if (!ShowIgnored || !onDemand.Value) continue;
+
+                row.SetIgnoredState(false, false);
+                Collection.Add(row);
+                changed = true;
+                continue;
+            }
+
+            row.SetIgnoredState(false, false);
+            changed = true;
+        }
+
+        if (changed) RefreshFilters();
+    }
+
     private FixViewModel CreateDocumentIgnoreFix(DiagnosticReport report, Document document, string documentTitle)
     {
         PathIcon icon = CreateLightbulbIcon();
@@ -646,7 +809,16 @@ internal sealed partial class DiagnosticReportViewModel
             .ToList();
         if (stale.Count == 0) return;
 
+        if (ShowIgnored)
+        {
+            foreach (DiagnosticReportItemViewModel row in stale)
+                row.SetIgnoredState(true, row.IsDocumentIgnored);
+            RefreshFilters();
+            return;
+        }
+
         RemoveRows(stale);
+        RefreshFilters();
         _logger.LogDebug(
             "Removed {RowCount} ignored rows of diagnostic {DiagnosticCode}",
             stale.Count, code);
@@ -672,7 +844,16 @@ internal sealed partial class DiagnosticReportViewModel
         _refreshScheduler.RememberIgnoredElements(document, removedIds);
         if (stale.Count == 0) return;
 
+        if (ShowIgnored)
+        {
+            foreach (DiagnosticReportItemViewModel row in stale)
+                row.SetIgnoredState(true, true);
+            RefreshFilters();
+            return;
+        }
+
         RemoveRows(stale);
+        RefreshFilters();
         _logger.LogDebug(
             "Removed {RowCount} ignored rows of diagnostic {DiagnosticCode}",
             stale.Count, code);

@@ -6,7 +6,7 @@ namespace Revit.Linter.DiagnosticReportExporting.Infrastructure.Services;
 
 internal sealed class DiagnosticReportExportWriter : IDiagnosticReportExportWriter
 {
-    private const string SchemaVersion = "1.1";
+    private const string SchemaVersion = "1.2";
     private const string AllDocumentsScope = "AllDocuments";
     private const string DocumentScope = "Document";
 
@@ -64,7 +64,8 @@ internal sealed class DiagnosticReportExportWriter : IDiagnosticReportExportWrit
                 new DiagnosticReportExportFilters(
                     string.IsNullOrWhiteSpace(request.SearchText) ? null : request.SearchText,
                     request.Severities,
-                    request.States),
+                    request.States,
+                    request.IncludeIgnored),
                 request.TotalItemCount,
                 request.Items.Count),
             request.Items);

@@ -119,6 +119,22 @@ internal sealed class IgnoreElementManager(
         return result;
     }
 
+    public bool HasEntries(Document document)
+    {
+        if (document is null) return false;
+        try
+        {
+            // The cached state already knows every entry; resolving it here keeps the check free
+            // of storage reads and element lookups after the first access.
+            return GetState(document).HasEntries;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Failed to check the ignore list of {DocumentTitle}", document.Title);
+            return false;
+        }
+    }
+
     public bool Remove(string code, Element element)
     {
         if (element is null || string.IsNullOrWhiteSpace(code)) return false;
@@ -479,6 +495,7 @@ internal sealed class IgnoreElementManager(
         private readonly Func<Document, List<StoredIgnore>> _reload;
         private Dictionary<long, Dictionary<string, string>> _codes;
         private HashSet<string> _documentCodes;
+        private HashSet<string> _elementCodes;
         private bool _invalidated;
 
         public IgnoreState(
@@ -488,7 +505,7 @@ internal sealed class IgnoreElementManager(
         {
             _document = document;
             _reload = reload;
-            _codes = ToLookup(snapshot, out HashSet<string> documentCodes);
+            _codes = ToLookup(snapshot, out HashSet<string> documentCodes, out _elementCodes);
             _documentCodes = documentCodes;
         }
 
@@ -496,6 +513,7 @@ internal sealed class IgnoreElementManager(
         {
             _codes.Clear();
             _documentCodes.Clear();
+            _elementCodes.Clear();
             _invalidated = true;
         }
 
@@ -524,21 +542,37 @@ internal sealed class IgnoreElementManager(
             return _documentCodes.Contains(code);
         }
 
+        public bool HasIgnoredElements(string code)
+        {
+            EnsureLoaded();
+            return _elementCodes.Contains(code);
+        }
+
+        public bool HasEntries
+        {
+            get
+            {
+                EnsureLoaded();
+                return _codes.Count > 0 || _documentCodes.Count > 0;
+            }
+        }
+
         private void EnsureLoaded()
         {
             if (!_invalidated) return;
             // Reloaded after a write inside the same transaction: the storage read sees the
             // uncommitted change, and after a rollback it sees the reverted storage.
-            _codes = ToLookup(_reload(_document), out HashSet<string> documentCodes);
+            _codes = ToLookup(_reload(_document), out HashSet<string> documentCodes, out _elementCodes);
             _documentCodes = documentCodes;
             _invalidated = false;
         }
 
         private static Dictionary<long, Dictionary<string, string>> ToLookup(
-            List<StoredIgnore> snapshot, out HashSet<string> documentCodes)
+            List<StoredIgnore> snapshot, out HashSet<string> documentCodes, out HashSet<string> elementCodes)
         {
             Dictionary<long, Dictionary<string, string>> result = [];
             documentCodes = new HashSet<string>(StringComparer.Ordinal);
+            elementCodes = new HashSet<string>(StringComparer.Ordinal);
             foreach (StoredIgnore entry in snapshot)
             {
                 if (entry.Scope == IgnoreScope.Document)
@@ -546,6 +580,7 @@ internal sealed class IgnoreElementManager(
                     documentCodes.Add(entry.Code);
                     continue;
                 }
+                elementCodes.Add(entry.Code);
                 if (!result.TryGetValue(entry.Id, out Dictionary<string, string>? byCode))
                 {
                     byCode = new Dictionary<string, string>(StringComparer.Ordinal);

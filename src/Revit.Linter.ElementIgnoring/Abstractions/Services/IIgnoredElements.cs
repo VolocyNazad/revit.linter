@@ -25,4 +25,11 @@ public interface IIgnoredElements
     /// <param name="code">The diagnostic code.</param>
     /// <returns><see langword="true"/> when every finding of the diagnostic is suppressed; otherwise, <see langword="false"/>.</returns>
     bool IsDocumentIgnored(string code);
+
+    /// <summary>
+    /// Determines whether any element-level ignore entry exists for the specified diagnostic.
+    /// </summary>
+    /// <param name="code">The diagnostic code.</param>
+    /// <returns><see langword="true"/> when at least one element is ignored for the diagnostic; otherwise, <see langword="false"/>.</returns>
+    bool HasIgnoredElements(string code);
 }

@@ -45,6 +45,8 @@
   <data name="reportColumn_document" xml:space="preserve"><value>Document</value></data>
   <data name="reportColumn_created" xml:space="preserve"><value>Created</value></data>
   <data name="reportColumn_tags" xml:space="preserve"><value>Tags</value></data>
+  <data name="reportColumn_ignored" xml:space="preserve"><value>Ignored</value></data>
+  <data name="reportIgnored_text" xml:space="preserve"><value>Ignored</value></data>
   <data name="report_title" xml:space="preserve"><value>Batch family check report</value></data>
   <data name="report_generated" xml:space="preserve"><value>Generated</value></data>
   <data name="report_total" xml:space="preserve"><value>Total findings</value></data>

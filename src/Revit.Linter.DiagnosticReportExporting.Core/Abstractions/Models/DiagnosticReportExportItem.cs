@@ -11,6 +11,7 @@ namespace Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 /// <param name="Created">The moment the finding was reported.</param>
 /// <param name="IsObsolete">Whether the finding is obsolete.</param>
 /// <param name="ObsoleteDescription">The reason the finding is obsolete, or <see langword="null"/>.</param>
+/// <param name="IsIgnored">Whether an ignore entry hides the finding.</param>
 /// <param name="TargetElementId">The target element identifier text, or <see langword="null"/> when unknown.</param>
 /// <param name="DependencyElementIds">The dependency element identifier texts.</param>
 /// <param name="Tags">The tags of the diagnostic that reported the finding.</param>
@@ -23,6 +24,7 @@ public sealed record DiagnosticReportExportItem(
     DateTimeOffset Created,
     bool IsObsolete,
     string? ObsoleteDescription,
+    bool IsIgnored,
     string? TargetElementId,
     IReadOnlyCollection<string> DependencyElementIds,
     IReadOnlyCollection<string> Tags);

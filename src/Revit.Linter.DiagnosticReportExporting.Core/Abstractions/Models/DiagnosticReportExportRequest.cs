@@ -14,6 +14,7 @@ namespace Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 /// <param name="RevitBuild">The running Revit build number.</param>
 /// <param name="AddInVersion">The add-in version the report is exported from.</param>
 /// <param name="ExportedAt">The moment recorded in the metadata and the suggested file name.</param>
+/// <param name="IncludeIgnored">Whether findings hidden by an ignore entry were included in the export.</param>
 public sealed record DiagnosticReportExportRequest(
     IReadOnlyList<DiagnosticReportExportItem> Items,
     int TotalItemCount,
@@ -25,4 +26,5 @@ public sealed record DiagnosticReportExportRequest(
     string RevitVersion,
     string RevitBuild,
     string AddInVersion,
-    DateTimeOffset ExportedAt);
+    DateTimeOffset ExportedAt,
+    bool IncludeIgnored = false);

@@ -42,7 +42,7 @@ internal static class DiagnosticRunSteps
         bool ran = false;
         try
         {
-            ran = RunDocument(registration, document, ignoredElements, reportSender);
+            ran = RunDocument(registration, document, ignoredElements, options.IgnoredMode, reportSender);
         }
         catch (OperationCanceledException)
         {
@@ -109,8 +109,8 @@ internal static class DiagnosticRunSteps
         try
         {
             ran = RunElement(
-                registration, document, elements, view, ignoredElements, statistics, batch, reportSender,
-                cancellationToken, progress);
+                registration, document, elements, view, ignoredElements, options.IgnoredMode, statistics, batch,
+                reportSender, cancellationToken, progress);
         }
         catch (OperationCanceledException)
         {
@@ -190,6 +190,7 @@ internal static class DiagnosticRunSteps
         IReadOnlyList<Element> elements,
         View? view,
         IIgnoredElements ignoredElements,
+        DiagnosticIgnoredMode ignoredMode,
         ElementDiagnosticRunStatistics statistics,
         List<DiagnosticReport>? batch,
         IDiagnosticReportSender reportSender,
@@ -199,9 +200,15 @@ internal static class DiagnosticRunSteps
         cancellationToken.ThrowIfCancellationRequested();
         if (!registration.State.IsEnabled || !registration.DocumentFilter.IsRelevantFor(document)) return false;
 
-        // A document-level ignore suppresses the whole diagnostic in this document, so its elements
-        // are not even visited.
-        if (ignoredElements.IsDocumentIgnored(registration.Identity.Code)) return false;
+        bool documentIgnored = ignoredElements.IsDocumentIgnored(registration.Identity.Code);
+
+        // A document-level ignore suppresses the whole diagnostic in a regular run, so its elements
+        // are not even visited. An ignored-only run visits only diagnostics that have something to show.
+        if (ignoredMode == DiagnosticIgnoredMode.Skip && documentIgnored) return false;
+        if (ignoredMode == DiagnosticIgnoredMode.IgnoredOnly
+            && !documentIgnored
+            && !ignoredElements.HasIgnoredElements(registration.Identity.Code))
+            return false;
 
         foreach (Element element in elements)
         {
@@ -217,11 +224,19 @@ internal static class DiagnosticRunSteps
             statistics.FilterTicks += ignoreStarted - filterStarted;
             if (!isRelevant) continue;
 
-            bool isIgnored = ignoredElements.IsIgnored(registration.Identity.Code, element);
+            bool isIgnored = documentIgnored || ignoredElements.IsIgnored(registration.Identity.Code, element);
             statistics.IgnoreTicks += Stopwatch.GetTimestamp() - ignoreStarted;
             if (isIgnored)
             {
+                if (ignoredMode == DiagnosticIgnoredMode.Skip)
+                {
+                    statistics.IgnoredCount++;
+                    continue;
+                }
                 statistics.IgnoredCount++;
+            }
+            else if (ignoredMode == DiagnosticIgnoredMode.IgnoredOnly)
+            {
                 continue;
             }
 
@@ -257,7 +272,9 @@ internal static class DiagnosticRunSteps
                     element,
                     feedback.AdditionalTargetDependencies ?? [],
                     identity.IsObsolete,
-                    identity.ObsoleteDescription);
+                    identity.ObsoleteDescription,
+                    isIgnored,
+                    isIgnored && documentIgnored);
                 if (batch is null)
                     reportSender.Send(report);
                 else
@@ -275,10 +292,13 @@ internal static class DiagnosticRunSteps
         DocumentDiagnosticRegistration registration,
         Document document,
         IIgnoredElements ignoredElements,
+        DiagnosticIgnoredMode ignoredMode,
         IDiagnosticReportSender reportSender)
     {
         if (!registration.State.IsEnabled || !registration.Filter.IsRelevantFor(document)) return false;
-        if (ignoredElements.IsDocumentIgnored(registration.Identity.Code)) return false;
+        bool documentIgnored = ignoredElements.IsDocumentIgnored(registration.Identity.Code);
+        if (ignoredMode == DiagnosticIgnoredMode.Skip && documentIgnored) return false;
+        if (ignoredMode == DiagnosticIgnoredMode.IgnoredOnly && !documentIgnored) return false;
 
         (DiagnosticFeedback[] feedbacks, double duration) = DiagnosticRunMetrics.Measure(
             (registration, document),
@@ -298,7 +318,9 @@ internal static class DiagnosticRunSteps
                 document,
                 feedback.AdditionalTargetDependencies,
                 identity.IsObsolete,
-                identity.ObsoleteDescription));
+                identity.ObsoleteDescription,
+                documentIgnored,
+                documentIgnored));
         }
 
         return true;

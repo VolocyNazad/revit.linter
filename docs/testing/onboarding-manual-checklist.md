@@ -68,6 +68,7 @@ Prepare configuration folders of at least two Revit versions (for example 2023 a
 - Complete or dismiss the tour after using search and filters, and verify that the search box is cleared and every filter is enabled again.
 - For a finding with fixes, open the lightbulb menu and apply the fix. Verify that applying completes **Apply the fix** and the applied fix appears in the Fix list pane.
 - In another `TOUR001` row, open the lightbulb menu and choose **Ignore**. Verify that the row disappears from the report, **Ignore a finding** completes, and the entry appears in the Ignore list pane.
+- Select **Show ignored** in the **Filters** popup of the Warnings pane. Verify that the ignored row appears dimmed, its lightbulb menu offers **Cancel ignore** instead of **Ignore**, and cancelling the ignore removes the entry and restores the active row. Clear the checkbox and verify that ignored rows disappear again.
 - Show the Ignore list pane with **Show/Hide** on the Diagnostics tab and select the ignored entry. Verify that **Ignore list pane** completes, and that selecting an entry of another code does not advance the tour.
 - Export the report twice. Verify that choosing the same format again does not advance the tour, while another format completes **Export in another format**.
 - Repeat finding selection, visualization and fix-menu actions on a code other than `TOUR001`; verify that none advances the corresponding task.

@@ -138,6 +138,12 @@
                             <ItemsControl ItemTemplate="{StaticResource LinterFilterCheckBoxTemplate}" ItemsSource="{Binding SeverityFilters}" />
                             <Rectangle Margin="0,4" Style="{StaticResource LinterHorizontalDivider}" />
                             <ItemsControl ItemTemplate="{StaticResource LinterFilterCheckBoxTemplate}" ItemsSource="{Binding Filters}" />
+                            <Rectangle Margin="0,4" Style="{StaticResource LinterHorizontalDivider}" />
+                            <CheckBox
+                                behaviors:HelpToolTip.Description="{Binding ShowIgnoredDescription, Mode=OneWay}"
+                                behaviors:HelpToolTip.Title="{Binding ShowIgnoredText, Mode=OneWay}"
+                                Content="{Binding ShowIgnoredText}"
+                                IsChecked="{Binding ShowIgnored, Mode=TwoWay}" />
                         </StackPanel>
                     </Border>
                 </Popup>
@@ -188,7 +194,13 @@
                     <behaviors:DataGridRowsRecyclingBehavior />
                 </i:Interaction.Behaviors>
                 <DataGrid.RowStyle>
-                    <Style BasedOn="{StaticResource LinterDataGridRow}" TargetType="DataGridRow" />
+                    <Style BasedOn="{StaticResource LinterDataGridRow}" TargetType="DataGridRow">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsIgnored}" Value="True">
+                                <Setter Property="Opacity" Value="0.65" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
                 </DataGrid.RowStyle>
                 <DataGrid.Resources>
                     <composition:BindingProxy x:Key="proxy" DataContext="{Binding}" />

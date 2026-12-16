@@ -146,6 +146,7 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
             DocumentTitle = "Family.rfa",
             IsObsolete = false,
             ObsoleteDescription = string.Empty,
+            IsIgnored = true,
             MessageParts =
             [
                 new ReportTextPart(ReportInlineType.Text, "Family parameter 'Height' is not used by any dimension."),
@@ -272,6 +273,16 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
     /// <summary>Gets or sets whether the findings heat map is applied.</summary>
     public bool IsHeatmapActive { get; set; } = true;
 
+    /// <summary>Gets or sets whether ignored findings are shown.</summary>
+    public bool ShowIgnored { get; set; } = true;
+
+    /// <summary>Gets the localized label of the action that shows ignored findings.</summary>
+    public string ShowIgnoredText => LocalizationResourceReader.GetString(ResourceBaseName, "showIgnored_text");
+
+    /// <summary>Gets the localized description of the action that shows ignored findings.</summary>
+    public string ShowIgnoredDescription =>
+        LocalizationResourceReader.GetString(ResourceBaseName, "showIgnored_description");
+
     /// <summary>Gets the localized text of the findings heat map action.</summary>
     public string HeatmapText => LocalizationResourceReader.GetString(ResourceBaseName, "heatmap_text");
 
@@ -348,6 +359,9 @@ internal sealed class DiagnosticReportRowDesignData
 
     /// <summary>Gets the explanation shown when the finding is obsolete.</summary>
     public string ObsoleteDescription { get; init; } = string.Empty;
+
+    /// <summary>Gets whether an ignore entry hides the finding.</summary>
+    public bool IsIgnored { get; init; }
 
     /// <summary>Gets the rendered parts of the finding message.</summary>
     public required IReadOnlyList<ReportTextPart> MessageParts { get; init; }

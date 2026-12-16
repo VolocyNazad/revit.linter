@@ -200,7 +200,8 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
                 _diagnosticReportPaneActivator.Activate();
                 View? targetView = onActiveView ? targetDocument.ActiveView : null;
                 _diagnosticReportPresenter.Clear(targetDocument.Title);
-                run = _diagnosticService.CreateRun(targetDocument, targetView);
+                run = _diagnosticService.CreateRun(
+                    targetDocument, targetView, _diagnosticReportPresenter.ShowIgnored);
             }, token);
 
             // One idle step per diagnostic keeps Revit responsive, lets the progress window repaint and

@@ -214,17 +214,21 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
                     document.OwnerFamily),
             ]);
 
+        public DiagnosticCollection CollectIgnored(Document document, View? view = null) => new(
+            DiagnosticServiceResult.Success, []);
+
         public DiagnosticServiceResult Execute(
-            Document document, IEnumerable<ElementId> elementIds, View? view = null, bool includeDocumentDiagnostics = true)
+            Document document, IEnumerable<ElementId> elementIds, View? view = null,
+            bool includeDocumentDiagnostics = true, bool includeIgnored = false)
             => DiagnosticServiceResult.Success;
 
         public DiagnosticServiceResult Execute(Document document, View? view = null)
             => DiagnosticServiceResult.Success;
 
-        public DiagnosticServiceResult ExecuteDocumentDiagnostics(Document document)
+        public DiagnosticServiceResult ExecuteDocumentDiagnostics(Document document, bool includeIgnored = false)
             => DiagnosticServiceResult.Success;
 
-        public IDiagnosticRun CreateRun(Document document, View? view = null)
+        public IDiagnosticRun CreateRun(Document document, View? view = null, bool includeIgnored = false)
             => throw new NotSupportedException("The batch check only collects findings.");
     }
 

@@ -17,6 +17,30 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     public required ElementId[] TargetDependencyElementIds { get; init; }
     public required bool IsObsolete { get; init; }
     public required string ObsoleteDescription { get; init; }
+
+    /// <summary>Gets whether an ignore entry hides the finding.</summary>
+    [ObservableProperty]
+    public partial bool IsIgnored { get; private set; }
+
+    /// <summary>Gets whether a document-level ignore entry hides the finding.</summary>
+    [ObservableProperty]
+    public partial bool IsDocumentIgnored { get; private set; }
+
+    /// <summary>Changes whether an ignore entry hides the finding and refreshes its menu.</summary>
+    /// <param name="isIgnored">Whether an ignore entry hides the finding.</param>
+    /// <param name="isDocumentIgnored">Whether a document-level ignore entry hides the finding.</param>
+    public void SetIgnoredState(bool isIgnored, bool isDocumentIgnored)
+    {
+        if (IsIgnored == isIgnored && IsDocumentIgnored == isDocumentIgnored) return;
+
+        IsIgnored = isIgnored;
+        IsDocumentIgnored = isDocumentIgnored;
+        _fixesCreated = false;
+        _fixes = null;
+        OnPropertyChanged(nameof(Fixes));
+        OnPropertyChanged(nameof(HasFixes));
+        OnPropertyChanged(nameof(HasMultipleFixes));
+    }
     /// <summary>Gets the tags of the diagnostic that reported the finding.</summary>
     public required IReadOnlyList<string> Tags { get; init; }
     /// <summary>Gets the tags as one text, used to sort the column.</summary>
@@ -30,6 +54,7 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
     // of thousands of rows, each fix owns an icon control and several delegates, and only the rows the
     // list actually shows, or the user acts on, ever need them.
     private bool _fixesCreated;
+    private IReadOnlyList<FixViewModel>? _fixes;
     private IReadOnlyList<VisualizationPipelineViewModel>? _visualizationPipelines;
 
     public IReadOnlyList<FixViewModel>? Fixes
@@ -40,18 +65,18 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
             {
                 try
                 {
-                    field = Owner.CreateFixes(Report);
+                    _fixes = Owner.CreateFixes(Report, IsIgnored, IsDocumentIgnored);
                 }
                 catch (Autodesk.Revit.Exceptions.InvalidObjectException)
                 {
                     // The report target was deleted or undone after the row was created. A row
                     // without fixes stays visible instead of breaking the bound list.
-                    field = Array.Empty<FixViewModel>();
+                    _fixes = Array.Empty<FixViewModel>();
                 }
                 _fixesCreated = true;
             }
 
-            return field;
+            return _fixes;
         }
     }
 

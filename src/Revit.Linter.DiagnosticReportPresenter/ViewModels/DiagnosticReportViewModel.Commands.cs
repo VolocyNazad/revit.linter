@@ -59,6 +59,7 @@ internal sealed partial class DiagnosticReportViewModel
                 new DateTimeOffset(item.Created),
                 item.IsObsolete,
                 string.IsNullOrWhiteSpace(item.ObsoleteDescription) ? null : item.ObsoleteDescription,
+                item.IsIgnored,
                 item.TargetElementId?.ToString(),
                 item.TargetDependencyElementIds
                     .Select(elementId => elementId.ToString())
@@ -77,6 +78,8 @@ internal sealed partial class DiagnosticReportViewModel
             DocumentHeader = DocumentHeader,
             CreatedHeader = CreatedHeader,
             TagsHeader = TagsHeader,
+            IgnoredHeader = IgnoredHeader,
+            IgnoredText = IgnoredText,
             ReportTitle = HtmlReportTitle,
             GeneratedLabel = HtmlGeneratedLabel,
             TotalLabel = HtmlTotalLabel,
@@ -124,7 +127,8 @@ internal sealed partial class DiagnosticReportViewModel
             assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                 ?? assembly.GetName().Version?.ToString()
                 ?? string.Empty,
-            DateTimeOffset.Now);
+            DateTimeOffset.Now,
+            ShowIgnored);
         DiagnosticReportExportResult result = _exportService.Export(request);
         if (result.Completed && result.Extension is not null)
             _activityStream.Publish(new DiagnosticReportExportedActivity(result.Extension));

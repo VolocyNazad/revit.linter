@@ -81,4 +81,15 @@
   <data name="reportClearFilters_text" xml:space="preserve"><value>Сбросить фильтры</value></data>
   <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Сбросить ширины</value></data>
   <data name="reportFilteredCount_text" xml:space="preserve"><value>Находок: {0} из {1}</value></data>
+  <data name="showIgnored_text" xml:space="preserve"><value>Показать игнорируемые</value></data>
+  <data name="showIgnored_description" xml:space="preserve"><value>Показывает замечания, скрытые игнорированием, чтобы можно было отменить игнорирование. Снятие флажка снова их скрывает.</value></data>
+  <data name="ignored_text" xml:space="preserve"><value>Игнорируется</value></data>
+  <data name="ignored_header" xml:space="preserve"><value>Игнорируется</value></data>
+  <data name="unignoreFix_title" xml:space="preserve"><value>Отменить игнорирование</value></data>
+  <data name="unignoreElement_transaction" xml:space="preserve"><value>Отмена игнорирования проверки для элемента</value></data>
+  <data name="unignoreDocument_transaction" xml:space="preserve"><value>Отмена игнорирования проверки для документа</value></data>
+  <data name="unignoreElementFailed_message" xml:space="preserve"><value>Не удалось отменить игнорирование элемента «{elementId}».</value></data>
+  <data name="unignoreElementSucceeded_message" xml:space="preserve"><value>Элемент «{elementId}» больше не игнорируется.</value></data>
+  <data name="unignoreDocumentFailed_message" xml:space="preserve"><value>Не удалось отменить игнорирование документа «{documentTitle}».</value></data>
+  <data name="unignoreDocumentSucceeded_message" xml:space="preserve"><value>Документ «{documentTitle}» больше не игнорируется.</value></data>
 </root>
