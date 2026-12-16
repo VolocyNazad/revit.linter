@@ -23,6 +23,7 @@ and future work in [todo/TODO.md](../../todo/TODO.md).
 | Policy | Covers | Enforced by |
 | --- | --- | --- |
 | [Development policy](development.md) | Entry point: repository rules, asking before a change, code basics, links to every policy | Review |
+| [Modern syntax policy](modern-syntax.md) | Preferring current C# syntax when it is available on every supported target framework | Review |
 | [Branching policy](branching.md) | Branch kinds, base branches, merge strategy, protected branches | Review; branch protection is configured in GitHub, not in the repository |
 | [Commit message policy](commits.md) | Conventional Commits, types, scope, body and footers | Review |
 | [Changelog policy](changelog.md) | `CHANGELOG.md` format, `changelog.d/` fragments, the compose and finalize tool, release section, release history window and archive | `scripts/Update-Changelog.ps1` and `scripts/Verify-Release.ps1` in `.github/workflows/repository-policy.yml`; `Verify-Release.ps1` in `.github/workflows/publish-release.yml` also checks the tag, the release history window and the archive |
