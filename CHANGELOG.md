@@ -8,6 +8,21 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-16
+
+### Added
+
+- Change the check that produced a finding from its menu: enable or disable it, set its severity, open its YAML rule and reset a built-in check to its defaults. The change is saved in the configuration file for every document, and a severity change appears at once on the findings already in the report.
+- Apply a fix or ignore to findings in a chosen scope from the finding menu: visible rows, selected rows, selected elements in the active document, in the active view, or all elements of the check in the document. A scope with no matching findings reports it and changes nothing.
+
+### Changed
+
+- Collision diagnostics run faster and use much less memory on large models: elements without solids are skipped, and redundant geometry and pair-cache work is avoided.
+
+### Fixed
+
+- The installer shows the Apache 2.0 license text instead of a placeholder agreement.
+
 ## [3.3.0] - 2026-12-13
 
 ### Changed

@@ -1,1 +1,0 @@
-Apply a fix or ignore to findings in a chosen scope from the finding menu: visible rows, selected rows, selected elements in the active document, in the active view, or all elements of the check in the document.
