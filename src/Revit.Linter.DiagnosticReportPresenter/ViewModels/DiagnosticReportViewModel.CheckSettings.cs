@@ -34,20 +34,28 @@ internal sealed partial class DiagnosticReportViewModel
     {
         if (report.Target is Element)
         {
-            return _elementRegistrationsByCode.TryGetValue(report.Code, out ElementDiagnosticRegistration? registration)
-                && !string.IsNullOrWhiteSpace(registration.ConfigurationPath)
-                    ? new CheckRegistration(
-                        registration.Identity, registration.State, registration.RuleType, registration.ConfigurationPath)
-                    : null;
+            if (!_elementRegistrationsByCode.TryGetValue(report.Code, out ElementDiagnosticRegistration? registration))
+                return null;
+
+            string? configurationPath = registration.ConfigurationPath;
+            if (configurationPath is null || string.IsNullOrWhiteSpace(configurationPath))
+                return null;
+
+            return new CheckRegistration(
+                registration.Identity, registration.State, registration.RuleType, configurationPath);
         }
 
         if (report.Target is Document)
         {
-            return _documentRegistrationsByCode.TryGetValue(report.Code, out DocumentDiagnosticRegistration? registration)
-                && !string.IsNullOrWhiteSpace(registration.ConfigurationPath)
-                    ? new CheckRegistration(
-                        registration.Identity, registration.State, registration.RuleType, registration.ConfigurationPath)
-                    : null;
+            if (!_documentRegistrationsByCode.TryGetValue(report.Code, out DocumentDiagnosticRegistration? registration))
+                return null;
+
+            string? configurationPath = registration.ConfigurationPath;
+            if (configurationPath is null || string.IsNullOrWhiteSpace(configurationPath))
+                return null;
+
+            return new CheckRegistration(
+                registration.Identity, registration.State, registration.RuleType, configurationPath);
         }
 
         return null;
