@@ -1,4 +1,5 @@
 using Revit.Linter.CollisionDiagnostics.Abstractions.Infrastructure.Services;
+using Revit.Linter.CollisionDiagnostics.Infrastructure.Extensions;
 using Revit.Linter.DocumentQueries;
 using Revit.Linter.DocumentQueries.Abstractions.Models;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
@@ -26,32 +27,43 @@ internal sealed class GetConnectedElementIdsService(IDocumentQueryService docume
         Dictionary<long, HashSet<long>> insulationIdsByHostId = InsulationIdsByHostId(element.Document);
         HashSet<long> ids = [];
         HashSet<long> visitedIds = [];
-        foreach (Element connected in connectedElements)
+        if (includeNestedFamilies)
         {
-            if (includeNestedFamilies)
+            FamilyTrees familyTrees = GetFamilyTrees(element.Document);
+            foreach (Element connected in connectedElements)
             {
-                foreach (Element related in FamilyTreeElements(connected))
-                {
-                    if (!visitedIds.Add(related.Id.Value())) continue;
-                    AddWithInsulation(related, insulationIdsByHostId, ids);
-                }
+                IReadOnlyList<long> treeIds = familyTrees.TreeElementIds(connected);
+                if (treeIds.Count == 0 || visitedIds.Contains(treeIds[0])) continue;
 
-                continue;
+                foreach (long relatedId in treeIds)
+                {
+                    if (!visitedIds.Add(relatedId)) continue;
+                    AddWithInsulation(relatedId, insulationIdsByHostId, ids);
+                }
             }
 
-            if (visitedIds.Add(connected.Id.Value()))
-                AddWithInsulation(connected, insulationIdsByHostId, ids);
+            return ids;
+        }
+
+        foreach (Element connected in connectedElements)
+        {
+            long connectedId = connected.Id.Value();
+            if (visitedIds.Add(connectedId))
+                AddWithInsulation(connectedId, insulationIdsByHostId, ids);
         }
 
         return ids;
     }
 
+    private FamilyTrees GetFamilyTrees(Document document) =>
+        documentQueries.GetCached(
+            document, null, CollisionQuery.FamilyTreeRoots, static () => new FamilyTrees());
+
     private static void AddWithInsulation(
-        Element element,
+        long elementId,
         Dictionary<long, HashSet<long>> insulationIdsByHostId,
         HashSet<long> ids)
     {
-        long elementId = element.Id.Value();
         ids.Add(elementId);
         if (insulationIdsByHostId.TryGetValue(elementId, out HashSet<long>? insulationIds))
             ids.UnionWith(insulationIds);
@@ -125,34 +137,6 @@ internal sealed class GetConnectedElementIdsService(IDocumentQueryService docume
         {
             yield return current;
             current = current is FamilyInstance instance ? instance.SuperComponent : null;
-        }
-    }
-
-    private static IEnumerable<Element> FamilyTreeElements(Element element)
-    {
-        Element root = FamilyRoot(element);
-        foreach (Element treeElement in SelfAndDescendants(root))
-            yield return treeElement;
-    }
-
-    private static Element FamilyRoot(Element element)
-    {
-        Element root = element;
-        while (root is FamilyInstance instance && instance.SuperComponent is { } parent)
-            root = parent;
-        return root;
-    }
-
-    private static IEnumerable<Element> SelfAndDescendants(Element element)
-    {
-        yield return element;
-        if (element is not FamilyInstance instance) yield break;
-
-        foreach (ElementId childId in instance.GetSubComponentIds())
-        {
-            if (instance.Document.GetElement(childId) is not { } child) continue;
-            foreach (Element descendant in SelfAndDescendants(child))
-                yield return descendant;
         }
     }
 }
