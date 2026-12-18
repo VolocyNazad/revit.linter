@@ -10,7 +10,7 @@ The [[Getting started button|welcome window]] installs the example configuration
 
 | File | Contents |
 | --- | --- |
-| `diagnostics.config.yaml` | Example rules: six element checks, six collision rules and three project parameter rules. The first element check, `CSTM001`, fills an empty Comments parameter. |
+| `diagnostics.config.yaml` | Example rules: six element checks, seven collision rules and three project parameter rules. The first element check, `CSTM001`, fills an empty Comments parameter. |
 | `practical-tour.config.yaml` | The managed rule of the practical tour. The app installs it when the tour starts. |
 
 The formulas name parameters by `BuiltInParameter`, so the rules work in any Revit language.
