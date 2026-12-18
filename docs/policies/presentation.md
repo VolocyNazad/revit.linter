@@ -116,7 +116,9 @@ the stable module boundaries and the decisions behind them belong to
 - Let `IThemeService` call `SharedThemeResources.ApplyTheme` for registered element trees when the
   Revit theme changes; do not switch palettes anywhere else.
 - Keep in `Controls` only what the styles need beyond WPF: `PathIcon` with its `IconKind` outlines,
-  and the `Hint.Text` attached property for the text shown in an empty text box.
+  `Hint.Text` for the text shown in an empty text box, and `SearchTextBox` for the search box whose
+  style owns the recent-search popup. The search history itself stays in the view model and reaches the
+  control through its `History` property.
 - Reference the dictionaries as XAML-compiled classes by type rather than by pack URI.
 - Declare a style specific to one view in that view, based on a shared style; do not add a separate
   control library.

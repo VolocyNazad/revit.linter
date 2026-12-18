@@ -192,8 +192,9 @@ and styles reference them only through `DynamicResource`.
 theme changes, and reports the theme in effect. `IIconFactory` draws an `IconKind` outline as a frozen
 bitmap in the accent color of the current theme, for a host that cannot show a WPF element, such as a
 Revit ribbon button. `Controls` holds what the styles need beyond WPF: `PathIcon` with its `IconKind`
-outlines (from Material Design Icons, Apache License 2.0) and the `Hint.Text` attached property for the
-empty text box hint.
+outlines (from Material Design Icons, Apache License 2.0), the `Hint.Text` attached property for the
+empty text box hint and `SearchTextBox`, which shows the recent-search list supplied by its `History`
+property in the popup of the shared search box template.
 
 `DocumentationPage` in `Revit.Linter.Core.Abstractions` names a Wiki page by its English and Russian
 page names and builds its address for the current UI culture. Diagnostic registrations carry the page of
