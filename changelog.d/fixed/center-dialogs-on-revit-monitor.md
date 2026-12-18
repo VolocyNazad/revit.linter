@@ -1,0 +1,1 @@
+Dialogs and windows opened over Revit now appear centered on the monitor that shows Revit instead of the window's restored bounds.
