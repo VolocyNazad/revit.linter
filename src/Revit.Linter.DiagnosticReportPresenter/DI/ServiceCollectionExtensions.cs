@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MVVM.DependencyInjection;
 using Revit.Linter.DiagnosticReportPresenter.Interactions.Abstractions.Services;
 using Revit.Linter.DiagnosticReportPresenter.Services;
+using Revit.Linter.ElementContextMenu.Interactions.Abstractions.Services;
 using Revit.Linter.DiagnosticReportPresenter.ViewModels;
 using Revit.Linter.DiagnosticReportPresenter.Views;
 
@@ -23,6 +24,7 @@ public static class ServiceCollectionExtensions
                 .AddSingleton<DiagnosticRefreshScheduler>()
                 .AddSingleton<IDiagnosticRefreshScheduler>(provider => provider.GetRequiredService<DiagnosticRefreshScheduler>())
                 .AddSingleton<IDiagnosticReportPresenter>(provider => provider.GetRequiredService<DiagnosticReportViewModel>())
+                .AddSingleton<IElementContextMenuActions>(provider => provider.GetRequiredService<DiagnosticReportViewModel>())
         ;
     }
 }

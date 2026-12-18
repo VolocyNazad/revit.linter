@@ -44,15 +44,23 @@ depends only on `Document`; the module registers it. Modules depend only on the 
 visibility that survives the switch to the zero-document state.
 
 `Revit.Linter.DiagnosticReportPresenter.Interactions` holds the contracts other modules and the host
-use for that presenter (`IDiagnosticReportPresenter`), so no consumer
-references the presenter project for them. A presenter that needs such an outward contract gets a
-matching `<Module>.Interactions` project instead of exposing it from its implementation assembly.
+use for that presenter (`IDiagnosticReportPresenter`), so no consumer references the presenter project
+for them. A presenter that needs such an outward contract gets a matching `<Module>.Interactions`
+project instead of exposing it from its implementation assembly. `Revit.Linter.ElementContextMenu.Interactions`
+owns the element context menu contract (`IElementContextMenuActions`, its fix and ignore entries and its
+scopes): the context menu adapter depends only on that contract, and the report presenter implements it.
 
 ## Supporting projects
 
 `Revit.Linter.Localization.Generator` is the in-repo Roslyn incremental generator that turns
 `[GenerateLocalizedProperties]` on a view-model class into typed localized properties backed by the
 project's neutral `.resx` files. The projects reference it as an analyzer, not as a runtime dependency.
+
+`Revit.Linter.ElementContextMenu.Generator` is the in-repo Roslyn incremental generator that emits the 192 fix
+and 192 ignore external command classes of the element context menu, each class in its own generated file.
+`Revit.Linter.ElementContextMenu`
+references it as an analyzer, so the slot classes stay out of the source tree; its tests live in
+`tests/Revit.Linter.ElementContextMenu.Generator.Tests`.
 
 `Revit.Linter.SerilogEnrichers` adds the Revit context to a Serilog event: the Revit version, build, user
 name and language, the add-in id and the document title, path and model path. The host registers the
@@ -240,7 +248,10 @@ announced. The gear popup of the pane shows the mode.
 
 `Revit.Linter.DiagnosticReportPresenter` owns the Diagnostic results pane: its view model and rows, the
 refresh scheduler, the severity filter, navigation and visualization actions, fixes, check settings and the
-findings heat map.
+findings heat map. It implements `IElementContextMenuActions` from `Revit.Linter.ElementContextMenu.Interactions`:
+it composes the unique fixes and per-check ignores of the findings shown for the selected elements, and applies
+a chosen entry in the chosen scope in the current Revit API context. Its headless menu-composition tests live
+in `tests/Revit.Linter.DiagnosticReportPresenter.Tests`.
 
 `Revit.Linter.FixReportPresenter` owns the Fix results pane: its view model, the rows of one session and
 the element selection actions.
@@ -324,6 +335,16 @@ restores their sessions in reverse order; the session and reversal rules are in
 registrations of a module from that module's implementation types, so the built-in and type catalog checks
 share one registration path, and provides the select-only pipeline base for findings with no model geometry
 to show.
+
+`Revit.Linter.ElementContextMenu` is the Revit 2025–2027 element context menu adapter. It depends only on
+`Revit.Linter.ElementContextMenu.Interactions`, `Revit.Context` and the Revit API. Its
+`ElementContextMenuRegistration` takes `IRevitContext`, `IElementContextMenuActions` and the logger through
+dependency injection and registers the creator with the localized diagnostics title, which Revit shows as the
+submenu title; inside the submenu the creator adds the fix and ignore groups and their scopes. The slot
+external commands run a chosen entry and take their actions from the context configured by
+the registration, because Revit instantiates a command by its class name without arguments. The module
+registers through `AddElementContextMenuModule()` and does nothing on Revit 2021–2024. Its live Revit tests
+live in `tests/Revit.Linter.RevitTests`.
 
 `Revit.Linter.ElementHeatmap` owns the findings heat map: it filters the report targets to the model
 elements that the visualization view displays, groups them by the fixed severity and count colours, colours

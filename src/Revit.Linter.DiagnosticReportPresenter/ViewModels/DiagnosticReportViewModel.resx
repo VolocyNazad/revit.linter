@@ -89,4 +89,10 @@
   <data name="reportClearFilters_text" xml:space="preserve"><value>Clear filters</value></data>
   <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Reset widths</value></data>
   <data name="reportFilteredCount_text" xml:space="preserve"><value>{0} of {1} findings</value></data>
+  <data name="elementContextMenu_menuTitle" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="elementContextMenu_fixTitle" xml:space="preserve"><value>Fix</value></data>
+  <data name="elementContextMenu_ignoreTitle" xml:space="preserve"><value>Ignore</value></data>
+  <data name="elementContextMenu_scopeAll_text" xml:space="preserve"><value>All</value></data>
+  <data name="elementContextMenu_scopeActiveView_text" xml:space="preserve"><value>In active view</value></data>
+  <data name="elementContextMenu_scopeSelected_text" xml:space="preserve"><value>Selected</value></data>
 </root>

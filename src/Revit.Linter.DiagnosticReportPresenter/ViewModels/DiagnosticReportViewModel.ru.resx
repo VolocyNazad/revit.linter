@@ -89,4 +89,10 @@
   <data name="reportClearFilters_text" xml:space="preserve"><value>Сбросить фильтры</value></data>
   <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Сбросить ширины</value></data>
   <data name="reportFilteredCount_text" xml:space="preserve"><value>Находок: {0} из {1}</value></data>
+  <data name="elementContextMenu_menuTitle" xml:space="preserve"><value>Диагностика</value></data>
+  <data name="elementContextMenu_fixTitle" xml:space="preserve"><value>Исправить</value></data>
+  <data name="elementContextMenu_ignoreTitle" xml:space="preserve"><value>Игнорировать</value></data>
+  <data name="elementContextMenu_scopeAll_text" xml:space="preserve"><value>Все</value></data>
+  <data name="elementContextMenu_scopeActiveView_text" xml:space="preserve"><value>На виде</value></data>
+  <data name="elementContextMenu_scopeSelected_text" xml:space="preserve"><value>Выделенное</value></data>
 </root>

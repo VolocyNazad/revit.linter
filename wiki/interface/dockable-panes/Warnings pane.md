@@ -72,6 +72,21 @@ The button belongs to the shared check controls, so every pane shows it, but it 
 - Click a tag in the **Tags** column to put `#tag` in the search box and narrow the list to the checks that carry it; see [[Check tags]] for the matching rules. The exported report includes the tags of every finding.
 - Select text in the code, message, document, or time columns and copy it normally. The grid is read-only, but text selection and copying remain available.
 
+## Revit context menu
+
+On Revit 2025 and newer, right-click the selected elements in the model to reach the same fixes and ignores without the Warnings pane. The end of the Revit context menu gets the **Diagnostics** submenu, which contains two groups:
+
+- **Fix** lists every unique fix offered by the findings that the Warnings pane currently shows for the selected elements of the active document. A fix is unique by its check code and title, so two checks that offer a fix with the same name keep separate entries.
+- **Ignore** lists one entry per check code that has a finding on the selected elements.
+
+Every fix and ignore entry opens the same three scopes:
+
+- **All** — all findings of that check in the active document;
+- **In active view** — findings of that check whose target element belongs to the active view;
+- **Selected** — findings of that check on the selected elements.
+
+A chosen action goes through the same confirmation, transaction, Fix list row and report update as the finding menu. The menu never runs checks: it adds nothing while the current report has no finding for the selected elements. Revit 2021–2024 have no context menu API for add-ins, so the submenu appears only on Revit 2025–2027.
+
 ## Findings heat map
 
 The thermometer button of the tool bar colours the findings of the active document in the persistent **Revit Linter — Visualization** 3D view. The colour of an element follows its most severe check:
