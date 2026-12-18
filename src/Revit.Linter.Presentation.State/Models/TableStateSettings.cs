@@ -18,6 +18,9 @@ public sealed class TableStateSettings
     /// <summary>Gets or sets the saved search text and search switches, at most one entry per table.</summary>
     public List<TableSearchPreference> Searches { get; set; } = [];
 
+    /// <summary>Gets or sets the recent search texts, at most one entry per table.</summary>
+    public List<TableSearchHistory> SearchHistories { get; set; } = [];
+
     /// <summary>Gets or sets the disabled filters, each written as <c>table/filter-group/filter-key</c>.</summary>
     public List<string> InactiveFilters { get; set; } = [];
 }

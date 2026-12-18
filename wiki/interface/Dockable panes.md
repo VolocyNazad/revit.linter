@@ -23,6 +23,7 @@ All four tables share the search, column selection and saved view. The filters d
 - The **Filters** button opens the pane filters: the check type on the Diagnostic list, the document, severity and state on Warnings, and the document on Fix list. The Ignore list has no filters. The number next to a filter is the number of rows it matches.
 - The **Code** column sorts by the text of the code and by its numbers, so `CSTM2` comes before `CSTM10`.
 - The search box has **Aa** for case matching and **ab|** for whole words. Both are off by default. Try `Wall` with **Aa** pressed, or `wall` with **ab|** pressed: the first finds only `Wall`, the second does not find `wallboard`.
+- The search box remembers the last applied searches of its table and offers them below the box when you focus or click it, or start typing; only entries that contain the typed text are shown. Click an entry or press **Down** or **Up** and then **Enter** to apply it, and **Esc** to close the list. Each table keeps up to 10 recent searches separately, newest first.
 - The search text, the search switches, the filter choice and the sort order are remembered per table and restored when Revit starts.
 
 [[User interface|← User interface]]

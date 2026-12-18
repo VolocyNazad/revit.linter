@@ -73,6 +73,76 @@ public sealed class TableStateServiceTests
     }
 
     [Fact]
+    public void Applying_a_search_saves_the_search_and_its_history_in_one_update()
+    {
+        TestValueStore<TableStateSettings> store = new();
+        TableStateService service = new(store);
+
+        service.ApplySearch(TableColumnIds.Diagnostics, "wall", matchCase: true, matchWholeWord: false);
+
+        Assert.Equal(1, store.UpdateCount);
+        Assert.True(Assert.IsType<TableSearchPreference>(
+            service.GetSearch(TableColumnIds.Diagnostics)).MatchCase);
+        Assert.Equal(["wall"], service.GetSearchHistory(TableColumnIds.Diagnostics));
+
+        service.ApplySearch(TableColumnIds.Diagnostics, string.Empty, matchCase: false, matchWholeWord: false);
+
+        Assert.Equal(2, store.UpdateCount);
+        Assert.Null(service.GetSearch(TableColumnIds.Diagnostics));
+        Assert.Equal(["wall"], service.GetSearchHistory(TableColumnIds.Diagnostics));
+    }
+
+    [Fact]
+    public void A_table_without_a_saved_history_offers_no_search_suggestions()
+    {
+        TableStateService service = new(new TestValueStore<TableStateSettings>());
+
+        Assert.Empty(service.GetSearchHistory(TableColumnIds.Diagnostics));
+    }
+
+    [Fact]
+    public void Applied_searches_are_remembered_newest_first_and_deduplicated()
+    {
+        TableStateService service = new(new TestValueStore<TableStateSettings>());
+
+        service.RememberSearch(TableColumnIds.Diagnostics, "wall");
+        service.RememberSearch(TableColumnIds.Diagnostics, "  door  ");
+        service.RememberSearch(TableColumnIds.Diagnostics, "   ");
+        service.RememberSearch(TableColumnIds.Diagnostics, "WALL");
+
+        Assert.Equal(["WALL", "door"], service.GetSearchHistory(TableColumnIds.Diagnostics));
+    }
+
+    [Fact]
+    public void A_search_history_keeps_the_newest_entries_up_to_the_limit()
+    {
+        TableStateService service = new(new TestValueStore<TableStateSettings>());
+        for (int index = 1; index <= TableStateService.SearchHistoryLimit + 2; index++)
+            service.RememberSearch(TableColumnIds.Diagnostics, $"search {index}");
+
+        IReadOnlyList<string> history = service.GetSearchHistory(TableColumnIds.Diagnostics);
+
+        Assert.Equal(TableStateService.SearchHistoryLimit, history.Count);
+        Assert.Equal($"search {TableStateService.SearchHistoryLimit + 2}", history[0]);
+        Assert.Equal("search 3", history[history.Count - 1]);
+    }
+
+    [Fact]
+    public void Every_table_keeps_its_own_search_history()
+    {
+        TestValueStore<TableStateSettings> store = new();
+        TableStateService service = new(store);
+
+        service.RememberSearch(TableColumnIds.Diagnostics, "wall");
+        service.RememberSearch(TableColumnIds.FixReport, "mark");
+
+        Assert.Equal(["wall"], service.GetSearchHistory(TableColumnIds.Diagnostics));
+        Assert.Equal(["mark"], service.GetSearchHistory(TableColumnIds.FixReport));
+        Assert.Empty(service.GetSearchHistory(TableColumnIds.IgnoreList));
+        Assert.Equal(2, store.CurrentValue.SearchHistories.Count);
+    }
+
+    [Fact]
     public void A_disabled_filter_is_remembered_per_table_and_group()
     {
         TestValueStore<TableStateSettings> store = new();

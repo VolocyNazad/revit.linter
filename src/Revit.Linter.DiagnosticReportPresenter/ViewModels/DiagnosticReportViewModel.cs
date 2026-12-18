@@ -171,6 +171,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly IRevitIdlingScheduler _idlingScheduler;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
+    private readonly SearchHistoryViewModel _searchHistory;
     private readonly IDiagnosticRefreshScheduler _refreshScheduler;
     private readonly IDiagnosticStateEditor _diagnosticStateEditor;
     private readonly INewDiagnosticOffer _newDiagnosticOffer;
@@ -252,6 +253,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _reportExportSettings = reportExportSettings;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
+        _searchHistory = new(tableState, TableColumnIds.DiagnosticReport);
         _refreshScheduler = refreshScheduler;
         _diagnosticStateEditor = diagnosticStateEditor;
         _newDiagnosticOffer = newDiagnosticOffer;
@@ -308,8 +310,11 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     {
         _searchQuery = null;
         Rows.Refresh();
-        SaveSearch();
+        SaveSearch(remember: true);
     }
+
+    /// <summary>Gets the recent search texts of the report search box, newest first.</summary>
+    public ObservableCollection<string> SearchHistory => _searchHistory.Items;
 
     /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
     public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
@@ -399,18 +404,28 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private void OnFilterToggled(string group, IDiagnosticFilter<DiagnosticReportItemViewModel> filter) =>
         _tableState.SetFilterActive(TableColumnIds.DiagnosticReport, group, filter.Key, filter.IsActive);
 
-    private void SaveSearch()
+    private void SaveSearch(bool remember = false)
     {
         if (_isRestoringView) return;
 
-        _tableState.SetSearch(
-            TableColumnIds.DiagnosticReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
+        if (remember)
+        {
+            _tableState.ApplySearch(
+                TableColumnIds.DiagnosticReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
+            _searchHistory.Refresh();
+        }
+        else
+        {
+            _tableState.SetSearch(
+                TableColumnIds.DiagnosticReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
+        }
     }
 
     private void RestoreViewState()
     {
         TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.DiagnosticReport);
         if (search is null) return;
+        _searchHistory.Remember(search.Text);
 
         _isRestoringView = true;
         try

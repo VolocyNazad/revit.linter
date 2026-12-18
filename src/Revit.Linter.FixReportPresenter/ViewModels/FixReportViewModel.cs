@@ -28,6 +28,7 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     private readonly IUserInterfaceActivityStream _activityStream;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
+    private readonly SearchHistoryViewModel _searchHistory;
     private ReportRowAgeTicker? _rowAgeTicker;
     private bool _isRestoringView;
     private string? _lastActiveDocumentTitle;
@@ -51,6 +52,7 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
         _activityStream = activityStream;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
+        _searchHistory = new(tableState, TableColumnIds.FixReport);
         Collection = [];
         OpenedDocuments = openedDocuments;
         AgeRefreshTime = DateTime.Now;
@@ -104,8 +106,11 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     partial void OnSearchFieldChanged(string value)
     {
         Rows.Refresh();
-        SaveSearch();
+        SaveSearch(remember: true);
     }
+
+    /// <summary>Gets the recent search texts of the fix report search box, newest first.</summary>
+    public ObservableCollection<string> SearchHistory => _searchHistory.Items;
 
     /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
     public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
@@ -178,18 +183,28 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
             || Core.Abstractions.Models.SearchTextMatcher.Contains(viewModel.Code, SearchField, options));
     }
 
-    private void SaveSearch()
+    private void SaveSearch(bool remember = false)
     {
         if (_isRestoringView) return;
 
-        _tableState.SetSearch(
-            TableColumnIds.FixReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
+        if (remember)
+        {
+            _tableState.ApplySearch(
+                TableColumnIds.FixReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
+            _searchHistory.Refresh();
+        }
+        else
+        {
+            _tableState.SetSearch(
+                TableColumnIds.FixReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
+        }
     }
 
     private void RestoreViewState()
     {
         TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.FixReport);
         if (search is null) return;
+        _searchHistory.Remember(search.Text);
 
         _isRestoringView = true;
         try

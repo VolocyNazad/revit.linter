@@ -8,6 +8,9 @@ public abstract class PaneDesignDataBase
     /// <summary>Gets or sets the search query of the pane; empty shows the search hint.</summary>
     public string SearchField { get; set; } = string.Empty;
 
+    /// <summary>Gets the recent search texts offered below the search box.</summary>
+    public IReadOnlyList<string> SearchHistory { get; } = ["fire", "#Project", "wall top"];
+
     /// <summary>Gets the search switches shown next to the search box.</summary>
     public SearchOptionsViewModel SearchOptions { get; } = new();
 
