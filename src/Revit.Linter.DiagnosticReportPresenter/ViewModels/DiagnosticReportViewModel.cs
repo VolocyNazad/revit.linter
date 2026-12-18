@@ -588,6 +588,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     {
         _tagsByCode.Clear();
         _elementRegistrationsByCode.Clear();
+        _elementFixTitlesByCode.Clear();
         _documentRegistrationsByCode.Clear();
         DiagnosticCatalogSnapshot? snapshot = _catalogLease?.Snapshot;
         if (snapshot is null) return;

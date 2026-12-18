@@ -291,17 +291,32 @@ internal sealed partial class DiagnosticReportViewModel
             ]
         };
 
-    private async Task RunFixInScopeAsync(
+    private Task RunFixInScopeAsync(
         IElementFix fix,
         DiagnosticReport report,
         ReportActionScope scope,
+        CancellationToken cancellationToken) =>
+        ApplyFixAsync(
+            fix,
+            report,
+            scope,
+            () => ResolveScopeRowsAsync(report, scope),
+            ExecuteTransactionWithError,
+            cancellationToken);
+
+    private async Task ApplyFixAsync(
+        IElementFix fix,
+        DiagnosticReport report,
+        ReportActionScope scope,
+        Func<Task<IReadOnlyList<DiagnosticReportItemViewModel>>> resolveTargets,
+        Func<Document, string, Func<bool>, CancellationToken, Task<(bool Success, string? Error)>> executeTransaction,
         CancellationToken cancellationToken)
     {
         Document? document = report.Document;
         if (document is null or { IsValidObject: false }) return;
 
         IReadOnlyList<DiagnosticReportItemViewModel> targets =
-            await ResolveScopeRowsAsync(report, scope);
+            await resolveTargets();
         targets = [.. targets.Where(row => row.Target is Element element && TryGetElementId(element) is not null)];
         if (targets.Count == 0)
         {
@@ -328,7 +343,7 @@ internal sealed partial class DiagnosticReportViewModel
 
         // The transaction is always committed (we return true) so that successfully fixed
         // elements are not rolled back just because some elements could not be fixed.
-        (bool applied, string? error) = await ExecuteTransactionWithError(document, transactionName, () =>
+        (bool applied, string? error) = await executeTransaction(document, transactionName, () =>
         {
             foreach (DiagnosticReportItemViewModel reportItem in targets)
             {
@@ -385,15 +400,33 @@ internal sealed partial class DiagnosticReportViewModel
 
             // Already-fixed elements have become invalid (IsValidObject == false) and will be
             // skipped on the next pass — a retry will only affect the remaining problem elements.
-            if (retry) await RunFixInScopeAsync(fix, report, scope, cancellationToken);
+            if (retry)
+                await ApplyFixAsync(fix, report, scope, resolveTargets, executeTransaction, cancellationToken);
         }
     }
 
-    private async Task RunIgnoreInScopeAsync(
+    private Task RunIgnoreInScopeAsync(
         DiagnosticReport report,
         Element triggerElement,
         ElementId triggerElementId,
         ReportActionScope scope,
+        CancellationToken cancellationToken) =>
+        ApplyIgnoreAsync(
+            report,
+            triggerElement,
+            triggerElementId,
+            scope,
+            () => ResolveScopeRowsAsync(report, scope),
+            ExecuteTransactionWithError,
+            cancellationToken);
+
+    private async Task ApplyIgnoreAsync(
+        DiagnosticReport report,
+        Element triggerElement,
+        ElementId triggerElementId,
+        ReportActionScope scope,
+        Func<Task<IReadOnlyList<DiagnosticReportItemViewModel>>> resolveTargets,
+        Func<Document, string, Func<bool>, CancellationToken, Task<(bool Success, string? Error)>> executeTransaction,
         CancellationToken cancellationToken)
     {
         Document? doc = report.Document;
@@ -401,7 +434,7 @@ internal sealed partial class DiagnosticReportViewModel
         if (!triggerElement.IsValidObject) return;
 
         IReadOnlyList<DiagnosticReportItemViewModel> scopeRows =
-            await ResolveScopeRowsAsync(report, scope);
+            await resolveTargets();
         List<(Element Element, ElementId Id)> targets = [];
         foreach (DiagnosticReportItemViewModel reportItem in scopeRows)
         {
@@ -425,7 +458,7 @@ internal sealed partial class DiagnosticReportViewModel
 
         // The targets are collected before the transaction: the provider call is atomic, so
         // a failure rolls nothing back, and a success makes every collected row stale at once.
-        (bool applied, string? error) = await ExecuteTransactionWithError(doc, transactionName, () => {
+        (bool applied, string? error) = await executeTransaction(doc, transactionName, () => {
                 try
                 {
                     var feedback = _ignoreElementProvider.IgnoreMany(
@@ -478,7 +511,8 @@ internal sealed partial class DiagnosticReportViewModel
             // Already-ignored elements will disappear from the report (the diagnostic will
             // no longer trigger for them), so a retry will only affect the remaining problem elements.
             if (retry)
-                await RunIgnoreInScopeAsync(report, triggerElement, triggerElementId, scope, cancellationToken);
+                await ApplyIgnoreAsync(
+                    report, triggerElement, triggerElementId, scope, resolveTargets, executeTransaction, cancellationToken);
         }
     }
 
@@ -788,4 +822,27 @@ internal sealed partial class DiagnosticReportViewModel
                 return (false, (string?)ex.Message);
             }
         });
+
+    // The context menu commands already run in the Revit API context, so they apply the transaction
+    // directly instead of queuing it through the external event of RevitTask.
+    private static Task<(bool Success, string? Error)> ExecuteTransactionWithErrorInCurrentContext(
+        Document document, string transactionName, Func<bool> action, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using Transaction transaction = new(document, transactionName);
+        try
+        {
+            if (transaction.Start() != TransactionStatus.Started)
+                return Task.FromResult((false, (string?)GetLocalizedString("transactionStartFailed_message")));
+            if (!action())
+                return Task.FromResult((false, (string?)GetLocalizedString("operationFailed_message")));
+
+            return Task.FromResult((transaction.Commit() == TransactionStatus.Committed, (string?)null));
+        }
+        catch (Exception ex)
+        {
+            return Task.FromResult((false, (string?)ex.Message));
+        }
+    }
 }

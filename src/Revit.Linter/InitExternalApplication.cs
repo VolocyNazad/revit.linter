@@ -9,6 +9,7 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DevDiagnostics.Services;
 #endif
 using Revit.Linter.DocumentQueries.Abstractions.Services;
+using Revit.Linter.ElementContextMenu;
 using Revit.Linter.ElementDependencyDefiners.Infrastructure;
 using Revit.Linter.Infrastructure.ExternalApplications;
 using Revit.Linter.Infrastructure.Services;
@@ -107,6 +108,7 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         }
 
         AddRibbonButtons(Application, tabName);
+        GetService<ElementContextMenuRegistration>().Register();
 
         GetService<ITypeCatalogChangesMonitor>().Run();
 
@@ -182,3 +184,4 @@ internal sealed partial class InitExternalApplication : ExternalApplication
 
     private static T GetService<T>() where T : notnull => Program.Provider.GetRequiredService<T>();
 }
+
