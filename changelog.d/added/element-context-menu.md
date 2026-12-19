@@ -1,1 +1,0 @@
-Show the unique fixes and the per-check ignores available for the selected elements in the Diagnostics menu of the Revit context menu on Revit 2025–2027, with the All, In active view and Selected scopes for each entry.
