@@ -22,7 +22,7 @@ using System.Windows.Threading;
 namespace Revit.Linter.IgnoreListPresenter.ViewModels;
 
 [GenerateLocalizedProperties]
-internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
+internal sealed partial class IgnoreListViewModel : SearchPaneViewModel
 {
     private readonly IRevitContext _revitContext;
     private readonly IIgnoreListManager _ignoreListManager;
@@ -34,7 +34,6 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
     private readonly ILogger<IgnoreListViewModel> _logger;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly TableSearchState _searchState;
     private Dispatcher? _dispatcher;
 
     private static readonly DocumentationPage PanePage = new("Ignoring pane", "Панель игнорирования");
@@ -51,7 +50,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         ITableColumnsService tableColumnsService,
         ITableStateService tableState,
         ILogger<IgnoreListViewModel> logger)
-        : base(revitEventSource)
+        : base(revitEventSource, tableState, TableColumnIds.IgnoreList)
     {
         _revitContext = revitContext;
         _ignoreListManager = ignoreListManager;
@@ -62,8 +61,6 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         _activityStream = activityStream;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchState = new(tableState, TableColumnIds.IgnoreList, OnSearchChanged);
-        _searchState.PropertyChanged += SearchState_PropertyChanged;
         _logger = logger;
 
         Collection = [];
@@ -92,26 +89,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
             new(TableColumnKeys.Target, () => TargetHeader),
         ]);
 
-    /// <summary>Gets or sets the text of the search box.</summary>
-    public string SearchField
-    {
-        get => _searchState.SearchField;
-        set => _searchState.SearchField = value;
-    }
-
-    /// <summary>Gets the recent search texts of the ignore list search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchState.SearchHistory;
-
-    /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => _searchState.SearchOptions;
-
-    private void SearchState_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(TableSearchState.SearchField))
-            OnPropertyChanged(nameof(SearchField));
-    }
-
-    private void OnSearchChanged() => Rows.Refresh();
+    protected override void OnSearchChanged() => Rows.Refresh();
 
     [ObservableProperty]
     public partial string? ActiveDocumentTitle { get; set; }
@@ -238,7 +216,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
-        _searchState.Restore();
+        RestoreSearch();
         await ReloadAsync(purgeMissing: true);
     }
 

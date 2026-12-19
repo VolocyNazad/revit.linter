@@ -68,8 +68,9 @@ the stable module boundaries and the decisions behind them belong to
 - Keep the shared view-model bases and binding helper in `Revit.Linter.Presentation`; do not copy
   them into a presenter module: `InitializableObservableObject` provides the initialize and
   deinitialize commands, `RevitInteractionViewModel` observes host-published `IRevitEventSource`
-  events and reports them as `RevitEventType`, and `BindingProxy` carries a data context into WPF
-  objects outside the visual tree.
+  events and reports them as `RevitEventType`, `SearchPaneViewModel` exposes the shared search text,
+  switches and history of a table pane, and `BindingProxy` carries a data context into WPF objects
+  outside the visual tree.
 - Do not duplicate the row and collection plumbing shared by the report and list panes:
   `ReportRowViewModel` owns the row state of the diagnostic and fix reports,
   `ReportPaneViewModel<TRow>` owns their document filter, row age clock and saved-document rename, and

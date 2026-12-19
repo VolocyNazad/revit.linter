@@ -112,12 +112,13 @@ resolves an embedded view from DI by the corresponding view-model type; it is us
 composition boundaries, not as a general service locator.
 
 The project also holds the view-model bases in `ViewModels` (`InitializableObservableObject` with the
-initialize and deinitialize commands, and `RevitInteractionViewModel`, which observes the
-host-published `IRevitEventSource` events and reports them as `RevitEventType`), `ReportRowViewModel`
-for the diagnostic and fix row state, `ReportPaneViewModel<TRow>` for the document filter, row age
-clock and saved-document rename shared by the report panes, `FilteredRowCollection` for the
-collection-view, sort and filter plumbing shared by the list panes, and `BindingProxy` for bindings
-outside the visual tree.
+initialize and deinitialize commands, `RevitInteractionViewModel`, which observes the host-published
+`IRevitEventSource` events and reports them as `RevitEventType`, and `SearchPaneViewModel`, which
+exposes the shared search text, switches and history of a table pane), `ReportRowViewModel` for the
+diagnostic and fix row state, `ReportPaneViewModel<TRow>` for the document filter, row age clock and
+saved-document rename shared by the report panes, `FilteredRowCollection` for the collection-view,
+sort and filter plumbing shared by the list panes, and `BindingProxy` for bindings outside the visual
+tree.
 
 `Revit.Linter.Presentation.State` owns the per-user presentation state of the linter: the table view
 and column state, the permanent notice suppressions and the report export setting. The presenters

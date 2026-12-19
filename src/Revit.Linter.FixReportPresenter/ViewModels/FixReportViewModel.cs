@@ -27,7 +27,6 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
     private readonly IUserInterfaceActivityStream _activityStream;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly TableSearchState _searchState;
 
     private static readonly Core.Abstractions.Models.DocumentationPage PanePage = new("Fix reports pane", "Панель результатов исправлений");
 
@@ -39,7 +38,7 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
         IOpenedDocuments openedDocuments,
         ITableColumnsService tableColumnsService,
         ITableStateService tableState)
-        : base(revitEventSource)
+        : base(revitEventSource, tableState, TableColumnIds.FixReport)
     {
         _documentationLauncher = documentationLauncher;
         _fixReportReceiver = fixReportReceiver;
@@ -48,8 +47,6 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
         _activityStream = activityStream;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchState = new(tableState, TableColumnIds.FixReport, OnSearchChanged);
-        _searchState.PropertyChanged += SearchState_PropertyChanged;
         Collection = [];
         OpenedDocuments = openedDocuments;
     }
@@ -97,26 +94,7 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
             _activityStream.Publish(new Core.Abstractions.Models.FixSelectedActivity(value.Code));
     }
 
-    /// <summary>Gets or sets the text of the search box.</summary>
-    public string SearchField
-    {
-        get => _searchState.SearchField;
-        set => _searchState.SearchField = value;
-    }
-
-    /// <summary>Gets the recent search texts of the fix report search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchState.SearchHistory;
-
-    /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => _searchState.SearchOptions;
-
-    private void SearchState_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(TableSearchState.SearchField))
-            OnPropertyChanged(nameof(SearchField));
-    }
-
-    private void OnSearchChanged() => Rows.Refresh();
+    protected override void OnSearchChanged() => Rows.Refresh();
 
     protected override void RefreshRows() => Rows.Refresh();
 
@@ -185,15 +163,14 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
         LastActiveDocumentTitle = currentTitle;
         if (revitEventType is not RevitEventType.DocumentSaved) return;
 
-        if (RenameRowsForSavedDocument(previousTitle, currentTitle, Collection))
-            Rows.Refresh();
+        RenameRowsForSavedDocument(previousTitle, currentTitle, Collection);
     }
 
     protected async override Task OnInitializing(CancellationToken cancellationToken = default)
     {
         await base.OnInitializing(cancellationToken);
         LastActiveDocumentTitle = _revitContext.ActiveDocument?.Title;
-        _searchState.Restore();
+        RestoreSearch();
         // The rows outlive the fix that created them, so their relative creation time is refreshed
         // while the pane is open instead of freezing at the moment each cell first appeared.
         StartRowAgeTicker();

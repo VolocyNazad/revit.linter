@@ -84,5 +84,9 @@ public sealed class FindingCodeText : TextBox
         if (dependencyObject is FindingCodeText text) text.UpdateToolTip();
     }
 
-    private void UpdateToolTip() => ToolTip = IsObsolete ? ObsoleteDescription : SeverityText;
+    private void UpdateToolTip()
+    {
+        string? toolTip = IsObsolete ? ObsoleteDescription : SeverityText;
+        if (!string.Equals(ToolTip as string, toolTip, StringComparison.Ordinal)) ToolTip = toolTip;
+    }
 }

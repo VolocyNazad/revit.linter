@@ -1,5 +1,7 @@
 using Revit.Linter.Presentation.Abstractions.Services;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 
 namespace Revit.Linter.Presentation.ViewModels;
 
@@ -14,6 +16,7 @@ public sealed class SearchHistoryViewModel
 {
     private readonly ITableStateService _tableState;
     private readonly string _tableId;
+    private readonly HistoryCollection _items;
 
     /// <summary>Initializes the history of a table from its saved search texts.</summary>
     /// <param name="tableState">Remembers the recent search texts between sessions.</param>
@@ -23,11 +26,11 @@ public sealed class SearchHistoryViewModel
         _tableState = tableState ?? throw new ArgumentNullException(nameof(tableState));
         if (string.IsNullOrEmpty(tableId)) throw new ArgumentException("A table identifier is required.", nameof(tableId));
         _tableId = tableId;
-        Items = new ObservableCollection<string>(tableState.GetSearchHistory(tableId));
+        _items = new HistoryCollection(tableState.GetSearchHistory(tableId));
     }
 
     /// <summary>Gets the recent search texts of the table, newest first.</summary>
-    public ObservableCollection<string> Items { get; }
+    public ObservableCollection<string> Items => _items;
 
     /// <summary>Stores an applied search text as the newest entry of the history.</summary>
     /// <param name="searchText">The search text that was applied; a blank text is ignored.</param>
@@ -43,9 +46,34 @@ public sealed class SearchHistoryViewModel
     public void Refresh()
     {
         IReadOnlyList<string> saved = _tableState.GetSearchHistory(_tableId);
-        if (Items.SequenceEqual(saved, StringComparer.Ordinal)) return;
+        _items.ReplaceWith(saved);
+    }
 
-        Items.Clear();
-        foreach (string text in saved) Items.Add(text);
+    private sealed class HistoryCollection : ObservableCollection<string>
+    {
+        public HistoryCollection(IEnumerable<string> items) : base(items)
+        {
+        }
+
+        public void ReplaceWith(IReadOnlyList<string> items)
+        {
+            if (HasSameItems(items)) return;
+
+            Items.Clear();
+            for (int index = 0; index < items.Count; index++) Items.Add(items[index]);
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+            OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
+
+        private bool HasSameItems(IReadOnlyList<string> items)
+        {
+            if (Count != items.Count) return false;
+            for (int index = 0; index < items.Count; index++)
+            {
+                if (!string.Equals(Items[index], items[index], StringComparison.Ordinal)) return false;
+            }
+            return true;
+        }
     }
 }

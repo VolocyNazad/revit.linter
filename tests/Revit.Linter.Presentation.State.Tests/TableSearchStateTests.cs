@@ -73,6 +73,20 @@ public sealed class TableSearchStateTests
     }
 
     [Fact]
+    public void Changing_the_search_text_raises_the_search_field_changed_event_once()
+    {
+        TableStateService service = new(new TestValueStore<TableStateSettings>());
+        TableSearchState state = new(service, TableColumnIds.Diagnostics);
+        int changed = 0;
+        state.SearchFieldChanged += () => changed++;
+
+        state.SearchField = "wall";
+        state.SearchField = "wall";
+
+        Assert.Equal(1, changed);
+    }
+
+    [Fact]
     public void Restoring_an_applied_search_does_not_write_the_search_back()
     {
         TestValueStore<TableStateSettings> store = new();

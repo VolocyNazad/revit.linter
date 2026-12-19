@@ -171,7 +171,6 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
     private readonly IRevitIdlingScheduler _idlingScheduler;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly TableSearchState _searchState;
     private readonly IDiagnosticRefreshScheduler _refreshScheduler;
     private readonly IDiagnosticStateEditor _diagnosticStateEditor;
     private readonly INewDiagnosticOffer _newDiagnosticOffer;
@@ -221,7 +220,8 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
             IDiagnosticRefreshScheduler refreshScheduler,
             IDiagnosticStateEditor diagnosticStateEditor,
             INewDiagnosticOffer newDiagnosticOffer,
-            ILogger<DiagnosticReportViewModel> logger) : base(revitEventSource)
+            ILogger<DiagnosticReportViewModel> logger)
+        : base(revitEventSource, tableState, TableColumnIds.DiagnosticReport)
     {
         _accentElementsServices = accentElementsServices;
         _diagnosticReportReceiver = diagnosticReportReceiver;
@@ -250,8 +250,6 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
         _reportExportSettings = reportExportSettings;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchState = new(tableState, TableColumnIds.DiagnosticReport, OnSearchChanged);
-        _searchState.PropertyChanged += SearchState_PropertyChanged;
         _refreshScheduler = refreshScheduler;
         _diagnosticStateEditor = diagnosticStateEditor;
         _newDiagnosticOffer = newDiagnosticOffer;
@@ -297,26 +295,7 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
             new(TableColumnKeys.Tags, () => TagsHeader),
         ]);
 
-    /// <summary>Gets or sets the text of the search box.</summary>
-    public string SearchField
-    {
-        get => _searchState.SearchField;
-        set => _searchState.SearchField = value;
-    }
-
-    /// <summary>Gets the recent search texts of the report search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchState.SearchHistory;
-
-    /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => _searchState.SearchOptions;
-
-    private void SearchState_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(TableSearchState.SearchField))
-            OnPropertyChanged(nameof(SearchField));
-    }
-
-    private void OnSearchChanged()
+    protected override void OnSearchChanged()
     {
         _searchQuery = null;
         Rows.Refresh();
@@ -462,7 +441,7 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
-        _searchState.Restore();
+        RestoreSearch();
         // The rows outlive the run that created them, so their relative creation time is refreshed
         // while the pane is open instead of freezing at the moment each cell first appeared.
         StartRowAgeTicker();
@@ -578,12 +557,16 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
         string? previousTitle = LastActiveDocumentTitle;
         string? currentTitle = _revitContext.ActiveDocument?.Title;
         LastActiveDocumentTitle = currentTitle;
-        TargetDocumentTitle = currentTitle;
 
-        if (revitEventType is RevitEventType.DocumentSaved
-            && RenameRowsForSavedDocument(previousTitle, currentTitle, Collection))
+        if (revitEventType is RevitEventType.DocumentSaved)
         {
-            Rows.Refresh();
+            RenameRowsForSavedDocument(previousTitle, currentTitle, Collection);
+            if (!string.Equals(TargetDocumentTitle, currentTitle, StringComparison.Ordinal))
+                TargetDocumentTitle = currentTitle;
+        }
+        else
+        {
+            TargetDocumentTitle = currentTitle;
         }
 
         if (revitEventType is RevitEventType.DocumentClosed)

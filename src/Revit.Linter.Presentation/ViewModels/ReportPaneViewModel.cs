@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Revit.Linter.Core.Abstractions.Services;
+using Revit.Linter.Presentation.Abstractions.Services;
+using Revit.Linter.Presentation.Models;
 using System.Windows.Threading;
 
 namespace Revit.Linter.Presentation.ViewModels;
@@ -14,14 +16,20 @@ namespace Revit.Linter.Presentation.ViewModels;
 /// age ticker and the saved-document rename in one place; a derived pane supplies its row collection
 /// and refresh operation.
 /// </remarks>
-public abstract partial class ReportPaneViewModel<TRow> : RevitInteractionViewModel
+public abstract partial class ReportPaneViewModel<TRow> : SearchPaneViewModel
     where TRow : ReportRowViewModel
 {
     private ReportRowAgeTicker? _rowAgeTicker;
+    private bool _isRenamingDocument;
 
     /// <summary>Initializes the shared report pane state.</summary>
     /// <param name="revitEventSource">Publishes the Revit application events the pane observes.</param>
-    protected ReportPaneViewModel(IRevitEventSource revitEventSource) : base(revitEventSource)
+    /// <param name="tableState">Remembers the search and the history between sessions.</param>
+    /// <param name="tableId">The table identifier, one of <see cref="TableColumnIds"/>.</param>
+    protected ReportPaneViewModel(
+        IRevitEventSource revitEventSource,
+        ITableStateService tableState,
+        string tableId) : base(revitEventSource, tableState, tableId)
         => AgeRefreshTime = DateTime.Now;
 
     /// <summary>Gets the moment the visible row ages are measured against.</summary>
@@ -32,7 +40,10 @@ public abstract partial class ReportPaneViewModel<TRow> : RevitInteractionViewMo
     [ObservableProperty]
     public partial string? TargetDocumentTitle { get; set; }
 
-    partial void OnTargetDocumentTitleChanged(string? value) => RefreshRows();
+    partial void OnTargetDocumentTitleChanged(string? value)
+    {
+        if (!_isRenamingDocument) RefreshRows();
+    }
 
     /// <summary>Gets or sets the title the active document had at the previous Revit event.</summary>
     protected string? LastActiveDocumentTitle { get; set; }
@@ -64,14 +75,26 @@ public abstract partial class ReportPaneViewModel<TRow> : RevitInteractionViewMo
         if (oldTitle is null || newTitle is null) return false;
         if (string.Equals(oldTitle, newTitle, StringComparison.Ordinal)) return false;
 
-        if (string.Equals(TargetDocumentTitle, oldTitle, StringComparison.Ordinal))
-            TargetDocumentTitle = newTitle;
-
+        bool targetChanged = string.Equals(TargetDocumentTitle, oldTitle, StringComparison.Ordinal);
         bool renamed = false;
         foreach (TRow row in rows)
             renamed |= row.RenameDocument(oldTitle, newTitle);
 
+        if (targetChanged)
+        {
+            _isRenamingDocument = true;
+            try
+            {
+                TargetDocumentTitle = newTitle;
+            }
+            finally
+            {
+                _isRenamingDocument = false;
+            }
+        }
+
         OnDocumentRenamed(oldTitle, newTitle, renamed);
+        if (targetChanged || renamed) RefreshRows();
         return renamed;
     }
 

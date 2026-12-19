@@ -44,12 +44,16 @@ public sealed partial class TableSearchState : ObservableObject
         SearchOptions = new SearchOptionsViewModel(OnSearchOptionsChanged);
     }
 
+    /// <summary>Raised when <see cref="SearchField"/> changes, so the owning pane can notify its bindings.</summary>
+    public event Action? SearchFieldChanged;
+
     /// <summary>Gets or sets the text of the search box.</summary>
     [ObservableProperty]
     public partial string SearchField { get; set; } = string.Empty;
 
     partial void OnSearchFieldChanged(string value)
     {
+        SearchFieldChanged?.Invoke();
         _changed?.Invoke();
         _textChanged?.Invoke(value);
         SaveSearch(remember: true);

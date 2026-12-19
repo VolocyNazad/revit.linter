@@ -64,7 +64,7 @@ public sealed class TableStateService : ITableStateService
     public IReadOnlyList<string> GetSearchHistory(string tableId) =>
         _store.CurrentValue.SearchHistories
             .FirstOrDefault(history => string.Equals(history.Table, tableId, StringComparison.Ordinal))
-            ?.Texts.ToArray() ?? [];
+            ?.Texts ?? [];
 
     /// <inheritdoc />
     public void RememberSearch(string tableId, string text)

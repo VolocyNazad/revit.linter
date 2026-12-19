@@ -1,5 +1,7 @@
 using Revit.Linter.Core.Abstractions.Models;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -90,6 +92,8 @@ public sealed class SearchTextBox : TextBox
         typeof(SearchTextBox),
         new FrameworkPropertyMetadata(null));
 
+    private readonly List<string> _suggestionBuffer = [];
+    private readonly SuggestionCollection _suggestions = [];
     private FrameworkElement? _searchBox;
     private Popup? _popup;
     private ListBox? _listBox;
@@ -169,6 +173,7 @@ public sealed class SearchTextBox : TextBox
         _listBox = GetTemplateChild("PART_SearchHistoryList") as ListBox;
         if (_popup is not null) _popup.PlacementTarget = _searchBox ?? this;
         if (_listBox is null) return;
+        _listBox.ItemsSource = _suggestions;
         _listBox.Focusable = false;
         _listBox.PreviewMouseLeftButtonDown += OnSuggestionMouseDown;
     }
@@ -285,6 +290,7 @@ public sealed class SearchTextBox : TextBox
         if (_listBox is not null)
         {
             _listBox.PreviewMouseLeftButtonDown -= OnSuggestionMouseDown;
+            _listBox.ItemsSource = null;
             _listBox = null;
         }
         if (_popup is not null) _popup.IsOpen = false;
@@ -309,14 +315,18 @@ public sealed class SearchTextBox : TextBox
             return;
         }
 
-        List<string>? suggestions = GetSuggestions(Text);
-        if (suggestions is null)
+        FillSuggestions(
+            History,
+            Text,
+            new SearchMatchOptions(MatchCase, MatchWholeWord),
+            _suggestionBuffer);
+        if (_suggestionBuffer.Count == 0)
         {
             ClosePopup();
             return;
         }
 
-        listBox.ItemsSource = suggestions;
+        _suggestions.ReplaceWith(_suggestionBuffer);
         listBox.SelectedIndex = -1;
         popup.PlacementTarget = _searchBox ?? this;
         popup.Placement = PlacementMode.Bottom;
@@ -325,22 +335,36 @@ public sealed class SearchTextBox : TextBox
         if (!popup.IsOpen) popup.IsOpen = true;
     }
 
-    private List<string>? GetSuggestions(string text)
+    internal static void FillSuggestions(
+        IEnumerable<string>? history,
+        string text,
+        SearchMatchOptions options,
+        List<string> suggestions)
     {
-        IEnumerable<string>? history = History;
-        if (history is null || history is ICollection<string> { Count: 0 }) return null;
+        suggestions.Clear();
+        if (history is null) return;
 
         string query = text.Trim();
-        SearchMatchOptions options = new(MatchCase, MatchWholeWord);
-        List<string>? suggestions = null;
-        foreach (string item in history)
+        if (history is IList<string> list)
         {
-            if (string.IsNullOrWhiteSpace(item)) continue;
-            if (query.Length > 0 && !SearchTextMatcher.Contains(item, query, options)) continue;
-            suggestions ??= new List<string>();
-            suggestions.Add(item);
+            for (int index = 0; index < list.Count; index++)
+                AddIfMatches(list[index], query, options, suggestions);
+            return;
         }
-        return suggestions;
+
+        foreach (string item in history)
+            AddIfMatches(item, query, options, suggestions);
+    }
+
+    private static void AddIfMatches(
+        string? item,
+        string query,
+        SearchMatchOptions options,
+        List<string> suggestions)
+    {
+        if (item is null || string.IsNullOrWhiteSpace(item)) return;
+        if (query.Length > 0 && !SearchTextMatcher.Contains(item, query, options)) return;
+        suggestions.Add(item);
     }
 
     private void MoveSelection(int offset)
@@ -426,5 +450,29 @@ public sealed class SearchTextBox : TextBox
             source = source is Visual ? VisualTreeHelper.GetParent(source) : LogicalTreeHelper.GetParent(source);
         }
         return false;
+    }
+
+    private sealed class SuggestionCollection : ObservableCollection<string>
+    {
+        public void ReplaceWith(IReadOnlyList<string> items)
+        {
+            if (HasSameItems(items)) return;
+
+            Items.Clear();
+            for (int index = 0; index < items.Count; index++) Items.Add(items[index]);
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+            OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
+
+        private bool HasSameItems(IReadOnlyList<string> items)
+        {
+            if (Count != items.Count) return false;
+            for (int index = 0; index < items.Count; index++)
+            {
+                if (!string.Equals(Items[index], items[index], StringComparison.Ordinal)) return false;
+            }
+            return true;
+        }
     }
 }

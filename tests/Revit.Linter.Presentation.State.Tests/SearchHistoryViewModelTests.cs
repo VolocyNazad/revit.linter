@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
 using Revit.Linter.Presentation.ViewModels;
@@ -50,6 +51,37 @@ public sealed class SearchHistoryViewModelTests
         history.Refresh();
 
         Assert.Equal(["wall"], history.Items);
+    }
+
+    [Fact]
+    public void Refresh_replaces_the_items_in_one_reset_notification()
+    {
+        TableStateService service = new(new TestValueStore<TableStateSettings>());
+        service.RememberSearch(TableColumnIds.Diagnostics, "old");
+        SearchHistoryViewModel history = new(service, TableColumnIds.Diagnostics);
+        List<NotifyCollectionChangedAction> actions = [];
+        history.Items.CollectionChanged += (_, args) => actions.Add(args.Action);
+
+        service.RememberSearch(TableColumnIds.Diagnostics, "new");
+        history.Refresh();
+
+        Assert.Equal(["new", "old"], history.Items);
+        Assert.Equal([NotifyCollectionChangedAction.Reset], actions);
+    }
+
+    [Fact]
+    public void Refresh_with_the_same_items_does_not_notify()
+    {
+        TableStateService service = new(new TestValueStore<TableStateSettings>());
+        service.RememberSearch(TableColumnIds.Diagnostics, "wall");
+        SearchHistoryViewModel history = new(service, TableColumnIds.Diagnostics);
+        int changes = 0;
+        history.Items.CollectionChanged += (_, _) => changes++;
+
+        history.Refresh();
+
+        Assert.Equal(["wall"], history.Items);
+        Assert.Equal(0, changes);
     }
 
     [Fact]
