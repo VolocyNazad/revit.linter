@@ -121,6 +121,20 @@ public sealed class SearchControlsTests
     }
 
     [Fact]
+    public void Columns_menu_template_loads_with_the_shared_resource_dictionary()
+    {
+        StaTest.Run(() =>
+        {
+            SharedThemeResources resources = new();
+            Style style = Assert.IsType<Style>(resources[typeof(ColumnsMenu)]);
+            ColumnsMenu menu = new() { Style = style };
+
+            Assert.True(menu.ApplyTemplate());
+            Assert.NotNull(menu.Template);
+        });
+    }
+
+    [Fact]
     public void Document_selector_style_supplies_the_display_member_and_selected_value_path()
     {
         StaTest.Run(() =>

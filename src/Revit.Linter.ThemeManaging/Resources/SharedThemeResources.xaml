@@ -250,43 +250,6 @@
         <Setter Property="StaysOpen" Value="False" />
     </Style>
 
-    <!--  Column chooser of a table: the tool bar button and its popup. The control exposes every value it shows.  -->
-    <Style TargetType="{x:Type controls:ColumnsMenu}">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type controls:ColumnsMenu}">
-                    <Grid>
-                        <ToggleButton
-                            behaviors:HelpToolTip.Description="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
-                            behaviors:HelpToolTip.Title="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
-                            Content="{controls:Icon Kind=ViewColumnOutline}"
-                            Style="{StaticResource LinterToolBarPopupToggleButton}">
-                            <i:Interaction.Behaviors>
-                                <behaviors:PopupToggleBehavior Popup="{Binding ElementName=ColumnsPopup}" />
-                            </i:Interaction.Behaviors>
-                        </ToggleButton>
-                        <Popup
-                            x:Name="ColumnsPopup"
-                            Style="{StaticResource LinterToolBarPopup}">
-                            <Border Style="{StaticResource LinterPopupPanel}">
-                                <StackPanel>
-                                    <ItemsControl
-                                        ItemTemplate="{StaticResource LinterColumnCheckBoxTemplate}"
-                                        ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource TemplatedParent}}" />
-                                    <Rectangle Margin="0,4" Style="{StaticResource LinterHorizontalDivider}" />
-                                    <Button
-                                        Command="{Binding ResetCommand, RelativeSource={RelativeSource TemplatedParent}}"
-                                        Content="{Binding ResetText, RelativeSource={RelativeSource TemplatedParent}}"
-                                        Style="{StaticResource LinterDialogButton}" />
-                                </StackPanel>
-                            </Border>
-                        </Popup>
-                    </Grid>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <Style x:Key="LinterPopupPanel" TargetType="{x:Type Border}">
         <Setter Property="Background" Value="{DynamicResource LinterBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource LinterStrongBorderBrush}" />
@@ -1500,6 +1463,43 @@
                             <Setter Property="Opacity" Value="0.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Column chooser of a table: the tool bar button and its popup. The control exposes every value it shows.  -->
+    <Style TargetType="{x:Type controls:ColumnsMenu}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ColumnsMenu}">
+                    <Grid>
+                        <ToggleButton
+                            behaviors:HelpToolTip.Description="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                            behaviors:HelpToolTip.Title="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                            Content="{controls:Icon Kind=ViewColumnOutline}"
+                            Style="{StaticResource LinterToolBarPopupToggleButton}">
+                            <i:Interaction.Behaviors>
+                                <behaviors:PopupToggleBehavior Popup="{Binding ElementName=ColumnsPopup}" />
+                            </i:Interaction.Behaviors>
+                        </ToggleButton>
+                        <Popup
+                            x:Name="ColumnsPopup"
+                            Style="{StaticResource LinterToolBarPopup}">
+                            <Border Style="{StaticResource LinterPopupPanel}">
+                                <StackPanel>
+                                    <ItemsControl
+                                        ItemTemplate="{StaticResource LinterColumnCheckBoxTemplate}"
+                                        ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <Rectangle Margin="0,4" Style="{StaticResource LinterHorizontalDivider}" />
+                                    <Button
+                                        Command="{Binding ResetCommand, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Content="{Binding ResetText, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Style="{StaticResource LinterDialogButton}" />
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
