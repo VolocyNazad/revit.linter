@@ -8,6 +8,17 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+### Added
+
+- The architecture example now checks walls, floors, columns and foundations against each other, and the structure example rule `CLSN301` also checks stairs and beams.
+- Show the fixes and per-check ignores available for the selected elements in the **Diagnostics** submenu of the Revit context menu on Revit 2025–2027; each entry offers the **All**, **In active view** and **Selected** scopes.
+- Each of the four table panes has a **Reset table settings** button on its toolbar that clears the search text and switches, re-enables the filters, restores the default sort order, shows every column and returns the default column widths; the reset is saved for the next start, while the selected document and the recent searches stay as they are.
+- The search box in every table now remembers the last 10 applied searches per table and offers them below the box, filtered by the typed text under the **Aa** and **ab|** switches; pick one with the mouse, the arrow keys and **Enter**.
+
+### Fixed
+
+- Dialogs and windows opened over Revit are centered on the monitor that shows Revit instead of using the window's restored bounds.
+
 ## [3.4.0] - 2026-12-16
 
 ### Added
