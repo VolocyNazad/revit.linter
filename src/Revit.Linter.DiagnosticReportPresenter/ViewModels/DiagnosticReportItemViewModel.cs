@@ -149,10 +149,16 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
         HasActiveVisualization = hasActive;
     }
 
+    #region [OpenDocumentation] Command - Open documentation
+
     [RelayCommand]
     private void OpenDocumentation() => Owner.OpenDocumentation(Report.Code);
 
+    #endregion
+
     protected override void OnAccentElement(ElementId elementId) => Owner.SelectElement(elementId);
+
+    #region [ShowPrimaryFix] Command - Show primary fix
 
     /// <summary>
     /// Runs the only fix of the finding; when several fixes exist the button opens their menu instead.
@@ -169,10 +175,16 @@ internal sealed partial class DiagnosticReportItemViewModel : ReportRowViewModel
             await fixes[0].FixCommand.ExecuteAsync(null);
     }
 
+    #endregion
+
+    #region [ShowVisualization] Command - Show visualization
+
     [RelayCommand(CanExecute = nameof(HasVisualizationPipelines))]
     private async Task ShowVisualization(CancellationToken cancellationToken)
     {
         if (VisualizationPipelines.Count > 0)
             await VisualizationPipelines[0].Show(cancellationToken);
     }
+
+    #endregion
 }

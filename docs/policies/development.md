@@ -35,6 +35,7 @@ The [policy index](README.md) is the full list. The policies a change usually to
 | WPF views, view models, design-time data | [Presentation policy](presentation.md) |
 | User-visible migrations | [Migration policy](migrations.md) |
 | .NET SDK, build units, packages, warnings | [Build and toolchain policy](build.md) |
+| C# syntax | [Modern syntax policy](modern-syntax.md) |
 | Solution items, validator, formatting | [Repository maintenance policy](repository-maintenance.md) |
 | Contributor documentation and XML docs | [Documentation policy](documentation.md) |
 | Published user documentation | [Wiki policy](wiki.md) |

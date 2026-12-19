@@ -1,0 +1,16 @@
+<Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
+    <PackageReference Include="Nice3point.TUnit.Revit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Revit.Linter.ElementContextMenu.Interactions\Revit.Linter.ElementContextMenu.Interactions.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.ElementContextMenu\Revit.Linter.ElementContextMenu.csproj" />
+  </ItemGroup>
+</Project>

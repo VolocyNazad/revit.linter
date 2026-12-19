@@ -35,7 +35,8 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
   - A contract a module publishes to other modules stays in its `Abstractions/` when consumers may
     reference the module.
   - When a consumer must not reference the implementation project, the contract lives in a
-    `<Module>.Interactions` project (`Revit.Linter.DiagnosticReportPresenter.Interactions`).
+    `<Module>.Interactions` project (`Revit.Linter.DiagnosticReportPresenter.Interactions`,
+    `Revit.Linter.ElementContextMenu.Interactions`).
   - Cross-cutting contracts implemented by the host live in `Revit.Linter.Core.Abstractions`
     (`IRevitEventSource`, `IClipboardService`, `IShellLauncher`, `IDocumentationLauncher`,
     `IUserInterfaceActivityStream`, `IFormulaCompilationNotifier`); `IRevitIdlingScheduler`, which takes
@@ -199,6 +200,17 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   observes the token between its own probes, so the run stops there instead of waiting for the whole check.
   A probe transaction is rolled back, so the host does not publish its document change as an edit and the
   panes and the ignore list do not reload for every probe.
+- The element context menu of Revit 2025–2027 is the separate adapter module `Revit.Linter.ElementContextMenu`:
+  its contract lives in `Revit.Linter.ElementContextMenu.Interactions`, which owns `IElementContextMenuActions`,
+  the fix and ignore entries and the scopes. `Revit.Linter.DiagnosticReportPresenter` implements that contract
+  and publishes the unique fixes and ignores of the selected elements; the context menu module depends only on
+  the contract. It registers the creator through `IRevitContext`, passes the localized diagnostics title to
+  `RegisterContextMenu` because Revit shows that string as the submenu title, adds its fix and ignore groups
+  and their scopes, and maps each menu slot to its own external command class, because `CommandMenuItem` passes
+  no argument to the command. The registration hands the actions and logger to the command context, so a
+  command started by Revit needs no service lookup. A chosen action runs synchronously in the command's Revit
+  API context and applies its transaction directly instead of going through `RevitTask`; on Revit 2021–2024
+  the module is a no-op.
 - `Revit.Linter.SizeTableDiagnostics` keeps the family lookup table checks separate from the general
   document diagnostics. It owns their identities, message resources, filters, the unused-table fix and the
   formula reader, and registers its own provider through `AddSizeTableDiagnostics`; the host composes it

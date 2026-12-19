@@ -51,9 +51,13 @@ internal sealed partial class WelcomeViewModel(
     [ObservableProperty]
     public partial bool? DialogResult { get; private set; }
 
+    #region [CloseWithResult] Command - Close with result
+
     /// <summary>Closes the wizard with the given result.</summary>
     [RelayCommand]
     private void CloseWithResult(bool result) => DialogResult = result;
+
+    #endregion
 
     /// <summary>Gets a value indicating whether the wizard shows a step other than the main page.</summary>
     public bool CanGoBack => _currentIndex > 0;
@@ -163,6 +167,8 @@ internal sealed partial class WelcomeViewModel(
 
     private bool CanGoBackStep() => CanGoBack;
 
+    #region [GoBack] Command - Go back
+
     [RelayCommand(CanExecute = nameof(CanGoBackStep))]
     private void GoBack()
     {
@@ -170,6 +176,10 @@ internal sealed partial class WelcomeViewModel(
         int homeIndex = Steps.IndexOf(introStep);
         MoveTo(homeIndex >= 0 ? homeIndex : _currentIndex - 1);
     }
+
+    #endregion
+
+    #region [GoToStep] Command - Go to step
 
     [RelayCommand]
     private void GoToStep(WelcomeStepViewModel? step)
@@ -179,6 +189,8 @@ internal sealed partial class WelcomeViewModel(
         int index = Steps.IndexOf(step);
         if (index >= 0 && index != _currentIndex) MoveTo(index);
     }
+
+    #endregion
 
     private void MoveTo(int index)
     {

@@ -71,6 +71,12 @@
     <Project Path="src/Revit.Linter.ElementChangesProvider/Revit.Linter.ElementChangesProvider.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.ElementContextMenu.Interactions/Revit.Linter.ElementContextMenu.Interactions.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.ElementContextMenu/Revit.Linter.ElementContextMenu.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.ElementIgnoring/Revit.Linter.ElementIgnoring.csproj" Id="0dd2000b-291a-4951-a91e-2c9333eca8b7">
       <Platform Project="x64" />
     </Project>
@@ -107,6 +113,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.Languages/Revit.Linter.Languages.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.ElementContextMenu.Generator/Revit.Linter.ElementContextMenu.Generator.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.Localization.Generator/Revit.Linter.Localization.Generator.csproj">
@@ -175,6 +184,9 @@
     <Project Path="tests/Revit.Linter.DiagnosticReportExporting.Tests/Revit.Linter.DiagnosticReportExporting.Tests.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="tests/Revit.Linter.DiagnosticReportPresenter.Tests/Revit.Linter.DiagnosticReportPresenter.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="tests/Revit.Linter.DiagnosticReportProvider.RevitTests/Revit.Linter.DiagnosticReportProvider.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
@@ -214,6 +226,9 @@
     <Project Path="tests/Revit.Linter.Languages.Tests/Revit.Linter.Languages.Tests.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="tests/Revit.Linter.ElementContextMenu.Generator.Tests/Revit.Linter.ElementContextMenu.Generator.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="tests/Revit.Linter.Localization.Generator.Tests/Revit.Linter.Localization.Generator.Tests.csproj">
       <Platform Project="x64" />
     </Project>
@@ -236,6 +251,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.SerilogEnrichers.Tests/Revit.Linter.SerilogEnrichers.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.RevitTests/Revit.Linter.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.Tests/Revit.Linter.Tests.csproj">
@@ -572,6 +590,7 @@
   <Folder Name="/docs/policies/">
     <File Path="docs/policies/README.md" />
     <File Path="docs/policies/development.md" />
+    <File Path="docs/policies/modern-syntax.md" />
     <File Path="docs/policies/branching.md" />
     <File Path="docs/policies/commits.md" />
     <File Path="docs/policies/changelog.md" />

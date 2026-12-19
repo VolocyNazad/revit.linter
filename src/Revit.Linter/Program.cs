@@ -21,6 +21,7 @@ using Revit.Linter.SizeTableDiagnostics.DI;
 using Revit.Linter.DocumentQueries.DI;
 using Revit.Linter.ElementAccentor.DI;
 using Revit.Linter.ElementChangesProvider.DI;
+using Revit.Linter.ElementContextMenu.DI;
 using Revit.Linter.ElementDiagnostics.DI;
 using Revit.Linter.ElementFixing.DI;
 using Revit.Linter.ElementIgnoring.DI;
@@ -135,6 +136,7 @@ internal sealed class Program
                 .AddLinterHostServices()
                 .AddRevitContext().AddEvents().AddTransactionMemoryCache().AddDocumentQueries()
                 .AddElementAccentor().AddElementFixing().AddElementVisualization().AddElementHeatmap()
+                .AddElementContextMenuModule()
                 .AddConfigurationPathModule()
                 .AddDiagnosticModule().AddElementIgnoringModule().AddProjectParameterManagingModule()
                 .AddElementDiagnostics().AddFragileFamilyParametersDiagnostics().AddDocumentDiagnostics().AddSizeTableDiagnostics().AddTypeCatalogDiagnostics()

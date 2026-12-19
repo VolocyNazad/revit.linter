@@ -69,6 +69,8 @@
   <data name="columns_title" xml:space="preserve"><value>Columns</value></data>
   <data name="columns_description" xml:space="preserve"><value>Choose which columns the table shows. The action buttons always stay visible.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Restore all columns</value></data>
+  <data name="resetView_text" xml:space="preserve"><value>Reset table settings</value></data>
+  <data name="resetView_description" xml:space="preserve"><value>Resets the search, filters, sort and columns of the table to their defaults.</value></data>
   <data name="heatmap_text" xml:space="preserve"><value>Heat map</value></data>
   <data name="heatmap_description" xml:space="preserve"><value>Colours the findings of the active document in the 3D visualization view: the hue shows the most severe check and the brightness shows how many checks fail. Click again to remove the colour.</value></data>
   <data name="heatmapNoDocument_message" xml:space="preserve"><value>Open a project document to build the findings heat map.</value></data>
@@ -89,4 +91,10 @@
   <data name="reportClearFilters_text" xml:space="preserve"><value>Clear filters</value></data>
   <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Reset widths</value></data>
   <data name="reportFilteredCount_text" xml:space="preserve"><value>{0} of {1} findings</value></data>
+  <data name="elementContextMenu_menuTitle" xml:space="preserve"><value>Diagnostics</value></data>
+  <data name="elementContextMenu_fixTitle" xml:space="preserve"><value>Fix</value></data>
+  <data name="elementContextMenu_ignoreTitle" xml:space="preserve"><value>Ignore</value></data>
+  <data name="elementContextMenu_scopeAll_text" xml:space="preserve"><value>All</value></data>
+  <data name="elementContextMenu_scopeActiveView_text" xml:space="preserve"><value>In active view</value></data>
+  <data name="elementContextMenu_scopeSelected_text" xml:space="preserve"><value>Selected</value></data>
 </root>

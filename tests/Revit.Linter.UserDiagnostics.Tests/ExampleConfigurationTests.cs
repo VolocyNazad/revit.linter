@@ -17,7 +17,7 @@ public sealed class ExampleConfigurationTests
         Assert.NotNull(file);
         Assert.Equal(ConfigurationPathUtils.SupportedConfigurationVersion, file.Version);
         Assert.Equal(6, file.Rules.Count(rule => rule.Type == "custom"));
-        Assert.Equal(6, file.Rules.Count(rule => rule.Type == "collision"));
+        Assert.Equal(7, file.Rules.Count(rule => rule.Type == "collision"));
         Assert.Equal(3, file.Rules.Count(rule => rule.Type == "parameter"));
         Assert.DoesNotContain(file.Rules, rule => rule.Type == "builtIn");
     }
@@ -59,6 +59,24 @@ public sealed class ExampleConfigurationTests
         Assert.Contains("OST_DuctInsulations", step.Categories);
         Assert.Contains("OST_DuctLinings", step.Categories);
         Assert.Contains("OST_PipeInsulations", step.Categories);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("ru")]
+    public void Architecture_and_structure_split_their_self_collision_categories(string languageFolder)
+    {
+        DiagnosticConfigurationFile file = Assert.IsType<DiagnosticConfigurationFile>(
+            Read(languageFolder, ConfigurationPathUtils.DiagnosticsConfigFileName));
+        DiagnosticRule architecture = Assert.Single(file.Rules, candidate => candidate.Code == "CLSN205");
+        DiagnosticRule structure = Assert.Single(file.Rules, candidate => candidate.Code == "CLSN301");
+
+        Assert.DoesNotContain("OST_Stairs", architecture.Take!);
+        Assert.DoesNotContain("OST_StructuralFraming", architecture.Take!);
+        Assert.Contains("OST_Stairs", structure.Take!);
+        Assert.Contains("OST_StructuralFraming", structure.Take!);
+        Assert.Contains("OST_Stairs", structure.AndTake!);
+        Assert.Contains("OST_StructuralFraming", structure.AndTake!);
     }
 
     [Theory]

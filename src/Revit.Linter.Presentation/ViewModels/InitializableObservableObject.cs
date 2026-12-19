@@ -14,6 +14,8 @@ public abstract partial class InitializableObservableObject : ObservableObject
 {
     private bool _initialized;
 
+    #region [Initialize] Command - Initialize
+
     /// <summary>Runs the derived initialization and marks the view model as initialized.</summary>
     /// <param name="cancellationToken">A token that can cancel initialization.</param>
     /// <returns>A task representing initialization.</returns>
@@ -24,7 +26,11 @@ public abstract partial class InitializableObservableObject : ObservableObject
         _initialized = true;
     }
 
+    #endregion
+
     private bool CanInitialize() => !_initialized;
+
+    #region [Deinitialize] Command - Deinitialize
 
     /// <summary>Runs the derived cleanup and marks the view model as not initialized.</summary>
     /// <param name="cancellationToken">A token that can cancel deinitialization.</param>
@@ -35,6 +41,8 @@ public abstract partial class InitializableObservableObject : ObservableObject
         await OnDeinitializing(cancellationToken);
         _initialized = false;
     }
+
+    #endregion
 
     private bool CanDeinitialize() => _initialized;
 
