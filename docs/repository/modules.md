@@ -161,12 +161,12 @@ It references `Revit.Linter.Core` and the Revit API for the row type's element i
 the table view the collection restores.
 
 The dependency properties of this project, of `Revit.Linter.Presentation.State`, of
-`Revit.Linter.Behaviors` and of `Revit.Linter.ReportMessaging` are declared with the
-`VolocyNazad.Wpf.DependencyPropertyGenerator` package: the registration, the CLR property or the
-`Get`/`Set` accessors, the XML documentation and the callback wiring are generated from
-`[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]`. The projects that
-XAML compiles keep their registrations hand-written, as the
-[presentation policy](../policies/presentation.md) explains.
+`Revit.Linter.Behaviors`, of `Revit.Linter.ReportMessaging` and of `Revit.Linter.ThemeManaging` are
+declared with the `VolocyNazad.Wpf.DependencyPropertyGenerator` package: the registration, the CLR
+property or the `Get`/`Set` accessors, the XML documentation and the callback wiring are generated
+from `[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]`. The generator
+runs during markup compilation as well; only declarations it cannot express, such as `AddOwner`, stay
+hand-written, as the [presentation policy](../policies/presentation.md) explains.
 
 `Revit.Linter.OpenedDocuments` owns the shared opened-document selector of the report and fix panes. It
 exposes the selector through `IOpenedDocuments` and the stable `OpenedDocument` item model, so the panes

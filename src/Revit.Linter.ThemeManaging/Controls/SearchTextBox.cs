@@ -8,6 +8,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
+using VolocyNazad.Wpf.DependencyProperties;
+
 namespace Revit.Linter.ThemeManaging.Controls;
 
 /// <summary>
@@ -27,71 +29,37 @@ namespace Revit.Linter.ThemeManaging.Controls;
 [TemplatePart(Name = "PART_SearchBox", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_SearchHistoryPopup", Type = typeof(Popup))]
 [TemplatePart(Name = "PART_SearchHistoryList", Type = typeof(ListBox))]
-public sealed class SearchTextBox : TextBox
+[GenerateDependencyProperty<IEnumerable<string>>(
+    "History",
+    IsNullable = true,
+    OnChanged = nameof(OnHistoryChanged),
+    PropertyXmlDocumentation = "Gets or sets the recent search texts offered below the box.")]
+[GenerateDependencyProperty<bool>(
+    "MatchCase",
+    OnChanged = nameof(OnMatchOptionsChanged),
+    PropertyXmlDocumentation = "Gets or sets whether the history suggestions match the case of the typed text.")]
+[GenerateDependencyProperty<bool>(
+    "MatchWholeWord",
+    OnChanged = nameof(OnMatchOptionsChanged),
+    PropertyXmlDocumentation = "Gets or sets whether the history suggestions match whole words only.")]
+[GenerateDependencyProperty<string>(
+    "MatchCaseText",
+    IsNullable = true,
+    PropertyXmlDocumentation = "Gets or sets the tooltip title of the match-case switch.")]
+[GenerateDependencyProperty<string>(
+    "MatchCaseDescription",
+    IsNullable = true,
+    PropertyXmlDocumentation = "Gets or sets the tooltip description of the match-case switch.")]
+[GenerateDependencyProperty<string>(
+    "MatchWholeWordText",
+    IsNullable = true,
+    PropertyXmlDocumentation = "Gets or sets the tooltip title of the whole-word switch.")]
+[GenerateDependencyProperty<string>(
+    "MatchWholeWordDescription",
+    IsNullable = true,
+    PropertyXmlDocumentation = "Gets or sets the tooltip description of the whole-word switch.")]
+public sealed partial class SearchTextBox : TextBox
 {
-    /// <summary>
-    /// Identifies the <see cref="History"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty HistoryProperty = DependencyProperty.Register(
-        nameof(History),
-        typeof(IEnumerable<string>),
-        typeof(SearchTextBox),
-        new FrameworkPropertyMetadata(null, OnHistoryChanged));
-
-    /// <summary>
-    /// Identifies the <see cref="MatchCase"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty MatchCaseProperty = DependencyProperty.Register(
-        nameof(MatchCase),
-        typeof(bool),
-        typeof(SearchTextBox),
-        new FrameworkPropertyMetadata(false, OnMatchOptionsChanged));
-
-    /// <summary>
-    /// Identifies the <see cref="MatchWholeWord"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty MatchWholeWordProperty = DependencyProperty.Register(
-        nameof(MatchWholeWord),
-        typeof(bool),
-        typeof(SearchTextBox),
-        new FrameworkPropertyMetadata(false, OnMatchOptionsChanged));
-
-    /// <summary>
-    /// Identifies the <see cref="MatchCaseText"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty MatchCaseTextProperty = DependencyProperty.Register(
-        nameof(MatchCaseText),
-        typeof(string),
-        typeof(SearchTextBox),
-        new FrameworkPropertyMetadata(null));
-
-    /// <summary>
-    /// Identifies the <see cref="MatchCaseDescription"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty MatchCaseDescriptionProperty = DependencyProperty.Register(
-        nameof(MatchCaseDescription),
-        typeof(string),
-        typeof(SearchTextBox),
-        new FrameworkPropertyMetadata(null));
-
-    /// <summary>
-    /// Identifies the <see cref="MatchWholeWordText"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty MatchWholeWordTextProperty = DependencyProperty.Register(
-        nameof(MatchWholeWordText),
-        typeof(string),
-        typeof(SearchTextBox),
-        new FrameworkPropertyMetadata(null));
-
-    /// <summary>
-    /// Identifies the <see cref="MatchWholeWordDescription"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty MatchWholeWordDescriptionProperty = DependencyProperty.Register(
-        nameof(MatchWholeWordDescription),
-        typeof(string),
-        typeof(SearchTextBox),
-        new FrameworkPropertyMetadata(null));
-
     private readonly List<string> _suggestionBuffer = [];
     private readonly SuggestionCollection _suggestions = [];
     private FrameworkElement? _searchBox;
@@ -112,55 +80,6 @@ public sealed class SearchTextBox : TextBox
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         IsVisibleChanged += OnIsVisibleChanged;
-    }
-
-    /// <summary>Gets or sets the recent search texts offered below the box.</summary>
-    public IEnumerable<string>? History
-    {
-        get => (IEnumerable<string>?)GetValue(HistoryProperty);
-        set => SetValue(HistoryProperty, value);
-    }
-
-    /// <summary>Gets or sets whether the history suggestions match the case of the typed text.</summary>
-    public bool MatchCase
-    {
-        get => (bool)GetValue(MatchCaseProperty);
-        set => SetValue(MatchCaseProperty, value);
-    }
-
-    /// <summary>Gets or sets whether the history suggestions match whole words only.</summary>
-    public bool MatchWholeWord
-    {
-        get => (bool)GetValue(MatchWholeWordProperty);
-        set => SetValue(MatchWholeWordProperty, value);
-    }
-
-    /// <summary>Gets or sets the tooltip title of the match-case switch.</summary>
-    public string? MatchCaseText
-    {
-        get => (string?)GetValue(MatchCaseTextProperty);
-        set => SetValue(MatchCaseTextProperty, value);
-    }
-
-    /// <summary>Gets or sets the tooltip description of the match-case switch.</summary>
-    public string? MatchCaseDescription
-    {
-        get => (string?)GetValue(MatchCaseDescriptionProperty);
-        set => SetValue(MatchCaseDescriptionProperty, value);
-    }
-
-    /// <summary>Gets or sets the tooltip title of the whole-word switch.</summary>
-    public string? MatchWholeWordText
-    {
-        get => (string?)GetValue(MatchWholeWordTextProperty);
-        set => SetValue(MatchWholeWordTextProperty, value);
-    }
-
-    /// <summary>Gets or sets the tooltip description of the whole-word switch.</summary>
-    public string? MatchWholeWordDescription
-    {
-        get => (string?)GetValue(MatchWholeWordDescriptionProperty);
-        set => SetValue(MatchWholeWordDescriptionProperty, value);
     }
 
     /// <inheritdoc />

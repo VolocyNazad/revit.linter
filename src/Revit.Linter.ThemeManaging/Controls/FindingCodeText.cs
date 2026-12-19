@@ -2,6 +2,8 @@ using Revit.Linter.Core.Abstractions.Models;
 using System.Windows;
 using System.Windows.Controls;
 
+using VolocyNazad.Wpf.DependencyProperties;
+
 namespace Revit.Linter.ThemeManaging.Controls;
 
 /// <summary>
@@ -13,72 +15,26 @@ namespace Revit.Linter.ThemeManaging.Controls;
 /// when one is supplied. The view binds these values explicitly through the dependency properties of
 /// the control instead of relying on implicit properties of the row data context.
 /// </remarks>
-public sealed class FindingCodeText : TextBox
+[GenerateDependencyProperty<bool>(
+    "IsObsolete",
+    OnChanged = nameof(OnDisplayPropertyChanged),
+    PropertyXmlDocumentation = "Gets or sets whether the finding belongs to an obsolete check.")]
+[GenerateDependencyProperty<string>(
+    "ObsoleteDescription",
+    IsNullable = true,
+    OnChanged = nameof(OnDisplayPropertyChanged),
+    PropertyXmlDocumentation = "Gets or sets the explanation shown in the tooltip when the check is obsolete.")]
+[GenerateDependencyProperty<DiagnosticSeverity>(
+    "Severity",
+    DefaultValueExpression = "global::Revit.Linter.Core.Abstractions.Models.DiagnosticSeverity.Message",
+    PropertyXmlDocumentation = "Gets or sets the severity of the finding that determines the code color.")]
+[GenerateDependencyProperty<string>(
+    "SeverityText",
+    IsNullable = true,
+    OnChanged = nameof(OnDisplayPropertyChanged),
+    PropertyXmlDocumentation = "Gets or sets the severity text shown in the tooltip when the check is not obsolete.")]
+public sealed partial class FindingCodeText : TextBox
 {
-    /// <summary>
-    /// Identifies the <see cref="IsObsolete"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty IsObsoleteProperty = DependencyProperty.Register(
-        nameof(IsObsolete),
-        typeof(bool),
-        typeof(FindingCodeText),
-        new FrameworkPropertyMetadata(false, OnDisplayPropertyChanged));
-
-    /// <summary>
-    /// Identifies the <see cref="ObsoleteDescription"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty ObsoleteDescriptionProperty = DependencyProperty.Register(
-        nameof(ObsoleteDescription),
-        typeof(string),
-        typeof(FindingCodeText),
-        new FrameworkPropertyMetadata(null, OnDisplayPropertyChanged));
-
-    /// <summary>
-    /// Identifies the <see cref="Severity"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty SeverityProperty = DependencyProperty.Register(
-        nameof(Severity),
-        typeof(DiagnosticSeverity),
-        typeof(FindingCodeText),
-        new FrameworkPropertyMetadata(DiagnosticSeverity.Message));
-
-    /// <summary>
-    /// Identifies the <see cref="SeverityText"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty SeverityTextProperty = DependencyProperty.Register(
-        nameof(SeverityText),
-        typeof(string),
-        typeof(FindingCodeText),
-        new FrameworkPropertyMetadata(null, OnDisplayPropertyChanged));
-
-    /// <summary>Gets or sets whether the finding belongs to an obsolete check.</summary>
-    public bool IsObsolete
-    {
-        get => (bool)GetValue(IsObsoleteProperty);
-        set => SetValue(IsObsoleteProperty, value);
-    }
-
-    /// <summary>Gets or sets the explanation shown in the tooltip when the check is obsolete.</summary>
-    public string? ObsoleteDescription
-    {
-        get => (string?)GetValue(ObsoleteDescriptionProperty);
-        set => SetValue(ObsoleteDescriptionProperty, value);
-    }
-
-    /// <summary>Gets or sets the severity of the finding that determines the code color.</summary>
-    public DiagnosticSeverity Severity
-    {
-        get => (DiagnosticSeverity)GetValue(SeverityProperty);
-        set => SetValue(SeverityProperty, value);
-    }
-
-    /// <summary>Gets or sets the severity text shown in the tooltip when the check is not obsolete.</summary>
-    public string? SeverityText
-    {
-        get => (string?)GetValue(SeverityTextProperty);
-        set => SetValue(SeverityTextProperty, value);
-    }
-
     private static void OnDisplayPropertyChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
     {
         if (dependencyObject is FindingCodeText text) text.UpdateToolTip();

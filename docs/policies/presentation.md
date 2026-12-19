@@ -28,11 +28,11 @@ the stable module boundaries and the decisions behind them belong to
   registration, the CLR property or the `Get`/`Set` accessors and the callback wiring. Name a change
   callback `On<Name>Changed` with the WPF signature
   `(DependencyObject, DependencyPropertyChangedEventArgs)`, or implement the generated `On<Name>Changed`
-  partial hook; a method under that name with no supported signature fails the build. Keep hand-written
-  what the generator cannot express: `AddOwner`, `OverrideMetadata`, private properties that only hold
-  state for another property, an `OnPropertyChanged` override, and a type that XAML in the same project
-  references, because WPF markup compilation recompiles such a type in a temporary project that carries
-  no analyzers.
+  partial hook; a method under that name with no supported signature fails the build. The source
+  generator runs during markup compilation too, so a control referenced by XAML in the same project
+  declares its dependency properties through it as well. Keep hand-written only what the generator
+  cannot express: `AddOwner`, `OverrideMetadata`, private properties that only hold state for another
+  property and an `OnPropertyChanged` override.
 
 ## Fix confirmation
 
