@@ -1,4 +1,6 @@
+using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Presentation.ViewModels;
+using System.Windows.Input;
 
 namespace Revit.Linter.Presentation.DesignData;
 
@@ -43,6 +45,15 @@ public abstract class PaneDesignDataBase
 
     /// <summary>Gets the localized text of the show-all-columns action.</summary>
     public string ResetColumnsText => Localized("resetColumns_text");
+
+    /// <summary>Gets the command that resets the table view to its defaults.</summary>
+    public ICommand ResetViewCommand { get; } = new RelayCommand(() => { });
+
+    /// <summary>Gets the localized text of the reset-table-settings action.</summary>
+    public string ResetViewText => Localized("resetView_text");
+
+    /// <summary>Gets the localized description of the reset-table-settings action.</summary>
+    public string ResetViewDescription => Localized("resetView_description");
 
     /// <summary>Reads one localized text of the pane.</summary>
     /// <param name="key">The resource key.</param>

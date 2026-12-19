@@ -98,6 +98,20 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
 
     protected override void RefreshRows() => Rows.Refresh();
 
+    /// <summary>Resets the saved view of the table, keeping the selected document filter.</summary>
+    protected override void OnResetView()
+    {
+        ResetViewState();
+        _tableColumnsService.ResetView(TableColumnIds.FixReport);
+        using (Rows.SuppressRefresh())
+        {
+            ResetSearch();
+        }
+
+        Rows.Refresh();
+        Rows.ResetSort();
+    }
+
     #region [SelectElement] Command - Select element
 
     /// <summary> Select element </summary>

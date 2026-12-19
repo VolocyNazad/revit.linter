@@ -137,6 +137,24 @@ public sealed class TableStateService : ITableStateService
                 settings.InactiveFilters.Add(key);
         });
 
+    /// <inheritdoc />
+    public void ResetView(string tableId)
+    {
+        string filterPrefix = tableId + "/";
+        TableStateSettings current = _store.CurrentValue;
+        bool hasSavedView = current.Sorts.Any(sort => string.Equals(sort.Table, tableId, StringComparison.Ordinal))
+            || current.Searches.Any(search => string.Equals(search.Table, tableId, StringComparison.Ordinal))
+            || current.InactiveFilters.Any(key => key.StartsWith(filterPrefix, StringComparison.Ordinal));
+        if (!hasSavedView) return;
+
+        _store.Update(settings =>
+        {
+            settings.Sorts.RemoveAll(sort => string.Equals(sort.Table, tableId, StringComparison.Ordinal));
+            settings.Searches.RemoveAll(search => string.Equals(search.Table, tableId, StringComparison.Ordinal));
+            settings.InactiveFilters.RemoveAll(key => key.StartsWith(filterPrefix, StringComparison.Ordinal));
+        });
+    }
+
     private static string GetFilterKey(string tableId, string filterGroup, string filterKey) =>
         $"{tableId}/{filterGroup}/{filterKey}";
 }

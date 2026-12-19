@@ -79,6 +79,25 @@ public sealed class TableColumnsService : ITableColumnsService, IDisposable
     }
 
     /// <inheritdoc />
+    public void ResetView(string tableId)
+    {
+        string prefix = tableId + "/";
+        bool hiddenRemoved = _hidden.RemoveWhere(key => key.StartsWith(prefix, StringComparison.Ordinal)) > 0;
+        bool widthsRemoved = false;
+        foreach ((string Table, string Column) key in _widths.Keys.ToArray())
+        {
+            if (!string.Equals(key.Table, tableId, StringComparison.Ordinal)) continue;
+            _widths.Remove(key);
+            widthsRemoved = true;
+        }
+
+        if (!hiddenRemoved && !widthsRemoved) return;
+
+        Persist();
+        Changed?.Invoke(this, new TableColumnsChangedEventArgs(tableId));
+    }
+
+    /// <inheritdoc />
     public IDisposable Reveal(string tableId, string columnKey)
     {
         string key = GetKey(tableId, columnKey);

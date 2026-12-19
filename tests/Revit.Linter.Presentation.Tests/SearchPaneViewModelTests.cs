@@ -2,6 +2,7 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
 using Revit.Linter.Presentation.ViewModels;
+using System.ComponentModel;
 
 namespace Revit.Linter.Presentation.Tests;
 
@@ -76,6 +77,31 @@ public sealed class SearchPaneViewModelTests
         Assert.Equal("wall", service.GetSearch(TableColumnIds.Diagnostics)!.Text);
     }
 
+    [Fact]
+    public void ResetViewCommand_clears_the_saved_view_and_keeps_the_search_history()
+    {
+        TableStateService service = CreateTableStateService();
+        service.ApplySearch(TableColumnIds.Diagnostics, "door", matchCase: true, matchWholeWord: true);
+        service.SetSort(TableColumnIds.Diagnostics, TableColumnKeys.Code, ListSortDirection.Descending);
+        service.SetFilterActive(
+            TableColumnIds.Diagnostics, TableFilterGroups.TargetType, "Document", isActive: false);
+        TestSearchPaneViewModel pane = new(service);
+        pane.RestoreSearchForTest();
+
+        pane.ResetViewCommand.Execute(null);
+
+        Assert.Equal(1, pane.ResetViewCount);
+        Assert.Equal(string.Empty, pane.SearchField);
+        Assert.False(pane.SearchOptions.MatchCase);
+        Assert.False(pane.SearchOptions.MatchWholeWord);
+        Assert.Null(service.GetSort(TableColumnIds.Diagnostics));
+        Assert.Null(service.GetSearch(TableColumnIds.Diagnostics));
+        Assert.True(service.IsFilterActive(
+            TableColumnIds.Diagnostics, TableFilterGroups.TargetType, "Document"));
+        Assert.Equal(["door"], pane.SearchHistory);
+        Assert.Equal(["door"], service.GetSearchHistory(TableColumnIds.Diagnostics));
+    }
+
     private static TableStateService CreateTableStateService()
         => new(new TestValueStore<TableStateSettings>());
 
@@ -88,6 +114,8 @@ public sealed class SearchPaneViewModelTests
 
         public int ChangedCount { get; private set; }
 
+        public int ResetViewCount { get; private set; }
+
         public int TextChangedCount { get; private set; }
 
         public string? LastText { get; private set; }
@@ -97,6 +125,13 @@ public sealed class SearchPaneViewModelTests
         public void RestoreSearchForTest() => RestoreSearch();
 
         public IDisposable SuppressSavingForTest() => SuppressSearchSaving();
+
+        protected override void OnResetView()
+        {
+            ResetViewCount++;
+            ResetViewState();
+            ResetSearch();
+        }
 
         protected override void OnSearchChanged() => ChangedCount++;
 
