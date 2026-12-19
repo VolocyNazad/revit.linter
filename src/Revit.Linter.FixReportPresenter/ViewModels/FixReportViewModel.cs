@@ -59,9 +59,13 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
     /// </summary>
     public IOpenedDocuments OpenedDocuments { get; }
 
+    #region [OpenHelp] Command - Open help
+
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
     private void OpenHelp() => _documentationLauncher.Open(PanePage);
+
+    #endregion
 
     [ObservableProperty]
     public partial ObservableCollection<FixReportItemViewModel> Collection { get; private set; }

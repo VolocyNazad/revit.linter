@@ -241,14 +241,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
 
     #endregion
 
-    #region [CheckAll] Command - Check all
-
-    /// <summary> Check all </summary>
     private static readonly DocumentationPage PanePage = new("Diagnostic list pane", "Панель проверок");
-
-    /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
-    [RelayCommand]
-    private void OpenHelp() => _documentationLauncher.Open(PanePage);
 
     private static readonly DocumentationPage DiagnosticsOverviewPage = new("Checks overview", "Знакомство с проверками");
 
@@ -263,6 +256,17 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private void OpenDocumentation(string code) => _documentationLauncher.Open(
         _catalogLease?.Snapshot.FindDocumentation(code) ?? DiagnosticsOverviewPage);
 
+    #region [OpenHelp] Command - Open help
+
+    /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
+    [RelayCommand]
+    private void OpenHelp() => _documentationLauncher.Open(PanePage);
+
+    #endregion
+
+    #region [CheckAll] Command - Check all
+
+    /// <summary> Check all </summary>
     [RelayCommand]
     private void CheckAll()
         => UpdateIsActive(Collection, _ => true);

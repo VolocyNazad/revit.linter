@@ -125,13 +125,23 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         if (value is not null) _activityStream.Publish(new IgnoreSelectedActivity(value.Code));
     }
 
+    #region [OpenHelp] Command - Open help
+
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
     private void OpenHelp() => _documentationLauncher.Open(PanePage);
 
+    #endregion
+
+    #region [Refresh] Command - Refresh
+
     /// <summary>Reloads the ignore list of the active document.</summary>
     [RelayCommand]
     private async Task Refresh() => await ReloadAsync(purgeMissing: true);
+
+    #endregion
+
+    #region [ShowSelected] Command - Show selected
 
     /// <summary>Shows the target of an entry in the model.</summary>
     /// <param name="parameter">The entry to show, or <see langword="null"/> for the selected one.</param>
@@ -145,9 +155,13 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         _accentElementsServices.SelectElement(document, ToElementId(elementIdValue));
     }
 
+    #endregion
+
     private bool CanShowSelected(object? parameter) =>
         (parameter as IgnoreListItemViewModel ?? SelectedEntry) is { HasLiveElement: true }
         && _revitContext.ActiveDocument is { IsFamilyDocument: false };
+
+    #region [RemoveSelected] Command - Remove selected
 
     /// <summary>Stops ignoring an entry.</summary>
     /// <param name="parameter">The entry to stop ignoring, or <see langword="null"/> for the selected one.</param>
@@ -183,8 +197,12 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         await ReloadAsync();
     }
 
+    #endregion
+
     private bool CanRemoveSelected(object? parameter) =>
         (parameter as IgnoreListItemViewModel ?? SelectedEntry) is { IsMissing: false };
+
+    #region [ClearAll] Command - Clear all
 
     /// <summary>Removes every ignore entry of the active document after confirmation.</summary>
     [RelayCommand(CanExecute = nameof(CanClearAll))]
@@ -211,6 +229,8 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
             await _dialog.Show(new DialogRequest(OperationFailedMessage));
         await ReloadAsync();
     }
+
+    #endregion
 
     private bool CanClearAll() => Collection.Count > 0;
 

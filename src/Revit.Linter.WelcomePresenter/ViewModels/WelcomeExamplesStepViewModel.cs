@@ -105,6 +105,8 @@ internal sealed partial class WelcomeExamplesStepViewModel(
         || IsCheckSteelStructuresSelected || IsCheckHvacSelected || IsCheckLowCurrentSelected
         || IsCheckTechnologySelected || IsCheckElectricalSelected;
 
+    #region [Install] Command - Install
+
     [RelayCommand(CanExecute = nameof(CanInstall))]
     private void Install()
     {
@@ -149,4 +151,6 @@ internal sealed partial class WelcomeExamplesStepViewModel(
             InstallationFeedback = null;
         }
     }
+
+    #endregion
 }

@@ -13,6 +13,9 @@ the stable module boundaries and the decisions behind them belong to
 - Keep views to layout and view-only display. State and commands belong to view models; application
   and diagnostic behavior to services.
 - Do not hold application state or business logic in WPF code-behind.
+- Wrap every WPF command method, together with its attributes and XML documentation, in a
+  `#region [CommandName] Command - <description>` region closed by `#endregion`; keep helpers and state
+  outside the region.
 - Prefer bindings, commands, converters, behaviors and `DynamicResource` over event handlers.
 - Reserve code-behind for view mechanics with no practical declarative equivalent.
 - Put reusable mechanics in `Microsoft.Xaml.Behaviors.Wpf` behaviors; mechanics intimate to one view

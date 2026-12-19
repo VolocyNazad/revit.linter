@@ -26,10 +26,14 @@ internal sealed partial class FixViewModel
     public Func<IReadOnlyList<FixViewModel>>? ChildrenFactory { get; init; }
     public IReadOnlyList<FixViewModel> Children => field ??= ChildrenFactory?.Invoke() ?? [];
 
+    #region [Fix] Command - Apply fix
+
     [RelayCommand]
     private async Task Fix(CancellationToken cancellationToken)
     {
         if (FixDelegate is not null)
             await FixDelegate(cancellationToken);
     }
+
+    #endregion
 }

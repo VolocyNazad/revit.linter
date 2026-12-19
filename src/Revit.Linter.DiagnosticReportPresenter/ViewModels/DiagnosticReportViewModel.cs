@@ -1057,9 +1057,13 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
 
     private static readonly DocumentationPage PanePage = new("Warnings pane", "Панель предупреждений");
 
+    #region [OpenHelp] Command - Open help
+
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
     private void OpenHelp() => _documentationLauncher.Open(PanePage);
+
+    #endregion
 
 
     private DiagnosticCatalogSnapshot GetCatalogSnapshot() =>

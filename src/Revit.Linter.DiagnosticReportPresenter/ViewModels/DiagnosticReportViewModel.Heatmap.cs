@@ -19,6 +19,8 @@ internal sealed partial class DiagnosticReportViewModel
     [ObservableProperty]
     private bool _isHeatmapActive;
 
+    #region [ToggleHeatmap] Command - Toggle heatmap
+
     [RelayCommand]
     private async Task ToggleHeatmap(CancellationToken cancellationToken)
     {
@@ -89,6 +91,8 @@ internal sealed partial class DiagnosticReportViewModel
                 cancellationToken);
         }
     }
+
+    #endregion
 
     private IReadOnlyList<FindingHeatmapEntry> CreateHeatmapEntries(Document document)
     {

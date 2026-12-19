@@ -160,21 +160,39 @@ internal sealed partial class DiagnosticItemViewModel(
             registration.ConfigurationPath, openDocumentation, selectionChanged, configurationChanged, isNew);
     }
 
+    #region [OpenConfiguration] Command - Open configuration
+
     [RelayCommand(CanExecute = nameof(HasConfiguration))]
     private void OpenConfiguration() =>
         LaunchConfiguration(static (launcher, path) => launcher.Open(path), publishOpenedActivity: true);
+
+    #endregion
+
+    #region [OpenConfigurationWith] Command - Open configuration with
 
     [RelayCommand(CanExecute = nameof(HasConfiguration))]
     private void OpenConfigurationWith() =>
         LaunchConfiguration(static (launcher, path) => launcher.OpenWith(path), publishOpenedActivity: true);
 
+    #endregion
+
+    #region [OpenConfigurationInNotepad] Command - Open configuration in Notepad
+
     [RelayCommand(CanExecute = nameof(HasConfiguration))]
     private void OpenConfigurationInNotepad() =>
         LaunchConfiguration(static (launcher, path) => launcher.OpenInNotepad(path), publishOpenedActivity: true);
 
+    #endregion
+
+    #region [RevealConfigurationInExplorer] Command - Reveal configuration in Explorer
+
     [RelayCommand(CanExecute = nameof(HasConfiguration))]
     private void RevealConfigurationInExplorer() =>
         LaunchConfiguration(static (launcher, path) => launcher.RevealInExplorer(path), publishOpenedActivity: false);
+
+    #endregion
+
+    #region [ResetToDefaults] Command - Reset to defaults
 
     /// <summary>Removes the built-in override of this diagnostic and restores the values from the product.</summary>
     [RelayCommand]
@@ -194,6 +212,10 @@ internal sealed partial class DiagnosticItemViewModel(
                 cancellationToken);
         }
     }
+
+    #endregion
+
+    #region [DeleteDiagnostic] Command - Delete diagnostic
 
     /// <summary>Deletes the configuration rule that declares this diagnostic.</summary>
     [RelayCommand]
@@ -227,9 +249,17 @@ internal sealed partial class DiagnosticItemViewModel(
         }
     }
 
+    #endregion
+
+    #region [OpenDocumentation] Command - Open documentation
+
     /// <summary>Opens the documentation page of the module that registered this diagnostic.</summary>
     [RelayCommand]
     private void OpenDocumentation() => OpenDocumentationDelegate?.Invoke();
+
+    #endregion
+
+    #region [OpenDescriptionLink] Command - Open description link
 
     /// <summary>Opens the help page a diagnostic description links to.</summary>
     /// <param name="url">The address written in the description.</param>
@@ -239,6 +269,8 @@ internal sealed partial class DiagnosticItemViewModel(
         if (url is null || !DiagnosticDescriptionParser.IsWebAddress(url)) return;
         shellLauncher.OpenUrl(url);
     }
+
+    #endregion
 
     private void LaunchConfiguration(
         Func<IShellLauncher, string, bool> launch,
