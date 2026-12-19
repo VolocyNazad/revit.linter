@@ -91,6 +91,20 @@ internal sealed partial class IgnoreListViewModel : SearchPaneViewModel
 
     protected override void OnSearchChanged() => Rows.Refresh();
 
+    /// <summary>Resets the saved view of the table to its defaults.</summary>
+    protected override void OnResetView()
+    {
+        ResetViewState();
+        _tableColumnsService.ResetView(TableColumnIds.IgnoreList);
+        using (Rows.SuppressRefresh())
+        {
+            ResetSearch();
+        }
+
+        Rows.Refresh();
+        Rows.ResetSort();
+    }
+
     [ObservableProperty]
     public partial string? ActiveDocumentTitle { get; set; }
 

@@ -180,17 +180,25 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     /// column sort left over from earlier work cannot hide that row. The reset lasts for the session and
     /// does not replace the view saved for the next start.
     /// </remarks>
-    public void ResetSearchAndFilters()
+    public void ResetSearchAndFilters() => ResetViewCore();
+
+    /// <summary>Resets the saved view of the table, including the column visibility and widths.</summary>
+    protected override void OnResetView()
+    {
+        ResetViewState();
+        _tableColumnsService.ResetView(TableColumnIds.Diagnostics);
+        ResetViewCore();
+    }
+
+    /// <summary>Clears the search, enables every filter and restores the default sort order.</summary>
+    private void ResetViewCore()
     {
         using (Rows.SuppressRefresh())
-        using (SuppressSearchSaving())
         {
+            ResetSearch();
             _isResettingFilters = true;
             try
             {
-                SearchField = string.Empty;
-                SearchOptions.MatchCase = false;
-                SearchOptions.MatchWholeWord = false;
                 foreach (DiagnosticTargetTypeFilterViewModel filter in Filters.OfType<DiagnosticTargetTypeFilterViewModel>())
                     filter.IsActive = true;
             }

@@ -65,6 +65,28 @@ public sealed class TableColumnsBehaviorTests
     }
 
     [Fact]
+    public void Resetting_the_table_view_restores_hidden_columns_and_declared_widths()
+    {
+        StaTest.Run(() =>
+        {
+            using TableColumnsFixture fixture = new((TableColumnKeys.Code, 180));
+            fixture.Service.SetVisibility(TableColumnIds.Diagnostics, TableColumnKeys.Tags, isVisible: false);
+            (DataGrid _, DataGridTemplateColumn code, DataGridTemplateColumn description, DataGridTemplateColumn tags) =
+                CreateGrid(fixture.ViewModel);
+
+            Assert.Equal(180d, code.Width.Value);
+            Assert.Equal(Visibility.Collapsed, tags.Visibility);
+
+            fixture.Service.ResetView(TableColumnIds.Diagnostics);
+
+            Assert.Equal(Visibility.Visible, tags.Visibility);
+            Assert.True(code.Width.IsAuto, $"code width unit: {code.Width.UnitType}");
+            Assert.True(description.Width.IsStar, $"description width unit: {description.Width.UnitType}");
+            Assert.True(tags.Width.IsAuto, $"tags width unit: {tags.Width.UnitType}");
+        });
+    }
+
+    [Fact]
     public void A_table_without_saved_widths_keeps_the_widths_it_declares()
     {
         StaTest.Run(() =>

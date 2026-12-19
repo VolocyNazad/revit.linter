@@ -161,6 +161,42 @@ public sealed class TableStateServiceTests
     }
 
     [Fact]
+    public void ResetView_forgets_the_view_state_of_one_table_and_keeps_its_history_and_other_tables()
+    {
+        TestValueStore<TableStateSettings> store = new();
+        TableStateService service = new(store);
+        service.SetSort(TableColumnIds.Diagnostics, TableColumnKeys.Code, ListSortDirection.Descending);
+        service.ApplySearch(TableColumnIds.Diagnostics, "wall", matchCase: true, matchWholeWord: true);
+        service.SetFilterActive(
+            TableColumnIds.Diagnostics, TableFilterGroups.TargetType, "Element", isActive: false);
+        service.SetFilterActive(
+            TableColumnIds.DiagnosticReport, TableFilterGroups.Severity, "Warning", isActive: false);
+        service.SetSort(TableColumnIds.DiagnosticReport, TableColumnKeys.Message, ListSortDirection.Ascending);
+
+        service.ResetView(TableColumnIds.Diagnostics);
+
+        Assert.Null(service.GetSort(TableColumnIds.Diagnostics));
+        Assert.Null(service.GetSearch(TableColumnIds.Diagnostics));
+        Assert.True(service.IsFilterActive(
+            TableColumnIds.Diagnostics, TableFilterGroups.TargetType, "Element"));
+        Assert.Equal(["wall"], service.GetSearchHistory(TableColumnIds.Diagnostics));
+        Assert.Equal(TableColumnKeys.Message, service.GetSort(TableColumnIds.DiagnosticReport)!.Column);
+        Assert.False(service.IsFilterActive(
+            TableColumnIds.DiagnosticReport, TableFilterGroups.Severity, "Warning"));
+    }
+
+    [Fact]
+    public void ResetView_of_a_default_view_writes_nothing()
+    {
+        TestValueStore<TableStateSettings> store = new();
+        TableStateService service = new(store);
+
+        service.ResetView(TableColumnIds.Diagnostics);
+
+        Assert.Equal(0, store.UpdateCount);
+    }
+
+    [Fact]
     public void Enabling_a_filter_forgets_its_stored_key()
     {
         TestValueStore<TableStateSettings> store = new();

@@ -191,6 +191,7 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
     private string? _activeVisualizationCode;
     private string? _activeVisualizationTitle;
     private bool _catalogChangesEnabled;
+    private bool _isResettingFilters;
     private Dispatcher? _dispatcher;
     private readonly object _restoreScheduleSync = new();
     private Task? _scheduledRestore;
@@ -357,13 +358,45 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
 
     protected override void RefreshRows() => Rows.Refresh();
 
+    /// <summary>Resets the saved view of the table, keeping the selected document filter.</summary>
+    protected override void OnResetView()
+    {
+        ResetViewState();
+        _tableColumnsService.ResetView(TableColumnIds.DiagnosticReport);
+        using (Rows.SuppressRefresh())
+        {
+            ResetSearch();
+            _isResettingFilters = true;
+            try
+            {
+                foreach (FilterViewModel<DiagnosticReportItemViewModel, DiagnosticSeverity> filter
+                         in SeverityFilters.OfType<FilterViewModel<DiagnosticReportItemViewModel, DiagnosticSeverity>>())
+                    filter.IsActive = true;
+                foreach (FilterViewModel<DiagnosticReportItemViewModel, bool> filter
+                         in Filters.OfType<FilterViewModel<DiagnosticReportItemViewModel, bool>>())
+                    filter.IsActive = true;
+            }
+            finally
+            {
+                _isResettingFilters = false;
+            }
+        }
+
+        Rows.Refresh();
+        Rows.ResetSort();
+    }
+
     protected override void OnDocumentRenamed(string oldTitle, string newTitle, bool renamed) =>
         _logger.LogDebug(
             "The document title changed from {OldTitle} to {NewTitle}; renamed findings: {Renamed}",
             oldTitle, newTitle, renamed);
 
-    private void OnFilterToggled(string group, IDiagnosticFilter<DiagnosticReportItemViewModel> filter) =>
+    private void OnFilterToggled(string group, IDiagnosticFilter<DiagnosticReportItemViewModel> filter)
+    {
+        if (_isResettingFilters) return;
+
         _tableState.SetFilterActive(TableColumnIds.DiagnosticReport, group, filter.Key, filter.IsActive);
+    }
 
     private void RefreshFilters()
     {

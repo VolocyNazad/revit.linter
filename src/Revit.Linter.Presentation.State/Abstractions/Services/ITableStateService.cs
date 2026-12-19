@@ -72,4 +72,9 @@ public interface ITableStateService
     /// <param name="filterKey">The key of the filter inside its group.</param>
     /// <param name="isActive">Whether the filter should let its rows through.</param>
     void SetFilterActive(string tableId, string filterGroup, string filterKey, bool isActive);
+
+    /// <summary>Forgets the saved sort, search and disabled filters of one table.</summary>
+    /// <param name="tableId">The table identifier, one of <see cref="TableColumnIds"/>.</param>
+    /// <remarks>The recent search history of the table is kept: it is a list of suggestions, not part of the view.</remarks>
+    void ResetView(string tableId);
 }

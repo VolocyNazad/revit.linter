@@ -1,0 +1,1 @@
+Each of the four table panes has a **Reset table settings** button that clears the search text and switches, re-enables the filters, restores the default sort order and shows every column with its declared width; the reset is saved for the next start, while the selected document and the recent searches stay as they are.

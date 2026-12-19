@@ -113,6 +113,10 @@ public sealed class ReportPaneViewModelTests
 
         protected override void RefreshRows() => RefreshCount++;
 
+        protected override void OnResetView()
+        {
+        }
+
         protected override void OnSearchChanged()
         {
         }

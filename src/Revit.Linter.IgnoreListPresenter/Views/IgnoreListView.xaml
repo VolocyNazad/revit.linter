@@ -71,6 +71,13 @@
                     ResetCommand="{Binding Columns.ShowAllCommand}"
                     ResetText="{Binding ResetColumnsText}"
                     Title="{Binding ColumnsTitle}" />
+                <Button
+                    behaviors:HelpToolTip.Description="{Binding ResetViewDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding ResetViewText, Mode=OneWay}"
+                    Command="{Binding ResetViewCommand}"
+                    Content="{controls:Icon Kind=TableRefresh}"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource LinterToolBarIconButton}" />
                 <controls:SearchTextBox
                     behaviors:HelpToolTip.Description="{Binding SearchDescription, Mode=OneWay}"
                     behaviors:HelpToolTip.Title="{Binding SearchText, Mode=OneWay}"
