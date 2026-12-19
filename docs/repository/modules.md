@@ -123,8 +123,9 @@ share one store, and `Revit.Linter.Presentation` keeps only the shared WPF infra
 `Abstractions` and `Services` hold
 `ITableColumnsService`, which stores the `columns.yml` choice and widths and the temporary reveal of a
 guided step, and `ITableStateService`, which stores the search text, the search switches, the disabled
-filters and the sort order of each table in `tables.yml`. `ViewModels` holds the column popup, `Models`
-holds the table and column keys and the stored settings, and the `TableColumns` attached properties
+filters and the sort order of each table in `tables.yml`. `ViewModels` holds the column popup and the
+shared table search state (`TableSearchState` with its history and switches), `Models` holds the table
+and column keys and the stored settings, and the `TableColumns` attached properties
 apply the choice and the widths to a `DataGrid`. Only data columns carry a key, so the action icon
 columns always stay visible and keep their fixed width. The panes restore the table view when they
 initialize, and `FilteredRowCollection` in `Revit.Linter.Presentation` saves a column sort applied by
@@ -179,7 +180,8 @@ designer has no service provider, and views, windows and dialogs whose runtime c
 services keep a public parameterless design-time constructor. The view, view-model and design-time
 rules are in the [presentation policy](../policies/presentation.md).
 
-`Revit.Linter.ThemeManaging` owns the look shared by all views and depends on no control library.
+`Revit.Linter.ThemeManaging` owns the look shared by all views and depends on no control library. It
+references `Revit.Linter.Core.Abstractions` for the shared search matching rule.
 `SharedThemeResources` is the single resource dictionary with the palette and the style and template of
 every control the add-in uses; each root view merges it instead of declaring colors or restyling
 controls itself. Views refer only to its `Linter*` keys and take the font and the colors from the
@@ -194,7 +196,8 @@ bitmap in the accent color of the current theme, for a host that cannot show a W
 Revit ribbon button. `Controls` holds what the styles need beyond WPF: `PathIcon` with its `IconKind`
 outlines (from Material Design Icons, Apache License 2.0), the `Hint.Text` attached property for the
 empty text box hint and `SearchTextBox`, which shows the recent-search list supplied by its `History`
-property in the popup of the shared search box template.
+property, filtered with `SearchTextMatcher` under its `MatchCase` and `MatchWholeWord` properties, in
+the popup of the shared search box template.
 
 `DocumentationPage` in `Revit.Linter.Core.Abstractions` names a Wiki page by its English and Russian
 page names and builds its address for the current UI culture. Diagnostic registrations carry the page of

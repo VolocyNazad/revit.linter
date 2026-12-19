@@ -118,7 +118,8 @@ the stable module boundaries and the decisions behind them belong to
 - Keep in `Controls` only what the styles need beyond WPF: `PathIcon` with its `IconKind` outlines,
   `Hint.Text` for the text shown in an empty text box, and `SearchTextBox` for the search box whose
   style owns the recent-search popup. The search history itself stays in the view model and reaches the
-  control through its `History` property.
+  control through its `History` property, while the two search switches reach it through `MatchCase`
+  and `MatchWholeWord` so the suggestions use the same matching rule as the table.
 - Reference the dictionaries as XAML-compiled classes by type rather than by pack URI.
 - Declare a style specific to one view in that view, based on a shared style; do not add a separate
   control library.

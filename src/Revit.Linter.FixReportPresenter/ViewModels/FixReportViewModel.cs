@@ -28,9 +28,8 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     private readonly IUserInterfaceActivityStream _activityStream;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly SearchHistoryViewModel _searchHistory;
+    private readonly TableSearchState _searchState;
     private ReportRowAgeTicker? _rowAgeTicker;
-    private bool _isRestoringView;
     private string? _lastActiveDocumentTitle;
 
     private static readonly Core.Abstractions.Models.DocumentationPage PanePage = new("Fix reports pane", "Панель результатов исправлений");
@@ -52,7 +51,8 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
         _activityStream = activityStream;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchHistory = new(tableState, TableColumnIds.FixReport);
+        _searchState = new(tableState, TableColumnIds.FixReport, OnSearchChanged);
+        _searchState.PropertyChanged += SearchState_PropertyChanged;
         Collection = [];
         OpenedDocuments = openedDocuments;
         AgeRefreshTime = DateTime.Now;
@@ -101,25 +101,26 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
             _activityStream.Publish(new Core.Abstractions.Models.FixSelectedActivity(value.Code));
     }
 
-    [ObservableProperty]
-    public partial string SearchField { get; set; } = string.Empty;
-    partial void OnSearchFieldChanged(string value)
+    /// <summary>Gets or sets the text of the search box.</summary>
+    public string SearchField
     {
-        Rows.Refresh();
-        SaveSearch(remember: true);
+        get => _searchState.SearchField;
+        set => _searchState.SearchField = value;
     }
 
     /// <summary>Gets the recent search texts of the fix report search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchHistory.Items;
+    public ObservableCollection<string> SearchHistory => _searchState.SearchHistory;
 
     /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
+    public SearchOptionsViewModel SearchOptions => _searchState.SearchOptions;
 
-    private void OnSearchOptionsChanged()
+    private void SearchState_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        Rows.Refresh();
-        SaveSearch();
+        if (e.PropertyName == nameof(TableSearchState.SearchField))
+            OnPropertyChanged(nameof(SearchField));
     }
+
+    private void OnSearchChanged() => Rows.Refresh();
 
     [ObservableProperty]
     public partial string? TargetDocumentTitle { get; set; }
@@ -183,42 +184,6 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
             || Core.Abstractions.Models.SearchTextMatcher.Contains(viewModel.Code, SearchField, options));
     }
 
-    private void SaveSearch(bool remember = false)
-    {
-        if (_isRestoringView) return;
-
-        if (remember)
-        {
-            _tableState.ApplySearch(
-                TableColumnIds.FixReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-            _searchHistory.Refresh();
-        }
-        else
-        {
-            _tableState.SetSearch(
-                TableColumnIds.FixReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-        }
-    }
-
-    private void RestoreViewState()
-    {
-        TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.FixReport);
-        if (search is null) return;
-        _searchHistory.Remember(search.Text);
-
-        _isRestoringView = true;
-        try
-        {
-            SearchOptions.MatchCase = search.MatchCase;
-            SearchOptions.MatchWholeWord = search.MatchWholeWord;
-            SearchField = search.Text;
-        }
-        finally
-        {
-            _isRestoringView = false;
-        }
-    }
-
     protected override void OnRevitChanged(RevitEventType revitEventType)
     {
         string? previousTitle = _lastActiveDocumentTitle;
@@ -248,7 +213,7 @@ internal sealed partial class FixReportViewModel : RevitInteractionViewModel
     {
         await base.OnInitializing(cancellationToken);
         _lastActiveDocumentTitle = _revitContext.ActiveDocument?.Title;
-        RestoreViewState();
+        _searchState.Restore();
         // The rows outlive the fix that created them, so their relative creation time is refreshed
         // while the pane is open instead of freezing at the moment each cell first appeared.
         _rowAgeTicker = new ReportRowAgeTicker(RefreshRowAges, Dispatcher.CurrentDispatcher);

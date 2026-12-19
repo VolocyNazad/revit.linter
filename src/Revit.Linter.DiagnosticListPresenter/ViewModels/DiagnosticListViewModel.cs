@@ -38,7 +38,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private readonly IShellLauncher _shellLauncher;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly SearchHistoryViewModel _searchHistory;
+    private readonly TableSearchState _searchState;
     private readonly IDiagnosticRunDurationStore _runDurationStore;
     private readonly IAlertService _alertService;
     private readonly INewDiagnosticOffer _newDiagnosticOffer;
@@ -47,7 +47,6 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private DiagnosticSearchQuery? _searchQuery;
     private bool _catalogChangesEnabled;
     private bool _isResettingFilters;
-    private bool _isRestoringView;
     private Dispatcher? _dispatcher;
 
     /// <summary>Initializes the diagnostic-list view model and subscribes it to the catalog and alert changes.</summary>
@@ -102,7 +101,8 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         _shellLauncher = shellLauncher;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchHistory = new(tableState, TableColumnIds.Diagnostics);
+        _searchState = new(tableState, TableColumnIds.Diagnostics, OnSearchChanged, OnSearchTextChanged);
+        _searchState.PropertyChanged += SearchState_PropertyChanged;
         _runDurationStore = runDurationStore;
         _alertService = alertService;
         _newDiagnosticOffer = newDiagnosticOffer;
@@ -156,30 +156,37 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
             new(TableColumnKeys.LastRun, () => LastRunHeader),
         ]);
 
-    [ObservableProperty]
-    public partial string SearchField { get; set; } = string.Empty;
-    partial void OnSearchFieldChanged(string value)
+    /// <summary>Gets or sets the text of the search box.</summary>
+    public string SearchField
+    {
+        get => _searchState.SearchField;
+        set => _searchState.SearchField = value;
+    }
+
+    /// <summary>Gets the recent search texts of the diagnostics search box, newest first.</summary>
+    public ObservableCollection<string> SearchHistory => _searchState.SearchHistory;
+
+    /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
+    public SearchOptionsViewModel SearchOptions => _searchState.SearchOptions;
+
+    private void SearchState_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(TableSearchState.SearchField))
+            OnPropertyChanged(nameof(SearchField));
+    }
+
+    private void OnSearchChanged()
     {
         _searchQuery = null;
         // Search typing refreshes the list immediately; the tour observes the typed text
         // separately, so typing alone never completes a step that also asks for filter actions.
         Rows.Refresh();
-        if (!_isRestoringView)
-            _activityStream.Publish(new DiagnosticSearchChangedActivity(value));
-        SaveSearch(remember: true);
     }
 
-    /// <summary>Gets the recent search texts of the diagnostics search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchHistory.Items;
-
-    /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
-
-    private void OnSearchOptionsChanged()
+    private void OnSearchTextChanged(string value)
     {
-        _searchQuery = null;
-        Rows.Refresh();
-        SaveSearch();
+        if (!_searchState.IsRestoring)
+            _activityStream.Publish(new DiagnosticSearchChangedActivity(value));
     }
 
     [ObservableProperty]
@@ -198,6 +205,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     public void ResetSearchAndFilters()
     {
         using (Rows.SuppressRefresh())
+        using (_searchState.SuppressSaving())
         {
             _isResettingFilters = true;
             try
@@ -462,42 +470,6 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         _tableState.SetFilterActive(TableColumnIds.Diagnostics, group, filter.Key, filter.IsActive);
     }
 
-    private void SaveSearch(bool remember = false)
-    {
-        if (_isRestoringView || _isResettingFilters) return;
-
-        if (remember)
-        {
-            _tableState.ApplySearch(
-                TableColumnIds.Diagnostics, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-            _searchHistory.Refresh();
-        }
-        else
-        {
-            _tableState.SetSearch(
-                TableColumnIds.Diagnostics, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-        }
-    }
-
-    private void RestoreViewState()
-    {
-        TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.Diagnostics);
-        if (search is null) return;
-        _searchHistory.Remember(search.Text);
-
-        _isRestoringView = true;
-        try
-        {
-            SearchOptions.MatchCase = search.MatchCase;
-            SearchOptions.MatchWholeWord = search.MatchWholeWord;
-            SearchField = search.Text;
-        }
-        finally
-        {
-            _isRestoringView = false;
-        }
-    }
-
     /// <summary>Rebuilds the filters of the current rows and keeps their live state.</summary>
     /// <remarks>
     /// A catalog change replaces the rows, not the user's filter choice, so an existing filter keeps its
@@ -527,7 +499,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
-        RestoreViewState();
+        _searchState.Restore();
         _alertService.Changed += AlertService_Changed;
         _newDiagnosticOffer.Changed += NewDiagnosticOffer_Changed;
         _previewMode.Changed += PreviewMode_Changed;

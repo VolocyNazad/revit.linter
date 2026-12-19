@@ -1,3 +1,4 @@
+using Revit.Linter.Core.Abstractions.Models;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,9 +14,11 @@ namespace Revit.Linter.ThemeManaging.Controls;
 /// The shared <c>LinterSearchTextBox</c> template supplies the popup and the list through the
 /// <c>PART_SearchHistoryPopup</c> and <c>PART_SearchHistoryList</c> parts. While the box has keyboard
 /// focus, the list shows the <see cref="History"/> entries that contain the typed text, or the whole
-/// history when the box is empty. The list does not take keyboard focus; Down and Up move the highlighted
-/// entry, Enter applies it, and Escape closes the list. A chosen entry is written to the box and pushed to
-/// its binding source at once, so the search and its history update without waiting for the focus to leave.
+/// history when the box is empty. <see cref="MatchCase"/> and <see cref="MatchWholeWord"/> apply the
+/// same comparison as the table search. The list does not take keyboard focus; Down and Up move the
+/// highlighted entry, Enter applies it, and Escape closes the list. A chosen entry is written to the box
+/// and pushed to its binding source at once, so the search and its history update without waiting for the
+/// focus to leave.
 /// </remarks>
 [TemplatePart(Name = "PART_SearchHistoryPopup", Type = typeof(Popup))]
 [TemplatePart(Name = "PART_SearchHistoryList", Type = typeof(ListBox))]
@@ -29,6 +32,24 @@ public sealed class SearchTextBox : TextBox
         typeof(IEnumerable<string>),
         typeof(SearchTextBox),
         new FrameworkPropertyMetadata(null, OnHistoryChanged));
+
+    /// <summary>
+    /// Identifies the <see cref="MatchCase"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty MatchCaseProperty = DependencyProperty.Register(
+        nameof(MatchCase),
+        typeof(bool),
+        typeof(SearchTextBox),
+        new FrameworkPropertyMetadata(false, OnMatchOptionsChanged));
+
+    /// <summary>
+    /// Identifies the <see cref="MatchWholeWord"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty MatchWholeWordProperty = DependencyProperty.Register(
+        nameof(MatchWholeWord),
+        typeof(bool),
+        typeof(SearchTextBox),
+        new FrameworkPropertyMetadata(false, OnMatchOptionsChanged));
 
     private Popup? _popup;
     private ListBox? _listBox;
@@ -56,6 +77,20 @@ public sealed class SearchTextBox : TextBox
         set => SetValue(HistoryProperty, value);
     }
 
+    /// <summary>Gets or sets whether the history suggestions match the case of the typed text.</summary>
+    public bool MatchCase
+    {
+        get => (bool)GetValue(MatchCaseProperty);
+        set => SetValue(MatchCaseProperty, value);
+    }
+
+    /// <summary>Gets or sets whether the history suggestions match whole words only.</summary>
+    public bool MatchWholeWord
+    {
+        get => (bool)GetValue(MatchWholeWordProperty);
+        set => SetValue(MatchWholeWordProperty, value);
+    }
+
     /// <inheritdoc />
     public override void OnApplyTemplate()
     {
@@ -73,6 +108,12 @@ public sealed class SearchTextBox : TextBox
     {
         if (dependencyObject is not SearchTextBox searchBox) return;
         searchBox.SubscribeHistory();
+        searchBox.RefreshSuggestions();
+    }
+
+    private static void OnMatchOptionsChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
+    {
+        if (dependencyObject is not SearchTextBox searchBox) return;
         searchBox.RefreshSuggestions();
     }
 
@@ -217,11 +258,12 @@ public sealed class SearchTextBox : TextBox
         if (history is null || history is ICollection<string> { Count: 0 }) return null;
 
         string query = text.Trim();
+        SearchMatchOptions options = new(MatchCase, MatchWholeWord);
         List<string>? suggestions = null;
         foreach (string item in history)
         {
             if (string.IsNullOrWhiteSpace(item)) continue;
-            if (query.Length > 0 && item.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
+            if (query.Length > 0 && !SearchTextMatcher.Contains(item, query, options)) continue;
             suggestions ??= new List<string>();
             suggestions.Add(item);
         }

@@ -171,13 +171,12 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private readonly IRevitIdlingScheduler _idlingScheduler;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly SearchHistoryViewModel _searchHistory;
+    private readonly TableSearchState _searchState;
     private readonly IDiagnosticRefreshScheduler _refreshScheduler;
     private readonly IDiagnosticStateEditor _diagnosticStateEditor;
     private readonly INewDiagnosticOffer _newDiagnosticOffer;
     private DiagnosticSearchQuery? _searchQuery;
     private IDiagnosticCatalogSnapshotLease? _catalogLease;
-    private bool _isRestoringView;
     // Tags and registrations are looked up per report row; code-keyed indexes keep row creation O(1)
     // on large reports.
     private readonly Dictionary<string, IReadOnlyList<string>> _tagsByCode = new(StringComparer.Ordinal);
@@ -253,7 +252,8 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _reportExportSettings = reportExportSettings;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchHistory = new(tableState, TableColumnIds.DiagnosticReport);
+        _searchState = new(tableState, TableColumnIds.DiagnosticReport, OnSearchChanged);
+        _searchState.PropertyChanged += SearchState_PropertyChanged;
         _refreshScheduler = refreshScheduler;
         _diagnosticStateEditor = diagnosticStateEditor;
         _newDiagnosticOffer = newDiagnosticOffer;
@@ -304,26 +304,29 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
             new(TableColumnKeys.Tags, () => TagsHeader),
         ]);
 
-    [ObservableProperty]
-    public partial string SearchField { get; set; } = string.Empty;
-    partial void OnSearchFieldChanged(string value)
+    /// <summary>Gets or sets the text of the search box.</summary>
+    public string SearchField
     {
-        _searchQuery = null;
-        Rows.Refresh();
-        SaveSearch(remember: true);
+        get => _searchState.SearchField;
+        set => _searchState.SearchField = value;
     }
 
     /// <summary>Gets the recent search texts of the report search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchHistory.Items;
+    public ObservableCollection<string> SearchHistory => _searchState.SearchHistory;
 
     /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
+    public SearchOptionsViewModel SearchOptions => _searchState.SearchOptions;
 
-    private void OnSearchOptionsChanged()
+    private void SearchState_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(TableSearchState.SearchField))
+            OnPropertyChanged(nameof(SearchField));
+    }
+
+    private void OnSearchChanged()
     {
         _searchQuery = null;
         Rows.Refresh();
-        SaveSearch();
     }
 
     [ObservableProperty]
@@ -404,42 +407,6 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private void OnFilterToggled(string group, IDiagnosticFilter<DiagnosticReportItemViewModel> filter) =>
         _tableState.SetFilterActive(TableColumnIds.DiagnosticReport, group, filter.Key, filter.IsActive);
 
-    private void SaveSearch(bool remember = false)
-    {
-        if (_isRestoringView) return;
-
-        if (remember)
-        {
-            _tableState.ApplySearch(
-                TableColumnIds.DiagnosticReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-            _searchHistory.Refresh();
-        }
-        else
-        {
-            _tableState.SetSearch(
-                TableColumnIds.DiagnosticReport, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-        }
-    }
-
-    private void RestoreViewState()
-    {
-        TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.DiagnosticReport);
-        if (search is null) return;
-        _searchHistory.Remember(search.Text);
-
-        _isRestoringView = true;
-        try
-        {
-            SearchOptions.MatchCase = search.MatchCase;
-            SearchOptions.MatchWholeWord = search.MatchWholeWord;
-            SearchField = search.Text;
-        }
-        finally
-        {
-            _isRestoringView = false;
-        }
-    }
-
     private void RefreshFilters()
     {
         // One pass instead of five Collection.Count(predicate) scans; the predicates passed
@@ -516,7 +483,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
-        RestoreViewState();
+        _searchState.Restore();
         // The rows outlive the run that created them, so their relative creation time is refreshed
         // while the pane is open instead of freezing at the moment each cell first appeared.
         _rowAgeTicker = new ReportRowAgeTicker(RefreshRowAges, _dispatcher);

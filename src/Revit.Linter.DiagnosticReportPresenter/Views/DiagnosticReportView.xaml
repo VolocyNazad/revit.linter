@@ -161,6 +161,8 @@
                     controls:Hint.Text="{Binding SearchText}"
                     DockPanel.Dock="Right"
                     History="{Binding SearchHistory}"
+                    MatchCase="{Binding SearchOptions.MatchCase}"
+                    MatchWholeWord="{Binding SearchOptions.MatchWholeWord}"
                     Style="{StaticResource LinterSearchTextBox}"
                     Text="{Binding SearchField, UpdateSourceTrigger=LostFocus}" />
                 <TextBlock

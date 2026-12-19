@@ -34,8 +34,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
     private readonly ILogger<IgnoreListViewModel> _logger;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly SearchHistoryViewModel _searchHistory;
-    private bool _isRestoringView;
+    private readonly TableSearchState _searchState;
     private Dispatcher? _dispatcher;
 
     private static readonly DocumentationPage PanePage = new("Ignoring pane", "Панель игнорирования");
@@ -63,7 +62,8 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         _activityStream = activityStream;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchHistory = new(tableState, TableColumnIds.IgnoreList);
+        _searchState = new(tableState, TableColumnIds.IgnoreList, OnSearchChanged);
+        _searchState.PropertyChanged += SearchState_PropertyChanged;
         _logger = logger;
 
         Collection = [];
@@ -92,25 +92,26 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
             new(TableColumnKeys.Target, () => TargetHeader),
         ]);
 
-    [ObservableProperty]
-    public partial string SearchField { get; set; } = string.Empty;
-    partial void OnSearchFieldChanged(string value)
+    /// <summary>Gets or sets the text of the search box.</summary>
+    public string SearchField
     {
-        Rows.Refresh();
-        SaveSearch(remember: true);
+        get => _searchState.SearchField;
+        set => _searchState.SearchField = value;
     }
 
     /// <summary>Gets the recent search texts of the ignore list search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchHistory.Items;
+    public ObservableCollection<string> SearchHistory => _searchState.SearchHistory;
 
     /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
+    public SearchOptionsViewModel SearchOptions => _searchState.SearchOptions;
 
-    private void OnSearchOptionsChanged()
+    private void SearchState_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        Rows.Refresh();
-        SaveSearch();
+        if (e.PropertyName == nameof(TableSearchState.SearchField))
+            OnPropertyChanged(nameof(SearchField));
     }
+
+    private void OnSearchChanged() => Rows.Refresh();
 
     [ObservableProperty]
     public partial string? ActiveDocumentTitle { get; set; }
@@ -217,7 +218,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
-        RestoreViewState();
+        _searchState.Restore();
         await ReloadAsync(purgeMissing: true);
     }
 
@@ -264,42 +265,6 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         SearchMatchOptions options = SearchOptions.ToMatchOptions();
         return SearchTextMatcher.Contains(viewModel.TargetText, SearchField, options)
             || SearchTextMatcher.Contains(viewModel.Code, SearchField, options);
-    }
-
-    private void SaveSearch(bool remember = false)
-    {
-        if (_isRestoringView) return;
-
-        if (remember)
-        {
-            _tableState.ApplySearch(
-                TableColumnIds.IgnoreList, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-            _searchHistory.Refresh();
-        }
-        else
-        {
-            _tableState.SetSearch(
-                TableColumnIds.IgnoreList, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-        }
-    }
-
-    private void RestoreViewState()
-    {
-        TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.IgnoreList);
-        if (search is null) return;
-        _searchHistory.Remember(search.Text);
-
-        _isRestoringView = true;
-        try
-        {
-            SearchOptions.MatchCase = search.MatchCase;
-            SearchOptions.MatchWholeWord = search.MatchWholeWord;
-            SearchField = search.Text;
-        }
-        finally
-        {
-            _isRestoringView = false;
-        }
     }
 
     private async Task ReloadAsync(bool purgeMissing = false)
