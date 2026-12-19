@@ -142,7 +142,7 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
 }
 
 [GenerateLocalizedProperties]
-internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewModel
+internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<DiagnosticReportItemViewModel>
 {
     private readonly IRevitContext _revitContext;
     private readonly IRevitEventSource _revitEventSource;
@@ -193,12 +193,10 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     private string? _activeVisualizationTitle;
     private bool _catalogChangesEnabled;
     private Dispatcher? _dispatcher;
-    private ReportRowAgeTicker? _rowAgeTicker;
     private readonly object _restoreScheduleSync = new();
     private Task? _scheduledRestore;
 
     private bool _documentChangesRefreshEnabled = true;
-    private string? _lastActiveDocumentTitle;
 
     public DiagnosticReportViewModel(
             IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
@@ -260,17 +258,12 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         OpenedDocuments = openedDocuments;
 
         Collection = new BatchObservableCollection<DiagnosticReportItemViewModel>();
-        AgeRefreshTime = DateTime.Now;
     }
 
     /// <summary>
     /// Gets the opened-document selector displayed by the view.
     /// </summary>
     public IOpenedDocuments OpenedDocuments { get; }
-
-    /// <summary>Gets the moment the visible row ages are measured against.</summary>
-    [ObservableProperty]
-    public partial DateTime AgeRefreshTime { get; private set; }
 
     [ObservableProperty]
     public partial ObservableCollection<DiagnosticReportItemViewModel> Collection { get; private set; }
@@ -344,10 +337,6 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         => Rows.SetFilters("flags", newValue);
 
     [ObservableProperty]
-    public partial string? TargetDocumentTitle { get; set; }
-    partial void OnTargetDocumentTitleChanged(string? value) => Rows.Refresh();
-
-    [ObservableProperty]
     public partial DiagnosticReportItemViewModel? SelectedReport { get; set; }
     partial void OnSelectedReportChanged(DiagnosticReportItemViewModel? value)
     {
@@ -387,22 +376,12 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         && DiagnosticFilterMatcher.Matches(Filters, viewModel)
         && SearchQuery.Matches(viewModel.Code, viewModel.MessageText, viewModel.Tags);
 
-    // A save under another name changes the titles of rows that already show findings of the document.
-    private void RenameRowsForSavedDocument(string? oldTitle, string? newTitle)
-    {
-        if (oldTitle is null || newTitle is null) return;
-        if (string.Equals(oldTitle, newTitle, StringComparison.Ordinal)) return;
+    protected override void RefreshRows() => Rows.Refresh();
 
-        bool renamed = false;
-        foreach (DiagnosticReportItemViewModel row in Collection)
-            renamed |= row.RenameDocument(oldTitle, newTitle);
-
-        if (renamed) Rows.Refresh();
-
+    protected override void OnDocumentRenamed(string oldTitle, string newTitle, bool renamed) =>
         _logger.LogDebug(
             "The document title changed from {OldTitle} to {NewTitle}; renamed findings: {Renamed}",
             oldTitle, newTitle, renamed);
-    }
 
     private void OnFilterToggled(string group, IDiagnosticFilter<DiagnosticReportItemViewModel> filter) =>
         _tableState.SetFilterActive(TableColumnIds.DiagnosticReport, group, filter.Key, filter.IsActive);
@@ -486,7 +465,7 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _searchState.Restore();
         // The rows outlive the run that created them, so their relative creation time is refreshed
         // while the pane is open instead of freezing at the moment each cell first appeared.
-        _rowAgeTicker = new ReportRowAgeTicker(RefreshRowAges, _dispatcher);
+        StartRowAgeTicker();
         IDiagnosticCatalogSnapshotLease lease = _diagnosticCatalog.AcquireSnapshot();
         _catalogLease?.Dispose();
         _catalogLease = lease;
@@ -503,13 +482,12 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _refreshScheduler.RefreshRequested += DiagnosticRefreshScheduler_RefreshRequested;
 
         TargetDocumentTitle = _revitContext.ActiveDocument?.Title;
-        _lastActiveDocumentTitle = TargetDocumentTitle;
+        LastActiveDocumentTitle = TargetDocumentTitle;
     }
 
     protected async override Task OnDeinitializing(CancellationToken cancellationToken = default)
     {
-        _rowAgeTicker?.Dispose();
-        _rowAgeTicker = null;
+        StopRowAgeTicker();
         await RestoreActiveVisualizationAsync(cancellationToken);
         await RestoreHeatmapScheduledAsync(cancellationToken);
         _catalogChangesEnabled = false;
@@ -527,8 +505,6 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
         _dispatcher = null;
         await base.OnDeinitializing(cancellationToken);
     }
-
-    private void RefreshRowAges() => AgeRefreshTime = DateTime.Now;
 
     private void DiagnosticCatalog_Changed(object? sender, DiagnosticCatalogChangedEventArgs args)
     {
@@ -599,13 +575,16 @@ internal sealed partial class DiagnosticReportViewModel : RevitInteractionViewMo
     // a save and a live check that no longer finds the finding drop it.
     protected override void OnRevitChanged(RevitEventType revitEventType)
     {
-        string? previousTitle = _lastActiveDocumentTitle;
+        string? previousTitle = LastActiveDocumentTitle;
         string? currentTitle = _revitContext.ActiveDocument?.Title;
-        _lastActiveDocumentTitle = currentTitle;
+        LastActiveDocumentTitle = currentTitle;
         TargetDocumentTitle = currentTitle;
 
-        if (revitEventType is RevitEventType.DocumentSaved)
-            RenameRowsForSavedDocument(previousTitle, currentTitle);
+        if (revitEventType is RevitEventType.DocumentSaved
+            && RenameRowsForSavedDocument(previousTitle, currentTitle, Collection))
+        {
+            Rows.Refresh();
+        }
 
         if (revitEventType is RevitEventType.DocumentClosed)
             ClearActiveVisualizationIfItsDocumentClosed();

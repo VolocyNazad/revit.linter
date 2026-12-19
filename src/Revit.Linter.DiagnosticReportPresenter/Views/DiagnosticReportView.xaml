@@ -27,7 +27,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <theme:SharedThemeResources />
             </ResourceDictionary.MergedDictionaries>
-            <composition:BindingProxy x:Key="rootProxy" DataContext="{Binding}" />
+
         </ResourceDictionary>
     </UserControl.Resources>
     <i:Interaction.Triggers>
@@ -90,50 +90,34 @@
                     DockPanel.Dock="Right"
                     IsChecked="{Binding IsHeatmapActive, Mode=TwoWay}"
                     Style="{StaticResource LinterToolBarOptionToggleButton}" />
-                <ToggleButton
-                    x:Name="ColumnsButton"
-                    behaviors:HelpToolTip.Description="{Binding ColumnsDescription, Mode=OneWay}"
-                    behaviors:HelpToolTip.Title="{Binding ColumnsTitle, Mode=OneWay}"
-                    Content="{controls:Icon Kind=ViewColumnOutline}"
+                <controls:ColumnsMenu
+                    Description="{Binding ColumnsDescription}"
                     DockPanel.Dock="Right"
-                    Style="{StaticResource LinterToolBarPopupToggleButton}" />
-                <Popup
-                    IsOpen="{Binding IsChecked, ElementName=ColumnsButton, Mode=TwoWay}"
-                    PlacementTarget="{Binding ElementName=ColumnsButton}"
-                    Style="{StaticResource LinterToolBarPopup}">
-                    <Border Style="{StaticResource LinterPopupPanel}">
-                        <StackPanel>
-                            <ItemsControl ItemTemplate="{StaticResource LinterColumnCheckBoxTemplate}" ItemsSource="{Binding Columns.Columns}" />
-                            <Rectangle Margin="0,4" Style="{StaticResource LinterHorizontalDivider}" />
-                            <Button
-                                Command="{Binding Columns.ShowAllCommand}"
-                                Content="{Binding ResetColumnsText}"
-                                Style="{StaticResource LinterDialogButton}" />
-                        </StackPanel>
-                    </Border>
-                </Popup>
+                    ItemsSource="{Binding Columns.Columns}"
+                    ResetCommand="{Binding Columns.ShowAllCommand}"
+                    ResetText="{Binding ResetColumnsText}"
+                    Title="{Binding ColumnsTitle}" />
                 <ToggleButton
-                    x:Name="FiltersButton"
                     behaviors:HelpToolTip.Description="{Binding MoreFiltersDescription, Mode=OneWay}"
                     behaviors:HelpToolTip.Title="{Binding MoreFiltersTitle, Mode=OneWay}"
                     Content="{controls:Icon Kind=Filter}"
                     DockPanel.Dock="Right"
-                    Style="{StaticResource LinterToolBarPopupToggleButton}" />
+                    Style="{StaticResource LinterToolBarPopupToggleButton}">
+                    <i:Interaction.Behaviors>
+                        <behaviors:PopupToggleBehavior Popup="{Binding ElementName=FiltersPopup}" />
+                    </i:Interaction.Behaviors>
+                </ToggleButton>
                 <Popup
-                    IsOpen="{Binding IsChecked, ElementName=FiltersButton, Mode=TwoWay}"
-                    PlacementTarget="{Binding ElementName=FiltersButton}"
+                    x:Name="FiltersPopup"
                     Style="{StaticResource LinterToolBarPopup}">
                     <Border Style="{StaticResource LinterPopupPanel}">
                         <StackPanel>
-                            <ListBox
+                            <controls:DocumentSelector
                                 x:Name="DocumentFilterList"
                                 behaviors:HelpToolTip.Description="{Binding DocumentDescription, Mode=OneWay}"
                                 behaviors:HelpToolTip.Title="{Binding DocumentText, Mode=OneWay}"
-                                DisplayMemberPath="DisplayName"
-                                ItemsSource="{Binding DataContext.OpenedDocuments.Documents, Source={StaticResource rootProxy}}"
-                                SelectedValue="{Binding TargetDocumentTitle}"
-                                SelectedValuePath="Title"
-                                Style="{StaticResource LinterRadioListBox}" />
+                                ItemsSource="{Binding OpenedDocuments.Documents}"
+                                SelectedValue="{Binding TargetDocumentTitle}" />
                             <Rectangle Margin="0,4" Style="{StaticResource LinterHorizontalDivider}" />
                             <ItemsControl ItemTemplate="{StaticResource LinterFilterCheckBoxTemplate}" ItemsSource="{Binding SeverityFilters}" />
                             <Rectangle Margin="0,4" Style="{StaticResource LinterHorizontalDivider}" />
@@ -141,28 +125,18 @@
                         </StackPanel>
                     </Border>
                 </Popup>
-                <ToggleButton
-                    behaviors:HelpToolTip.Description="{Binding MatchWholeWordDescription, Mode=OneWay}"
-                    behaviors:HelpToolTip.Title="{Binding MatchWholeWordText, Mode=OneWay}"
-                    Content="ab|"
-                    DockPanel.Dock="Right"
-                    IsChecked="{Binding SearchOptions.MatchWholeWord, Mode=TwoWay}"
-                    Style="{StaticResource LinterToolBarSearchOptionToggleButton}" />
-                <ToggleButton
-                    behaviors:HelpToolTip.Description="{Binding MatchCaseDescription, Mode=OneWay}"
-                    behaviors:HelpToolTip.Title="{Binding MatchCaseText, Mode=OneWay}"
-                    Content="Aa"
-                    DockPanel.Dock="Right"
-                    IsChecked="{Binding SearchOptions.MatchCase, Mode=TwoWay}"
-                    Style="{StaticResource LinterToolBarSearchOptionToggleButton}" />
                 <controls:SearchTextBox
                     behaviors:HelpToolTip.Description="{Binding SearchDescription, Mode=OneWay}"
                     behaviors:HelpToolTip.Title="{Binding SearchText, Mode=OneWay}"
                     controls:Hint.Text="{Binding SearchText}"
                     DockPanel.Dock="Right"
                     History="{Binding SearchHistory}"
-                    MatchCase="{Binding SearchOptions.MatchCase}"
-                    MatchWholeWord="{Binding SearchOptions.MatchWholeWord}"
+                    MatchCase="{Binding SearchOptions.MatchCase, Mode=TwoWay}"
+                    MatchCaseDescription="{Binding MatchCaseDescription}"
+                    MatchCaseText="{Binding MatchCaseText}"
+                    MatchWholeWord="{Binding SearchOptions.MatchWholeWord, Mode=TwoWay}"
+                    MatchWholeWordDescription="{Binding MatchWholeWordDescription}"
+                    MatchWholeWordText="{Binding MatchWholeWordText}"
                     Style="{StaticResource LinterSearchTextBox}"
                     Text="{Binding SearchField, UpdateSourceTrigger=LostFocus}" />
                 <TextBlock
@@ -299,7 +273,12 @@
                         SortMemberPath="CodeSortKey">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBox Style="{StaticResource LinterSeverityCodeCellTextBox}" Text="{Binding Code}" />
+                                <controls:FindingCodeText
+                                    IsObsolete="{Binding IsObsolete}"
+                                    ObsoleteDescription="{Binding ObsoleteDescription}"
+                                    Severity="{Binding Severity}"
+                                    SeverityText="{Binding SeverityText}"
+                                    Text="{Binding Code, Mode=OneWay}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

@@ -68,7 +68,8 @@ the stable module boundaries and the decisions behind them belong to
   events and reports them as `RevitEventType`, and `BindingProxy` carries a data context into WPF
   objects outside the visual tree.
 - Do not duplicate the row and collection plumbing shared by the report and list panes:
-  `ReportRowViewModel` owns the row state of the diagnostic and fix reports, and
+  `ReportRowViewModel` owns the row state of the diagnostic and fix reports,
+  `ReportPaneViewModel<TRow>` owns their document filter, row age clock and saved-document rename, and
   `FilteredRowCollection` owns the collection-view, sort and filter plumbing of the list panes.
 - Show a status message inside a pane through `IAlertService` and `LinterAlertTemplate`; do not add a one-off
   banner or message panel. The service owns the placement and the actions and close behavior, and the template
@@ -116,10 +117,18 @@ the stable module boundaries and the decisions behind them belong to
 - Let `IThemeService` call `SharedThemeResources.ApplyTheme` for registered element trees when the
   Revit theme changes; do not switch palettes anywhere else.
 - Keep in `Controls` only what the styles need beyond WPF: `PathIcon` with its `IconKind` outlines,
-  `Hint.Text` for the text shown in an empty text box, and `SearchTextBox` for the search box whose
-  style owns the recent-search popup. The search history itself stays in the view model and reaches the
-  control through its `History` property, while the two search switches reach it through `MatchCase`
-  and `MatchWholeWord` so the suggestions use the same matching rule as the table.
+  `Hint.Text` for the text shown in an empty text box, `SearchTextBox` for the search box whose style
+  owns the recent-search popup and the two search switches, `ColumnsMenu` for the column chooser
+  whose style owns the button and the popup, `DocumentSelector` for the open-document radio list
+  whose style supplies its display member and selected value path, and `FindingCodeText` for the
+  finding code cell whose obsolete and severity cues read the control's own properties. Give a control
+  in `Controls` the data and texts it shows through dependency properties and bind its template with
+  `RelativeSource TemplatedParent`; do not read pane view-model properties by name from the shared
+  resource dictionary. The search history itself stays in the view model and reaches the control
+  through its `History` property, the switches reach it through
+  `MatchCase` and `MatchWholeWord`, and their tooltip texts through `MatchCaseText`,
+  `MatchCaseDescription`, `MatchWholeWordText` and `MatchWholeWordDescription`, so the suggestions use
+  the same matching rule as the table.
 - Reference the dictionaries as XAML-compiled classes by type rather than by pack URI.
 - Declare a style specific to one view in that view, based on a shared style; do not add a separate
   control library.

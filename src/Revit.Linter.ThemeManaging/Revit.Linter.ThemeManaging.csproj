@@ -6,6 +6,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Revit.Linter.Behaviors\Revit.Linter.Behaviors.csproj" />
     <ProjectReference Include="..\Revit.Linter.Core.Abstractions\Revit.Linter.Core.Abstractions.csproj" />
   </ItemGroup>
 </Project>

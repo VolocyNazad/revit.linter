@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace Revit.Linter.ThemeManaging.Controls;
 
@@ -11,15 +12,17 @@ namespace Revit.Linter.ThemeManaging.Controls;
 /// A search text box that offers the recent search texts below it.
 /// </summary>
 /// <remarks>
-/// The shared <c>LinterSearchTextBox</c> template supplies the popup and the list through the
-/// <c>PART_SearchHistoryPopup</c> and <c>PART_SearchHistoryList</c> parts. While the box has keyboard
-/// focus, the list shows the <see cref="History"/> entries that contain the typed text, or the whole
-/// history when the box is empty. <see cref="MatchCase"/> and <see cref="MatchWholeWord"/> apply the
-/// same comparison as the table search. The list does not take keyboard focus; Down and Up move the
-/// highlighted entry, Enter applies it, and Escape closes the list. A chosen entry is written to the box
-/// and pushed to its binding source at once, so the search and its history update without waiting for the
-/// focus to leave.
+/// The shared <c>LinterSearchTextBox</c> template supplies the search field border, the two search
+/// switches, the popup and the list through the <c>PART_SearchBox</c>, <c>PART_SearchHistoryPopup</c>
+/// and <c>PART_SearchHistoryList</c> parts. While the box has keyboard focus, the list shows the
+/// <see cref="History"/> entries that contain the typed text, or the whole history when the box is
+/// empty. <see cref="MatchCase"/> and <see cref="MatchWholeWord"/> apply the same comparison as the
+/// table search and also drive the two switches of the template. The list does not take keyboard focus;
+/// Down and Up move the highlighted entry, Enter applies it, and Escape closes the list. A chosen entry
+/// is written to the box and pushed to its binding source at once, so the search and its history update
+/// without waiting for the focus to leave.
 /// </remarks>
+[TemplatePart(Name = "PART_SearchBox", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_SearchHistoryPopup", Type = typeof(Popup))]
 [TemplatePart(Name = "PART_SearchHistoryList", Type = typeof(ListBox))]
 public sealed class SearchTextBox : TextBox
@@ -51,6 +54,43 @@ public sealed class SearchTextBox : TextBox
         typeof(SearchTextBox),
         new FrameworkPropertyMetadata(false, OnMatchOptionsChanged));
 
+    /// <summary>
+    /// Identifies the <see cref="MatchCaseText"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty MatchCaseTextProperty = DependencyProperty.Register(
+        nameof(MatchCaseText),
+        typeof(string),
+        typeof(SearchTextBox),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>
+    /// Identifies the <see cref="MatchCaseDescription"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty MatchCaseDescriptionProperty = DependencyProperty.Register(
+        nameof(MatchCaseDescription),
+        typeof(string),
+        typeof(SearchTextBox),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>
+    /// Identifies the <see cref="MatchWholeWordText"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty MatchWholeWordTextProperty = DependencyProperty.Register(
+        nameof(MatchWholeWordText),
+        typeof(string),
+        typeof(SearchTextBox),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>
+    /// Identifies the <see cref="MatchWholeWordDescription"/> dependency property.
+    /// </summary>
+    public static readonly DependencyProperty MatchWholeWordDescriptionProperty = DependencyProperty.Register(
+        nameof(MatchWholeWordDescription),
+        typeof(string),
+        typeof(SearchTextBox),
+        new FrameworkPropertyMetadata(null));
+
+    private FrameworkElement? _searchBox;
     private Popup? _popup;
     private ListBox? _listBox;
     private INotifyCollectionChanged? _observedHistory;
@@ -91,14 +131,43 @@ public sealed class SearchTextBox : TextBox
         set => SetValue(MatchWholeWordProperty, value);
     }
 
+    /// <summary>Gets or sets the tooltip title of the match-case switch.</summary>
+    public string? MatchCaseText
+    {
+        get => (string?)GetValue(MatchCaseTextProperty);
+        set => SetValue(MatchCaseTextProperty, value);
+    }
+
+    /// <summary>Gets or sets the tooltip description of the match-case switch.</summary>
+    public string? MatchCaseDescription
+    {
+        get => (string?)GetValue(MatchCaseDescriptionProperty);
+        set => SetValue(MatchCaseDescriptionProperty, value);
+    }
+
+    /// <summary>Gets or sets the tooltip title of the whole-word switch.</summary>
+    public string? MatchWholeWordText
+    {
+        get => (string?)GetValue(MatchWholeWordTextProperty);
+        set => SetValue(MatchWholeWordTextProperty, value);
+    }
+
+    /// <summary>Gets or sets the tooltip description of the whole-word switch.</summary>
+    public string? MatchWholeWordDescription
+    {
+        get => (string?)GetValue(MatchWholeWordDescriptionProperty);
+        set => SetValue(MatchWholeWordDescriptionProperty, value);
+    }
+
     /// <inheritdoc />
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
         DetachTemplateParts();
+        _searchBox = GetTemplateChild("PART_SearchBox") as FrameworkElement;
         _popup = GetTemplateChild("PART_SearchHistoryPopup") as Popup;
         _listBox = GetTemplateChild("PART_SearchHistoryList") as ListBox;
-        if (_popup is not null) _popup.PlacementTarget = this;
+        if (_popup is not null) _popup.PlacementTarget = _searchBox ?? this;
         if (_listBox is null) return;
         _listBox.Focusable = false;
         _listBox.PreviewMouseLeftButtonDown += OnSuggestionMouseDown;
@@ -130,6 +199,7 @@ public sealed class SearchTextBox : TextBox
     private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (_isAcceptingSuggestion || _popup is { IsOpen: true }) return;
+        if (IsInsideButton(e.OriginalSource as DependencyObject)) return;
         if (IsKeyboardFocused) RefreshSuggestions();
     }
 
@@ -141,6 +211,7 @@ public sealed class SearchTextBox : TextBox
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (!IsKeyboardFocused) return;
         if (e.Key is Key.Enter)
         {
             if (_popup is { IsOpen: true } && _listBox?.SelectedItem is string suggestion)
@@ -218,6 +289,7 @@ public sealed class SearchTextBox : TextBox
         }
         if (_popup is not null) _popup.IsOpen = false;
         _popup = null;
+        _searchBox = null;
     }
 
     private void RefreshSuggestions()
@@ -246,9 +318,10 @@ public sealed class SearchTextBox : TextBox
 
         listBox.ItemsSource = suggestions;
         listBox.SelectedIndex = -1;
-        popup.PlacementTarget = this;
+        popup.PlacementTarget = _searchBox ?? this;
         popup.Placement = PlacementMode.Bottom;
-        if (ActualWidth > 0) popup.Width = ActualWidth;
+        double width = _searchBox?.ActualWidth ?? ActualWidth;
+        if (width > 0) popup.Width = width;
         if (!popup.IsOpen) popup.IsOpen = true;
     }
 
@@ -344,4 +417,14 @@ public sealed class SearchTextBox : TextBox
     }
 
     private void OnWindowDeactivated(object? sender, EventArgs e) => ClosePopup();
+
+    private bool IsInsideButton(DependencyObject? source)
+    {
+        while (source is not null && !ReferenceEquals(source, this))
+        {
+            if (source is ButtonBase) return true;
+            source = source is Visual ? VisualTreeHelper.GetParent(source) : LogicalTreeHelper.GetParent(source);
+        }
+        return false;
+    }
 }
