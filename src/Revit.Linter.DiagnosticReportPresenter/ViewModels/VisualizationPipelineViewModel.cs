@@ -12,11 +12,19 @@ internal sealed partial class VisualizationPipelineViewModel : ObservableObject
     [ObservableProperty]
     private bool _isActive;
 
+    #region [Show] Command - Show
+
     [RelayCommand]
     public async Task Show(CancellationToken cancellationToken)
         => await ShowDelegate(false, cancellationToken);
 
+    #endregion
+
+    #region [ShowFromMenu] Command - Show from menu
+
     [RelayCommand]
     private async Task ShowFromMenu(CancellationToken cancellationToken)
         => await ShowDelegate(true, cancellationToken);
+
+    #endregion
 }

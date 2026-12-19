@@ -38,9 +38,13 @@ internal sealed partial class ChoiceDialogViewModel : ObservableObject, IChoiceD
     [ObservableProperty]
     public partial bool? DialogResult { get; private set; }
 
+    #region [Confirm] Command - Confirm
+
     /// <summary>Closes the dialog and applies the selected option.</summary>
     [RelayCommand]
     private void Confirm() => DialogResult = true;
+
+    #endregion
 
     public Task<int?> Show(ChoiceDialogRequest request, CancellationToken cancellationToken = default)
     {

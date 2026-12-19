@@ -22,7 +22,7 @@ using System.Windows.Threading;
 namespace Revit.Linter.IgnoreListPresenter.ViewModels;
 
 [GenerateLocalizedProperties]
-internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
+internal sealed partial class IgnoreListViewModel : SearchPaneViewModel
 {
     private readonly IRevitContext _revitContext;
     private readonly IIgnoreListManager _ignoreListManager;
@@ -34,8 +34,6 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
     private readonly ILogger<IgnoreListViewModel> _logger;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly SearchHistoryViewModel _searchHistory;
-    private bool _isRestoringView;
     private Dispatcher? _dispatcher;
 
     private static readonly DocumentationPage PanePage = new("Ignoring pane", "Панель игнорирования");
@@ -52,7 +50,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         ITableColumnsService tableColumnsService,
         ITableStateService tableState,
         ILogger<IgnoreListViewModel> logger)
-        : base(revitEventSource)
+        : base(revitEventSource, tableState, TableColumnIds.IgnoreList)
     {
         _revitContext = revitContext;
         _ignoreListManager = ignoreListManager;
@@ -63,7 +61,6 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         _activityStream = activityStream;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchHistory = new(tableState, TableColumnIds.IgnoreList);
         _logger = logger;
 
         Collection = [];
@@ -92,25 +89,7 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
             new(TableColumnKeys.Target, () => TargetHeader),
         ]);
 
-    [ObservableProperty]
-    public partial string SearchField { get; set; } = string.Empty;
-    partial void OnSearchFieldChanged(string value)
-    {
-        Rows.Refresh();
-        SaveSearch(remember: true);
-    }
-
-    /// <summary>Gets the recent search texts of the ignore list search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchHistory.Items;
-
-    /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
-
-    private void OnSearchOptionsChanged()
-    {
-        Rows.Refresh();
-        SaveSearch();
-    }
+    protected override void OnSearchChanged() => Rows.Refresh();
 
     [ObservableProperty]
     public partial string? ActiveDocumentTitle { get; set; }
@@ -124,13 +103,23 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         if (value is not null) _activityStream.Publish(new IgnoreSelectedActivity(value.Code));
     }
 
+    #region [OpenHelp] Command - Open help
+
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
     private void OpenHelp() => _documentationLauncher.Open(PanePage);
 
+    #endregion
+
+    #region [Refresh] Command - Refresh
+
     /// <summary>Reloads the ignore list of the active document.</summary>
     [RelayCommand]
     private async Task Refresh() => await ReloadAsync(purgeMissing: true);
+
+    #endregion
+
+    #region [ShowSelected] Command - Show selected
 
     /// <summary>Shows the target of an entry in the model.</summary>
     /// <param name="parameter">The entry to show, or <see langword="null"/> for the selected one.</param>
@@ -144,9 +133,13 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         _accentElementsServices.SelectElement(document, ToElementId(elementIdValue));
     }
 
+    #endregion
+
     private bool CanShowSelected(object? parameter) =>
         (parameter as IgnoreListItemViewModel ?? SelectedEntry) is { HasLiveElement: true }
         && _revitContext.ActiveDocument is { IsFamilyDocument: false };
+
+    #region [RemoveSelected] Command - Remove selected
 
     /// <summary>Stops ignoring an entry.</summary>
     /// <param name="parameter">The entry to stop ignoring, or <see langword="null"/> for the selected one.</param>
@@ -182,8 +175,12 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         await ReloadAsync();
     }
 
+    #endregion
+
     private bool CanRemoveSelected(object? parameter) =>
         (parameter as IgnoreListItemViewModel ?? SelectedEntry) is { IsMissing: false };
+
+    #region [ClearAll] Command - Clear all
 
     /// <summary>Removes every ignore entry of the active document after confirmation.</summary>
     [RelayCommand(CanExecute = nameof(CanClearAll))]
@@ -211,13 +208,15 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         await ReloadAsync();
     }
 
+    #endregion
+
     private bool CanClearAll() => Collection.Count > 0;
 
     protected override async Task OnInitializing(CancellationToken cancellationToken = default)
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
-        RestoreViewState();
+        RestoreSearch();
         await ReloadAsync(purgeMissing: true);
     }
 
@@ -264,42 +263,6 @@ internal sealed partial class IgnoreListViewModel : RevitInteractionViewModel
         SearchMatchOptions options = SearchOptions.ToMatchOptions();
         return SearchTextMatcher.Contains(viewModel.TargetText, SearchField, options)
             || SearchTextMatcher.Contains(viewModel.Code, SearchField, options);
-    }
-
-    private void SaveSearch(bool remember = false)
-    {
-        if (_isRestoringView) return;
-
-        if (remember)
-        {
-            _tableState.ApplySearch(
-                TableColumnIds.IgnoreList, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-            _searchHistory.Refresh();
-        }
-        else
-        {
-            _tableState.SetSearch(
-                TableColumnIds.IgnoreList, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-        }
-    }
-
-    private void RestoreViewState()
-    {
-        TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.IgnoreList);
-        if (search is null) return;
-        _searchHistory.Remember(search.Text);
-
-        _isRestoringView = true;
-        try
-        {
-            SearchOptions.MatchCase = search.MatchCase;
-            SearchOptions.MatchWholeWord = search.MatchWholeWord;
-            SearchField = search.Text;
-        }
-        finally
-        {
-            _isRestoringView = false;
-        }
     }
 
     private async Task ReloadAsync(bool purgeMissing = false)

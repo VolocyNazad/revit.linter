@@ -85,7 +85,7 @@ The projects, their responsibilities and the updater and installer mechanics are
   `Revit.Linter.Localization.Generator`, which generates the typed localized properties of view models,
   and `Revit.Linter.ElementContextMenu.Generator`, which generates the element context menu slot commands
 - `VolocyNazad.Wpf.DependencyPropertyGenerator` — the source generator behind the dependency
-  properties of the behaviors, the binding proxy and the report message view. From
+  properties of the behaviors, the controls, the binding proxy and the report message view. From
   `[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]` it generates the
   registration, the CLR property or the `Get`/`Set` accessors, the XML documentation and the change
   callback wiring, and it fails the build on an unusable declaration (`VDP0001`-`VDP0008`). It is an

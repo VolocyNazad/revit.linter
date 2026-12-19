@@ -112,10 +112,13 @@ resolves an embedded view from DI by the corresponding view-model type; it is us
 composition boundaries, not as a general service locator.
 
 The project also holds the view-model bases in `ViewModels` (`InitializableObservableObject` with the
-initialize and deinitialize commands, and `RevitInteractionViewModel`, which observes the
-host-published `IRevitEventSource` events and reports them as `RevitEventType`), `ReportRowViewModel`
-for the diagnostic and fix row state, `FilteredRowCollection` for the collection-view, sort and filter
-plumbing shared by the list panes, and `BindingProxy` for bindings outside the visual tree.
+initialize and deinitialize commands, `RevitInteractionViewModel`, which observes the host-published
+`IRevitEventSource` events and reports them as `RevitEventType`, and `SearchPaneViewModel`, which
+exposes the shared search text, switches and history of a table pane), `ReportRowViewModel` for the
+diagnostic and fix row state, `ReportPaneViewModel<TRow>` for the document filter, row age clock and
+saved-document rename shared by the report panes, `FilteredRowCollection` for the collection-view,
+sort and filter plumbing shared by the list panes, and `BindingProxy` for bindings outside the visual
+tree.
 
 `Revit.Linter.Presentation.State` owns the per-user presentation state of the linter: the table view
 and column state, the permanent notice suppressions and the report export setting. The presenters
@@ -123,8 +126,9 @@ share one store, and `Revit.Linter.Presentation` keeps only the shared WPF infra
 `Abstractions` and `Services` hold
 `ITableColumnsService`, which stores the `columns.yml` choice and widths and the temporary reveal of a
 guided step, and `ITableStateService`, which stores the search text, the search switches, the disabled
-filters and the sort order of each table in `tables.yml`. `ViewModels` holds the column popup, `Models`
-holds the table and column keys and the stored settings, and the `TableColumns` attached properties
+filters and the sort order of each table in `tables.yml`. `ViewModels` holds the column popup and the
+shared table search state (`TableSearchState` with its history and switches), `Models` holds the table
+and column keys and the stored settings, and the `TableColumns` attached properties
 apply the choice and the widths to a `DataGrid`. Only data columns carry a key, so the action icon
 columns always stay visible and keep their fixed width. The panes restore the table view when they
 initialize, and `FilteredRowCollection` in `Revit.Linter.Presentation` saves a column sort applied by
@@ -157,18 +161,20 @@ It references `Revit.Linter.Core` and the Revit API for the row type's element i
 the table view the collection restores.
 
 The dependency properties of this project, of `Revit.Linter.Presentation.State`, of
-`Revit.Linter.Behaviors` and of `Revit.Linter.ReportMessaging` are declared with the
-`VolocyNazad.Wpf.DependencyPropertyGenerator` package: the registration, the CLR property or the
-`Get`/`Set` accessors, the XML documentation and the callback wiring are generated from
-`[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]`. The projects that
-XAML compiles keep their registrations hand-written, as the
-[presentation policy](../policies/presentation.md) explains.
+`Revit.Linter.Behaviors`, of `Revit.Linter.ReportMessaging` and of `Revit.Linter.ThemeManaging` are
+declared with the `VolocyNazad.Wpf.DependencyPropertyGenerator` package: the registration, the CLR
+property or the `Get`/`Set` accessors, the XML documentation and the callback wiring are generated
+from `[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]`. The generator
+runs during markup compilation as well; only declarations it cannot express, such as `AddOwner`, stay
+hand-written, as the [presentation policy](../policies/presentation.md) explains.
 
 `Revit.Linter.OpenedDocuments` owns the shared opened-document selector of the report and fix panes. It
 exposes the selector through `IOpenedDocuments` and the stable `OpenedDocument` item model, so the panes
 bind to the contract and never reference the selector view model; the view model keeps the Revit-aware
-refresh of the open document list. A save under another name refreshes the list, and the presenters
-rename the rows that already show the findings of that document, so the findings stay in place.
+refresh of the open document list. The panes show it through `DocumentSelector` from
+`Revit.Linter.ThemeManaging.Controls`, which binds to the contract and to the target document title of
+the pane. A save under another name refreshes the list, and the presenters rename the rows that already
+show the findings of that document, so the findings stay in place.
 
 Each presenter project keeps the design-time data of its views next to them in `DesignData/`
 (`<ViewName>DesignData` classes wired through `d:DataContext` with `IsDesignTimeCreatable`); they exist
@@ -179,7 +185,9 @@ designer has no service provider, and views, windows and dialogs whose runtime c
 services keep a public parameterless design-time constructor. The view, view-model and design-time
 rules are in the [presentation policy](../policies/presentation.md).
 
-`Revit.Linter.ThemeManaging` owns the look shared by all views and depends on no control library.
+`Revit.Linter.ThemeManaging` owns the look shared by all views and depends on no control library. It
+references `Revit.Linter.Core.Abstractions` for the shared search matching rule and
+`Revit.Linter.Behaviors` for the help tooltips of the search switches.
 `SharedThemeResources` is the single resource dictionary with the palette and the style and template of
 every control the add-in uses; each root view merges it instead of declaring colors or restyling
 controls itself. Views refer only to its `Linter*` keys and take the font and the colors from the
@@ -193,8 +201,14 @@ theme changes, and reports the theme in effect. `IIconFactory` draws an `IconKin
 bitmap in the accent color of the current theme, for a host that cannot show a WPF element, such as a
 Revit ribbon button. `Controls` holds what the styles need beyond WPF: `PathIcon` with its `IconKind`
 outlines (from Material Design Icons, Apache License 2.0), the `Hint.Text` attached property for the
-empty text box hint and `SearchTextBox`, which shows the recent-search list supplied by its `History`
-property in the popup of the shared search box template.
+empty text box hint, `SearchTextBox`, whose shared template combines the search field with the two
+search switches and shows the recent-search list supplied by its `History` property, filtered with
+`SearchTextMatcher` under its `MatchCase` and `MatchWholeWord` properties, in the popup below the field,
+`ColumnsMenu`, whose shared template owns the column chooser button and popup and reads the column list,
+reset action and tooltip texts through its dependency properties, `DocumentSelector`, whose shared
+style presents the open-document radio list while the view sets its items, selection and tooltips, and
+`FindingCodeText`, whose dependency properties carry the obsolete state, severity and tooltip texts of a
+finding code.
 
 `DocumentationPage` in `Revit.Linter.Core.Abstractions` names a Wiki page by its English and Russian
 page names and builds its address for the current UI culture. Diagnostic registrations carry the page of
@@ -203,8 +217,9 @@ Wiki page must be renamed in the code that refers to it.
 
 `HelpToolTip` in `Revit.Linter.Behaviors` gives a pane control a ribbon-like tooltip through attached
 properties (title, description, note). F1 while a tooltip is open executes its inherited `HelpCommand`,
-set once on the root of a view. View models open pages through `IDocumentationLauncher`, implemented by
-the add-in host.
+set once on the root of a view. `PopupToggleBehavior` keeps a tool bar popup in step with the toggle
+button that opens it, including closing the popup when the user clicks outside it. View models open
+pages through `IDocumentationLauncher`, implemented by the add-in host.
 
 ## Diagnostics and reports
 

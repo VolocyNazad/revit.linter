@@ -43,9 +43,13 @@ internal sealed partial class ConfirmationDialogViewModel : ObservableObject, IC
     [ObservableProperty]
     public partial bool? DialogResult { get; private set; }
 
+    #region [CloseWithResult] Command - Close with result
+
     /// <summary>Closes the dialog with the given result.</summary>
     [RelayCommand]
     private void CloseWithResult(bool result) => DialogResult = result;
+
+    #endregion
 
     public Task<bool> Show(ConfirmationDialogRequest request, CancellationToken cancellationToken = default)
     {
@@ -78,6 +82,8 @@ internal sealed partial class ConfirmationDialogViewModel : ObservableObject, IC
         return Task.FromResult(result == true);
     }
 
+    #region [ApplySuppression] Command - Apply suppression
+
     /// <summary>Remembers the "Don't show again" choice when the dialog closes.</summary>
     [RelayCommand]
     private void ApplySuppression()
@@ -86,4 +92,6 @@ internal sealed partial class ConfirmationDialogViewModel : ObservableObject, IC
         if (!IsDontShowAgain || id is null || id.Length == 0) return;
         _suppressedNotices.Suppress(id);
     }
+
+    #endregion
 }

@@ -23,7 +23,7 @@ using System.Windows.Threading;
 namespace Revit.Linter.DiagnosticListPresenter.ViewModels;
 
 [GenerateLocalizedProperties]
-internal sealed partial class DiagnosticListViewModel : RevitInteractionViewModel, IDiagnosticListFilterReset
+internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDiagnosticListFilterReset
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly IRevitContext _revitContext;
@@ -38,7 +38,6 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private readonly IShellLauncher _shellLauncher;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
-    private readonly SearchHistoryViewModel _searchHistory;
     private readonly IDiagnosticRunDurationStore _runDurationStore;
     private readonly IAlertService _alertService;
     private readonly INewDiagnosticOffer _newDiagnosticOffer;
@@ -47,7 +46,6 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private DiagnosticSearchQuery? _searchQuery;
     private bool _catalogChangesEnabled;
     private bool _isResettingFilters;
-    private bool _isRestoringView;
     private Dispatcher? _dispatcher;
 
     /// <summary>Initializes the diagnostic-list view model and subscribes it to the catalog and alert changes.</summary>
@@ -87,7 +85,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         IAlertService alertService,
         INewDiagnosticOffer newDiagnosticOffer,
         IPreviewMode previewMode,
-        IRevitEventSource revitEventSource) : base(revitEventSource)
+        IRevitEventSource revitEventSource) : base(revitEventSource, tableState, TableColumnIds.Diagnostics)
     {
         _serviceProvider = serviceProvider;
         _revitContext = revitContext;
@@ -102,7 +100,6 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         _shellLauncher = shellLauncher;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
-        _searchHistory = new(tableState, TableColumnIds.Diagnostics);
         _runDurationStore = runDurationStore;
         _alertService = alertService;
         _newDiagnosticOffer = newDiagnosticOffer;
@@ -156,30 +153,18 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
             new(TableColumnKeys.LastRun, () => LastRunHeader),
         ]);
 
-    [ObservableProperty]
-    public partial string SearchField { get; set; } = string.Empty;
-    partial void OnSearchFieldChanged(string value)
+    protected override void OnSearchChanged()
     {
         _searchQuery = null;
         // Search typing refreshes the list immediately; the tour observes the typed text
         // separately, so typing alone never completes a step that also asks for filter actions.
         Rows.Refresh();
-        if (!_isRestoringView)
-            _activityStream.Publish(new DiagnosticSearchChangedActivity(value));
-        SaveSearch(remember: true);
     }
 
-    /// <summary>Gets the recent search texts of the diagnostics search box, newest first.</summary>
-    public ObservableCollection<string> SearchHistory => _searchHistory.Items;
-
-    /// <summary>Gets the switches that match the case and the whole words of the search text.</summary>
-    public SearchOptionsViewModel SearchOptions => field ??= new(OnSearchOptionsChanged);
-
-    private void OnSearchOptionsChanged()
+    protected override void OnSearchTextChanged(string value)
     {
-        _searchQuery = null;
-        Rows.Refresh();
-        SaveSearch();
+        if (!IsRestoringSearch)
+            _activityStream.Publish(new DiagnosticSearchChangedActivity(value));
     }
 
     [ObservableProperty]
@@ -198,6 +183,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     public void ResetSearchAndFilters()
     {
         using (Rows.SuppressRefresh())
+        using (SuppressSearchSaving())
         {
             _isResettingFilters = true;
             try
@@ -233,14 +219,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
 
     #endregion
 
-    #region [CheckAll] Command - Check all
-
-    /// <summary> Check all </summary>
     private static readonly DocumentationPage PanePage = new("Diagnostic list pane", "Панель проверок");
-
-    /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
-    [RelayCommand]
-    private void OpenHelp() => _documentationLauncher.Open(PanePage);
 
     private static readonly DocumentationPage DiagnosticsOverviewPage = new("Checks overview", "Знакомство с проверками");
 
@@ -255,6 +234,17 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     private void OpenDocumentation(string code) => _documentationLauncher.Open(
         _catalogLease?.Snapshot.FindDocumentation(code) ?? DiagnosticsOverviewPage);
 
+    #region [OpenHelp] Command - Open help
+
+    /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
+    [RelayCommand]
+    private void OpenHelp() => _documentationLauncher.Open(PanePage);
+
+    #endregion
+
+    #region [CheckAll] Command - Check all
+
+    /// <summary> Check all </summary>
     [RelayCommand]
     private void CheckAll()
         => UpdateIsActive(Collection, _ => true);
@@ -462,42 +452,6 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
         _tableState.SetFilterActive(TableColumnIds.Diagnostics, group, filter.Key, filter.IsActive);
     }
 
-    private void SaveSearch(bool remember = false)
-    {
-        if (_isRestoringView || _isResettingFilters) return;
-
-        if (remember)
-        {
-            _tableState.ApplySearch(
-                TableColumnIds.Diagnostics, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-            _searchHistory.Refresh();
-        }
-        else
-        {
-            _tableState.SetSearch(
-                TableColumnIds.Diagnostics, SearchField, SearchOptions.MatchCase, SearchOptions.MatchWholeWord);
-        }
-    }
-
-    private void RestoreViewState()
-    {
-        TableSearchPreference? search = _tableState.GetSearch(TableColumnIds.Diagnostics);
-        if (search is null) return;
-        _searchHistory.Remember(search.Text);
-
-        _isRestoringView = true;
-        try
-        {
-            SearchOptions.MatchCase = search.MatchCase;
-            SearchOptions.MatchWholeWord = search.MatchWholeWord;
-            SearchField = search.Text;
-        }
-        finally
-        {
-            _isRestoringView = false;
-        }
-    }
-
     /// <summary>Rebuilds the filters of the current rows and keeps their live state.</summary>
     /// <remarks>
     /// A catalog change replaces the rows, not the user's filter choice, so an existing filter keeps its
@@ -527,7 +481,7 @@ internal sealed partial class DiagnosticListViewModel : RevitInteractionViewMode
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
-        RestoreViewState();
+        RestoreSearch();
         _alertService.Changed += AlertService_Changed;
         _newDiagnosticOffer.Changed += NewDiagnosticOffer_Changed;
         _previewMode.Changed += PreviewMode_Changed;

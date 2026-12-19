@@ -140,11 +140,17 @@ internal sealed partial class PracticalTourViewModel(PracticalTourStateMachine s
             ? string.Empty
             : LocalizationResourceReader.GetString(PracticalTourStepCatalog.ResourceBaseName, resourceKey);
 
+    #region [Stop] Command - Stop
+
     [RelayCommand]
     private void Stop()
     {
         StopRequested?.Invoke(this, EventArgs.Empty);
     }
+
+    #endregion
+
+    #region [OptOut] Command - Opt out
 
     [RelayCommand]
     private void OptOut()
@@ -152,11 +158,17 @@ internal sealed partial class PracticalTourViewModel(PracticalTourStateMachine s
         OptOutRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    #endregion
+
+    #region [Restart] Command - Restart
+
     [RelayCommand]
     private void Restart()
     {
         RestartRequested?.Invoke(this, EventArgs.Empty);
     }
+
+    #endregion
 }
 
 /// <summary>Describes one visible row of the practical-tour step list.</summary>

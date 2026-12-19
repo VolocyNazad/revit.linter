@@ -165,6 +165,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
     /// <summary>Gets whether the report can be saved now.</summary>
     public bool CanSaveReport => !IsRunning && Files.Any(file => file.Result is not null);
 
+    #region [AddFiles] Command - Add files
+
     /// <summary>Asks the user for the family files to add to the batch.</summary>
     [RelayCommand(CanExecute = nameof(CanSelect))]
     private void AddFiles()
@@ -172,6 +174,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         IReadOnlyList<string> filePaths = _fileDialog.ShowOpenDialog(OpenDialogTitle, OpenDialogFilter);
         if (filePaths.Count > 0) AddFiles(filePaths);
     }
+
+    #endregion
 
     private int AddFiles(IEnumerable<string> filePaths)
     {
@@ -220,6 +224,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         }
     }
 
+    #region [AddFolder] Command - Add folder
+
     /// <summary>Asks the user for the family folders to add to the batch.</summary>
     [RelayCommand(CanExecute = nameof(CanSelect))]
     private async Task AddFolder()
@@ -256,9 +262,15 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         }
     }
 
+    #endregion
+
+    #region [Start] Command - Start
+
     /// <summary>Starts the batch with the sources selected so far.</summary>
     [RelayCommand(CanExecute = nameof(CanStart))]
     private Task Start() => RunAsync();
+
+    #endregion
 
     private void OnSelectionStateChanged()
     {
@@ -330,6 +342,8 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         await _dispatcher.InvokeAsync(() => CompleteRun(results, failure));
     }
 
+    #region [Cancel] Command - Cancel
+
     /// <summary>Stops the batch before the next file opens.</summary>
     [RelayCommand(CanExecute = nameof(CanCancel))]
     private void Cancel()
@@ -338,6 +352,10 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         SummaryText = CancellingText;
         _cancellation?.Cancel();
     }
+
+    #endregion
+
+    #region [SaveReport] Command - Save report
 
     /// <summary>Asks the user where to save the report of the batch.</summary>
     [RelayCommand(CanExecute = nameof(CanSaveReport))]
@@ -365,9 +383,15 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         }
     }
 
+    #endregion
+
+    #region [Close] Command - Close
+
     /// <summary>Closes the window.</summary>
     [RelayCommand]
     private void Close() => CloseRequested?.Invoke(this, EventArgs.Empty);
+
+    #endregion
 
     /// <summary>Stops the batch when its window closes.</summary>
     public void Stop()

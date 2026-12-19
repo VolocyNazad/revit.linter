@@ -105,6 +105,8 @@ public abstract partial class ReportRowViewModel : ObservableObject
     [ObservableProperty]
     private bool _isListExpanded;
 
+    #region [ExpandList] Command - Expand list
+
     /// <summary>Gets the command that opens a folded list with all of its items.</summary>
     /// <param name="parameter">The complete parts of the list, carried by the expander part.</param>
     /// <remarks>
@@ -122,6 +124,10 @@ public abstract partial class ReportRowViewModel : ObservableObject
         IsListExpanded = true;
     }
 
+    #endregion
+
+    #region [CollapseList] Command - Collapse list
+
     /// <summary>Gets the command that marks the expanded list popup as closed.</summary>
     /// <remarks>
     /// Called when the popup closes by itself, so the next expander click opens it again instead of
@@ -130,10 +136,14 @@ public abstract partial class ReportRowViewModel : ObservableObject
     [RelayCommand]
     private void CollapseList() => IsListExpanded = false;
 
+    #endregion
+
     /// <summary>Highlights an element referenced by the row.</summary>
     /// <param name="elementId">The element identifier to highlight.</param>
     protected virtual void OnAccentElement(ElementId elementId) =>
         AccentElementDelegate?.Invoke(elementId);
+
+    #region [AccentElement] Command - Accent element
 
     [RelayCommand]
     private void AccentElement(object? parameter)
@@ -141,4 +151,6 @@ public abstract partial class ReportRowViewModel : ObservableObject
         if (parameter is not ElementId elementId) return;
         OnAccentElement(elementId);
     }
+
+    #endregion
 }

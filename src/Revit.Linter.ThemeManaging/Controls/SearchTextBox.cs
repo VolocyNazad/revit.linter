@@ -1,8 +1,14 @@
+using Revit.Linter.Core.Abstractions.Models;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
+
+using VolocyNazad.Wpf.DependencyProperties;
 
 namespace Revit.Linter.ThemeManaging.Controls;
 
@@ -10,26 +16,53 @@ namespace Revit.Linter.ThemeManaging.Controls;
 /// A search text box that offers the recent search texts below it.
 /// </summary>
 /// <remarks>
-/// The shared <c>LinterSearchTextBox</c> template supplies the popup and the list through the
-/// <c>PART_SearchHistoryPopup</c> and <c>PART_SearchHistoryList</c> parts. While the box has keyboard
-/// focus, the list shows the <see cref="History"/> entries that contain the typed text, or the whole
-/// history when the box is empty. The list does not take keyboard focus; Down and Up move the highlighted
-/// entry, Enter applies it, and Escape closes the list. A chosen entry is written to the box and pushed to
-/// its binding source at once, so the search and its history update without waiting for the focus to leave.
+/// The shared <c>LinterSearchTextBox</c> template supplies the search field border, the two search
+/// switches, the popup and the list through the <c>PART_SearchBox</c>, <c>PART_SearchHistoryPopup</c>
+/// and <c>PART_SearchHistoryList</c> parts. While the box has keyboard focus, the list shows the
+/// <see cref="History"/> entries that contain the typed text, or the whole history when the box is
+/// empty. <see cref="MatchCase"/> and <see cref="MatchWholeWord"/> apply the same comparison as the
+/// table search and also drive the two switches of the template. The list does not take keyboard focus;
+/// Down and Up move the highlighted entry, Enter applies it, and Escape closes the list. A chosen entry
+/// is written to the box and pushed to its binding source at once, so the search and its history update
+/// without waiting for the focus to leave.
 /// </remarks>
+[TemplatePart(Name = "PART_SearchBox", Type = typeof(FrameworkElement))]
 [TemplatePart(Name = "PART_SearchHistoryPopup", Type = typeof(Popup))]
 [TemplatePart(Name = "PART_SearchHistoryList", Type = typeof(ListBox))]
-public sealed class SearchTextBox : TextBox
+[GenerateDependencyProperty<IEnumerable<string>>(
+    "History",
+    IsNullable = true,
+    OnChanged = nameof(OnHistoryChanged),
+    PropertyXmlDocumentation = "Gets or sets the recent search texts offered below the box.")]
+[GenerateDependencyProperty<bool>(
+    "MatchCase",
+    OnChanged = nameof(OnMatchOptionsChanged),
+    PropertyXmlDocumentation = "Gets or sets whether the history suggestions match the case of the typed text.")]
+[GenerateDependencyProperty<bool>(
+    "MatchWholeWord",
+    OnChanged = nameof(OnMatchOptionsChanged),
+    PropertyXmlDocumentation = "Gets or sets whether the history suggestions match whole words only.")]
+[GenerateDependencyProperty<string>(
+    "MatchCaseText",
+    IsNullable = true,
+    PropertyXmlDocumentation = "Gets or sets the tooltip title of the match-case switch.")]
+[GenerateDependencyProperty<string>(
+    "MatchCaseDescription",
+    IsNullable = true,
+    PropertyXmlDocumentation = "Gets or sets the tooltip description of the match-case switch.")]
+[GenerateDependencyProperty<string>(
+    "MatchWholeWordText",
+    IsNullable = true,
+    PropertyXmlDocumentation = "Gets or sets the tooltip title of the whole-word switch.")]
+[GenerateDependencyProperty<string>(
+    "MatchWholeWordDescription",
+    IsNullable = true,
+    PropertyXmlDocumentation = "Gets or sets the tooltip description of the whole-word switch.")]
+public sealed partial class SearchTextBox : TextBox
 {
-    /// <summary>
-    /// Identifies the <see cref="History"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty HistoryProperty = DependencyProperty.Register(
-        nameof(History),
-        typeof(IEnumerable<string>),
-        typeof(SearchTextBox),
-        new FrameworkPropertyMetadata(null, OnHistoryChanged));
-
+    private readonly List<string> _suggestionBuffer = [];
+    private readonly SuggestionCollection _suggestions = [];
+    private FrameworkElement? _searchBox;
     private Popup? _popup;
     private ListBox? _listBox;
     private INotifyCollectionChanged? _observedHistory;
@@ -49,22 +82,17 @@ public sealed class SearchTextBox : TextBox
         IsVisibleChanged += OnIsVisibleChanged;
     }
 
-    /// <summary>Gets or sets the recent search texts offered below the box.</summary>
-    public IEnumerable<string>? History
-    {
-        get => (IEnumerable<string>?)GetValue(HistoryProperty);
-        set => SetValue(HistoryProperty, value);
-    }
-
     /// <inheritdoc />
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
         DetachTemplateParts();
+        _searchBox = GetTemplateChild("PART_SearchBox") as FrameworkElement;
         _popup = GetTemplateChild("PART_SearchHistoryPopup") as Popup;
         _listBox = GetTemplateChild("PART_SearchHistoryList") as ListBox;
-        if (_popup is not null) _popup.PlacementTarget = this;
+        if (_popup is not null) _popup.PlacementTarget = _searchBox ?? this;
         if (_listBox is null) return;
+        _listBox.ItemsSource = _suggestions;
         _listBox.Focusable = false;
         _listBox.PreviewMouseLeftButtonDown += OnSuggestionMouseDown;
     }
@@ -73,6 +101,12 @@ public sealed class SearchTextBox : TextBox
     {
         if (dependencyObject is not SearchTextBox searchBox) return;
         searchBox.SubscribeHistory();
+        searchBox.RefreshSuggestions();
+    }
+
+    private static void OnMatchOptionsChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs args)
+    {
+        if (dependencyObject is not SearchTextBox searchBox) return;
         searchBox.RefreshSuggestions();
     }
 
@@ -89,6 +123,7 @@ public sealed class SearchTextBox : TextBox
     private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (_isAcceptingSuggestion || _popup is { IsOpen: true }) return;
+        if (IsInsideButton(e.OriginalSource as DependencyObject)) return;
         if (IsKeyboardFocused) RefreshSuggestions();
     }
 
@@ -100,6 +135,7 @@ public sealed class SearchTextBox : TextBox
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (!IsKeyboardFocused) return;
         if (e.Key is Key.Enter)
         {
             if (_popup is { IsOpen: true } && _listBox?.SelectedItem is string suggestion)
@@ -173,10 +209,12 @@ public sealed class SearchTextBox : TextBox
         if (_listBox is not null)
         {
             _listBox.PreviewMouseLeftButtonDown -= OnSuggestionMouseDown;
+            _listBox.ItemsSource = null;
             _listBox = null;
         }
         if (_popup is not null) _popup.IsOpen = false;
         _popup = null;
+        _searchBox = null;
     }
 
     private void RefreshSuggestions()
@@ -196,36 +234,56 @@ public sealed class SearchTextBox : TextBox
             return;
         }
 
-        List<string>? suggestions = GetSuggestions(Text);
-        if (suggestions is null)
+        FillSuggestions(
+            History,
+            Text,
+            new SearchMatchOptions(MatchCase, MatchWholeWord),
+            _suggestionBuffer);
+        if (_suggestionBuffer.Count == 0)
         {
             ClosePopup();
             return;
         }
 
-        listBox.ItemsSource = suggestions;
+        _suggestions.ReplaceWith(_suggestionBuffer);
         listBox.SelectedIndex = -1;
-        popup.PlacementTarget = this;
+        popup.PlacementTarget = _searchBox ?? this;
         popup.Placement = PlacementMode.Bottom;
-        if (ActualWidth > 0) popup.Width = ActualWidth;
+        double width = _searchBox?.ActualWidth ?? ActualWidth;
+        if (width > 0) popup.Width = width;
         if (!popup.IsOpen) popup.IsOpen = true;
     }
 
-    private List<string>? GetSuggestions(string text)
+    internal static void FillSuggestions(
+        IEnumerable<string>? history,
+        string text,
+        SearchMatchOptions options,
+        List<string> suggestions)
     {
-        IEnumerable<string>? history = History;
-        if (history is null || history is ICollection<string> { Count: 0 }) return null;
+        suggestions.Clear();
+        if (history is null) return;
 
         string query = text.Trim();
-        List<string>? suggestions = null;
-        foreach (string item in history)
+        if (history is IList<string> list)
         {
-            if (string.IsNullOrWhiteSpace(item)) continue;
-            if (query.Length > 0 && item.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0) continue;
-            suggestions ??= new List<string>();
-            suggestions.Add(item);
+            for (int index = 0; index < list.Count; index++)
+                AddIfMatches(list[index], query, options, suggestions);
+            return;
         }
-        return suggestions;
+
+        foreach (string item in history)
+            AddIfMatches(item, query, options, suggestions);
+    }
+
+    private static void AddIfMatches(
+        string? item,
+        string query,
+        SearchMatchOptions options,
+        List<string> suggestions)
+    {
+        if (item is null || string.IsNullOrWhiteSpace(item)) return;
+        if (query.Length > 0 && !SearchTextMatcher.Contains(item, query, options)) return;
+        suggestions.Add(item);
     }
 
     private void MoveSelection(int offset)
@@ -302,4 +360,38 @@ public sealed class SearchTextBox : TextBox
     }
 
     private void OnWindowDeactivated(object? sender, EventArgs e) => ClosePopup();
+
+    private bool IsInsideButton(DependencyObject? source)
+    {
+        while (source is not null && !ReferenceEquals(source, this))
+        {
+            if (source is ButtonBase) return true;
+            source = source is Visual ? VisualTreeHelper.GetParent(source) : LogicalTreeHelper.GetParent(source);
+        }
+        return false;
+    }
+
+    private sealed class SuggestionCollection : ObservableCollection<string>
+    {
+        public void ReplaceWith(IReadOnlyList<string> items)
+        {
+            if (HasSameItems(items)) return;
+
+            Items.Clear();
+            for (int index = 0; index < items.Count; index++) Items.Add(items[index]);
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+            OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+            OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
+
+        private bool HasSameItems(IReadOnlyList<string> items)
+        {
+            if (Count != items.Count) return false;
+            for (int index = 0; index < items.Count; index++)
+            {
+                if (!string.Equals(Items[index], items[index], StringComparison.Ordinal)) return false;
+            }
+            return true;
+        }
+    }
 }
