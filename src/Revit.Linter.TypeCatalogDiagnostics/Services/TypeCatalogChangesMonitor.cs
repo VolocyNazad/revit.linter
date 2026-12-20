@@ -45,7 +45,6 @@ internal sealed class TypeCatalogChangesMonitor : ITypeCatalogChangesMonitor
         _idlingScheduler = idlingScheduler;
         _elementChangesSender = elementChangesSender;
         _logger = logger;
-        _watcher.Changed += Watcher_Changed;
     }
 
     public bool Run()
@@ -54,6 +53,7 @@ internal sealed class TypeCatalogChangesMonitor : ITypeCatalogChangesMonitor
 
         _running = true;
         _revitEventSource.Changed += RevitEventSource_Changed;
+        _watcher.Changed += Watcher_Changed;
         RefreshWatchSet();
         return true;
     }
@@ -64,6 +64,7 @@ internal sealed class TypeCatalogChangesMonitor : ITypeCatalogChangesMonitor
 
         _running = false;
         _revitEventSource.Changed -= RevitEventSource_Changed;
+        _watcher.Changed -= Watcher_Changed;
         _watcher.ReplaceWatchSet([]);
 
         lock (_pendingSync)

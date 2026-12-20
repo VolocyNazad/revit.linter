@@ -55,3 +55,12 @@ Duplication is a signal, not a command to merge. Extract shared code when the co
 Keep [CHANGELOG.md](../../CHANGELOG.md) in the state the [changelog policy](changelog.md) requires:
 regular development leaves `## [Unreleased]` empty, a change carries its entry as a fragment in
 `changelog.d/`, and the release section is composed when a release is prepared.
+
+## Event subscriptions
+
+Subscribe to an external publisher either in the constructor of an application-lifetime object that
+unsubscribes in `Dispose`, or in the explicit lifecycle step (`Start`, `Initialize`) when the object has
+one. Unsubscribe in the matching `Dispose`, `Stop` or `Deinitialize` call, so subscribing and releasing
+stay symmetric. A subscription to a child object created and owned by the same class needs no separate
+unsubscription. When a class holds several subscriptions, release them together with the rest of its
+lifecycle state.
