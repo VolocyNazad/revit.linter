@@ -233,6 +233,9 @@ The root `.editorconfig` defines the portable formatting baseline. Repository-sp
 add stricter C# or analyzer-specific settings. See the
 [repository maintenance policy](policies/repository-maintenance.md#formatting-baseline).
 
+Code basics and the event-subscription lifecycle rule are in the
+[development policy](policies/development.md).
+
 ## Testing
 
 `tests/Revit.Linter.Testing` holds test doubles and helpers shared by several test projects (the

@@ -18,7 +18,7 @@ using System.Windows.Data;
 namespace Revit.Linter.FixReportPresenter.ViewModels;
 
 [GenerateLocalizedProperties]
-internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReportItemViewModel>
+internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReportItemViewModel>, IDisposable
 {
     private readonly IRevitContext _revitContext;
     private readonly IFixReportReceiver _fixReportReceiver;
@@ -75,8 +75,10 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
     [ObservableProperty]
     public partial CollectionViewSource? CollectionViewSource { get; private set; }
 
+    private TableColumnsViewModel? _columns;
+
     /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
-    public TableColumnsViewModel Columns => field ??= new(
+    public TableColumnsViewModel Columns => _columns ??= new(
         TableColumnIds.FixReport,
         _tableColumnsService,
         [
@@ -85,6 +87,13 @@ internal sealed partial class FixReportViewModel : ReportPaneViewModel<FixReport
             new(TableColumnKeys.Document, () => DocumentHeader),
             new(TableColumnKeys.Created, () => CreatedHeader),
         ]);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _columns?.Dispose();
+        _columns = null;
+    }
 
     [ObservableProperty]
     public partial FixReportItemViewModel? SelectedFixReport { get; set; }

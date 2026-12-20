@@ -23,7 +23,7 @@ using System.Windows.Threading;
 namespace Revit.Linter.DiagnosticListPresenter.ViewModels;
 
 [GenerateLocalizedProperties]
-internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDiagnosticListFilterReset
+internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDiagnosticListFilterReset, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly IRevitContext _revitContext;
@@ -139,9 +139,11 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
         }
     }
 
+    private TableColumnsViewModel? _columns;
+
     /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
     /// <remarks>The action columns have no key, so they are not listed and always stay visible.</remarks>
-    public TableColumnsViewModel Columns => field ??= new(
+    public TableColumnsViewModel Columns => _columns ??= new(
         TableColumnIds.Diagnostics,
         _tableColumnsService,
         [
@@ -152,6 +154,13 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
             new(TableColumnKeys.Tags, () => TagsHeader),
             new(TableColumnKeys.LastRun, () => LastRunHeader),
         ]);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _columns?.Dispose();
+        _columns = null;
+    }
 
     protected override void OnSearchChanged()
     {

@@ -31,7 +31,7 @@ internal sealed class NewDiagnosticOffer(
     IAlertService alertService,
     IPreviewMode previewMode,
     IValueStore<NewDiagnosticSettings> settingsStore,
-    ILogger<NewDiagnosticOffer> logger) : INewDiagnosticOffer
+    ILogger<NewDiagnosticOffer> logger) : INewDiagnosticOffer, IDisposable
 {
     private const string AlertId = "new-diagnostics";
     private const string PreviewAlertId = "new-preview-diagnostics";
@@ -42,6 +42,7 @@ internal sealed class NewDiagnosticOffer(
     private string[] _pendingCodes = [];
     private string[] _pendingPreviewCodes = [];
     private string[] _newPreviewCodes = [];
+    private bool _disposed;
 
     /// <inheritdoc />
     public event EventHandler? Changed;
@@ -97,6 +98,18 @@ internal sealed class NewDiagnosticOffer(
         {
             logger.LogError(exception, "Failed to offer the new diagnostics");
         }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        lock (_sync)
+        {
+            if (_disposed) return;
+            _disposed = true;
+        }
+
+        previewMode.Changed -= PreviewMode_Changed;
     }
 
     /// <inheritdoc />

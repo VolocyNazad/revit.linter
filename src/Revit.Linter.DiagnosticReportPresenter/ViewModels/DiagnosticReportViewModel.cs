@@ -142,7 +142,7 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
 }
 
 [GenerateLocalizedProperties]
-internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<DiagnosticReportItemViewModel>
+internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<DiagnosticReportItemViewModel>, IDisposable
 {
     private readonly IRevitContext _revitContext;
     private readonly IRevitEventSource _revitEventSource;
@@ -283,9 +283,11 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
     /// <remarks>The selection behavior of the table keeps this list in step with the grid.</remarks>
     public ObservableCollection<DiagnosticReportItemViewModel> SelectedReports { get; } = [];
 
+    private TableColumnsViewModel? _columns;
+
     /// <summary>Gets the popup that hides and shows the data columns of the table.</summary>
     /// <remarks>The action columns have no key, so they are not listed and always stay visible.</remarks>
-    public TableColumnsViewModel Columns => field ??= new(
+    public TableColumnsViewModel Columns => _columns ??= new(
         TableColumnIds.DiagnosticReport,
         _tableColumnsService,
         [
@@ -295,6 +297,13 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
             new(TableColumnKeys.Created, () => CreatedHeader),
             new(TableColumnKeys.Tags, () => TagsHeader),
         ]);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        _columns?.Dispose();
+        _columns = null;
+    }
 
     protected override void OnSearchChanged()
     {
