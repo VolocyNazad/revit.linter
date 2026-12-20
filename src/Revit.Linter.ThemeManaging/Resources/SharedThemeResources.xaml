@@ -458,9 +458,7 @@
     </Style>
 
     <!--  Document selector of the report panes; the view sets its items, selection and tooltips.  -->
-    <Style
-        BasedOn="{StaticResource LinterRadioListBox}"
-        TargetType="{x:Type controls:DocumentSelector}">
+    <Style BasedOn="{StaticResource LinterRadioListBox}" TargetType="{x:Type controls:DocumentSelector}">
         <Setter Property="DisplayMemberPath" Value="DisplayName" />
         <Setter Property="SelectedValuePath" Value="Title" />
     </Style>
@@ -693,9 +691,7 @@
         Finding code cell: selectable read-only text crossed out for an obsolete check and colored by
         the severity of the finding. The control supplies the values and the tooltip explicitly.
     -->
-    <Style
-        BasedOn="{StaticResource LinterReadOnlyCellTextBox}"
-        TargetType="{x:Type controls:FindingCodeText}">
+    <Style BasedOn="{StaticResource LinterReadOnlyCellTextBox}" TargetType="{x:Type controls:FindingCodeText}">
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsObsolete, RelativeSource={RelativeSource Self}}" Value="True">
                 <Setter Property="TextDecorations" Value="Strikethrough" />
@@ -1483,14 +1479,10 @@
                                 <behaviors:PopupToggleBehavior Popup="{Binding ElementName=ColumnsPopup}" />
                             </i:Interaction.Behaviors>
                         </ToggleButton>
-                        <Popup
-                            x:Name="ColumnsPopup"
-                            Style="{StaticResource LinterToolBarPopup}">
+                        <Popup x:Name="ColumnsPopup" Style="{StaticResource LinterToolBarPopup}">
                             <Border Style="{StaticResource LinterPopupPanel}">
                                 <StackPanel>
-                                    <ItemsControl
-                                        ItemTemplate="{StaticResource LinterColumnCheckBoxTemplate}"
-                                        ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <ItemsControl ItemTemplate="{StaticResource LinterColumnCheckBoxTemplate}" ItemsSource="{Binding ItemsSource, RelativeSource={RelativeSource TemplatedParent}}" />
                                     <Rectangle Margin="0,4" Style="{StaticResource LinterHorizontalDivider}" />
                                     <Button
                                         Command="{Binding ResetCommand, RelativeSource={RelativeSource TemplatedParent}}"
