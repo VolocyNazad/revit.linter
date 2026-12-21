@@ -115,8 +115,8 @@ internal static class CollisionScan
     public static int Before(IReadOnlyList<Element> elements, Options options)
     {
         elements = ValidOnly(elements);
-        var solidsById = new Dictionary<long, IReadOnlyCollection<Solid>>();
-        var boxById = new Dictionary<long, BoundingBoxXYZ>();
+        Dictionary<long, IReadOnlyCollection<Solid>> solidsById = [];
+        Dictionary<long, BoundingBoxXYZ> boxById = [];
         var collisions = 0;
 
         foreach (Element target in elements)
@@ -148,9 +148,9 @@ internal static class CollisionScan
     public static int After(IReadOnlyList<Element> elements, Options options)
     {
         elements = ValidOnly(elements);
-        var solidsById = new Dictionary<long, IReadOnlyCollection<Solid>>();
-        var boxById = new Dictionary<long, BoundingBoxXYZ>();
-        var pairIntersects = new Dictionary<(long, long), bool>();
+        Dictionary<long, IReadOnlyCollection<Solid>> solidsById = [];
+        Dictionary<long, BoundingBoxXYZ> boxById = [];
+        Dictionary<(long, long), bool> pairIntersects = [];
         var collisions = 0;
 
         foreach (Element target in elements)
@@ -244,7 +244,7 @@ internal static class CollisionScan
 
         if (!anyInvalid) return elements;
 
-        var filtered = new List<Element>(elements.Count);
+        List<Element> filtered = [with(capacity: elements.Count)];
         foreach (Element element in elements)
         {
             if (element.IsValidObject)

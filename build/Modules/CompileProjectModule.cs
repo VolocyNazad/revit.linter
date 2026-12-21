@@ -15,7 +15,7 @@ public sealed class CompileProjectModule : Module<CompiledRevitTarget[]>
     {
         var versioning = (await context.GetModule<ResolveVersioningModule>()).ValueOrDefault!;
         var configurations = (await context.GetModule<ResolveConfigurationsModule>()).ValueOrDefault!;
-        var targets = new List<CompiledRevitTarget>(configurations.Length);
+        List<CompiledRevitTarget> targets = [with(capacity: configurations.Length)];
 
         foreach (var configuration in configurations)
         {

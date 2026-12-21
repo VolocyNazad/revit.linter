@@ -15,8 +15,8 @@ internal sealed class FamilyTypeCatalogFile
         TypeNames = typeNames;
         // Revit reads catalog parameter names case-sensitively, so a column with different casing
         // does not fill the parameter.
-        _parameterNames = new HashSet<string>(parameterNames, StringComparer.Ordinal);
-        _typeNames = new HashSet<string>(typeNames, StringComparer.OrdinalIgnoreCase);
+        _parameterNames = [with(parameterNames, StringComparer.Ordinal)];
+        _typeNames = [with(typeNames, StringComparer.OrdinalIgnoreCase)];
     }
 
     public string FileName { get; }

@@ -17,7 +17,7 @@ internal sealed record SizeTableReferenceCollection(
 {
     /// <summary>Gets a collection for a document that has no size tables or no family.</summary>
     public static SizeTableReferenceCollection Empty { get; } = new(
-        null, [], new HashSet<string>(StringComparer.OrdinalIgnoreCase), [], false, true);
+        null, [], [with(StringComparer.OrdinalIgnoreCase)], [], false, true);
 
     /// <summary>Gets a value indicating whether a stored table is referenced by a type or a formula.</summary>
     /// <param name="tableName">The stored table name.</param>

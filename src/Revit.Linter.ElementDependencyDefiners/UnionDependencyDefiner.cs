@@ -71,7 +71,7 @@ public class UnionDependencyDefiner(IElementsDependencyDefiner first, IElementsD
 	/// <inheritdoc />
 	public IEnumerable<Element> All(Element element)
 	{
-		var firstSet = new HashSet<Element>(first.All(element), ElementEqualityComparer.Instance);
+		HashSet<Element> firstSet = [with(first.All(element), ElementEqualityComparer.Instance)];
 		firstSet.UnionWith(second.All(element));
 		return firstSet;
 	}

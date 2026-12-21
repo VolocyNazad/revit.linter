@@ -33,7 +33,7 @@ internal static class ShellFolderDialog
 
             dialog.GetResults(out results);
             results.GetCount(out uint count);
-            var folders = new List<string>((int)count);
+            List<string> folders = [with(capacity: (int)count)];
             for (uint index = 0; index < count; index++)
             {
                 results.GetItemAt(index, out IShellItem item);

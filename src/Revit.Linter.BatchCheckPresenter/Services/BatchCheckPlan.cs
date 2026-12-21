@@ -27,13 +27,13 @@ internal static class BatchCheckPlan
         IEnumerable<string> filePaths, IEnumerable<(string PathName, string Title)> openDocuments)
     {
         (string PathName, string Title)[] documents = [.. openDocuments];
-        var openPaths = new HashSet<string>(
+        HashSet<string> openPaths = [with(
             documents.Select(document => Normalize(document.PathName)).Where(path => path.Length > 0),
-            StringComparer.OrdinalIgnoreCase);
-        var openNames = new HashSet<string>(
+            StringComparer.OrdinalIgnoreCase)];
+        HashSet<string> openNames = [with(
             documents.Select(document => NormalizeName(document.Title)).Where(name => name.Length > 0),
-            StringComparer.OrdinalIgnoreCase);
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            StringComparer.OrdinalIgnoreCase)];
+        HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase)];
         List<BatchCheckFilePlan> plan = [];
 
         foreach (string filePath in filePaths)

@@ -33,11 +33,11 @@ public class LinkCandidatePartitionBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        _groupCandidates = new List<LinkedCandidate>(CandidateCount);
+        _groupCandidates = [with(CandidateCount)];
         for (var i = 0; i < CandidateCount; i++)
             _groupCandidates.Add(new LinkedCandidate(ElementId: 100_000 + i, InstanceId: i % InstanceCount));
 
-        _targetIds = new List<long>(TargetCount);
+        _targetIds = [with(TargetCount)];
         for (var i = 0; i < TargetCount; i++)
             _targetIds.Add(200_000 + i);
     }

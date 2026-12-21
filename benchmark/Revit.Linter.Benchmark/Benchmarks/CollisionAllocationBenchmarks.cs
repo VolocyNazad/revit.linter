@@ -32,8 +32,8 @@ public class CollisionAllocationBenchmarks
     public void Setup()
     {
         _pairs = new (long, long)[Count];
-        _stringCache = new Dictionary<string, int>(Count, StringComparer.Ordinal);
-        _tupleCache = new Dictionary<(long, long), int>(Count);
+        _stringCache = [with(Count, StringComparer.Ordinal)];
+        _tupleCache = [with(Count)];
         for (var index = 0; index < Count; index++)
         {
             (long targetId, long candidateId) = (TargetBase + index, CandidateBase + index);

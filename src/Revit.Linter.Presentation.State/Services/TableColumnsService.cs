@@ -28,7 +28,7 @@ public sealed class TableColumnsService : ITableColumnsService, IDisposable
     public TableColumnsService(IValueStore<TableColumnsSettings> store)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
-        _hidden = new HashSet<string>(store.CurrentValue.Hidden ?? [], StringComparer.Ordinal);
+        _hidden = [with(store.CurrentValue.Hidden ?? [], StringComparer.Ordinal)];
         _widths = ToWidths(store.CurrentValue.Widths);
         _subscription = store.OnChange(ApplyStoredSettings);
     }
@@ -117,7 +117,7 @@ public sealed class TableColumnsService : ITableColumnsService, IDisposable
 
     private void ApplyStoredSettings(TableColumnsSettings settings)
     {
-        var storedHidden = new HashSet<string>(settings.Hidden ?? [], StringComparer.Ordinal);
+        HashSet<string> storedHidden = [with(settings.Hidden ?? [], StringComparer.Ordinal)];
         Dictionary<(string Table, string Column), double> storedWidths = ToWidths(settings.Widths);
         bool hiddenChanged = !storedHidden.SetEquals(_hidden);
         bool widthsChanged = !WidthsEqual(storedWidths);

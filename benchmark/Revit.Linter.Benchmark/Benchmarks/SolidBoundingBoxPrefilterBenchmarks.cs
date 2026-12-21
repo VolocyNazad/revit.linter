@@ -71,8 +71,8 @@ public class SolidBoundingBoxPrefilterBenchmarks : RevitApiBenchmark
         // Geometry is readable only after commit: the new walls are not regenerated before that.
         _targetSolid = FirstSolid(target.get_Geometry(options));
 
-        _overlappingSolids = new List<Solid>(PairCount);
-        _disjointSolids = new List<Solid>(PairCount);
+        _overlappingSolids = [with(PairCount)];
+        _disjointSolids = [with(PairCount)];
         Transform farAway = Transform.CreateTranslation(new XYZ(500, 0, 0));
         foreach (Wall candidate in candidates)
         {

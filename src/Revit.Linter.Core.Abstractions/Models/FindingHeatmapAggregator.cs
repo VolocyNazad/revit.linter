@@ -48,14 +48,14 @@ public static class FindingHeatmapAggregator
 
             if (!byElement.TryGetValue(finding.Element, out var current))
             {
-                byElement[finding.Element] = (finding.Severity, new HashSet<string>(StringComparer.Ordinal) { finding.Code });
+                byElement[finding.Element] = (finding.Severity, [with(StringComparer.Ordinal), finding.Code]);
                 continue;
             }
 
             if (finding.Severity > current.Severity)
             {
                 byElement[finding.Element] = (
-                    finding.Severity, new HashSet<string>(StringComparer.Ordinal) { finding.Code });
+                    finding.Severity, [with(StringComparer.Ordinal), finding.Code]);
             }
             else if (finding.Severity == current.Severity)
             {

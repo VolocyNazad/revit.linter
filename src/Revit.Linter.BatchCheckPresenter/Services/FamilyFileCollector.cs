@@ -18,8 +18,8 @@ internal static class FamilyFileCollector
     /// <returns>The distinct full paths of the family files, sorted by path.</returns>
     public static IReadOnlyList<string> Collect(string folderPath, bool includeSubfolders)
     {
-        var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var pending = new Stack<string>();
+        HashSet<string> files = [with(StringComparer.OrdinalIgnoreCase)];
+        Stack<string> pending = new();
         pending.Push(folderPath);
         while (pending.Count > 0)
         {
@@ -59,7 +59,7 @@ internal static class FamilyFileCollector
             return [];
         }
 
-        var result = new List<string>(subdirectories.Length);
+        List<string> result = [with(capacity: subdirectories.Length)];
         foreach (string subdirectory in subdirectories)
         {
             try

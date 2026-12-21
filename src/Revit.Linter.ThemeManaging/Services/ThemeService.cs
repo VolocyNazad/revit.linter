@@ -41,7 +41,7 @@ internal sealed partial class ThemeService : IThemeService
 
     private static void ApplyTheme(DependencyObject root, bool isDarkTheme)
     {
-        var visited = new HashSet<DependencyObject>(DependencyObjectReferenceComparer.Instance);
+        HashSet<DependencyObject> visited = [with(DependencyObjectReferenceComparer.Instance)];
         ApplyTheme(root, isDarkTheme, visited);
     }
 

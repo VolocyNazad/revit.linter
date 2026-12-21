@@ -20,7 +20,7 @@ internal sealed class PerformanceAdviserDiagnostic : IDocumentDiagnostic
             IList<FailureMessage> messages;
             try
             {
-                messages = adviser.ExecuteRules(targetDocument, new List<PerformanceAdviserRuleId> { ruleId });
+                messages = adviser.ExecuteRules(targetDocument, [ruleId]);
             }
             catch (Autodesk.Revit.Exceptions.ApplicationException)
             {

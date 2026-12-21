@@ -32,7 +32,7 @@ internal sealed class DiagnosticCatalogSnapshotOwner : IDisposable
         IEnumerable<ElementDiagnosticRegistration> elementDiagnostics,
         IEnumerable<DocumentDiagnosticRegistration> documentDiagnostics)
     {
-        var disposed = new HashSet<object>(ReferenceComparer.Instance);
+        HashSet<object> disposed = [with(ReferenceComparer.Instance)];
         foreach (object component in GetOwnedComponents(elementDiagnostics, documentDiagnostics))
         {
             if (component is IDisposable disposable && disposed.Add(component))
