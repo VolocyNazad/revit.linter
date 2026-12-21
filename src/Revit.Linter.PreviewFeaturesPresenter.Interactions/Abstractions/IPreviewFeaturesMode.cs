@@ -1,4 +1,4 @@
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 
 /// <summary>Tells whether the user has opted into the preview features.</summary>
 /// <remarks>

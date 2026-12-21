@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.SizeTableDiagnostics;
 

@@ -5,6 +5,7 @@ using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.DialogPresenter.Infrastructure;
 using Revit.Linter.Localization;
 using System.Windows;
+using Revit.Linter.Presentation.Abstractions.Services;
 
 namespace Revit.Linter.DialogPresenter.ViewModels;
 

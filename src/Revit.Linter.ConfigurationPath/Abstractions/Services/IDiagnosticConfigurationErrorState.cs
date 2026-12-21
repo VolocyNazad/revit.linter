@@ -1,4 +1,4 @@
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 /// <summary>
 /// Accumulates the configuration problems found while one diagnostic catalog snapshot is built.

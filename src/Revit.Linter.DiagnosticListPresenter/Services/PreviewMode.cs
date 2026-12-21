@@ -1,6 +1,7 @@
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DiagnosticListPresenter.Models;
 using Toolkit.ValueStore.Abstractions;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticListPresenter.Services;
 

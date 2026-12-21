@@ -1,4 +1,4 @@
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 /// <summary>Exposes the configuration file parsing failure that the application should show the user.</summary>
 public interface IDiagnosticConfigurationParseErrorSource

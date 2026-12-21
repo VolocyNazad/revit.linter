@@ -28,6 +28,8 @@ using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Threading;
 using Toolkit.ValueStore.Abstractions;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 

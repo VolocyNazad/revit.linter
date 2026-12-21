@@ -1,5 +1,6 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.ConfigurationPath.Services;
 

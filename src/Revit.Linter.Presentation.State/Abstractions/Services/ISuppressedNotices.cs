@@ -1,4 +1,4 @@
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.Presentation.Abstractions.Services;
 
 /// <summary>Remembers the notices the user asked not to show again.</summary>
 /// <remarks>

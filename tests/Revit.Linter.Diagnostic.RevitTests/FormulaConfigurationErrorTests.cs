@@ -8,6 +8,7 @@ using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.Languages.Factories;
 using Revit.Linter.ParameterElementDiagnostics;
 using Revit.Linter.UserDiagnostics;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

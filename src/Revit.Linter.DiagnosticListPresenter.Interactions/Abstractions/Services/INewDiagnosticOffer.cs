@@ -1,4 +1,4 @@
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 /// <summary>Offers the built-in diagnostics that appeared after the user's last start.</summary>
 /// <remarks>

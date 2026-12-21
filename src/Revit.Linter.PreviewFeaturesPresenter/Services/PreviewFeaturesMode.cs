@@ -1,6 +1,7 @@
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.PreviewFeaturesPresenter.Models;
 using Toolkit.ValueStore.Abstractions;
+using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.Services;
 

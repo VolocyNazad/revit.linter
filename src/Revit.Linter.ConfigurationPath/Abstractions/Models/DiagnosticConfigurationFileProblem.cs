@@ -1,4 +1,4 @@
-namespace Revit.Linter.Core.Abstractions.Models;
+namespace Revit.Linter.ConfigurationPath.Abstractions.Models;
 
 /// <summary>Identifies one problem found in a diagnostic configuration file.</summary>
 public enum DiagnosticConfigurationFileProblemCode

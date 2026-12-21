@@ -4,6 +4,7 @@ using Revit.Linter.BatchCheckPresenter.Interactions.Abstractions;
 using Revit.Linter.BatchCheckPresenter.ViewModels;
 using Revit.Linter.Core.Abstractions.Services;
 using System.Windows;
+using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 
 namespace Revit.Linter.BatchCheckPresenter.Services;
 

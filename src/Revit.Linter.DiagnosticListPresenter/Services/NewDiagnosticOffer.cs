@@ -8,6 +8,8 @@ using Revit.Linter.Presentation.Abstractions.Services;
 using Revit.Linter.Presentation.Models;
 using System.Globalization;
 using Toolkit.ValueStore.Abstractions;
+using Revit.Linter.DiagnosticListPresenter.Abstractions.Models;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticListPresenter.Services;
 

@@ -31,6 +31,8 @@
 		<ProjectReference Include="..\Revit.Linter.Presentation.State\Revit.Linter.Presentation.State.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ReportMessaging\Revit.Linter.ReportMessaging.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ThemeManaging\Revit.Linter.ThemeManaging.csproj" />
+		<ProjectReference Include="..\Revit.Linter.DiagnosticListPresenter.Interactions\Revit.Linter.DiagnosticListPresenter.Interactions.csproj" />
+		<ProjectReference Include="..\Revit.Linter.PreviewFeaturesPresenter.Interactions\Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj" />
 	</ItemGroup>
 
 </Project>

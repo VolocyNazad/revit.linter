@@ -21,5 +21,7 @@
 		<ProjectReference Include="..\..\src\Revit.Linter.BatchCheckPresenter\Revit.Linter.BatchCheckPresenter.csproj" />
 		<ProjectReference Include="..\..\src\Revit.Linter.Core\Revit.Linter.Core.csproj" />
 		<ProjectReference Include="..\..\src\Revit.Linter.DialogPresenter\Revit.Linter.DialogPresenter.csproj" />
+		<ProjectReference Include="..\..\src\Revit.Linter.DiagnosticListPresenter.Interactions\Revit.Linter.DiagnosticListPresenter.Interactions.csproj" />
+		<ProjectReference Include="..\..\src\Revit.Linter.PreviewFeaturesPresenter.Interactions\Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj" />
 	</ItemGroup>
 </Project>

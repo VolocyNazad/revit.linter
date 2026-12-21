@@ -1,6 +1,7 @@
 using Revit.Linter.Languages.Factories;
 using Microsoft.Extensions.Logging;
 using UserDiagnosticRule = Revit.Linter.UserDiagnostics.Models.DiagnosticRule;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.UserDiagnostics;
 

@@ -6,6 +6,7 @@ using Revit.Linter.SizeTableDiagnostics.Diagnostics.MissingSizeTable;
 using Revit.Linter.SizeTableDiagnostics.Diagnostics.MissingSizeTableColumn;
 using Revit.Linter.SizeTableDiagnostics.Diagnostics.UnresolvedSizeTableArgument;
 using Revit.Linter.SizeTableDiagnostics.Diagnostics.UnusedSizeTables;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.SizeTableDiagnostics.RevitTests;
 

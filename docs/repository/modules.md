@@ -24,9 +24,13 @@ removal. The host references `Revit.Linter.DevDiagnostics` only in a Debug confi
 `Revit.Linter.Core.Abstractions` owns the shared diagnostic surface that compiles without Revit: rule
 models, rule types, severity, parameters and fix/visualization pipeline definitions, the findings heat map
 aggregation and fixed colour table, the diagnostic identity, state, tags, verdict and feedback models,
-documentation pages, UI activity facts, product identity, the configuration-reading contracts and the host
-seams that carry no Revit type. It targets `netstandard2.0` and must not reference the Revit API, WPF or the
-Revit SDK.
+documentation pages, UI activity facts, product identity, the shared search matching rule, the update
+notification model shared with the updater by source link and the host seams that carry no Revit type. Feature-specific contracts live with the owning module instead: the
+configuration-reading contracts and built-in state overrides in `Revit.Linter.ConfigurationPath`, the new
+diagnostic offer and preview-check mode in `Revit.Linter.DiagnosticListPresenter.Interactions`, the
+experimental-feature mode in `Revit.Linter.PreviewFeaturesPresenter.Interactions`, and the suppressed
+notices in `Revit.Linter.Presentation.State`. It targets `netstandard2.0` and must not reference the Revit
+API, WPF or the Revit SDK.
 
 `Revit.Linter.Core` owns the Revit-facing contracts of the same surface: element and document
 diagnostics, their filters and fixes, visualization pipelines, contexts and the findings heat map service,
@@ -71,9 +75,11 @@ enrichers in its logging setup.
 `Revit.Linter.DiagnosticConfiguration` owns the configuration file envelope, YAML reading,
 type-specific rule validation and the comment-preserving text editor used to write configuration
 changes. It is Revit-independent; `Revit.Linter.ConfigurationPath` keeps the Revit-version-aware paths
-behind `IConfigurationPaths`, file discovery and change watching, delegates format work to it, and applies
-check state changes through `DiagnosticStateEditor`, which updates the shared diagnostic state after a
-successful write.
+behind `IConfigurationPaths`, file discovery and change watching, owns the configuration-reading
+contracts (`IDiagnosticConfigurationService`, the configuration error and problem sources,
+`DiagnosticConfigurationFileProblem`, `IDiagnosticStateEditor` and `IBuiltInDiagnosticStateProvider`),
+delegates format work to it, and applies check state changes through `DiagnosticStateEditor`, which
+updates the shared diagnostic state after a successful write.
 The startup migration of the legacy split files and the validation and dispatch rules are in
 [configuration and diagnostics](../architecture.md#diagnostics-and-reports).
 
@@ -135,7 +141,7 @@ initialize, and `FilteredRowCollection` in `Revit.Linter.Presentation` saves a c
 the user and restores it when it attaches the rows.
 
 `SuppressedNotices` in the same project implements `ISuppressedNotices` from
-`Revit.Linter.Core.Abstractions/Services` and remembers the permanent **Don't show again** choice of
+`Revit.Linter.Presentation.State/Abstractions/Services` and remembers the permanent **Don't show again** choice of
 a notice or a dialog in `suppressedNotices.yml`. The identity belongs to the caller, so an inline alert
 and a modal dialog share one store without knowing how the other is drawn. The dialog requests carry an
 optional `SuppressionId`: a suppressed informational dialog stays closed, and a suppressed confirmation
@@ -252,7 +258,11 @@ document and reports whether a requested binding is already configured. The host
 composition root, and its Revit tests live in `tests/Revit.Linter.ProjectParameterManaging.RevitTests`.
 
 `Revit.Linter.DiagnosticListPresenter` owns the Diagnostics pane and the offer of the built-in diagnostics that
-appeared after the user's last start. `NewDiagnosticOffer` keeps the seen codes in `newDiagnostics.yml`, writes
+appeared after the user's last start. Its contracts with other modules live in
+`Revit.Linter.DiagnosticListPresenter.Interactions`: the host, the diagnostic service and the other panes
+consume `INewDiagnosticOffer` and `IPreviewMode` from that project without referencing the pane implementation;
+the planning models that compare the current codes with the seen ones live in
+`Abstractions/Models` of the presenter. `NewDiagnosticOffer` keeps the seen codes in `newDiagnostics.yml`, writes
 `isActive: false` for the new ones before the panes read the catalog, marks their rows as new and raises the
 inline alert that enables them; the first start records the catalog of that start, so a fresh installation
 keeps the product defaults. It also remembers the checks introduced as preview: when one becomes regular and is
@@ -400,7 +410,8 @@ storage and cache rules are in [element ignoring](../architecture.md#element-ign
 
 `Revit.Linter.PreviewFeaturesPresenter` owns the mode for whole features that are still in development and
 its settings window. The mode is separate from the preview checks: `PreviewFeaturesMode` stores the
-per-user choice in `previewFeatures.yml` and publishes it through `IPreviewFeaturesMode`, the modeless
+per-user choice in `previewFeatures.yml` and publishes it through `IPreviewFeaturesMode` from
+`Revit.Linter.PreviewFeaturesPresenter.Interactions`, the modeless
 settings window switched from the ribbon **Settings** button explains the experimental features, and the shared run
 control of the panes shows its batch-check button only while the mode is on. The window keeps one instance;
 a second call brings the open one forward. The feature entry point is `IPreviewFeatures` of

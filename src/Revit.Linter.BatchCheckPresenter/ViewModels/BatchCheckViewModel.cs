@@ -15,6 +15,8 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using Toolkit.ValueStore.Abstractions;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
+using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 
 namespace Revit.Linter.BatchCheckPresenter.ViewModels;
 
