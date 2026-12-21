@@ -1,6 +1,6 @@
 using Revit.Linter.Core.Abstractions.Models;
 
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 /// <summary>
 /// Persists a check state change and keeps the effective state of the check in step with the file.

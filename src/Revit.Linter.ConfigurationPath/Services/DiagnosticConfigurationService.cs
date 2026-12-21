@@ -3,6 +3,7 @@ using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.DiagnosticConfiguration.Validation;
+using Revit.Linter.ConfigurationPath.Abstractions.Models;
 
 namespace Revit.Linter.ConfigurationPath.Services;
 

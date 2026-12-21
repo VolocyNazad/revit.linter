@@ -21,7 +21,8 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
 - `Revit.Linter.DiagnosticConfiguration` owns the configuration file envelope, YAML reading, rule validation
   and the comment-preserving text editor. It is Revit-independent.
   - `Revit.Linter.ConfigurationPath` keeps the Revit-version-aware paths behind `IConfigurationPaths`, source
-    precedence, change watching and the service surface, and delegates format work to this module.
+    precedence, change watching, the configuration-reading contracts and the built-in state overrides, and
+    delegates format work to this module.
 - The configuration file is hand-documented: comments, `section` markers, key order and quoting are part of
   the user-facing file. Writers patch the affected text spans instead of serializing the parsed model; the
   shared editor guarantees that invariant for both writers.
@@ -35,8 +36,9 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
   - A contract a module publishes to other modules stays in its `Abstractions/` when consumers may
     reference the module.
   - When a consumer must not reference the implementation project, the contract lives in a
-    `<Module>.Interactions` project (`Revit.Linter.DiagnosticReportPresenter.Interactions`,
-    `Revit.Linter.ElementContextMenu.Interactions`).
+    `<Module>.Interactions` project (`Revit.Linter.DiagnosticListPresenter.Interactions`,
+    `Revit.Linter.DiagnosticReportPresenter.Interactions`, `Revit.Linter.ElementContextMenu.Interactions`,
+    `Revit.Linter.PreviewFeaturesPresenter.Interactions`).
   - Cross-cutting contracts implemented by the host live in `Revit.Linter.Core.Abstractions`
     (`IRevitEventSource`, `IClipboardService`, `IShellLauncher`, `IDocumentationLauncher`,
     `IUserInterfaceActivityStream`, `IFormulaCompilationNotifier`); `IRevitIdlingScheduler`, which takes

@@ -4,6 +4,7 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.Models;
 using Toolkit.ValueStore.Abstractions;
+using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 
 namespace Revit.Linter.PreviewFeaturesPresenter.ViewModels;
 

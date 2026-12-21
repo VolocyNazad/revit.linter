@@ -5,6 +5,7 @@ using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.TypeCatalogDiagnostics.DI;
 using Revit.Linter.Testing;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.TypeCatalogDiagnostics.RevitTests;
 

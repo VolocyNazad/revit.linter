@@ -17,6 +17,7 @@ using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions;
 using Revit.Linter.TypeCatalogDiagnostics.Abstractions.Services;
 using Revit.Linter.WelcomePresenter.Abstractions.Services;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 using Revit.TransactionMemoryCache.Abstractions.Services;
 using System.Reflection;
 #if !AFTER2024

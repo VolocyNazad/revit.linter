@@ -10,6 +10,7 @@ using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
 using Revit.Linter.ReportMessaging;
 using System.Globalization;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticListPresenter.ViewModels;
 

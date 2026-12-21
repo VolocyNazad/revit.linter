@@ -43,6 +43,8 @@
 		<ProjectReference Include="..\Revit.Linter.ReportMessaging\Revit.Linter.ReportMessaging.csproj" />
 		<ProjectReference Include="..\Revit.Linter.RunDiagnosticPresenter\Revit.Linter.RunDiagnosticPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ThemeManaging\Revit.Linter.ThemeManaging.csproj" />
+		<ProjectReference Include="..\Revit.Linter.DiagnosticListPresenter.Interactions\Revit.Linter.DiagnosticListPresenter.Interactions.csproj" />
+		<ProjectReference Include="..\Revit.Linter.ConfigurationPath\Revit.Linter.ConfigurationPath.csproj" />
 	</ItemGroup>
 </Project>
 

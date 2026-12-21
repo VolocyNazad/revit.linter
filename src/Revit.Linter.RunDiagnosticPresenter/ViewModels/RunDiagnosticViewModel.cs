@@ -17,6 +17,7 @@ using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 using Revit.Linter.RunDiagnosticPresenter.Abstractions;
 using Toolkit.ValueStore.Abstractions;
 using System.Diagnostics;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.RunDiagnosticPresenter.ViewModels;
 

@@ -1,6 +1,6 @@
 using Revit.Linter.Core.Abstractions.Models;
 
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 /// <summary>Supplies the configuration overrides declared for the built-in diagnostics.</summary>
 public interface IBuiltInDiagnosticStateProvider

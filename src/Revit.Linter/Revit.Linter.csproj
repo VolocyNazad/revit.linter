@@ -112,6 +112,7 @@
 
 	<ItemGroup Condition="$(Configuration.Contains('Debug'))">
 		<ProjectReference Include="..\Revit.Linter.DevDiagnostics\Revit.Linter.DevDiagnostics.csproj" />
+		<ProjectReference Include="..\Revit.Linter.DiagnosticListPresenter.Interactions\Revit.Linter.DiagnosticListPresenter.Interactions.csproj" />
 	</ItemGroup>
 
 </Project>

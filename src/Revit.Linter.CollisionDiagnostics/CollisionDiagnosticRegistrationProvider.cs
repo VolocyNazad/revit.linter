@@ -3,6 +3,7 @@ using Revit.Linter.CollisionDiagnostics.Abstractions.Infrastructure.Services;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.Languages.Factories;
 using CollisionDiagnosticRule = Revit.Linter.CollisionDiagnostics.Models.DiagnosticRule;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.CollisionDiagnostics;
 

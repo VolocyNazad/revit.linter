@@ -1,6 +1,6 @@
 using Revit.Linter.Core.Abstractions.Models;
 
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 /// <summary>Provides the rules of every diagnostic configuration file in source precedence order.</summary>
 public interface IDiagnosticConfigurationService

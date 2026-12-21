@@ -1,4 +1,4 @@
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 /// <summary>
 /// Exposes the configuration rules a diagnostic module had to skip while loading its configuration file.

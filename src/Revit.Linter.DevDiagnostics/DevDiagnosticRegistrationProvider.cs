@@ -1,3 +1,4 @@
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 namespace Revit.Linter.DevDiagnostics;
 
 /// <summary>Registers the empty checks that exercise the new-check and preview offers in a Debug build.</summary>

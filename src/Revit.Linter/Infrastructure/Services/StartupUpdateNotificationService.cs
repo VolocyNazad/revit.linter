@@ -6,6 +6,7 @@ using Revit.Linter.DialogPresenter.Abstractions;
 using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
+using Revit.Linter.Infrastructure.Models;
 
 namespace Revit.Linter.Infrastructure.Services;
 

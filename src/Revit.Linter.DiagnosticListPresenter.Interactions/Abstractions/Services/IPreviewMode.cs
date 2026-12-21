@@ -1,4 +1,4 @@
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 /// <summary>Tells whether the user has opted into the preview checks.</summary>
 /// <remarks>

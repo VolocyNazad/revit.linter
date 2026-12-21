@@ -5,6 +5,7 @@ using Revit.Linter.DiagnosticListPresenter.Services;
 using Revit.Linter.DiagnosticListPresenter.Views;
 using MVVM.DependencyInjection;
 using Revit.Linter.DiagnosticListPresenter.ViewModels;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticListPresenter.DI;
 

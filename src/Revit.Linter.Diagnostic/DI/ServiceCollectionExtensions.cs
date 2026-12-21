@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.Diagnostic.Services;
+using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.Diagnostic.DI;
 

@@ -6,6 +6,7 @@ using Revit.Linter.ParameterElementDiagnostics.Infrastructure.Utils;
 using Revit.Linter.ParameterElementDiagnostics.Models;
 using ParameterDiagnosticRule = Revit.Linter.ParameterElementDiagnostics.Models.DiagnosticRule;
 using ParameterElementData = Revit.Linter.ParameterElementDiagnostics.Models.ParameterElementData;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.ParameterElementDiagnostics;
 

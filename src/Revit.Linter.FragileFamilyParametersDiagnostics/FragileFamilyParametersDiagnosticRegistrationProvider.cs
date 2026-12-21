@@ -1,4 +1,5 @@
 using Revit.Linter.ElementVisualization.Abstractions.Services;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 namespace Revit.Linter.FragileFamilyParametersDiagnostics;
 

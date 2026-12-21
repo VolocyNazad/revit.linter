@@ -1,6 +1,6 @@
-using Revit.Linter.Core.Abstractions.Models;
+using Revit.Linter.DiagnosticListPresenter.Abstractions.Models;
 
-namespace Revit.Linter.Core.Tests;
+namespace Revit.Linter.DiagnosticListPresenter.Tests;
 
 public sealed class NewDiagnosticPlannerTests
 {

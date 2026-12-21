@@ -1,6 +1,6 @@
-using Revit.Linter.Core.Abstractions.Models;
+using Revit.Linter.ConfigurationPath.Abstractions.Models;
 
-namespace Revit.Linter.Core.Abstractions.Services;
+namespace Revit.Linter.ConfigurationPath.Abstractions.Services;
 
 /// <summary>Exposes the structured problems found in the diagnostic configuration files.</summary>
 /// <remarks>

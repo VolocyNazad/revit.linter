@@ -15,5 +15,6 @@
 		<ProjectReference Include="..\Revit.Linter.ElementChangesProvider\Revit.Linter.ElementChangesProvider.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ElementVisualization\Revit.Linter.ElementVisualization.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
+		<ProjectReference Include="..\Revit.Linter.ConfigurationPath\Revit.Linter.ConfigurationPath.csproj" />
 	</ItemGroup>
 </Project>
