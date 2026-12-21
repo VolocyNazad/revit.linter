@@ -11,7 +11,8 @@ The supported Revit version set is declared by the `Release_*` configurations in
 ## SDK selection
 
 - Take the .NET SDK from the repository-root `global.json`; it is the only source of the SDK for local builds, CI and release publishing.
-- Keep `global.json` on a stable SDK `10.0.103` or later in the `10.0` major/minor line, with `rollForward: latestFeature` and `allowPrerelease: false`. Do not move to another major/minor line without changing this policy and `global.json` in the same change.
+- Keep `global.json` on a stable SDK `11.0.101` or later in the `11.0` major/minor line, with `rollForward: latestFeature` and `allowPrerelease: false`. Do not move to another major/minor line without changing this policy and `global.json` in the same change.
+- Compile every build unit with `LangVersion 15.0`; PolySharp supplies the runtime-agnostic polyfills that `netstandard2.0` and `net48` need. Change the language version together with the SDK line, the build-unit props and the Roslyn baseline.
 - Read the SDK in every GitHub Actions setup step with `global-json-file: global.json` after checkout. Do not install a floating or explicitly versioned SDK in the workflow instead.
 - Install additional SDKs only to supply runtimes for older test targets. They do not replace the SDK selected by `global.json` and must not be selected for the build.
 - This policy does not change project target frameworks; a target-framework change updates the [repository guide](../repository.md) with the stack facts.
