@@ -46,7 +46,7 @@ internal sealed class BatchCheckRunner(
         if (filePaths.Count == 0) return [];
 
         BatchCheckPreparation preparation = await PrepareAsync(filePaths, cancellationToken);
-        var results = new List<BatchCheckFileResult>(preparation.Plan.Count);
+        List<BatchCheckFileResult> results = [with(capacity: preparation.Plan.Count)];
 
         // Revit shows a warning dialog while a family opens and during the checks; a dialog blocks the
         // batch until someone closes it, so the whole batch runs with the warnings of its own documents

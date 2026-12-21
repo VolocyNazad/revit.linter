@@ -127,11 +127,11 @@ public static class TestModelBuilder
             Line.CreateBound(corner3, corner0),
         ];
         Solid solid = GeometryCreationUtilities.CreateExtrusionGeometry(
-            new List<CurveLoop> { CurveLoop.Create(edges) }, XYZ.BasisZ, 2);
+            [CurveLoop.Create(edges)], XYZ.BasisZ, 2);
 
         DirectShape shape = DirectShape.CreateElement(
             document, new ElementId(BuiltInCategory.OST_GenericModel));
-        shape.SetShape(new List<GeometryObject> { solid });
+        shape.SetShape([solid]);
         return shape;
     }
 

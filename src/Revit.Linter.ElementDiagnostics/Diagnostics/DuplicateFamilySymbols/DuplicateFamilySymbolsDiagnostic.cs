@@ -55,7 +55,7 @@ internal sealed class DuplicateFamilySymbolsDiagnostic(IDocumentQueryService doc
     private Dictionary<ElementId, string> BuildSignatures(Document document)
     {
         IReadOnlyList<FamilySymbol> symbols = documentQueries.GetElementsOfClass<FamilySymbol>(document);
-        var signatures = new Dictionary<ElementId, string>(symbols.Count);
+        Dictionary<ElementId, string> signatures = [with(capacity: symbols.Count)];
         foreach (FamilySymbol symbol in symbols)
             signatures[symbol.Id] = ReadSignature(symbol);
         return signatures;

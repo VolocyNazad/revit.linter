@@ -25,7 +25,7 @@ internal static class UsedMaterialIds
         // GetMaterialIds(false) returns geometry/compound materials while GetMaterialIds(true)
         // returns painted face materials: the sets are disjoint, so both calls stay.
         IReadOnlyList<Element> elements = documentQueries.GetElements(document);
-        var usedMaterialIds = new HashSet<ElementId>(elements.Count);
+        HashSet<ElementId> usedMaterialIds = [with(capacity: elements.Count)];
         foreach (Element element in elements)
         {
             foreach (ElementId materialId in element.GetMaterialIds(returnPaintMaterials: false))

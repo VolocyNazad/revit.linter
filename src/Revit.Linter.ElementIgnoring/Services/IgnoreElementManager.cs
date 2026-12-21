@@ -538,7 +538,7 @@ internal sealed class IgnoreElementManager(
             List<StoredIgnore> snapshot, out HashSet<string> documentCodes)
         {
             Dictionary<long, Dictionary<string, string>> result = [];
-            documentCodes = new HashSet<string>(StringComparer.Ordinal);
+            documentCodes = [with(StringComparer.Ordinal)];
             foreach (StoredIgnore entry in snapshot)
             {
                 if (entry.Scope == IgnoreScope.Document)
@@ -548,7 +548,7 @@ internal sealed class IgnoreElementManager(
                 }
                 if (!result.TryGetValue(entry.Id, out Dictionary<string, string>? byCode))
                 {
-                    byCode = new Dictionary<string, string>(StringComparer.Ordinal);
+                    byCode = [with(StringComparer.Ordinal)];
                     result[entry.Id] = byCode;
                 }
                 byCode[entry.Code] = entry.UniqueId;

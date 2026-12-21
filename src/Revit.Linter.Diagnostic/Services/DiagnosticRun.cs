@@ -224,8 +224,8 @@ internal sealed class DiagnosticRun : IDiagnosticRun
     private static IReadOnlyList<RunStep> CreateSteps(
         DiagnosticCatalogSnapshot snapshot, DiagnosticRunOptions options)
     {
-        var steps = new List<RunStep>(
-            snapshot.DocumentDiagnostics.Count + snapshot.ElementDiagnostics.Count + 1);
+        List<RunStep> steps = [with(
+            capacity: snapshot.DocumentDiagnostics.Count + snapshot.ElementDiagnostics.Count + 1)];
 
         foreach (DocumentDiagnosticRegistration registration in snapshot.DocumentDiagnostics)
         {

@@ -16,7 +16,7 @@ internal static class PurgeableElementIds
     public static HashSet<ElementId> GetIds(Document document)
     {
 #if AFTER2024
-        return new HashSet<ElementId>(document.GetUnusedElements(new HashSet<ElementId>()));
+        return [with(document.GetUnusedElements(new HashSet<ElementId>()))];
 #else
         return GetIdsByPerformanceRule(document);
 #endif
@@ -36,10 +36,10 @@ internal static class PurgeableElementIds
                 return [];
 
             IList<FailureMessage> messages = adviser.ExecuteRules(
-                document, new List<PerformanceAdviserRuleId> { ruleId });
+                document, [ruleId]);
             return messages.Count == 0
                 ? []
-                : new HashSet<ElementId>(messages[0].GetFailingElements());
+                : [with(messages[0].GetFailingElements())];
         }
         catch (Autodesk.Revit.Exceptions.InternalException)
         {

@@ -42,7 +42,7 @@ internal sealed class RenderAppearanceForShadingDiagnostic(IDocumentQueryService
         // the document is classified once and the per-material pass only looks the id up.
         IReadOnlyList<AppearanceAssetElement> appearanceAssets =
             documentQueries.GetElementsOfClass<AppearanceAssetElement>(document);
-        var hasTextureById = new Dictionary<ElementId, bool>(appearanceAssets.Count);
+        Dictionary<ElementId, bool> hasTextureById = [with(capacity: appearanceAssets.Count)];
         foreach (AppearanceAssetElement appearanceAsset in appearanceAssets)
             hasTextureById[appearanceAsset.Id] = HasTexture(appearanceAsset);
         return hasTextureById;

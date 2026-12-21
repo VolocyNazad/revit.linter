@@ -104,7 +104,7 @@ internal static class SpatialScan
     public static int Before(IReadOnlyList<Element> elements, Options options)
     {
         elements = ValidOnly(elements);
-        var boxById = new Dictionary<long, BoundingBoxXYZ>();
+        Dictionary<long, BoundingBoxXYZ> boxById = [];
         var overlappingPairs = 0;
 
         foreach (Element target in elements)
@@ -129,7 +129,7 @@ internal static class SpatialScan
     public static int After(IReadOnlyList<Element> elements, Options options)
     {
         elements = ValidOnly(elements);
-        var boxById = new Dictionary<long, BoundingBoxXYZ>();
+        Dictionary<long, BoundingBoxXYZ> boxById = [];
 
         SpatialGrid index = SpatialGrid.Build(elements, element => GetBox(element, options, boxById));
 
@@ -186,7 +186,7 @@ internal static class SpatialScan
 
         if (!anyInvalid) return elements;
 
-        var filtered = new List<Element>(elements.Count);
+        List<Element> filtered = [with(capacity: elements.Count)];
         foreach (Element element in elements)
         {
             if (element.IsValidObject)

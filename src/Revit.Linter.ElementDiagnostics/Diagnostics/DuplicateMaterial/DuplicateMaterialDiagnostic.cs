@@ -43,8 +43,8 @@ internal sealed class DuplicateMaterialDiagnostic(IDocumentQueryService document
     private MaterialSignatures BuildSignatures(Document document)
     {
         IReadOnlyList<Material> materials = documentQueries.GetElementsOfClass<Material>(document);
-        var signaturesByMaterialId = new Dictionary<ElementId, string>(materials.Count);
-        var canonicalBySignature = new Dictionary<string, ElementId>(materials.Count);
+        Dictionary<ElementId, string> signaturesByMaterialId = [with(capacity: materials.Count)];
+        Dictionary<string, ElementId> canonicalBySignature = [with(capacity: materials.Count)];
         foreach (Material material in materials)
         {
             string? signature = ReadSignature(material);

@@ -38,7 +38,7 @@ if (!Directory.Exists(updaterDirectory) ||
     return 1;
 }
 
-var targets = new List<RevitTarget>();
+List<RevitTarget> targets = [];
 foreach (string value in args.Skip(3))
 {
     int separator = value.IndexOf('=');

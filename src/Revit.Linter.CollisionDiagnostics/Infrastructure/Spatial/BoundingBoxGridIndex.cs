@@ -63,7 +63,7 @@ internal sealed class BoundingBoxGridIndex
         IEnumerable<Element> elements, Func<Element, BoundingBoxXYZ> getBoundingBox)
     {
         List<Entry> entries = elements is ICollection<Element> collection
-            ? new List<Entry>(collection.Count)
+            ? [with(capacity: collection.Count)]
             : [];
         foreach (Element element in elements)
         {
