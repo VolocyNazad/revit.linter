@@ -108,7 +108,8 @@ The projects, their responsibilities and the updater and installer mechanics are
   [localization policy](policies/localization.md)
 - Central package management via `Directory.Packages.props` (`installer/`, `build/`, `benchmark/`,
   `sandbox/` and `updater/` have their own); PolySharp and SonarAnalyzer.CSharp are
-  wired in globally via `GlobalPackageReference`. Package version rules: [build and toolchain
+  wired in globally via `GlobalPackageReference`. The projects compile with C# 15 and PolySharp
+  supplies the polyfills for the older target frameworks. Package version rules: [build and toolchain
   policy](policies/build.md).
 - The SDK defines the `BEFORE<year>` and `AFTER<year>` conditional-compilation constants; their
   inclusive semantics and the boundary rule are in the [build and toolchain policy](policies/build.md).
@@ -206,7 +207,7 @@ resource file conventions and validation rules are in the [localization policy](
 > **Note:** `RESX008` is intentionally disabled. Existing resource keys use both `PascalCase` and
 > `snake_case`; enable a naming convention only as a separately planned migration that updates existing keys and their consumers together.
 
-The root `global.json` selects stable .NET SDK 10.0 (minimum `10.0.103`, `rollForward: latestFeature`).
+The root `global.json` selects stable .NET SDK 11.0 (minimum `11.0.101`, `rollForward: latestFeature`).
 CI and publishing install the SDK from this file. The SDK selection rules are in the [build and
 toolchain policy](policies/build.md).
 
