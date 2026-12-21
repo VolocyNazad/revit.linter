@@ -1,6 +1,4 @@
-using Revit.Linter.Core.Abstractions;
-
-namespace Revit.Linter.Infrastructure.Models;
+namespace Revit.Linter.Core.Abstractions.Models;
 
 /// <summary>
 /// Describes a newer stable release that the separate updater found for the Revit add-in.

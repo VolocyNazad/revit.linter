@@ -17,16 +17,15 @@ commands, the dockable panes, the logging setup and the Revit event adapters. It
 `Infrastructure/Services` implements the host seams that the modules consume, and
 `RevitApplicationEvents` is its Revit event adapter: it takes the Revit objects from `IRevitContext`,
 owns the single subscription to the application events and their handlers, and pairs every add with its
-removal. `Infrastructure/Models` holds host-only values such as the `RevitUpdateNotification` read from
-the updater result. The host references `Revit.Linter.DevDiagnostics` only in a Debug configuration.
+removal. The host references `Revit.Linter.DevDiagnostics` only in a Debug configuration.
 
 ## Core and shared contracts
 
 `Revit.Linter.Core.Abstractions` owns the shared diagnostic surface that compiles without Revit: rule
 models, rule types, severity, parameters and fix/visualization pipeline definitions, the findings heat map
 aggregation and fixed colour table, the diagnostic identity, state, tags, verdict and feedback models,
-documentation pages, UI activity facts, product identity, the shared search matching rule and the host
-seams that carry no Revit type. Feature-specific contracts live with the owning module instead: the
+documentation pages, UI activity facts, product identity, the shared search matching rule, the update
+notification model shared with the updater by source link and the host seams that carry no Revit type. Feature-specific contracts live with the owning module instead: the
 configuration-reading contracts and built-in state overrides in `Revit.Linter.ConfigurationPath`, the new
 diagnostic offer and preview-check mode in `Revit.Linter.DiagnosticListPresenter.Interactions`, the
 experimental-feature mode in `Revit.Linter.PreviewFeaturesPresenter.Interactions`, and the suppressed

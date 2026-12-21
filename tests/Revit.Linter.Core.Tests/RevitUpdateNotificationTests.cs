@@ -1,7 +1,7 @@
 using Revit.Linter.Core.Abstractions;
-using Revit.Linter.Infrastructure.Models;
+using Revit.Linter.Core.Abstractions.Models;
 
-namespace Revit.Linter.Tests;
+namespace Revit.Linter.Core.Tests;
 
 public sealed class RevitUpdateNotificationTests
 {
