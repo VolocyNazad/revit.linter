@@ -1,6 +1,5 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.DuplicateMaterial;
-using Revit.Linter.Testing;
 using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;

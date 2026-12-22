@@ -9,7 +9,6 @@ using Revit.Linter.ElementAccentor.DI;
 using Revit.Linter.ElementDiagnostics;
 using Revit.Linter.ElementVisualization.Abstractions.Models;
 using Revit.Linter.ElementVisualization.Abstractions.Services;
-using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

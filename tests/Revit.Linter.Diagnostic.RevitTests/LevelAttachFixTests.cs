@@ -1,5 +1,4 @@
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceLevelIsNearest;
-using Revit.Linter.Testing;
 using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;

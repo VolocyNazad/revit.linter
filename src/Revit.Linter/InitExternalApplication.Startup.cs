@@ -5,7 +5,6 @@ using Revit.Linter.Infrastructure.Services;
 using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions;
 using Revit.Linter.WelcomePresenter.Abstractions;
 #if !AFTER2024
-using Revit.Sugar;
 #endif
 
 namespace Revit.Linter;

@@ -3,7 +3,6 @@ using Revit.Linter.ConfigurationPath;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Languages.Factories;
-using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

@@ -1,5 +1,3 @@
-using System.IO;
-
 namespace Revit.Linter.ConfigurationPath.Abstractions;
 
 /// <summary>Builds a file path that is not in use yet.</summary>

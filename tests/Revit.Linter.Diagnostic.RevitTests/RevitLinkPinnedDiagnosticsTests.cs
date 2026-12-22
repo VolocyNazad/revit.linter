@@ -1,5 +1,4 @@
 using Revit.Linter.Core.Abstractions.Models;
-using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.RevitLinkNotPinned;
 using static Revit.Linter.Testing.TestModelBuilder;
 

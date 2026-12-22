@@ -4,7 +4,6 @@ using Revit.Linter.Core.Abstractions;
 using Revit.Linter.ProjectParameterManaging.Abstractions.Services;
 using System.Reflection;
 #if !AFTER2024
-using Revit.Sugar;
 #endif
 #if !AFTER2024
 using ParameterGroupId = Autodesk.Revit.DB.BuiltInParameterGroup;

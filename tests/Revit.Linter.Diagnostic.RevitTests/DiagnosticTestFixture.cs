@@ -7,7 +7,6 @@ using Revit.Linter.Diagnostic.DI;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Services;
 using Revit.Linter.ElementIgnoring.Abstractions.Services;
-using Revit.Linter.Testing;
 using Toolkit.ValueStore.Abstractions;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 

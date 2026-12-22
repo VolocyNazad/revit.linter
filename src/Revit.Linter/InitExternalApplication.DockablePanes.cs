@@ -7,7 +7,6 @@ using Revit.Linter.IgnoreListPresenter.Views;
 using Revit.Linter.Infrastructure.Utils;
 using Revit.Linter.PracticalTourPresenter.Views;
 #if !AFTER2024
-using Revit.Sugar;
 #endif
 
 namespace Revit.Linter;

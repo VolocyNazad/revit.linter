@@ -1,6 +1,5 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ReferenceLineUnused;
-using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

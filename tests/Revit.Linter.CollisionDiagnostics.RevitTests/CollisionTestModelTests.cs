@@ -1,14 +1,9 @@
 using Autodesk.Revit.DB.Electrical;
 using Autodesk.Revit.DB.Mechanical;
 using Autodesk.Revit.DB.Plumbing;
-using Microsoft.Extensions.Logging.Abstractions;
-using Revit.Linter.CollisionDiagnostics.Infrastructure.Extensions;
 using Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 using Revit.Linter.CollisionDiagnostics.RevitTests.Infrastructure;
 using Revit.Linter.Core.Abstractions.Models;
-using Revit.Linter.Core.Abstractions.Services;
-using Revit.Linter.DocumentQueries.Abstractions.Services;
-using Revit.Linter.Languages.Factories;
 using Revit.Linter.Testing;
 using Revit.Sugar;
 using CollisionElementDiagnostic = Revit.Linter.CollisionDiagnostics.ElementDiagnostic;

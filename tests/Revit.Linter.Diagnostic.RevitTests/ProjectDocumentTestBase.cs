@@ -1,5 +1,3 @@
-using Revit.Linter.Core.Abstractions.Services;
-
 namespace Revit.Linter.Diagnostic.RevitTests;
 
 /// <summary>Shared fixture for the diagnostic tests that work on a fresh project document.</summary>

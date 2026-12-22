@@ -1,9 +1,4 @@
-using Microsoft.Extensions.Logging.Abstractions;
-using Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 using Revit.Linter.Core.Abstractions.Models;
-using Revit.Linter.Core.Abstractions.Services;
-using Revit.Linter.DocumentQueries.Abstractions.Services;
-using Revit.Linter.Languages.Factories;
 using Revit.Linter.Testing;
 using CollisionElementDiagnostic = Revit.Linter.CollisionDiagnostics.ElementDiagnostic;
 

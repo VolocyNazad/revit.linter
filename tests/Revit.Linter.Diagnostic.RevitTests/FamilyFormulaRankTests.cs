@@ -1,5 +1,3 @@
-using Revit.Linter.Testing;
-
 namespace Revit.Linter.Diagnostic.RevitTests;
 
 public sealed class FamilyFormulaRankTests : RevitApiTest

@@ -3,7 +3,6 @@ using Revit.Linter.DocumentQueries.Abstractions.Models;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ReferenceLineUnused;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ReferencePlaneUnused;
-using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 
