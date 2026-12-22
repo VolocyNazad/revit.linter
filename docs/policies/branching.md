@@ -19,18 +19,27 @@ targets are a contract.
 | `fix/<ticket>-<slug>` | `dev` | `dev` | days | Defect that is not urgent in production. |
 | `chore/<slug>` | `dev` | `dev` | days | Repository maintenance: ignore files, tooling, scripts and configuration. |
 | `release/<version>` | `dev` | `main` and `dev` | hours | Release preparation: changelog, final fixes. |
-| `hotfix/<version>` | `main` | `main` and `dev` | hours | Urgent production defect. |
+| `hotfix/<slug>` | `main` | `main` and `dev` | hours | Urgent production defect. |
 
 `<ticket>` is the issue number when the repository has an issue tracker and is omitted
 otherwise. `<slug>` is a short lowercase kebab-case description, for example
-`feature/123-parameter-dependency-creator` or `fix/207-null-selection`. A `chore/`
-branch carries no ticket, so its name is only `chore/<slug>` such as
-`chore/rider-ignore-files`. No other prefixes (`bugfix/`, `topic/`, `wip/`).
+`feature/123-parameter-dependency-creator`, `fix/207-null-selection` or
+`hotfix/shared-parameter-rebind`. A `chore/` branch carries no ticket, so its name is only
+`chore/<slug>` such as `chore/rider-ignore-files`. No other prefixes (`bugfix/`, `topic/`,
+`wip/`).
+
+A branch name is a label for people, not a version source: do not put a version number in a
+`feature/`, `fix/`, `chore/`, `refactor/` or `hotfix/` name. A hotfix may outlive one version
+attempt, and the version is fixed in the changelog section and the tag
+([release policy](releases.md)). The only exception is `release/<version>`, which names the target
+release being prepared; if the target changes while the branch is open, rename the branch or cut a
+new one from the current `dev` before merging into `main`.
 
 A documentation-only change — `README.md`, a policy or guide under `docs/`, or a page in
 `wiki/` — is repository maintenance: it uses a `chore/<slug>` branch, targets `dev`, and its
 commits use the `docs` type ([commit message policy](commits.md)). There is no separate `docs/`
-branch prefix.
+branch prefix. Build, test and manual Revit checklist items are not applicable to such a pull
+request, as the [pull request policy](pull-requests.md#documentation-only-changes) describes.
 
 `main` and `dev` are permanent; every other branch is deleted after it is merged,
 locally and on the remote.
@@ -111,22 +120,44 @@ A release branch is cut when `dev` contains everything that should ship.
 4. Tag the merge commit on `main` with the release version and push the tag. The publish
    workflow requires exactly one stable tag on the selected commit and refuses to run
    without it.
-5. Merge `release/<version>` back into `dev`, which also carries the deleted fragments, then
-   delete the branch.
+5. Merge `release/<version>` back into `dev` (or open a `main → dev` pull request after the
+   release merge into `main`), which also carries the deleted fragments, then delete the branch.
 
 ## Hotfix branches
 
 A hotfix is the only way to change `main` outside a release.
 
-1. Create `hotfix/<version>` from `main`.
+1. Create `hotfix/<slug>` from `main`.
 2. Fix the defect, add the changelog fragment, and compose and finalize the section as the
    [changelog policy](changelog.md) requires.
 3. Open a pull request into `main`, merge it, tag the merge commit, publish.
-4. Merge the branch into `dev` as well.
+4. Merge the branch into `dev` as well, or open a `main → dev` pull request after the merge.
 5. Delete the branch.
 
 If a release branch is still open, merge the hotfix into it instead of `dev`; the fix
 reaches `dev` when the release is finished.
+
+Back-merging a release or hotfix into `dev` works two equivalent ways: a pull request from the
+same `release/<version>` or `hotfix/<slug>` branch, or a `main → dev` pull request after the
+release or hotfix is merged into `main`. In both cases merge with a merge commit, without squash
+or rebase; resolve conflicts in favour of the released code and keep fragments for the next
+version.
+
+## Hotfix severity
+
+The `Severity` field of the
+[hotfix pull request template](../../.github/PULL_REQUEST_TEMPLATE/hotfix-to-main.md) records how
+critical the production defect is:
+
+| Severity | Meaning | Examples | Expected response |
+| --- | --- | --- | --- |
+| **S1** | Critical defect: production is broken for many users or irreversibly, work is impossible or data may be lost or corrupted. | Revit or add-in crash or hang, data loss or corruption, mass wrong diagnostic results, complete block of the main scenario. | Release the hotfix immediately out of order: keep the fix minimal, verify reproduction before and after, and run the manual Revit check; do not delay review or release. |
+| **S2** | Serious defect: a significant feature is broken or wrong, but a workaround exists; it affects many users or an important scenario. | Wrong result in some cases, a command or operation fails when it can be worked around manually, noticeable degradation without a complete block. | Release the hotfix in the nearest patch; the fix and a regression test are mandatory, and the timing may be agreed with the release owner. |
+| **S3** | Minor defect: a local or rare case, cosmetics, inconvenience, or a simple workaround exists. | Typo or cosmetics in the UI, a rare edge case, inconvenient behaviour without data loss or a blocked workflow. | Fix it in an ordinary patch or include it in the next scheduled release; release a hotfix only when there is a separate reason not to wait. |
+
+The author sets the severity in the hotfix pull request; the reviewer may adjust it. S1 requires
+the user impact and the manual Revit check to be stated in the pull request; S2 and S3 use the
+standard hotfix checks.
 
 ## Protected branches
 

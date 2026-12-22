@@ -1,11 +1,11 @@
 ## Summary
 
-<!-- Merge the finished hotfix back into dev. Name the version and the tag it produced. -->
+<!-- Merge the finished hotfix back into dev from the hotfix branch or from main. Name the version and the tag it produced. -->
 
 ## Branch
 
-- [ ] The source branch is `hotfix/<version>`, already merged into `main` and tagged, as the
-  [branching policy](../../docs/policies/branching.md) requires.
+- [ ] The source is `hotfix/<slug>`, already merged into `main` and tagged, or `main` after the
+  hotfix merge, as the [branching policy](../../docs/policies/branching.md) requires.
 - [ ] The pull request targets `dev`. When a release branch was open, the hotfix went into it
   instead and this pull request is not needed: the fix reaches `dev` with the release.
 - [ ] `dev` is not changed by a direct push.
@@ -13,10 +13,10 @@
 ## Merge
 
 - [ ] `## [Unreleased]` is empty on both `main` and `dev`.
-- [ ] The fragments deleted on the hotfix branch are deleted on `dev` too, as the
+- [ ] The fragments deleted on the hotfix branch or on `main` are deleted on `dev` too, as the
   [changelog policy](../../docs/policies/changelog.md) requires.
 - [ ] `dev` stays buildable after the merge.
-- [ ] The branch is deleted after the merge.
+- [ ] The hotfix branch is deleted after the merge when the source is not `main`.
 
 ## Checklist
 

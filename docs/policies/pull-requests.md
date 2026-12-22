@@ -18,13 +18,16 @@ workflow.
 | `fix/<ticket>-<slug>` | `dev` | `dev` |
 | `chore/<slug>` | `dev` | `dev` |
 | `release/<version>` | `dev` | `main` |
-| `hotfix/<version>` | `main` | `main` |
+| `hotfix/<slug>` | `main` | `main` |
 
 - A documentation-only change is a `chore/<slug>` branch that targets `dev`, as the
   [branching policy](branching.md#branches) defines; there is no separate `docs/` branch kind.
 - Branch names, base branches and lifetimes are defined in the [branching policy](branching.md); the
-  table is the pull request view of that contract.
-- A hotfix is also merged back into `dev`, or into the open release branch when one exists.
+  table is the pull request view of that contract. A version number belongs only in
+  `release/<version>`; a hotfix branch is named `hotfix/<slug>`.
+- A release or hotfix is also merged back into `dev`, or into the open release branch when one
+  exists. The back-merge into `dev` is a pull request either from the same branch or from `main`
+  after the release or hotfix merge.
 - Never push directly to `main` or `dev`. Every change, including a release or hotfix preparation,
   arrives through a pull request that passes review and CI.
 
@@ -51,6 +54,22 @@ Write the title as a Conventional Commits subject that names the outcome, not th
   checks.
 - Release and hotfix pull requests keep the same required checks; only the reviewer count may differ,
   as described under [Review](#review).
+
+### Documentation-only changes
+
+If a pull request changes only `docs/`, `wiki/`, `README.md`, pull request templates or other
+Markdown and changes no application code, resources or build configuration:
+
+- the branch stays `chore/<slug>` targeting `dev`, or follows the release or back-merge route when
+  the [branching policy](branching.md) calls for it;
+- build, headless tests, `*.RevitTests` and the manual Revit check are not required — mark them as
+  not applicable in the checklist; `CI gate` stays green because the Windows jobs are skipped;
+- no changelog fragment is needed, as the [changelog policy](changelog.md) requires;
+- localization, saved settings and logging are not reviewed unless the pull request touches `.resx`
+  or code.
+
+If documentation changes together with code, behaviour or build configuration, the normal check
+rules apply to the pull request.
 
 ## Review
 
@@ -88,8 +107,10 @@ Before opening a pull request, check every item that applies to the change:
 - A `release/<version>` pull request targets `main` and carries only fixes; new features wait for the
   next release. Compose, edit and finalize the release section with `./scripts/Update-Changelog.ps1`
   in the release branch before the tag, as the [changelog policy](changelog.md) requires.
-- A `hotfix/<version>` pull request targets `main`. Merge the same branch back into `dev`, or into
-  the open release branch when there is one.
+- A `hotfix/<slug>` pull request targets `main`. Its `Severity` follows the S1-S3 scale in the
+  [branching policy](branching.md#hotfix-severity). Merge the same branch back into `dev` or open a
+  `main → dev` pull request after the merge, or merge into the open release branch when there is
+  one.
 - The tag is created on the merge commit on `main` after the pull request is merged; the branch and
   tag steps are in the [branching policy](branching.md) and the publishing steps in the [release
   policy](releases.md).
@@ -107,8 +128,9 @@ release and hotfix pull requests:
 | `feature/`, `fix/` or `chore/` into `dev` | `pull_request_template.md`, applied automatically |
 | `release/<version>` into `main` | `PULL_REQUEST_TEMPLATE/release-to-main.md` |
 | `release/<version>` back into `dev` | `PULL_REQUEST_TEMPLATE/release-to-dev.md` |
-| `hotfix/<version>` into `main` | `PULL_REQUEST_TEMPLATE/hotfix-to-main.md` |
-| `hotfix/<version>` back into `dev` | `PULL_REQUEST_TEMPLATE/hotfix-to-dev.md` |
+| `hotfix/<slug>` into `main` | `PULL_REQUEST_TEMPLATE/hotfix-to-main.md` |
+| `hotfix/<slug>` back into `dev` | `PULL_REQUEST_TEMPLATE/hotfix-to-dev.md` |
+| `main` back into `dev` after a release or hotfix | `PULL_REQUEST_TEMPLATE/release-to-dev.md` or `PULL_REQUEST_TEMPLATE/hotfix-to-dev.md`, matching what was released |
 
 GitHub offers no picker for the others: select one with the `template` query parameter on the
 comparison URL, which replaces the body GitHub filled in.
@@ -117,8 +139,9 @@ comparison URL, which replaces the body GitHub filled in.
 https://github.com/VolocyNazad/revit.linter/compare/<target>...<source-branch>?quick_pull=1&template=<template-file>
 ```
 
-The parameter takes the file name alone, without the directory: a `hotfix/1.2.4` branch opened
-against `main` uses `.../compare/main...hotfix/1.2.4?quick_pull=1&template=hotfix-to-main.md`. GitHub
+The parameter takes the file name alone, without the directory: a `hotfix/shared-parameter-rebind`
+branch opened against `main` uses
+`.../compare/main...hotfix/shared-parameter-rebind?quick_pull=1&template=hotfix-to-main.md`. GitHub
 fills the body from the template that exists on the branch the pull request targets: `dev` has these
 files once the template set is merged, `main` after the next release or hotfix merge. Until `main`
 has them, paste the matching template into the body by hand.

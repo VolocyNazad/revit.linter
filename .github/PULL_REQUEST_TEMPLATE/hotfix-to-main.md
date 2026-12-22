@@ -2,9 +2,12 @@
 
 <!-- The production defect, its impact on users and the version that fixes it. Link the issue. -->
 
+- Severity: <!-- S1 — critical / S2 — serious / S3 — minor; see the
+  [branching policy](../../docs/policies/branching.md#hotfix-severity) -->
+
 ## Branch
 
-- [ ] The source branch is `hotfix/<version>`, cut from `main`, as the
+- [ ] The source branch is `hotfix/<slug>`, cut from `main`, as the
   [branching policy](../../docs/policies/branching.md) requires.
 - [ ] The pull request targets `main` and contains only the fix for this defect.
 - [ ] `main` is not changed by a direct push.
@@ -24,8 +27,8 @@
 - [ ] `## [Unreleased]` is empty and `changelog.d/` holds no fragment.
 - [ ] The tag is created on the merge commit after this pull request is merged and the release is
   published, as the [release policy](../../docs/policies/releases.md) requires.
-- [ ] The fix reaches `dev`, or the open release branch when there is one, through its own pull
-  request; the branch is deleted after the merges.
+- [ ] The fix reaches `dev` through its own pull request (from this branch or `main → dev`), or
+  the open release branch when there is one; the branch is deleted after the merges.
 
 ## Checklist
 

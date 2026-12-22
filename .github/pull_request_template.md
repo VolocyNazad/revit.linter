@@ -9,13 +9,16 @@
 
 - [ ] The source branch follows the [branching policy](../docs/policies/branching.md):
   `feature/<ticket>-<slug>`, `fix/<ticket>-<slug>` or `chore/<slug>`, cut from `dev`.
-- [ ] The pull request targets `dev`. A `release/<version>` or `hotfix/<version>` pull request is
+- [ ] The pull request targets `dev`. A `release/<version>` or `hotfix/<slug>` pull request is
   opened with its own template instead of this one.
 - [ ] `main` and `dev` are not changed by a direct push.
 
 ## Checklist
 
-The [pull request policy](../docs/policies/pull-requests.md) defines the full checklist.
+The [pull request policy](../docs/policies/pull-requests.md) defines the full checklist. Check every
+item that applies; for a documentation-only pull request, mark the build, test and manual Revit
+items as not applicable, as the
+[documentation-only rule](../docs/policies/pull-requests.md#documentation-only-changes) describes.
 
 - [ ] Tests are added or updated when the change needs them; the test approval rule was followed.
 - [ ] Build and tests for the affected projects pass, with no new compiler or analyzer warnings.
