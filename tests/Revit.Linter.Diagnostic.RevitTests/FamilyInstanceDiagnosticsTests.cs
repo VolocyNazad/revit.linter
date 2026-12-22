@@ -2,7 +2,6 @@ using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceElevationIsTolerant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceLevelIsNearest;
 using Revit.Linter.ElementDiagnostics.Diagnostics.FamilyInstanceMirrored;
-using Revit.Linter.Testing;
 using Revit.TransactionMemoryCache.Services;
 using static Revit.Linter.Testing.TestModelBuilder;
 

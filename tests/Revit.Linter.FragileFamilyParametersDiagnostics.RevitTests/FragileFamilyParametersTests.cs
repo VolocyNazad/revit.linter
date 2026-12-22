@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.Core.Abstractions.Models;
-using Revit.Linter.FragileFamilyParametersDiagnostics;
 using Revit.Linter.FragileFamilyParametersDiagnostics.Diagnostics.FragileFamilyParameters;
 using Revit.TransactionMemoryCache.Abstractions.Services;
 

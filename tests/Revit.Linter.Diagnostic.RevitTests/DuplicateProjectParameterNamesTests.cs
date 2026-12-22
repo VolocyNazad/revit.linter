@@ -1,6 +1,5 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DocumentDiagnostics.Diagnostics.DuplicateProjectParameterNames;
-using Revit.Linter.Testing;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
 

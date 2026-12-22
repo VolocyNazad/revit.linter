@@ -6,7 +6,6 @@ using Revit.Linter.ElementDiagnostics.Diagnostics.LocationLineElementWithToleran
 using Revit.Linter.ElementDiagnostics.Diagnostics.LevelHeightIsTolerant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.WallHeightIsTolerant;
 using Revit.Linter.ElementDiagnostics.Diagnostics.WallTopOffsetUnconnected;
-using Revit.Linter.Testing;
 using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;

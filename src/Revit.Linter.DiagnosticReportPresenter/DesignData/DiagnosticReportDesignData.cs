@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Localization;
 using Revit.Linter.OpenedDocuments.Abstractions.Models;
 using Revit.Linter.Presentation.DesignData;
-using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.ReportMessaging;
 using Revit.Linter.ThemeManaging.Controls;
 using System.Collections;

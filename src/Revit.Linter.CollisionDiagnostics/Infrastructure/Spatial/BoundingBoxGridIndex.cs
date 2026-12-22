@@ -1,4 +1,3 @@
-using Revit.Linter.CollisionDiagnostics.Infrastructure.Extensions;
 using Revit.Sugar;
 
 namespace Revit.Linter.CollisionDiagnostics.Infrastructure.Spatial;

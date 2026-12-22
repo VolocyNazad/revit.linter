@@ -1,6 +1,5 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.DuplicateFamilySymbols;
-using Revit.Linter.Testing;
 using Revit.TransactionMemoryCache.Services;
 
 namespace Revit.Linter.Diagnostic.RevitTests;

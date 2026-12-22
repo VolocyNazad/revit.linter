@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using Revit.Linter.ElementContextMenu.Interactions.Abstractions.Models;
 using Revit.Linter.ElementContextMenu.Interactions.Abstractions.Services;
 using Revit.Linter.DiagnosticReportPresenter.Services;
-using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.Presentation.ViewModels;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;

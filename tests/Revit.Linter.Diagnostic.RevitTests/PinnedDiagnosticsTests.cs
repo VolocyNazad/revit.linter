@@ -1,5 +1,4 @@
 using Revit.Linter.Core.Abstractions.Models;
-using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.ElementDiagnostics.Diagnostics.GridNotPinned;
 using Revit.Linter.ElementDiagnostics.Diagnostics.LevelNotPinned;
 using static Revit.Linter.Testing.TestModelBuilder;

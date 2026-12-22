@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Revit.Linter.ElementContextMenu.Interactions.Abstractions.Models;
 using Revit.Linter.ElementContextMenu.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.ElementContextMenu;

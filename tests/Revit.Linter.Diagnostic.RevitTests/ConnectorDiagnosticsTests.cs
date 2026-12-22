@@ -7,7 +7,6 @@ using Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DocumentQueries;
 using Revit.Linter.ElementDiagnostics.Diagnostics.AllConnectorsConnected;
-using Revit.Linter.Testing;
 using static Revit.Linter.Testing.TestModelBuilder;
 
 namespace Revit.Linter.Diagnostic.RevitTests;
