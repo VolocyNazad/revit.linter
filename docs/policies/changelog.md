@@ -80,8 +80,9 @@ Before creating a release tag:
    unreleased entries.
 
 The fragments are deleted on the release or hotfix branch, and merging that branch back into `dev`
-carries the deletion. A fragment created on `dev` after the release branch was cut is not in the
-release branch and survives that merge: it belongs to the next release.
+(or a `main → dev` merge after the release or hotfix merge) carries the deletion. A fragment
+created on `dev` after the release branch was cut is not in the release branch and survives that
+merge: it belongs to the next release.
 
 `./scripts/Verify-Release.ps1` enforces the structure: `repository-policy` runs its structural
 checks on every push and pull request, and the publish workflow runs its tag checks before building.

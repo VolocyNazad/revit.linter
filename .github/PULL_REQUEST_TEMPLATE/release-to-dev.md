@@ -1,11 +1,11 @@
 ## Summary
 
-<!-- Merge the finished release branch back into dev. Name the version and the tag it produced. -->
+<!-- Merge the finished release back into dev from the release branch or from main. Name the version and the tag it produced. -->
 
 ## Branch
 
-- [ ] The source branch is `release/<version>`, already merged into `main` and tagged, as the
-  [branching policy](../../docs/policies/branching.md) requires.
+- [ ] The source is `release/<version>`, already merged into `main` and tagged, or `main` after the
+  release merge, as the [branching policy](../../docs/policies/branching.md) requires.
 - [ ] The pull request targets `dev`; this merge carries the release section of `CHANGELOG.md` and
   the fragments deleted from `changelog.d/`.
 - [ ] `dev` is not changed by a direct push.
@@ -16,7 +16,7 @@
 - [ ] A fragment written on `dev` after the branch was cut survives the merge: it belongs to the
   next release, as the [changelog policy](../../docs/policies/changelog.md) requires.
 - [ ] `dev` stays buildable after the merge.
-- [ ] The branch is deleted after the merge.
+- [ ] The release branch is deleted after the merge when the source is not `main`.
 
 ## Checklist
 
