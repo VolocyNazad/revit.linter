@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Revit.Linter.ProjectParameterManaging.Abstractions.Services;
 using Revit.Linter.ProjectParameterManaging.DI;
 #if !AFTER2024
+using Revit.Sugar;
 #endif
 
 namespace Revit.Linter.ProjectParameterManaging.RevitTests;

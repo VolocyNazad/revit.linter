@@ -5,6 +5,7 @@ using Revit.Linter.ThemeManaging.Abstractions.Services;
 using Revit.Linter.ThemeManaging.Controls;
 using System.Windows.Media;
 #if !AFTER2024
+using Revit.Sugar;
 #endif
 
 namespace Revit.Linter;
