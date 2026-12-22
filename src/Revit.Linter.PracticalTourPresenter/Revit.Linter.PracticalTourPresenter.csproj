@@ -15,6 +15,7 @@
 		<PackageReference Include="CommunityToolkit.Mvvm" />
 		<PackageReference Include="VolocyNazad.Revit.Context" />
 		<PackageReference Include="VolocyNazad.ValueStore" />
+		<PackageReference Include="YamlDotNet" />
 	</ItemGroup>
 	<ItemGroup>
 		<!-- The managed tour configuration is the Wiki example file itself, so documentation and product cannot drift apart. -->
