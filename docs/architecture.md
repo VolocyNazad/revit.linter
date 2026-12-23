@@ -124,7 +124,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   from the list and the training findings are cleared from the report pane; the run of the training check
   is the session's only checkpoint, so resuming continues at that step and finds fresh findings for the
   remaining tasks. Starting a session also clears any leftover training findings and restores the
-  diagnostics pane view — search, filters and sort order — so the training row the first steps point at
+  diagnostics pane view 鈥?search, filters and sort order 鈥?so the training row the first steps point at
   cannot be hidden by earlier work. A step that points at a table column reveals that column for the
   duration of the step through the host and restores the saved visibility afterwards, so the spotlight
   never lands on a hidden header and the user's column choice is never overwritten.
@@ -136,11 +136,11 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   [module inventory](repository/modules.md#onboarding); `Revit.Linter.Architecture.Tests` records both
   modules and the wizard's reference to the tour contract.
 - A status message inside a pane is an inline alert: `IAlertService` in `Revit.Linter.Presentation` holds the
-  message, its `AlertPlacement` and the work of its action buttons and close button, and
-  `SharedThemeResources` draws every alert through `LinterAlertTemplate` in the Info, Success, Warning and
-  Error tones. A pane shows the first alert of its placement above the tool bar and a counter for the alerts
-  waiting behind it; handling the first one brings the next. A message raised by any module looks the same and
-  no presenter draws its own banner.
+  message, its `AlertPlacement` and the work of its action buttons and close button, `AlertQueueViewModel`
+  shows one alert of a placement at a time, and `SharedThemeResources` draws every alert through
+  `LinterAlertTemplate` in the Info, Success, Warning and Error tones. A pane shows the current alert of its
+  placement above the tool bar with a `1 / N` counter and previous/next arrows; handling the current one
+  brings the next. A message raised by any module looks the same and no presenter draws its own banner.
 - Per-user presentation state is owned by `Revit.Linter.Presentation.State`: `ITableColumnsService` keeps
   the `columns.yml` choice and widths, `ITableStateService` keeps the search, filters and sort in
   `tables.yml`, `SuppressedNotices` implements `ISuppressedNotices` over `suppressedNotices.yml`, and
@@ -202,7 +202,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   observes the token between its own probes, so the run stops there instead of waiting for the whole check.
   A probe transaction is rolled back, so the host does not publish its document change as an edit and the
   panes and the ignore list do not reload for every probe.
-- The element context menu of Revit 2025–2027 is the separate adapter module `Revit.Linter.ElementContextMenu`:
+- The element context menu of Revit 2025鈥?027 is the separate adapter module `Revit.Linter.ElementContextMenu`:
   its contract lives in `Revit.Linter.ElementContextMenu.Interactions`, which owns `IElementContextMenuActions`,
   the fix and ignore entries and the scopes. `Revit.Linter.DiagnosticReportPresenter` implements that contract
   and publishes the unique fixes and ignores of the selected elements; the context menu module depends only on
@@ -211,7 +211,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   and their scopes, and maps each menu slot to its own external command class, because `CommandMenuItem` passes
   no argument to the command. The registration hands the actions and logger to the command context, so a
   command started by Revit needs no service lookup. A chosen action runs synchronously in the command's Revit
-  API context and applies its transaction directly instead of going through `RevitTask`; on Revit 2021–2024
+  API context and applies its transaction directly instead of going through `RevitTask`; on Revit 2021鈥?024
   the module is a no-op.
 - `Revit.Linter.SizeTableDiagnostics` keeps the family lookup table checks separate from the general
   document diagnostics. It owns their identities, message resources, filters, the unused-table fix and the
@@ -386,13 +386,13 @@ files and their build, and the localization validation are in the
 
 ## Logging and failures
 
-Logging — where Serilog is configured, what each level is for, logging a failure once, structured messages,
+Logging 鈥?where Serilog is configured, what each level is for, logging a failure once, structured messages,
 privacy and the isolation of a failed diagnostic - is defined by the [logging policy](policies/logging.md).
 
 ## Packaging, releases and updates
 
-Build units and release mechanics — the separate solutions, the independent updater build unit, the MSI and
-its identity, release tags and channels — are defined by the [build and toolchain policy](policies/build.md)
+Build units and release mechanics 鈥?the separate solutions, the independent updater build unit, the MSI and
+its identity, release tags and channels 鈥?are defined by the [build and toolchain policy](policies/build.md)
 and the [release policy](policies/releases.md).
 
 - Update discovery runs in the separate short-lived `Revit.Linter.Updater` process. Its core has no Revit API

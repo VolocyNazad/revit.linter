@@ -67,5 +67,31 @@ public sealed class AlertViewModelTests
             counterText: "1 / 3");
 
         Assert.Equal("1 / 3", viewModel.CounterText);
+        Assert.True(viewModel.HasNavigation);
+        Assert.False(viewModel.PreviousCommand.CanExecute(null));
+        Assert.False(viewModel.NextCommand.CanExecute(null));
+        Assert.NotEmpty(viewModel.PreviousToolTip);
+        Assert.NotEmpty(viewModel.NextToolTip);
+    }
+
+    [Fact]
+    public void The_navigation_commands_switch_to_the_neighbouring_alerts()
+    {
+        int previous = 0;
+        int next = 0;
+        var viewModel = new AlertViewModel(
+            new Alert("offer", AlertSeverity.Info, "Title", "Message", [], IsDismissible: true),
+            () => { },
+            counterText: "2 / 3",
+            previous: () => previous++,
+            next: () => next++);
+
+        Assert.True(viewModel.PreviousCommand.CanExecute(null));
+        Assert.True(viewModel.NextCommand.CanExecute(null));
+        viewModel.PreviousCommand.Execute(null);
+        viewModel.NextCommand.Execute(null);
+
+        Assert.Equal(1, previous);
+        Assert.Equal(1, next);
     }
 }

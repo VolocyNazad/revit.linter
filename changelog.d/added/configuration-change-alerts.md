@@ -1,0 +1,1 @@
+Inline alerts of a pane now show one alert at a time with a `1 / N` counter and previous/next navigation arrows, and their controls stay top-aligned when alert messages have different heights; a newer alert with the same identity replaces the older one in place.

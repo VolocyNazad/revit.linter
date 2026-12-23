@@ -66,6 +66,7 @@ internal sealed partial class DiagnosticListViewModel(
       IDiagnosticListFilterReset,
       IDisposable
 {
+    private readonly AlertQueueViewModel _alertQueue = new(alertService, AlertPlacement.Diagnostics);
     private IDiagnosticCatalogSnapshotLease? _catalogLease;
     private DiagnosticSearchQuery? _searchQuery;
     private bool _catalogChangesEnabled;
@@ -85,13 +86,10 @@ internal sealed partial class DiagnosticListViewModel(
     public partial CollectionViewSource? CollectionViewSource { get; private set; }
 
     /// <summary>Gets the inline alert shown now; the remaining alerts wait in the alert service.</summary>
-    [ObservableProperty]
-    public partial AlertViewModel? CurrentAlert { get; private set; }
+    public AlertViewModel? CurrentAlert => _alertQueue.CurrentAlert;
 
     /// <summary>Gets whether the pane has an inline alert to show.</summary>
-    public bool HasAlerts => CurrentAlert is not null;
-
-    partial void OnCurrentAlertChanged(AlertViewModel? value) => OnPropertyChanged(nameof(HasAlerts));
+    public bool HasAlerts => _alertQueue.HasAlerts;
 
     /// <summary>Gets or sets whether the pane shows the checks that are still in preview.</summary>
     public bool IsPreviewModeEnabled
@@ -466,6 +464,7 @@ internal sealed partial class DiagnosticListViewModel(
         await base.OnInitializing(cancellationToken);
         RestoreSearch();
         alertService.Changed += AlertService_Changed;
+        _alertQueue.PropertyChanged += AlertQueue_PropertyChanged;
         newDiagnosticOffer.Changed += NewDiagnosticOffer_Changed;
         previewMode.Changed += PreviewMode_Changed;
         SyncAlerts();
@@ -481,6 +480,7 @@ internal sealed partial class DiagnosticListViewModel(
         diagnosticCatalog.Changed -= DiagnosticCatalog_Changed;
         runDurationStore.Changed -= RunDurationStore_Changed;
         alertService.Changed -= AlertService_Changed;
+        _alertQueue.PropertyChanged -= AlertQueue_PropertyChanged;
         newDiagnosticOffer.Changed -= NewDiagnosticOffer_Changed;
         previewMode.Changed -= PreviewMode_Changed;
         _catalogLease?.Dispose();
@@ -508,6 +508,13 @@ internal sealed partial class DiagnosticListViewModel(
 
     private void AlertService_Changed(object? sender, EventArgs args) => RunOnDispatcher(SyncAlerts);
 
+    private void AlertQueue_PropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (!string.Equals(args.PropertyName, nameof(AlertQueueViewModel.CurrentAlert), StringComparison.Ordinal)) return;
+        OnPropertyChanged(nameof(CurrentAlert));
+        OnPropertyChanged(nameof(HasAlerts));
+    }
+
     private void NewDiagnosticOffer_Changed(object? sender, EventArgs args) => RunOnDispatcher(ApplyPendingMarks);
 
     private void PreviewMode_Changed(object? sender, EventArgs args) =>
@@ -521,23 +528,8 @@ internal sealed partial class DiagnosticListViewModel(
         else _ = dispatcher.InvokeAsync(action);
     }
 
-    /// <summary>Shows the first inline alert of the pane; the others wait their turn in the alert service.</summary>
-    private void SyncAlerts()
-    {
-        IReadOnlyList<Alert> alerts = alertService.GetAlerts(AlertPlacement.Diagnostics);
-        if (alerts.Count == 0)
-        {
-            CurrentAlert = null;
-            return;
-        }
-
-        Alert current = alerts[0];
-        CurrentAlert = new AlertViewModel(
-            current,
-            () => alertService.Dismiss(current.Id),
-            index => alertService.InvokeAction(current.Id, index),
-            counterText: alerts.Count > 1 ? $"1 / {alerts.Count}" : null);
-    }
+    /// <summary>Reads the inline alerts of the pane into its queue.</summary>
+    private void SyncAlerts() => _alertQueue.Refresh();
 
     /// <summary>Marks the rows of the diagnostics that are still new.</summary>
     private void ApplyPendingMarks()

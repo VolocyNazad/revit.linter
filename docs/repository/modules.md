@@ -157,10 +157,11 @@ the shared column popup, so a presenter keeps only the samples of its own views.
 
 `Revit.Linter.Presentation` also owns the inline alerts. `IAlertService` in `Abstractions/Services` holds an
 alert with its `AlertPlacement` and the work of its action buttons and close button; `AlertService` in `Services`
-keeps them, `AlertViewModel` shows one, and `SharedThemeResources` draws it through `LinterAlertTemplate` in
-the Info, Success, Warning and Error tones. A pane shows the first alert of its placement above the tool bar
-and a counter for the ones waiting behind it; handling the first brings the next. Other panes use the same
-service when they need a status message instead of drawing their own banner.
+keeps them, `AlertQueueViewModel` keeps the single visible alert of one placement and its position, and
+`AlertViewModel` shows it. `SharedThemeResources` draws it through `LinterAlertTemplate` in the Info, Success,
+Warning and Error tones with a `1 / N` counter and previous/next arrows when several alerts wait; handling the
+current alert brings the next one. A pane places its queue above the tool bar. Other panes use the same service
+when they need a status message instead of drawing their own banner.
 
 It references `Revit.Linter.Core` and the Revit API for the row type's element identifiers,
 `Revit.Linter.ReportMessaging` for the shared message parser, and `Revit.Linter.Presentation.State` for
@@ -362,14 +363,14 @@ registrations of a module from that module's implementation types, so the built-
 share one registration path, and provides the select-only pipeline base for findings with no model geometry
 to show.
 
-`Revit.Linter.ElementContextMenu` is the Revit 2025–2027 element context menu adapter. It depends only on
+`Revit.Linter.ElementContextMenu` is the Revit 2025鈥?027 element context menu adapter. It depends only on
 `Revit.Linter.ElementContextMenu.Interactions`, `Revit.Context` and the Revit API. Its
 `ElementContextMenuRegistration` takes `IRevitContext`, `IElementContextMenuActions` and the logger through
 dependency injection and registers the creator with the localized diagnostics title, which Revit shows as the
 submenu title; inside the submenu the creator adds the fix and ignore groups and their scopes. The slot
 external commands run a chosen entry and take their actions from the context configured by
 the registration, because Revit instantiates a command by its class name without arguments. The module
-registers through `AddElementContextMenuModule()` and does nothing on Revit 2021–2024. Its live Revit tests
+registers through `AddElementContextMenuModule()` and does nothing on Revit 2021鈥?024. Its live Revit tests
 live in `tests/Revit.Linter.RevitTests`.
 
 `Revit.Linter.ElementHeatmap` owns the findings heat map: it filters the report targets to the model
@@ -380,7 +381,7 @@ is applied. It registers through `AddElementHeatmap`, depends on `Revit.Linter.C
 `Revit.Linter.ElementAccentor` and `Revit.Linter.Localization`, and its Revit tests live in
 `tests/Revit.Linter.ElementHeatmap.RevitTests`.
 
-The diagnostic report presenter obtains the persistent `Revit Linter — Visualization` isometric view
+The diagnostic report presenter obtains the persistent `Revit Linter 鈥?Visualization` isometric view
 and passes it to the pipeline. The host owns the `RevitAPIUI` seam and activation behind
 `IVisualizationViewProvider`, and `Revit.Linter.ElementVisualization` owns the document-bound creation
 and preparation behind `IVisualizationViewService`, keeping `RevitAPIUI` calls out of the presenter.
