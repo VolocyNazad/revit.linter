@@ -430,6 +430,30 @@
                     <DataGridTemplateColumn
                         MinWidth="{StaticResource LinterGridIconColumnWidth}"
                         MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                        CanUserResize="False"
+                        CanUserSort="False">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Button
+                                        Command="{Binding DeleteDiagnosticCommand}"
+                                        Content="{controls:Icon Kind=Delete}"
+                                        Style="{StaticResource LinterGridIconButton}"
+                                        ToolTip="{Binding DeleteDiagnosticText}"
+                                        Visibility="{Binding CanDelete, Converter={StaticResource BooleanToVisibility}}" />
+                                    <Button
+                                        Command="{Binding ResetToDefaultsCommand}"
+                                        Content="{controls:Icon Kind=SettingsReset}"
+                                        Style="{StaticResource LinterGridIconButton}"
+                                        ToolTip="{Binding ResetToDefaultsText}"
+                                        Visibility="{Binding CanResetToDefaults, Converter={StaticResource BooleanToVisibility}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn
+                        MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                        MaxWidth="{StaticResource LinterGridIconColumnWidth}"
                         CanUserResize="False">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
