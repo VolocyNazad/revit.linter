@@ -424,7 +424,7 @@ internal sealed partial class TriggerListViewModel : SearchPaneViewModel, IDispo
         Func<IShellLauncher, string, bool> launch,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(path)) return;
+        if (path is null || string.IsNullOrWhiteSpace(path)) return;
 
         try
         {
