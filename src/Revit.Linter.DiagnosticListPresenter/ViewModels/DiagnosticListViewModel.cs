@@ -23,89 +23,54 @@ using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticListPresenter.ViewModels;
 
+/// <summary>Presents the diagnostics list, their settings and the related commands.</summary>
+/// <param name="serviceProvider">Creates the view model of each diagnostic row.</param>
+/// <param name="revitContext">Provides the active document title that the rows show.</param>
+/// <param name="diagnosticCatalog">Provides the catalog snapshot that lists the diagnostics.</param>
+/// <param name="documentationLauncher">Opens the documentation pages of the pane and its diagnostics.</param>
+/// <param name="activityStream">Publishes completed UI workflow facts to optional observers.</param>
+/// <param name="dialog">Displays failures of the commands.</param>
+/// <param name="confirmationDialog">Asks the user to confirm resetting the settings.</param>
+/// <param name="logger">Records the failures of the commands.</param>
+/// <param name="configurationWriter">Persists the state of the diagnostics.</param>
+/// <param name="configurationPaths">Provides the configuration folder of the running Revit version.</param>
+/// <param name="shellLauncher">Opens the configuration folder in the file explorer.</param>
+/// <param name="tableColumnsService">Provides the visibility of the table columns.</param>
+/// <param name="tableState">Persists the table view, the search and the filters.</param>
+/// <param name="runDurationStore">Provides the recorded duration of every diagnostic.</param>
+/// <param name="alertService">Provides the inline alerts of the pane.</param>
+/// <param name="newDiagnosticOffer">Tracks the diagnostics the user has not seen yet.</param>
+/// <param name="previewMode">Tells whether the checks that are still in preview are shown.</param>
+/// <param name="revitEventSource">Publishes the Revit application events the view model reacts to.</param>
 [GenerateLocalizedProperties]
-internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDiagnosticListFilterReset, IDisposable
+internal sealed partial class DiagnosticListViewModel(
+    IServiceProvider serviceProvider,
+    IRevitContext revitContext,
+    IDiagnosticCatalog diagnosticCatalog,
+    IDocumentationLauncher documentationLauncher,
+    IUserInterfaceActivityStream activityStream,
+    IDialog dialog,
+    IConfirmationDialog confirmationDialog,
+    ILogger<DiagnosticListViewModel> logger,
+    IDiagnosticConfigurationWriter configurationWriter,
+    IConfigurationPaths configurationPaths,
+    IShellLauncher shellLauncher,
+    ITableColumnsService tableColumnsService,
+    ITableStateService tableState,
+    IDiagnosticRunDurationStore runDurationStore,
+    IAlertService alertService,
+    INewDiagnosticOffer newDiagnosticOffer,
+    IPreviewMode previewMode,
+    IRevitEventSource revitEventSource)
+    : SearchPaneViewModel(revitEventSource, tableState, TableColumnIds.Diagnostics),
+      IDiagnosticListFilterReset,
+      IDisposable
 {
-    private readonly IServiceProvider _serviceProvider;
-    private readonly IRevitContext _revitContext;
-    private readonly IDiagnosticCatalog _diagnosticCatalog;
-    private readonly IDocumentationLauncher _documentationLauncher;
-    private readonly IUserInterfaceActivityStream _activityStream;
-    private readonly IDialog _dialog;
-    private readonly IConfirmationDialog _confirmationDialog;
-    private readonly ILogger<DiagnosticListViewModel> _logger;
-    private readonly IDiagnosticConfigurationWriter _configurationWriter;
-    private readonly IConfigurationPaths _configurationPaths;
-    private readonly IShellLauncher _shellLauncher;
-    private readonly ITableColumnsService _tableColumnsService;
-    private readonly ITableStateService _tableState;
-    private readonly IDiagnosticRunDurationStore _runDurationStore;
-    private readonly IAlertService _alertService;
-    private readonly INewDiagnosticOffer _newDiagnosticOffer;
-    private readonly IPreviewMode _previewMode;
     private IDiagnosticCatalogSnapshotLease? _catalogLease;
     private DiagnosticSearchQuery? _searchQuery;
     private bool _catalogChangesEnabled;
     private bool _isResettingFilters;
     private Dispatcher? _dispatcher;
-
-    /// <summary>Initializes the diagnostic-list view model and subscribes it to the catalog and alert changes.</summary>
-    /// <param name="serviceProvider">Creates the view model of each diagnostic row.</param>
-    /// <param name="revitContext">Provides the active document title that the rows show.</param>
-    /// <param name="diagnosticCatalog">Provides the catalog snapshot that lists the diagnostics.</param>
-    /// <param name="documentationLauncher">Opens the documentation pages of the pane and its diagnostics.</param>
-    /// <param name="activityStream">Publishes completed UI workflow facts to optional observers.</param>
-    /// <param name="dialog">Displays failures of the commands.</param>
-    /// <param name="confirmationDialog">Asks the user to confirm resetting the settings.</param>
-    /// <param name="logger">Records the failures of the commands.</param>
-    /// <param name="configurationWriter">Persists the state of the diagnostics.</param>
-    /// <param name="configurationPaths">Provides the configuration folder of the running Revit version.</param>
-    /// <param name="shellLauncher">Opens the configuration folder in the file explorer.</param>
-    /// <param name="tableColumnsService">Provides the visibility of the table columns.</param>
-    /// <param name="tableState">Persists the table view, the search and the filters.</param>
-    /// <param name="runDurationStore">Provides the recorded duration of every diagnostic.</param>
-    /// <param name="alertService">Provides the inline alerts of the pane.</param>
-    /// <param name="newDiagnosticOffer">Tracks the diagnostics the user has not seen yet.</param>
-    /// <param name="previewMode">Tells whether the checks that are still in preview are shown.</param>
-    /// <param name="revitEventSource">Publishes the Revit application events the view model reacts to.</param>
-    public DiagnosticListViewModel(
-        IServiceProvider serviceProvider,
-        IRevitContext revitContext,
-        IDiagnosticCatalog diagnosticCatalog,
-        IDocumentationLauncher documentationLauncher,
-        IUserInterfaceActivityStream activityStream,
-        IDialog dialog,
-        IConfirmationDialog confirmationDialog,
-        ILogger<DiagnosticListViewModel> logger,
-        IDiagnosticConfigurationWriter configurationWriter,
-        IConfigurationPaths configurationPaths,
-        IShellLauncher shellLauncher,
-        ITableColumnsService tableColumnsService,
-        ITableStateService tableState,
-        IDiagnosticRunDurationStore runDurationStore,
-        IAlertService alertService,
-        INewDiagnosticOffer newDiagnosticOffer,
-        IPreviewMode previewMode,
-        IRevitEventSource revitEventSource) : base(revitEventSource, tableState, TableColumnIds.Diagnostics)
-    {
-        _serviceProvider = serviceProvider;
-        _revitContext = revitContext;
-        _diagnosticCatalog = diagnosticCatalog;
-        _documentationLauncher = documentationLauncher;
-        _activityStream = activityStream;
-        _dialog = dialog;
-        _confirmationDialog = confirmationDialog;
-        _logger = logger;
-        _configurationWriter = configurationWriter;
-        _configurationPaths = configurationPaths;
-        _shellLauncher = shellLauncher;
-        _tableColumnsService = tableColumnsService;
-        _tableState = tableState;
-        _runDurationStore = runDurationStore;
-        _alertService = alertService;
-        _newDiagnosticOffer = newDiagnosticOffer;
-        _previewMode = previewMode;
-    }
 
     [ObservableProperty]
     public partial ObservableCollection<DiagnosticItemViewModel> Collection { get; private set; } = null!;
@@ -131,11 +96,11 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     /// <summary>Gets or sets whether the pane shows the checks that are still in preview.</summary>
     public bool IsPreviewModeEnabled
     {
-        get => _previewMode.IsEnabled;
+        get => previewMode.IsEnabled;
         set
         {
-            if (value == _previewMode.IsEnabled) return;
-            _previewMode.SetEnabled(value);
+            if (value == previewMode.IsEnabled) return;
+            previewMode.SetEnabled(value);
             OnPropertyChanged();
         }
     }
@@ -146,7 +111,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     /// <remarks>The action columns have no key, so they are not listed and always stay visible.</remarks>
     public TableColumnsViewModel Columns => _columns ??= new(
         TableColumnIds.Diagnostics,
-        _tableColumnsService,
+        tableColumnsService,
         [
             new(TableColumnKeys.IsActive, () => IsActiveHeader),
             new(TableColumnKeys.Code, () => CodeHeader),
@@ -174,7 +139,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     protected override void OnSearchTextChanged(string value)
     {
         if (!IsRestoringSearch)
-            _activityStream.Publish(new DiagnosticSearchChangedActivity(value));
+            activityStream.Publish(new DiagnosticSearchChangedActivity(value));
     }
 
     [ObservableProperty]
@@ -196,7 +161,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     protected override void OnResetView()
     {
         ResetViewState();
-        _tableColumnsService.ResetView(TableColumnIds.Diagnostics);
+        tableColumnsService.ResetView(TableColumnIds.Diagnostics);
         ResetViewCore();
     }
 
@@ -249,14 +214,14 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     /// in the catalog, for example after its rule was removed from a configuration file, opens the
     /// diagnostics overview instead.
     /// </remarks>
-    private void OpenDocumentation(string code) => _documentationLauncher.Open(
+    private void OpenDocumentation(string code) => documentationLauncher.Open(
         _catalogLease?.Snapshot.FindDocumentation(code) ?? DiagnosticsOverviewPage);
 
     #region [OpenHelp] Command - Open help
 
     /// <summary>Opens the documentation of this pane; bound to F1 over the pane's help tooltips.</summary>
     [RelayCommand]
-    private void OpenHelp() => _documentationLauncher.Open(PanePage);
+    private void OpenHelp() => documentationLauncher.Open(PanePage);
 
     #endregion
 
@@ -277,19 +242,19 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     {
         try
         {
-            string directory = _configurationPaths.Directory;
+            string directory = configurationPaths.Directory;
             if (!Directory.Exists(directory))
                 Directory.CreateDirectory(directory);
 
             // The shell launcher reports a refused launch itself; the command only records the completed
             // user action, so an opening failure does not also raise a second dialog here.
-            if (_shellLauncher.OpenFolder(directory))
-                _activityStream.Publish(new ConfigurationFolderOpenedActivity());
+            if (shellLauncher.OpenFolder(directory))
+                activityStream.Publish(new ConfigurationFolderOpenedActivity());
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Failed to prepare the diagnostic configuration folder");
-            await _dialog.Show(
+            logger.LogError(exception, "Failed to prepare the diagnostic configuration folder");
+            await dialog.Show(
                 new DialogRequest(GetLocalizedString("configurationFolder_openFailed_message", exception.Message)),
                 cancellationToken);
         }
@@ -353,7 +318,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     [RelayCommand]
     private async Task ResetSettings(CancellationToken cancellationToken)
     {
-        bool confirmed = await _confirmationDialog.Show(
+        bool confirmed = await confirmationDialog.Show(
             new ConfirmationDialogRequest(
                 GetLocalizedString("resetConfirm_message"),
                 GetLocalizedString("resetConfirmButton_text")),
@@ -362,14 +327,14 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
 
         try
         {
-            _configurationWriter.ResetBuiltInOverrides();
-            _diagnosticCatalog.Refresh();
-            _logger.LogInformation("Diagnostic settings were reset to their defaults");
+            configurationWriter.ResetBuiltInOverrides();
+            diagnosticCatalog.Refresh();
+            logger.LogInformation("Diagnostic settings were reset to their defaults");
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Failed to reset diagnostic settings");
-            await _dialog.Show(
+            logger.LogError(exception, "Failed to reset diagnostic settings");
+            await dialog.Show(
                 new DialogRequest(GetLocalizedString("resetFailed_message", exception.Message)),
                 cancellationToken);
         }
@@ -382,7 +347,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     /// The writer suppresses the file watcher around its own write, so the pane must ask for the new
     /// snapshot itself; only a full refresh can add or remove a row.
     /// </remarks>
-    private void RefreshCatalog() => _diagnosticCatalog.Refresh();
+    private void RefreshCatalog() => diagnosticCatalog.Refresh();
 
     private void UpdateIsActive(
         IEnumerable<DiagnosticItemViewModel> source,
@@ -412,11 +377,11 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
             DiagnosticRuleStateUpdate[] updates = file.Select(change => change.Update).ToArray();
             try
             {
-                _configurationWriter.UpdateStates(file.Key, updates);
+                configurationWriter.UpdateStates(file.Key, updates);
             }
             catch (Exception exception)
             {
-                _logger.LogError(
+                logger.LogError(
                     exception,
                     "Failed to persist the state of {DiagnosticCount} diagnostics to {ConfigurationPath}",
                     updates.Length, file.Key);
@@ -431,7 +396,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
                 .Where(change => change.Item.IsNew)
                 .Select(change => change.Item.Code)
                 .ToList();
-            if (acknowledged.Count > 0) _newDiagnosticOffer.Acknowledge(acknowledged);
+            if (acknowledged.Count > 0) newDiagnosticOffer.Acknowledge(acknowledged);
         }
     }
 
@@ -453,7 +418,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
                 new(TableColumnKeys.Tags, nameof(DiagnosticItemViewModel.TagsText)),
                 new(TableColumnKeys.LastRun, nameof(DiagnosticItemViewModel.LastRunDurationSortKey)),
             ],
-            _tableState);
+            TableState);
 
     private DiagnosticSearchQuery SearchQuery => _searchQuery ??=
         DiagnosticSearchQuery.Parse(SearchField, SearchOptions.ToMatchOptions());
@@ -466,8 +431,8 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     {
         if (_isResettingFilters) return;
 
-        _activityStream.Publish(new DiagnosticListFilteredActivity());
-        _tableState.SetFilterActive(TableColumnIds.Diagnostics, group, filter.Key, filter.IsActive);
+        activityStream.Publish(new DiagnosticListFilteredActivity());
+        TableState.SetFilterActive(TableColumnIds.Diagnostics, group, filter.Key, filter.IsActive);
     }
 
     /// <summary>Rebuilds the filters of the current rows and keeps their live state.</summary>
@@ -487,7 +452,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
             .Select(targetType => new DiagnosticTargetTypeFilterViewModel(
                 current.TryGetValue(targetType, out bool isActive)
                     ? isActive
-                    : _tableState.IsFilterActive(
+                    : TableState.IsFilterActive(
                         TableColumnIds.Diagnostics, TableFilterGroups.TargetType, targetType.ToString()),
                 targetType,
                 Collection.Count(item => item.TargetType == targetType)))
@@ -500,24 +465,24 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
         _dispatcher = Dispatcher.CurrentDispatcher;
         await base.OnInitializing(cancellationToken);
         RestoreSearch();
-        _alertService.Changed += AlertService_Changed;
-        _newDiagnosticOffer.Changed += NewDiagnosticOffer_Changed;
-        _previewMode.Changed += PreviewMode_Changed;
+        alertService.Changed += AlertService_Changed;
+        newDiagnosticOffer.Changed += NewDiagnosticOffer_Changed;
+        previewMode.Changed += PreviewMode_Changed;
         SyncAlerts();
         ReplaceCatalogSnapshot();
         _catalogChangesEnabled = true;
-        _diagnosticCatalog.Changed += DiagnosticCatalog_Changed;
-        _runDurationStore.Changed += RunDurationStore_Changed;
+        diagnosticCatalog.Changed += DiagnosticCatalog_Changed;
+        runDurationStore.Changed += RunDurationStore_Changed;
     }
 
     protected override async Task OnDeinitializing(CancellationToken cancellationToken = default)
     {
         _catalogChangesEnabled = false;
-        _diagnosticCatalog.Changed -= DiagnosticCatalog_Changed;
-        _runDurationStore.Changed -= RunDurationStore_Changed;
-        _alertService.Changed -= AlertService_Changed;
-        _newDiagnosticOffer.Changed -= NewDiagnosticOffer_Changed;
-        _previewMode.Changed -= PreviewMode_Changed;
+        diagnosticCatalog.Changed -= DiagnosticCatalog_Changed;
+        runDurationStore.Changed -= RunDurationStore_Changed;
+        alertService.Changed -= AlertService_Changed;
+        newDiagnosticOffer.Changed -= NewDiagnosticOffer_Changed;
+        previewMode.Changed -= PreviewMode_Changed;
         _catalogLease?.Dispose();
         _catalogLease = null;
         _dispatcher = null;
@@ -559,7 +524,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     /// <summary>Shows the first inline alert of the pane; the others wait their turn in the alert service.</summary>
     private void SyncAlerts()
     {
-        IReadOnlyList<Alert> alerts = _alertService.GetAlerts(AlertPlacement.Diagnostics);
+        IReadOnlyList<Alert> alerts = alertService.GetAlerts(AlertPlacement.Diagnostics);
         if (alerts.Count == 0)
         {
             CurrentAlert = null;
@@ -569,15 +534,15 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
         Alert current = alerts[0];
         CurrentAlert = new AlertViewModel(
             current,
-            () => _alertService.Dismiss(current.Id),
-            index => _alertService.InvokeAction(current.Id, index),
+            () => alertService.Dismiss(current.Id),
+            index => alertService.InvokeAction(current.Id, index),
             counterText: alerts.Count > 1 ? $"1 / {alerts.Count}" : null);
     }
 
     /// <summary>Marks the rows of the diagnostics that are still new.</summary>
     private void ApplyPendingMarks()
     {
-        HashSet<string> newCodes = new(_newDiagnosticOffer.NewCodes, StringComparer.Ordinal);
+        HashSet<string> newCodes = new(newDiagnosticOffer.NewCodes, StringComparer.Ordinal);
         foreach (DiagnosticItemViewModel item in Collection)
             item.SetIsNew(newCodes.Contains(item.Code));
     }
@@ -628,7 +593,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
     private void ApplyRunDuration(DiagnosticItemViewModel item, string? documentTitle) =>
         item.ApplyRunDuration(
             documentTitle is not null
-            && _runDurationStore.TryGetDuration(documentTitle, item.Code, out TimeSpan duration)
+            && runDurationStore.TryGetDuration(documentTitle, item.Code, out TimeSpan duration)
                 ? duration
                 : (TimeSpan?)null);
 
@@ -639,20 +604,20 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
             ApplyRunDuration(item, documentTitle);
     }
 
-    private string? ActiveDocumentTitle() => _revitContext.ActiveDocument?.Title;
+    private string? ActiveDocumentTitle() => revitContext.ActiveDocument?.Title;
 
     private void ReplaceCatalogSnapshot()
     {
         List<DiagnosticItemViewModel> items = [];
-        HashSet<string> newCodes = new(_newDiagnosticOffer.NewCodes, StringComparer.Ordinal);
-        IDiagnosticCatalogSnapshotLease lease = _diagnosticCatalog.AcquireSnapshot();
+        HashSet<string> newCodes = new(newDiagnosticOffer.NewCodes, StringComparer.Ordinal);
+        IDiagnosticCatalogSnapshotLease lease = diagnosticCatalog.AcquireSnapshot();
         try
         {
             DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
             foreach (ElementDiagnosticRegistration registration in snapshot.ElementDiagnostics)
             {
                 if (registration.State.IsHidden) continue;
-                var viewModel = _serviceProvider.GetRequiredService<DiagnosticItemViewModel>();
+                var viewModel = serviceProvider.GetRequiredService<DiagnosticItemViewModel>();
                 viewModel.Initialize(
                     registration,
                     () => OpenDocumentation(registration.Identity.Code),
@@ -665,7 +630,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
             foreach (DocumentDiagnosticRegistration registration in snapshot.DocumentDiagnostics)
             {
                 if (registration.State.IsHidden) continue;
-                var viewModel = _serviceProvider.GetRequiredService<DiagnosticItemViewModel>();
+                var viewModel = serviceProvider.GetRequiredService<DiagnosticItemViewModel>();
                 viewModel.Initialize(
                     registration,
                     () => OpenDocumentation(registration.Identity.Code),
@@ -698,7 +663,7 @@ internal sealed partial class DiagnosticListViewModel : SearchPaneViewModel, IDi
             .Where(item => item.IsActive)
             .Select(item => item.Code)
             .ToArray();
-        _activityStream.Publish(new DiagnosticSelectionChangedActivity(
+        activityStream.Publish(new DiagnosticSelectionChangedActivity(
             changed.Code,
             changed.IsActive,
             activeCodes));
