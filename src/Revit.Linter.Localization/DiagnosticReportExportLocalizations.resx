@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="report_severity_header" xml:space="preserve"><value>Severity</value></data>
+  <data name="report_code_header" xml:space="preserve"><value>Code</value></data>
+  <data name="report_message_header" xml:space="preserve"><value>Message</value></data>
+  <data name="report_document_header" xml:space="preserve"><value>Document</value></data>
+  <data name="report_created_header" xml:space="preserve"><value>Created</value></data>
+  <data name="report_tags_header" xml:space="preserve"><value>Tags</value></data>
+  <data name="htmlReport_title" xml:space="preserve"><value>Diagnostic report</value></data>
+  <data name="htmlGenerated_label" xml:space="preserve"><value>Generated</value></data>
+  <data name="htmlTotal_label" xml:space="preserve"><value>Total findings</value></data>
+  <data name="htmlSummaryByCode_title" xml:space="preserve"><value>Summary by diagnostic</value></data>
+  <data name="htmlCount_header" xml:space="preserve"><value>Count</value></data>
+  <data name="htmlDetails_title" xml:space="preserve"><value>Findings</value></data>
+  <data name="htmlNoResults_text" xml:space="preserve"><value>No findings match the current filters.</value></data>
+  <data name="htmlAllDocuments_text" xml:space="preserve"><value>All documents</value></data>
+  <data name="reportSearch_label" xml:space="preserve"><value>Search</value></data>
+  <data name="reportSearch_placeholder" xml:space="preserve"><value>Search code, message, document or tag</value></data>
+  <data name="reportSeverityFilter_label" xml:space="preserve"><value>Severity</value></data>
+  <data name="reportCodeFilter_label" xml:space="preserve"><value>Code</value></data>
+  <data name="reportDocumentFilter_label" xml:space="preserve"><value>Document</value></data>
+  <data name="reportTagFilter_label" xml:space="preserve"><value>Tag</value></data>
+  <data name="reportGroupBy_label" xml:space="preserve"><value>Group by</value></data>
+  <data name="reportGroupNone_text" xml:space="preserve"><value>No grouping</value></data>
+  <data name="reportAll_text" xml:space="preserve"><value>All</value></data>
+  <data name="reportClearFilters_text" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Reset widths</value></data>
+  <data name="reportFilteredCount_text" xml:space="preserve"><value>{0} of {1} findings</value></data>
+</root>

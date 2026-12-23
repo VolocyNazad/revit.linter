@@ -1,4 +1,3 @@
-using System.IO;
 using System.Text;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
@@ -7,7 +6,7 @@ using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticReportExporting.Infrastructure.Services;
 
-internal sealed class YamlDiagnosticReportExporter : IDiagnosticReportExporter
+internal sealed class YamlDiagnosticReportExporter : IDiagnosticReportExporter, IDiagnosticReportContentExporter
 {
     // SerializerBuilder builds the type graph via reflection: build once and reuse.
     // The built serializer carries only the stateless DateTimeOffset converter.
@@ -18,12 +17,15 @@ internal sealed class YamlDiagnosticReportExporter : IDiagnosticReportExporter
 
     public string Extension => ".yaml";
     public string Filter => "YAML (*.yaml)|*.yaml";
+    public string Format => "yaml";
+    public string ContentType => "application/yaml";
 
     public void Export(
         string fileName,
         DiagnosticReportExportLabels labels,
-        DiagnosticReportExportDocument document)
-    {
-        File.WriteAllText(fileName, Serializer.Serialize(document), new UTF8Encoding(false));
-    }
+        DiagnosticReportExportDocument document) =>
+        File.WriteAllBytes(fileName, Render(labels, document));
+
+    public byte[] Render(DiagnosticReportExportLabels labels, DiagnosticReportExportDocument document) =>
+        new UTF8Encoding(false).GetBytes(Serializer.Serialize(document));
 }

@@ -97,6 +97,44 @@ public sealed class DiagnosticReportExporterTests : IDisposable
         Assert.Contains("\"schemaVersion\": \"1.1\"", File.ReadAllText(path));
     }
 
+    [Fact]
+    public void Content_renderer_matches_the_file_export_bytes()
+    {
+        IDiagnosticReportExporter[] exporters =
+        [
+            new CsvDiagnosticReportExporter(),
+            new JsonDiagnosticReportExporter(),
+            new YamlDiagnosticReportExporter(),
+            new HtmlDiagnosticReportExporter(),
+        ];
+        var renderer = new DiagnosticReportContentRenderer(exporters);
+        var writer = new DiagnosticReportExportWriter(exporters);
+        DiagnosticReportExportRequest request = CreateExportRequest();
+
+        (string Format, string Extension, string ContentType)[] cases =
+        [
+            ("csv", ".csv", "text/csv"),
+            ("json", ".json", "application/json"),
+            ("yaml", ".yaml", "application/yaml"),
+            ("html", ".html", "text/html"),
+        ];
+
+        foreach ((string format, string extension, string contentType) in cases)
+        {
+            DiagnosticReportRenderedContent? rendered = renderer.Render(request, format);
+            Assert.NotNull(rendered);
+            Assert.Equal(format, rendered.Format);
+            Assert.Equal(contentType, rendered.ContentType);
+
+            string path = Path.Combine(_outputDirectory, "render" + extension);
+            DiagnosticReportExportResult result = writer.Write(request, path);
+            Assert.True(result.Completed);
+            Assert.Equal(File.ReadAllBytes(path), rendered.Content);
+        }
+
+        Assert.Null(renderer.Render(request, "pdf"));
+    }
+
     private static void Verify(
         string extension,
         string actual,

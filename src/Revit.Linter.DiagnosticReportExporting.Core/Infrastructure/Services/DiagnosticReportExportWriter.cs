@@ -1,4 +1,4 @@
-using System.IO;
+using Revit.Linter.Core.Abstractions;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 
@@ -6,10 +6,6 @@ namespace Revit.Linter.DiagnosticReportExporting.Infrastructure.Services;
 
 internal sealed class DiagnosticReportExportWriter : IDiagnosticReportExportWriter
 {
-    private const string SchemaVersion = "1.1";
-    private const string AllDocumentsScope = "AllDocuments";
-    private const string DocumentScope = "Document";
-
     private readonly IReadOnlyList<IDiagnosticReportExporter> _exporters;
 
     public DiagnosticReportExportWriter(IEnumerable<IDiagnosticReportExporter> exporters)
@@ -20,7 +16,7 @@ internal sealed class DiagnosticReportExportWriter : IDiagnosticReportExportWrit
     public IReadOnlyList<IDiagnosticReportExporter> Exporters => _exporters;
 
     public string SuggestFileName(DiagnosticReportExportRequest request) =>
-        CreateExportFileName(GetDocumentTitle(request), request.ExportedAt.LocalDateTime);
+        CreateExportFileName(DiagnosticReportExportDocumentFactory.GetDocumentTitle(request), request.ExportedAt.LocalDateTime);
 
     public DiagnosticReportExportResult Write(
         DiagnosticReportExportRequest request,
@@ -35,7 +31,7 @@ internal sealed class DiagnosticReportExportWriter : IDiagnosticReportExportWrit
             return new(false, null, null);
 
         string filePath = Path.ChangeExtension(fileName, exporter.Extension);
-        exporter.Export(filePath, request.Labels, CreateDocument(request));
+        exporter.Export(filePath, request.Labels, DiagnosticReportExportDocumentFactory.Create(request));
         return new(true, filePath, exporter.Extension);
     }
 
@@ -46,34 +42,6 @@ internal sealed class DiagnosticReportExportWriter : IDiagnosticReportExportWrit
             string.Equals(exporter.Extension, extension, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static string GetDocumentTitle(DiagnosticReportExportRequest request) =>
-        string.IsNullOrWhiteSpace(request.TargetDocumentTitle)
-            ? request.Labels.AllDocumentsText
-            : request.TargetDocumentTitle!;
-
-    private static DiagnosticReportExportDocument CreateDocument(DiagnosticReportExportRequest request) =>
-        new(
-            SchemaVersion,
-            new DiagnosticReportExportMetadata(
-                request.ExportedAt,
-                request.RevitVersion,
-                request.RevitBuild,
-                request.AddInVersion,
-                GetDocumentTitle(request),
-                string.IsNullOrWhiteSpace(request.TargetDocumentTitle) ? AllDocumentsScope : DocumentScope,
-                new DiagnosticReportExportFilters(
-                    string.IsNullOrWhiteSpace(request.SearchText) ? null : request.SearchText,
-                    request.Severities,
-                    request.States),
-                request.TotalItemCount,
-                request.Items.Count),
-            request.Items);
-
-    private static string CreateExportFileName(string document, DateTime timestamp)
-    {
-        char[] invalidCharacters = Path.GetInvalidFileNameChars();
-        string safeDocument = string.Concat(document.Select(character =>
-            invalidCharacters.Contains(character) ? '_' : character));
-        return $"{safeDocument}_{timestamp:yyyy-MM-dd_HH-mm-ss}";
-    }
+    private static string CreateExportFileName(string document, DateTime timestamp) =>
+        $"{FileNameSanitizer.Sanitize(document)}_{timestamp:yyyy-MM-dd_HH-mm-ss}";
 }

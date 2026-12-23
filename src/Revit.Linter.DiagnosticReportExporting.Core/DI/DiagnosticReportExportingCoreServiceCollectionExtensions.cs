@@ -20,6 +20,7 @@ public static class DiagnosticReportExportingCoreServiceCollectionExtensions
             .AddSingleton<IDiagnosticReportExporter, JsonDiagnosticReportExporter>()
             .AddSingleton<IDiagnosticReportExporter, YamlDiagnosticReportExporter>()
             .AddSingleton<IDiagnosticReportExporter, HtmlDiagnosticReportExporter>()
-            .AddSingleton<IDiagnosticReportExportWriter, DiagnosticReportExportWriter>();
+            .AddSingleton<IDiagnosticReportExportWriter, DiagnosticReportExportWriter>()
+            .AddSingleton<IDiagnosticReportContentRenderer, DiagnosticReportContentRenderer>();
     }
 }

@@ -244,7 +244,7 @@ public sealed class BatchCheckViewModelTests
             new TestReportExportSettingsStore(reportSettings),
             new EmptyCatalog(),
             new FakeConfirmationDialog(),
-            new FakeReportEnvironment(),
+            new FakeApplicationEnvironment(),
             new FakeDialog(),
             new InlineDispatcher(),
             NullLogger<BatchCheckViewModel>.Instance);

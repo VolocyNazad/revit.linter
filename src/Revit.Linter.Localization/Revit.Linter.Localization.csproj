@@ -15,6 +15,9 @@
 		<EmbeddedResource Remove="DiagnosticReportFilterLocalizations*.resx" />
 		<EmbeddedResource Include="DiagnosticReportFilterLocalizations.resx" LogicalName="Revit.Linter.Localization.DiagnosticReportFilterLocalizations.resources" />
 		<EmbeddedResource Include="DiagnosticReportFilterLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.DiagnosticReportFilterLocalizations.resources" />
+		<EmbeddedResource Remove="DiagnosticReportExportLocalizations*.resx" />
+		<EmbeddedResource Include="DiagnosticReportExportLocalizations.resx" LogicalName="Revit.Linter.Localization.DiagnosticReportExportLocalizations.resources" />
+		<EmbeddedResource Include="DiagnosticReportExportLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.DiagnosticReportExportLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter\Resources\GlobalLocalizations.resx" LogicalName="Revit.Linter.Localization.GlobalLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter\Resources\GlobalLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.GlobalLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.Behaviors\OnboardingHighlight.resx" LogicalName="Revit.Linter.Localization.Behaviors.OnboardingHighlight.resources" />

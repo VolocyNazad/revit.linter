@@ -4,8 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.Localization;
-using System.Globalization;
-using System.Reflection;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
@@ -66,41 +64,9 @@ internal sealed partial class DiagnosticReportViewModel
                 item.Tags))
             .ToList();
 
-        Assembly assembly = typeof(DiagnosticReportViewModel).Assembly;
-        DiagnosticReportExportLabels labels = new()
-        {
-            Culture = CultureInfo.CurrentCulture,
-            UiCulture = CultureInfo.CurrentUICulture,
-            SeverityHeader = SeverityHeader,
-            CodeHeader = CodeHeader,
-            MessageHeader = MessageHeader,
-            DocumentHeader = DocumentHeader,
-            CreatedHeader = CreatedHeader,
-            TagsHeader = TagsHeader,
-            ReportTitle = HtmlReportTitle,
-            GeneratedLabel = HtmlGeneratedLabel,
-            TotalLabel = HtmlTotalLabel,
-            SummaryByCodeTitle = HtmlSummaryByCodeTitle,
-            CountHeader = HtmlCountHeader,
-            DetailsTitle = HtmlDetailsTitle,
-            NoResultsText = HtmlNoResultsText,
-            ErrorText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Error.ToString()),
-            WarningText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Warning.ToString()),
-            MessageText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Message.ToString()),
-            AllDocumentsText = HtmlAllDocumentsText,
-            SearchLabel = ReportSearchLabel,
-            SearchPlaceholder = ReportSearchPlaceholder,
-            SeverityFilterLabel = ReportSeverityFilterLabel,
-            CodeFilterLabel = ReportCodeFilterLabel,
-            DocumentFilterLabel = ReportDocumentFilterLabel,
-            TagFilterLabel = ReportTagFilterLabel,
-            GroupByLabel = ReportGroupByLabel,
-            GroupNoneText = ReportGroupNoneText,
-            AllText = ReportAllText,
-            ClearFiltersText = ReportClearFiltersText,
-            ResetColumnWidthsText = ReportResetColumnWidthsText,
-            FilteredCountFormat = ReportFilteredCountText
-        };
+        DiagnosticReportExportLabels labels = DiagnosticReportExportLabelsFactory.Create(
+            DiagnosticReportExportLocalizations.GetString,
+            DiagnosticSeverityLocalizations.GetString);
         DiagnosticReportExportRequest request = new(
             items,
             Collection.Count,
@@ -119,11 +85,9 @@ internal sealed partial class DiagnosticReportViewModel
                     : "Actual")
                 .ToArray(),
             labels,
-            _revitContext.ControlledApplication?.VersionNumber ?? string.Empty,
-            _revitContext.ControlledApplication?.VersionBuild ?? string.Empty,
-            assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-                ?? assembly.GetName().Version?.ToString()
-                ?? string.Empty,
+            _applicationEnvironment.RevitVersion,
+            _applicationEnvironment.RevitBuild,
+            _applicationEnvironment.AddInVersion,
             DateTimeOffset.Now);
         DiagnosticReportExportResult result = _exportService.Export(request);
         if (result.Completed && result.Extension is not null)

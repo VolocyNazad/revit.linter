@@ -12,7 +12,6 @@ using Revit.Linter.BatchCheckPresenter.Abstractions.Models;
 using Revit.Linter.BatchCheckPresenter.Abstractions.Services;
 using Revit.Linter.BatchCheckPresenter.Services;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.IO;
 using Toolkit.ValueStore.Abstractions;
 using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
@@ -40,7 +39,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
     private readonly IValueStore<ReportExportSettings> _reportExportSettings;
     private readonly IDiagnosticCatalog _diagnosticCatalog;
     private readonly IConfirmationDialog _confirmationDialog;
-    private readonly IReportEnvironment _reportEnvironment;
+    private readonly IApplicationEnvironment _applicationEnvironment;
     private readonly IDialog _dialog;
     private readonly IUiDispatcher _dispatcher;
     private readonly ILogger<BatchCheckViewModel> _logger;
@@ -60,7 +59,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
     /// <param name="reportExportSettings">Tells whether the saved report opens at once.</param>
     /// <param name="diagnosticCatalog">Lists the enabled checks, so the preview warning is shown only when needed.</param>
     /// <param name="confirmationDialog">Asks the user to continue when preview checks are enabled.</param>
-    /// <param name="reportEnvironment">Supplies the Revit and add-in versions recorded in the report.</param>
+    /// <param name="applicationEnvironment">Supplies the Revit and add-in versions recorded in the report.</param>
     /// <param name="dialog">Reports a batch that stopped unexpectedly.</param>
     /// <param name="dispatcher">Moves the Revit step results to the user-interface thread.</param>
     /// <param name="logger">Records a batch that stopped unexpectedly.</param>
@@ -74,7 +73,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         IValueStore<ReportExportSettings> reportExportSettings,
         IDiagnosticCatalog diagnosticCatalog,
         IConfirmationDialog confirmationDialog,
-        IReportEnvironment reportEnvironment,
+        IApplicationEnvironment applicationEnvironment,
         IDialog dialog,
         IUiDispatcher dispatcher,
         ILogger<BatchCheckViewModel> logger)
@@ -88,7 +87,7 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
         _reportExportSettings = reportExportSettings;
         _diagnosticCatalog = diagnosticCatalog;
         _confirmationDialog = confirmationDialog;
-        _reportEnvironment = reportEnvironment;
+        _applicationEnvironment = applicationEnvironment;
         _dialog = dialog;
         _dispatcher = dispatcher;
         _logger = logger;
@@ -499,40 +498,9 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
 
     private DiagnosticReportExportRequest CreateExportRequest()
     {
-        DiagnosticReportExportLabels labels = new()
-        {
-            Culture = CultureInfo.CurrentCulture,
-            UiCulture = CultureInfo.CurrentUICulture,
-            SeverityHeader = ReportColumnSeverity,
-            CodeHeader = ReportColumnCode,
-            MessageHeader = ReportColumnMessage,
-            DocumentHeader = ReportColumnDocument,
-            CreatedHeader = ReportColumnCreated,
-            TagsHeader = ReportColumnTags,
-            ReportTitle = ReportTitle,
-            GeneratedLabel = ReportGenerated,
-            TotalLabel = ReportTotal,
-            SummaryByCodeTitle = ReportSummaryByCode,
-            CountHeader = ReportCount,
-            DetailsTitle = ReportDetails,
-            NoResultsText = ReportNoResults,
-            ErrorText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Error.ToString()),
-            WarningText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Warning.ToString()),
-            MessageText = DiagnosticSeverityLocalizations.GetString(DiagnosticSeverity.Message.ToString()),
-            AllDocumentsText = ReportAllDocuments,
-            SearchLabel = ReportSearchLabel,
-            SearchPlaceholder = ReportSearchPlaceholder,
-            SeverityFilterLabel = ReportSeverityFilterLabel,
-            CodeFilterLabel = ReportCodeFilterLabel,
-            DocumentFilterLabel = ReportDocumentFilterLabel,
-            TagFilterLabel = ReportTagFilterLabel,
-            GroupByLabel = ReportGroupByLabel,
-            GroupNoneText = ReportGroupNoneText,
-            AllText = ReportAllText,
-            ClearFiltersText = ReportClearFiltersText,
-            ResetColumnWidthsText = ReportResetColumnWidthsText,
-            FilteredCountFormat = ReportFilteredCountText
-        };
+        DiagnosticReportExportLabels labels = DiagnosticReportExportLabelsFactory.Create(
+            DiagnosticReportExportLocalizations.GetString,
+            DiagnosticSeverityLocalizations.GetString);
 
         IReadOnlyList<DiagnosticReportExportItem> items = CreateExportItems();
         return new DiagnosticReportExportRequest(
@@ -543,9 +511,9 @@ internal sealed partial class BatchCheckViewModel : ObservableObject, IDisposabl
             [],
             [],
             labels,
-            _reportEnvironment.RevitVersion,
-            _reportEnvironment.RevitBuild,
-            _reportEnvironment.AddInVersion,
+            _applicationEnvironment.RevitVersion,
+            _applicationEnvironment.RevitBuild,
+            _applicationEnvironment.AddInVersion,
             DateTimeOffset.Now);
     }
 
