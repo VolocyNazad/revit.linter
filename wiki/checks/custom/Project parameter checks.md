@@ -6,6 +6,8 @@ lang: en
 
 The list and behavior of checks is defined through the single [[Configuration file|configuration file]] `diagnostics.config.yaml`. A project-parameter check is a rule with `type: "parameter"` and must be located at the [[Configuration file locations|path]] specified by the convention.
 
+The report contains one message per checked parameter. When several properties of the same parameter differ from the configuration, that parameter's message lists all mismatched properties.
+
 Ready-made example: [diagnostics.config.yaml](../../examples/configuration/diagnostics.config.yaml).
 
 ---

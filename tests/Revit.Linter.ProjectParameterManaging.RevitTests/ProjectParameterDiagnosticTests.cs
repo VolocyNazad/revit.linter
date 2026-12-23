@@ -52,15 +52,13 @@ public sealed class ProjectParameterDiagnosticTests : RevitApiTest
     public async Task Every_mismatched_project_parameter_property_is_reported()
     {
         AddParameter();
-        ParameterElementData[] invalidExpectations =
-        [
-            CreateExpectedParameter(name: "UnexpectedName"),
-            CreateExpectedParameter(isInstance: false),
-            CreateExpectedParameter(categories: ["OST_Doors"]),
-            CreateExpectedParameter(allowVaryBetweenGroups: true),
-            CreateExpectedParameter(group: GetDifferentGroupIdentifier())
-        ];
-        DocumentDiagnostic diagnostic = CreateDiagnostic(invalidExpectations);
+        ParameterElementData invalidExpectation = CreateExpectedParameter(
+            name: "UnexpectedName",
+            isInstance: false,
+            categories: ["OST_Doors"],
+            allowVaryBetweenGroups: true,
+            group: GetDifferentGroupIdentifier());
+        DocumentDiagnostic diagnostic = CreateDiagnostic(invalidExpectation);
 
         DiagnosticFeedback feedback = diagnostic.Execute(_document!).Single();
         string details = (string)feedback.AdditionalMessageArguments!["details"];
@@ -71,6 +69,33 @@ public sealed class ProjectParameterDiagnosticTests : RevitApiTest
         await Assert.That(details).Contains("Categories");
         await Assert.That(details).Contains("AllowVaryBetweenGroups");
         await Assert.That(details).Contains("Group");
+        await Assert.That(details.Split([Environment.NewLine], StringSplitOptions.RemoveEmptyEntries).Length).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task Each_invalid_project_parameter_gets_its_own_feedback_message()
+    {
+        AddParameter();
+        ParameterElementData invalidExisting = CreateExpectedParameter(name: "UnexpectedName");
+        ParameterElementData missingShared = CreateExpectedParameter(
+            guid: "ffffffff-ffff-ffff-ffff-ffffffffffff",
+            name: "MissingParameter");
+        DocumentDiagnostic diagnostic = CreateDiagnostic(invalidExisting, missingShared);
+
+        IReadOnlyList<DiagnosticFeedback> feedbacks = [.. diagnostic.Execute(_document!)];
+
+        await Assert.That(feedbacks.Count).IsEqualTo(2);
+        await Assert.That(feedbacks.All(feedback => feedback.Verdict == DiagnosticVerdict.NotValid)).IsTrue();
+        async Task AssertFeedbackContains(string expected, string unexpected)
+        {
+            DiagnosticFeedback feedback = feedbacks.Single(item =>
+                ((string)item.AdditionalMessageArguments!["details"]).Contains(expected, StringComparison.Ordinal));
+            string details = (string)feedback.AdditionalMessageArguments!["details"];
+            await Assert.That(details.Contains(expected, StringComparison.Ordinal)).IsTrue();
+            await Assert.That(details.Contains(unexpected, StringComparison.Ordinal)).IsFalse();
+        }
+        await AssertFeedbackContains("UnexpectedName", missingShared.Name);
+        await AssertFeedbackContains(missingShared.Guid, invalidExisting.Name);
     }
 
     [Test]
@@ -82,12 +107,14 @@ public sealed class ProjectParameterDiagnosticTests : RevitApiTest
             guid: string.Empty, name: "MissingParameter");
         DocumentDiagnostic diagnostic = CreateDiagnostic(missingShared, missingByName);
 
-        DiagnosticFeedback feedback = diagnostic.Execute(_document!).Single();
-        string details = (string)feedback.AdditionalMessageArguments!["details"];
+        IReadOnlyList<DiagnosticFeedback> feedbacks = [.. diagnostic.Execute(_document!)];
+        string[] details = [.. feedbacks.Select(feedback =>
+            (string)feedback.AdditionalMessageArguments!["details"])];
 
-        await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
-        await Assert.That(details).Contains(missingShared.Guid);
-        await Assert.That(details).Contains(missingByName.Name);
+        await Assert.That(feedbacks.Count).IsEqualTo(2);
+        await Assert.That(feedbacks.All(feedback => feedback.Verdict == DiagnosticVerdict.NotValid)).IsTrue();
+        await Assert.That(details.Any(text => text.Contains(missingShared.Guid, StringComparison.Ordinal))).IsTrue();
+        await Assert.That(details.Any(text => text.Contains(missingByName.Name, StringComparison.Ordinal))).IsTrue();
     }
 
     [Test]

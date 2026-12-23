@@ -25,7 +25,7 @@ internal sealed class DocumentDiagnostic(
             return [new(DiagnosticVerdict.NotValid, new() {
                 { "details", ParameterElementDiagnosticLocalizations.GetString("familyDocumentNotSupported_message") }
             })];
-        ICollection<string> messages = [];
+        List<DiagnosticFeedback> feedbacks = [];
         // Group and category identifiers repeat across rules, so they are parsed once per
         // distinct value instead of once per rule.
 #if !AFTER2024
@@ -49,8 +49,9 @@ internal sealed class DocumentDiagnostic(
             {
                 parameterElementsByName ??= GetParameterElementsByName(targetDocument);
                 if (!parameterElementsByName.TryGetValue(parameterData.Name, out target)) {
-                    messages.Add(ParameterElementDiagnosticLocalizations.GetString(
-                        "parameterNotFound_message", parameterData.Name));
+                    feedbacks.Add(CreateFeedback(
+                        ParameterElementDiagnosticLocalizations.GetString(
+                            "parameterNotFound_message", parameterData.Name)));
                     continue;
                 }
             }
@@ -62,8 +63,9 @@ internal sealed class DocumentDiagnostic(
                 Guid targetGuid = Guid.Parse(parameterData.Guid);
                 sharedParameterElementsByGuid ??= GetSharedParameterElementsByGuid(targetDocument);
                 if (!sharedParameterElementsByGuid.TryGetValue(targetGuid, out SharedParameterElement? shared)) {
-                    messages.Add(ParameterElementDiagnosticLocalizations.GetString(
-                        "sharedParameterNotFound_message", parameterData.Name, parameterData.Guid));
+                    feedbacks.Add(CreateFeedback(
+                        ParameterElementDiagnosticLocalizations.GetString(
+                            "sharedParameterNotFound_message", parameterData.Name, parameterData.Guid)));
                     continue;
                 }
                 target = shared;
@@ -75,24 +77,26 @@ internal sealed class DocumentDiagnostic(
             // without being bound to categories as a project parameter; the map then returns null.
             if (bindingMap.get_Item(definition) is not ElementBinding binging)
             {
-                messages.Add(ParameterElementDiagnosticLocalizations.GetString(
-                    "parameterNotBound_message", parameterData.Name, parameterData.Guid ?? string.Empty));
+                feedbacks.Add(CreateFeedback(
+                    ParameterElementDiagnosticLocalizations.GetString(
+                        "parameterNotBound_message", parameterData.Name, parameterData.Guid ?? string.Empty)));
                 continue;
             }
 
+            List<string> invalidProperties = [];
             if (definition.Name != parameterData.Name)
-                messages.Add(GetInvalidPropertyMessage(parameterData, "Name"));
+                invalidProperties.Add("Name");
             if (binging is InstanceBinding && !parameterData.IsInstance)
-                messages.Add(GetInvalidPropertyMessage(parameterData, "IsInstance"));
+                invalidProperties.Add("IsInstance");
             if (binging is TypeBinding && parameterData.IsInstance)
-                messages.Add(GetInvalidPropertyMessage(parameterData, "IsInstance"));
+                invalidProperties.Add("IsInstance");
             if (definition.VariesAcrossGroups != parameterData.AllowVaryBetweenGroups)
-                messages.Add(GetInvalidPropertyMessage(parameterData, "AllowVaryBetweenGroups"));
+                invalidProperties.Add("AllowVaryBetweenGroups");
 #if !AFTER2024
             if (!parsedGroups.TryGetValue(parameterData.Group, out BuiltInParameterGroup group))
                 parsedGroups[parameterData.Group] = group = ParameterIdentifierParser.ParseGroup(parameterData.Group);
             if (definition.ParameterGroup != group)
-                messages.Add(GetInvalidPropertyMessage(parameterData, "Group"));
+                invalidProperties.Add("Group");
 
             IEnumerable<BuiltInCategory> catgories = parameterData.Categories
                 .Select(GetParsedCategory).ToList();
@@ -100,12 +104,12 @@ internal sealed class DocumentDiagnostic(
                     .Cast<Category>()
                     .Select(i => i.Id.ToBuiltInCategory())
                     .SetEquals(catgories))
-                messages.Add(GetInvalidPropertyMessage(parameterData, "Categories"));
+                invalidProperties.Add("Categories");
 #else
             if (!parsedGroups.TryGetValue(parameterData.Group, out ForgeTypeId? group))
                 parsedGroups[parameterData.Group] = group = ParameterIdentifierParser.ParseGroupTypeId(parameterData.Group);
             if (definition.GetGroupTypeId() != group)
-                messages.Add(GetInvalidPropertyMessage(parameterData, "Group"));
+                invalidProperties.Add("Group");
 
             IEnumerable<BuiltInCategory> catgories = parameterData.Categories
                 .Select(GetParsedCategory).ToList();
@@ -113,16 +117,17 @@ internal sealed class DocumentDiagnostic(
                     .Cast<Category>()
                     .Select(i => (BuiltInCategory)i.Id.Value)
                     .SetEquals(catgories))
-                messages.Add(GetInvalidPropertyMessage(parameterData, "Categories"));
+                invalidProperties.Add("Categories");
 #endif
+            if (invalidProperties.Count > 0)
+                feedbacks.Add(CreateFeedback(GetInvalidPropertiesMessage(parameterData, invalidProperties)));
         }
 
-        if (messages.Count == 0)
-            return [DiagnosticFeedback.Valid];
-        return [new(DiagnosticVerdict.NotValid, new() {
-            { "details", string.Join(Environment.NewLine, messages) }
-        })];
+        return feedbacks.Count == 0 ? [DiagnosticFeedback.Valid] : feedbacks;
     }
+
+    private static DiagnosticFeedback CreateFeedback(string message) =>
+        new(DiagnosticVerdict.NotValid, new() { { "details", message } });
 
     private Dictionary<string, ParameterElement> GetParameterElementsByName(Document document)
         => documentQueries.GetOrCreate<Dictionary<string, ParameterElement>, (DocumentDiagnostic Self, Document Document)>(
@@ -155,11 +160,18 @@ internal sealed class DocumentDiagnostic(
             .ToDictionary(group => group.Key, group => group.First());
     }
 
-    private static string GetInvalidPropertyMessage(ParameterElementData parameterData, string propertyName) =>
-        ParameterElementDiagnosticLocalizations.GetString(
-            "parameterPropertyInvalid_message",
-            parameterData.Name,
-            parameterData.Guid ?? string.Empty,
-            propertyName);
+    private static string GetInvalidPropertiesMessage(
+        ParameterElementData parameterData,
+        IReadOnlyList<string> propertyNames) => propertyNames.Count == 1
+            ? ParameterElementDiagnosticLocalizations.GetString(
+                "parameterPropertyInvalid_message",
+                parameterData.Name,
+                parameterData.Guid ?? string.Empty,
+                propertyNames[0])
+            : ParameterElementDiagnosticLocalizations.GetString(
+                "parameterPropertiesInvalid_message",
+                parameterData.Name,
+                parameterData.Guid ?? string.Empty,
+                string.Join(", ", propertyNames.Select(propertyName => $"'{propertyName}'")));
 
 }
