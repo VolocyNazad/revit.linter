@@ -91,6 +91,8 @@ internal sealed class RevitApplicationEvents(
             () => controlledApplication.DocumentSavedAs -= DocumentSavedAs);
         Add(() => controlledApplication.DocumentSynchronizingWithCentral += DocumentSynchronizingWithCentral,
             () => controlledApplication.DocumentSynchronizingWithCentral -= DocumentSynchronizingWithCentral);
+        Add(() => controlledApplication.DocumentSynchronizedWithCentral += DocumentSynchronizedWithCentral,
+            () => controlledApplication.DocumentSynchronizedWithCentral -= DocumentSynchronizedWithCentral);
         Add(() => controlledApplication.FamilyLoadedIntoDocument += FamilyLoadedIntoDocument,
             () => controlledApplication.FamilyLoadedIntoDocument -= FamilyLoadedIntoDocument);
         Add(() => application.ViewActivated += ViewActivated,
@@ -133,6 +135,8 @@ internal sealed class RevitApplicationEvents(
         if (documentEventSuppression.IsActive) return;
 
         eventSource.Raise(RevitEventType.DocumentOpened);
+        eventSource.Raise(new DocumentLifecycleOccurrence(
+            DocumentLifecycleOccurrenceType.Opened, e.Document.Title, DateTimeOffset.Now));
         activityStream.Publish(new DocumentOpenedActivity());
         // Revit hides the add-in panes when the last document closes and leaves them hidden in the
         // next one: open the panes that were open before, then let the tour hide its own pane below.
@@ -148,6 +152,16 @@ internal sealed class RevitApplicationEvents(
         if (documentEventSuppression.IsActive) return;
 
         panesVisibility.Remember();
+
+        try
+        {
+            eventSource.Raise(new DocumentLifecycleOccurrence(
+                DocumentLifecycleOccurrenceType.Closing, e.Document.Title, DateTimeOffset.Now));
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to publish the document closing event");
+        }
 
         try
         {
@@ -194,6 +208,8 @@ internal sealed class RevitApplicationEvents(
         if (documentEventSuppression.IsActive) return;
 
         eventSource.Raise(RevitEventType.DocumentCreated);
+        eventSource.Raise(new DocumentLifecycleOccurrence(
+            DocumentLifecycleOccurrenceType.Opened, e.Document.Title, DateTimeOffset.Now));
         activityStream.Publish(new DocumentOpenedActivity());
         // Same document-switch cases as for an opened document: see DocumentOpened.
         panesVisibility.Restore();
@@ -213,29 +229,44 @@ internal sealed class RevitApplicationEvents(
         object? sender, DocumentSynchronizingWithCentralEventArgs e)
         => eventSource.RaiseSaving(e.Document.Title);
 
+    private void DocumentSynchronizedWithCentral(
+        object? sender, DocumentSynchronizedWithCentralEventArgs e)
+    {
+        if (documentEventSuppression.IsActive) return;
+        if (e.Status != RevitAPIEventStatus.Succeeded) return;
+        eventSource.Raise(new DocumentLifecycleOccurrence(
+            DocumentLifecycleOccurrenceType.Synchronized, e.Document.Title, DateTimeOffset.Now));
+    }
+
     // A save under another name changes the document title without changing the model, so the panes
     // that show the title or select a document by it hear about the save itself.
     private void DocumentSaved(object? sender, DocumentSavedEventArgs e)
     {
         if (documentEventSuppression.IsActive) return;
         if (e.Status != RevitAPIEventStatus.Succeeded) return;
-        PublishDocumentSaved();
+        PublishDocumentSaved(e.Document);
     }
 
     private void DocumentSavedAs(object? sender, DocumentSavedAsEventArgs e)
     {
         if (documentEventSuppression.IsActive) return;
         if (e.Status != RevitAPIEventStatus.Succeeded) return;
-        PublishDocumentSaved();
+        PublishDocumentSaved(e.Document);
     }
 
     // Revit updates the title and path of a document saved under another name after the save event
     // returns, so the panes read them on the next idle step instead of inside the event handler.
-    private void PublishDocumentSaved()
+    private void PublishDocumentSaved(Document document)
     {
         try
         {
-            _ = idlingScheduler.RunAsync(_ => eventSource.Raise(RevitEventType.DocumentSaved));
+            _ = idlingScheduler.RunAsync(_ =>
+            {
+                eventSource.Raise(RevitEventType.DocumentSaved);
+                if (document.IsValidObject)
+                    eventSource.Raise(new DocumentLifecycleOccurrence(
+                        DocumentLifecycleOccurrenceType.Saved, document.Title, DateTimeOffset.Now));
+            });
         }
         catch (Exception exception)
         {
