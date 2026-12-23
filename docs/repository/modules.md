@@ -162,6 +162,9 @@ keeps them, `AlertQueueViewModel` keeps the single visible alert of one placemen
 Warning and Error tones with a `1 / N` counter and previous/next arrows when several alerts wait; handling the
 current alert brings the next one. A pane places its queue above the tool bar. Other panes use the same service
 when they need a status message instead of drawing their own banner.
+ External changes of the diagnostic rules
+raise alerts in the Diagnostics pane under one identity per configuration, so a newer change replaces the older
+one and shows its date.
 
 It references `Revit.Linter.Core` and the Revit API for the row type's element identifiers,
 `Revit.Linter.ReportMessaging` for the shared message parser, and `Revit.Linter.Presentation.State` for

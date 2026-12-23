@@ -138,8 +138,11 @@
   <data name="diagnosticCatalog_refreshFailed_message" xml:space="preserve">
     <value>Изменения конфигурации не применены. Используется предыдущая корректная версия.&#xA;&#xA;{0}</value>
   </data>
+  <data name="diagnosticCatalog_externalChange_title" xml:space="preserve">
+    <value>Правила диагностик обновлены</value>
+  </data>
   <data name="diagnosticCatalog_externalChange_message" xml:space="preserve">
-    <value>Правила диагностик были изменены вне приложения и успешно перезагружены.</value>
+    <value>Правила диагностик были изменены вне приложения и успешно перезагружены.&#xA;Изменено: {0}</value>
   </data>
   <data name="diagnosticConfiguration_rulesSkipped_message" xml:space="preserve">
     <value>Некоторые правила конфигурации некорректны и пропущены; остальные правила используются. Исправьте файл и сохраните его, чтобы перезагрузить правила.&#xA;&#xA;{0}</value>
