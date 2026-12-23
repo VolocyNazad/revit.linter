@@ -1,6 +1,5 @@
 <Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
 	<PropertyGroup>
-		<UsesLocalizationGenerator>true</UsesLocalizationGenerator>
 		<UseWPF>true</UseWPF>
 	</PropertyGroup>
 	<ItemGroup>
@@ -18,9 +17,6 @@
 		<PackageReference Include="VolocyNazad.MVVM.DependencyInjection" />
 		<PackageReference Include="VolocyNazad.Revit.Context" />
 		<PackageReference Include="VolocyNazad.Revit.Events" />
-	</ItemGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\Revit.Linter.Localization.Generator\Revit.Linter.Localization.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="VolocyNazad.Revit.Async" />

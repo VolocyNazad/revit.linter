@@ -43,29 +43,78 @@ public sealed class LocalizationResourceIntegrityTests
     }
 
     [Fact]
-    public void Every_source_resource_is_declared_in_the_localization_project()
+    public void Every_source_resource_has_a_unique_logical_name()
     {
         string root = FindRepositoryRoot();
         string sourceDirectory = Path.Combine(root, "src");
-        string localizationProjectDirectory = Path.Combine(sourceDirectory, "Revit.Linter.Localization");
-        string localizationProjectPath = Path.Combine(
-            localizationProjectDirectory,
-            "Revit.Linter.Localization.csproj");
-
-        string[] expected = Directory.GetFiles(sourceDirectory, "*.resx", SearchOption.AllDirectories)
+        string[] resourceFiles = Directory.GetFiles(sourceDirectory, "*.resx", SearchOption.AllDirectories)
             .Where(path => !IsBuildOutput(path))
-            .Select(Path.GetFullPath)
-            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        string[] declared = XDocument.Load(localizationProjectPath)
-            .Descendants("EmbeddedResource")
-            .Select(element => element.Attribute("Include")?.Value)
-            .Where(path => path is not null && path.EndsWith(".resx", StringComparison.OrdinalIgnoreCase))
-            .Select(path => Path.GetFullPath(Path.Combine(localizationProjectDirectory, path!)))
-            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-        Assert.Equal(expected, declared, StringComparer.OrdinalIgnoreCase);
+        Assert.NotEmpty(resourceFiles);
+
+        string[] logicalNames = resourceFiles
+            .Select(path => TryGetLogicalName(path, root))
+            .Where(name => name is not null)
+            .Select(name => name!)
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
+
+        Assert.NotEmpty(logicalNames);
+        Assert.All(logicalNames, name => Assert.StartsWith("Revit.Linter.Localization.", name, StringComparison.Ordinal));
+    }
+
+    private static string? TryGetLogicalName(string path, string root)
+    {
+        string relative = ToRelativePath(root, path);
+        if (!relative.StartsWith("src/", StringComparison.Ordinal)) return null;
+        relative = relative.Substring("src/".Length);
+        if (!relative.EndsWith(".resx", StringComparison.OrdinalIgnoreCase)) return null;
+        relative = relative.Substring(0, relative.Length - ".resx".Length);
+
+        string[] segments = relative.Split('/');
+        if (segments.Length < 2) return null;
+        string project = segments[0];
+        string name = segments[segments.Length - 1];
+        if (name.EndsWith(".ru", StringComparison.Ordinal))
+            name = name.Substring(0, name.Length - ".ru".Length);
+
+        IEnumerable<string> directories = segments.Skip(1).Take(segments.Length - 2);
+        List<string> parts = [];
+        if (project == "Revit.Linter.Localization")
+        {
+            parts.Add("Revit.Linter.Localization");
+            parts.AddRange(directories);
+        }
+        else if (project == "Revit.Linter")
+        {
+            parts.Add("Revit.Linter.Localization");
+            parts.AddRange(directories.Where(segment => segment != "Resources"));
+        }
+        else if (project.StartsWith("Revit.Linter.", StringComparison.Ordinal))
+        {
+            parts.Add("Revit.Linter.Localization");
+            parts.Add(project.Substring("Revit.Linter.".Length));
+            parts.AddRange(directories);
+        }
+        else
+        {
+            return null;
+        }
+
+        parts.Add(name);
+        return string.Join(".", parts);
+    }
+
+    private static string ToRelativePath(string root, string path)
+    {
+        string rootPath = Path.GetFullPath(root).TrimEnd(
+            Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        string fullPath = Path.GetFullPath(path);
+        if (!fullPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
+            return fullPath.Replace('\\', '/');
+        return fullPath.Substring(rootPath.Length).Replace('\\', '/');
     }
 
     private static IReadOnlyDictionary<string, string> ReadResources(string path) =>

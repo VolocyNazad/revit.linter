@@ -12,6 +12,14 @@ public static class LocalizationResourceReader
 {
     private static readonly Assembly ResourceAssembly = typeof(LocalizationAssembly).Assembly;
     private static readonly ConcurrentDictionary<(string BaseName, string Culture), IReadOnlyDictionary<string, string>> Resources = new();
+    private const int MaxReportedMissingKeys = 1024;
+    private static readonly ConcurrentDictionary<(string BaseName, string Key), byte> ReportedMissingKeys = new();
+
+    /// <summary>
+    /// Raised once per missing resource base name and key pair when a lookup falls through to the invariant
+    /// resource and still finds no value. Lookup still returns the key so callers keep their fallback contract.
+    /// </summary>
+    public static event EventHandler<LocalizationMissingKeyEventArgs>? MissingKey;
 
     /// <summary>
     /// Gets a localized string using the current UI culture and its parent cultures.
@@ -50,6 +58,7 @@ public static class LocalizationResourceReader
         }
 
         value = key;
+        ReportMissingKey(baseName, key);
         return false;
     }
 
@@ -78,6 +87,27 @@ public static class LocalizationResourceReader
         foreach (KeyValuePair<string, string> resource in GetResources(baseName, CultureInfo.InvariantCulture)
                      .Where(resource => keys.Add(resource.Key)))
             yield return resource;
+    }
+
+    private static void ReportMissingKey(string baseName, string key)
+    {
+        EventHandler<LocalizationMissingKeyEventArgs>? handler = MissingKey;
+        if (handler is null) return;
+        if (ReportedMissingKeys.Count >= MaxReportedMissingKeys)
+            ReportedMissingKeys.Clear();
+        if (!ReportedMissingKeys.TryAdd((baseName, key), 0)) return;
+
+        try
+        {
+            handler.Invoke(null, new LocalizationMissingKeyEventArgs(
+                baseName,
+                key,
+                CultureInfo.CurrentUICulture));
+        }
+        catch (Exception)
+        {
+            // Reporting a missing resource must never change the lookup fallback contract.
+        }
     }
 
     private static IReadOnlyDictionary<string, string> GetResources(string baseName, CultureInfo culture) =>

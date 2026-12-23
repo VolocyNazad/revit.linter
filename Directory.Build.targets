@@ -1,4 +1,7 @@
 <Project>
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true' and '$(MSBuildProjectName)' != 'Revit.Linter.Localization.Generator' and Exists('$(MSBuildProjectDirectory)\..\Revit.Linter.Localization.Generator\Revit.Linter.Localization.Generator.csproj')">
+    <UsesLocalizationGenerator>true</UsesLocalizationGenerator>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
@@ -11,8 +14,17 @@
     <EmbeddedResource Remove="**\*.resx" />
     <None Include="**\*.resx" Exclude="**\obj\**;**\bin\**" />
   </ItemGroup>
-  <!-- Projects that generate typed localization properties pass their base resources to the generator. -->
+  <!--
+    The localization generator and key analyzer run for every source project. Outside the
+    aggregation project all neutral resources are passed as AdditionalFiles, so a type resolves by
+    its fully qualified resource base name and the analyzer knows every key regardless of the
+    project that owns it. The aggregation project already gets its EmbeddedResource items as
+    AdditionalFiles from the ResxAnalyzer package target.
+  -->
   <ItemGroup Condition="'$(UsesLocalizationGenerator)' == 'true'">
-    <AdditionalFiles Include="**\*.resx" Exclude="**\*.ru.resx;**\obj\**;**\bin\**" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src\Revit.Linter.Localization.Generator\Revit.Linter.Localization.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsesLocalizationGenerator)' == 'true' and '$(MSBuildProjectName)' != 'Revit.Linter.Localization'">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)src\**\*.resx" Exclude="$(MSBuildThisFileDirectory)src\**\*.ru.resx;$(MSBuildThisFileDirectory)src\**\bin\**;$(MSBuildThisFileDirectory)src\**\obj\**" />
   </ItemGroup>
 </Project>
