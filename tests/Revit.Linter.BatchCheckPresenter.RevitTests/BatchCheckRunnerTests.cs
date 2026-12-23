@@ -202,6 +202,13 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
     /// <summary>Reports one finding of the family document it is asked to check.</summary>
     private sealed class SingleFindingService : IDiagnosticService
     {
+        public DiagnosticCollection Collect(Document document, View? view, IReadOnlyCollection<string>? includedCodes)
+            => Collect(document, view);
+
+        public DiagnosticCollection Collect(
+            Document document, View? view, IReadOnlyCollection<string>? includedCodes, bool skipOnDemand)
+            => Collect(document, view);
+
         public DiagnosticCollection Collect(Document document, View? view = null) => new(
             DiagnosticServiceResult.Success,
             [

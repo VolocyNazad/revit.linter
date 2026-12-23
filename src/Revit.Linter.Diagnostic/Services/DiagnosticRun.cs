@@ -231,6 +231,7 @@ internal sealed class DiagnosticRun : IDiagnosticRun
         {
             if (!registration.State.IsEnabled) continue;
             if (options.SkipOnDemand && registration.Identity.RunsOnDemand) continue;
+            if (!IsIncluded(options, registration.Identity.Code)) continue;
             steps.Add(new DocumentStep(registration));
         }
 
@@ -240,11 +241,16 @@ internal sealed class DiagnosticRun : IDiagnosticRun
         {
             if (!registration.State.IsEnabled) continue;
             if (options.SkipOnDemand && registration.Identity.RunsOnDemand) continue;
+            if (!IsIncluded(options, registration.Identity.Code)) continue;
             steps.Add(new ElementStep(registration));
         }
 
         return steps;
     }
+
+    private static bool IsIncluded(DiagnosticRunOptions options, string code) =>
+        options.IncludedCodes is null
+        || options.IncludedCodes.Contains(code, StringComparer.Ordinal);
 
     private abstract record RunStep(string? Code);
 
