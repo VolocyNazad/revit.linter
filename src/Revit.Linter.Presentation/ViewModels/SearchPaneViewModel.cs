@@ -37,6 +37,9 @@ public abstract partial class SearchPaneViewModel : RevitInteractionViewModel
     /// <summary>Gets the table identifier whose view state is saved.</summary>
     protected string TableId { get; }
 
+    /// <summary>Gets the table state store shared with the table.</summary>
+    protected ITableStateService TableState => _tableState;
+
     /// <summary>Gets or sets the text of the search box.</summary>
     public string SearchField
     {
