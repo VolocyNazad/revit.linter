@@ -1,6 +1,7 @@
 #pragma warning disable S2325 // The XAML designer binds to instance members only, so design properties stay non-static.
 
 using CommunityToolkit.Mvvm.Input;
+using Revit.Linter.Localization;
 using Revit.Linter.Presentation.Models;
 using System.Windows.Input;
 
@@ -33,6 +34,17 @@ internal sealed class DiagnosticAlertDesignData(
     /// <summary>Gets the queue position shown in the corner, or <see langword="null"/> when the alert is alone.</summary>
     public string? CounterText { get; } = counterText;
 
+    /// <summary>Gets whether the alert shows the queue navigation controls.</summary>
+    public bool HasNavigation => CounterText is not null;
+
+    /// <summary>Gets the tooltip of the previous-alert button.</summary>
+    public string PreviousToolTip =>
+        LocalizationResourceReader.GetString("Revit.Linter.Localization.Presentation.ViewModels.AlertViewModel", "previous_toolTip");
+
+    /// <summary>Gets the tooltip of the next-alert button.</summary>
+    public string NextToolTip =>
+        LocalizationResourceReader.GetString("Revit.Linter.Localization.Presentation.ViewModels.AlertViewModel", "next_toolTip");
+
     /// <summary>Gets whether the alert shows the close button.</summary>
     public bool IsDismissible => true;
 
@@ -42,6 +54,12 @@ internal sealed class DiagnosticAlertDesignData(
 
     /// <summary>Gets the command of the close button.</summary>
     public ICommand DismissCommand { get; } = new RelayCommand(() => { });
+
+    /// <summary>Gets the command that shows the previous alert in the queue.</summary>
+    public ICommand PreviousCommand { get; } = new RelayCommand(() => { });
+
+    /// <summary>Gets the command that shows the next alert in the queue.</summary>
+    public ICommand NextCommand { get; } = new RelayCommand(() => { });
 }
 
 /// <summary>Provides a representative action button of an inline alert.</summary>

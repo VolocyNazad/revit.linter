@@ -32,6 +32,12 @@ public enum IconKind
     /// <summary>A chevron pointing down: next.</summary>
     ChevronDown,
 
+    /// <summary>A chevron pointing left: previous.</summary>
+    ChevronLeft,
+
+    /// <summary>A chevron pointing right: next.</summary>
+    ChevronRight,
+
     /// <summary>A chevron pointing up: previous.</summary>
     ChevronUp,
 
