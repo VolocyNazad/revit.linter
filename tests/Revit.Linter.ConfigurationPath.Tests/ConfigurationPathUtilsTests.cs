@@ -105,25 +105,4 @@ public sealed class ConfigurationPathUtilsTests : IDisposable
         Assert.Contains(ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.ExampleConfigPath, StringComparison.Ordinal);
         Assert.Contains(ConfigurationPathUtils.TourFolderName, ConfigurationPathUtils.PracticalTourConfigPath, StringComparison.Ordinal);
     }
-
-    [Fact]
-    public void Legacy_configuration_paths_cover_the_top_level_examples_and_debug_folders()
-    {
-        IReadOnlyList<string> legacyPaths = ConfigurationPathUtils.GetLegacyConfigurationPaths(@"C:\config\2025");
-
-        Assert.Equal(9, legacyPaths.Count);
-        Assert.Contains(Path.Combine(@"C:\config\2025", ConfigurationPathUtils.LegacyConfigFileName), legacyPaths);
-        Assert.Contains(
-            Path.Combine(
-                @"C:\config\2025",
-                ConfigurationPathUtils.ExamplesFolderName,
-                ConfigurationPathUtils.LegacyCollisionConfigFileName),
-            legacyPaths);
-        Assert.Contains(
-            Path.Combine(
-                @"C:\config\2025",
-                ConfigurationPathUtils.DebugFolderName,
-                ConfigurationPathUtils.LegacyParameterElementConfigFileName),
-            legacyPaths);
-    }
 }

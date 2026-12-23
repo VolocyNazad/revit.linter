@@ -23,5 +23,5 @@
       Старая версия приложения открывает текущую wiki, а та может описывать новые возможности.
       Нужно решить, помечать ли страницу версией или вести справку по мажорным версиям.
 
-      Где смотреть: `DocumentationPage.cs`, `ConfigurationMigrationService.cs`,
+      Где смотреть: `DocumentationPage.cs`, `ConfigurationPaths.cs`,
       [политика wiki](../docs/policies/wiki.md).

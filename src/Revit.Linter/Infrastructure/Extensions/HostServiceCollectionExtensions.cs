@@ -45,7 +45,6 @@ internal static class HostServiceCollectionExtensions
             .AddSingleton<DiagnosticPanesVisibility>()
             .AddSingleton<IVisualizationViewProvider, VisualizationViewProvider>()
             .AddSingleton<DiagnosticCatalogNotifier>()
-            .AddSingleton<ConfigurationMigrationWarning>()
             .AddSingleton<ValueStoreNotifier>()
             .AddSingleton<RevitIdlingScheduler>()
             .AddSingleton<IRevitIdlingScheduler>(provider => provider.GetRequiredService<RevitIdlingScheduler>())

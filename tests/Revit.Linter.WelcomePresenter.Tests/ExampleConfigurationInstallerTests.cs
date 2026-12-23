@@ -102,32 +102,6 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     }
 
     [Fact]
-    public void Install_leaves_the_legacy_example_files_to_the_startup_migration()
-    {
-        string examplesDirectory = Path.Combine(_tempDirectory, ConfigurationPathUtils.ExamplesFolderName);
-        Directory.CreateDirectory(examplesDirectory);
-        (string Name, string Content)[] legacyContent =
-        [
-            (ConfigurationPathUtils.LegacyConfigFileName, "- code: \"OLD001\"\n"),
-            (ConfigurationPathUtils.LegacyCollisionConfigFileName, "- code: \"OLD002\"\n"),
-            (ConfigurationPathUtils.LegacyParameterElementConfigFileName, "- code: \"OLD003\"\n"),
-        ];
-        foreach ((string name, string content) in legacyContent)
-            File.WriteAllText(Path.Combine(examplesDirectory, name), content);
-
-        ExampleConfigurationInstaller.Install(
-            _tempDirectory,
-            [ExampleDiscipline.Mep],
-            fileName => File.ReadAllText(Path.Combine(
-                RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName)),
-            useLegacyParameterGroups: false);
-
-        foreach ((string name, string content) in legacyContent)
-            Assert.Equal(content, File.ReadAllText(Path.Combine(examplesDirectory, name)));
-        Assert.True(File.Exists(Path.Combine(examplesDirectory, ConfigurationPathUtils.DiagnosticsConfigFileName)));
-    }
-
-    [Fact]
     public void Install_keeps_a_backup_of_an_existing_example_file()
     {
         string examplesDirectory = Path.Combine(_tempDirectory, ConfigurationPathUtils.ExamplesFolderName);

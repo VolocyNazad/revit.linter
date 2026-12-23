@@ -7,7 +7,7 @@ namespace Revit.Linter.DiagnosticConfiguration.Models;
 /// </summary>
 /// <remarks>
 /// Version 2 is the single-file format with a per-rule <c>type</c> discriminator. Files written before
-/// that format are not read; they are left untouched and the product shows a migration notice.
+/// that format are not read and are left untouched.
 /// A newer version means the file was written for a newer product; readers refuse such files so future
 /// compatibility checks have a reliable signal.
 /// </remarks>

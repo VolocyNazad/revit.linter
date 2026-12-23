@@ -66,24 +66,6 @@ internal sealed class PracticalTourConfigurationInstaller(
             logger.LogInformation("Removed the practical-tour diagnostic configuration.");
     }
 
-    /// <summary>Replaces the managed practical-tour configuration when it is missing from the current format.</summary>
-    /// <returns><see langword="true"/> when an outdated file was replaced.</returns>
-    /// <remarks>
-    /// The file belongs to the product, so a copy written by a previous product version is refreshed from the
-    /// embedded template. A file that already declares the current format and the training diagnostic is left
-    /// untouched, because the tour writes the user's selection into it.
-    /// </remarks>
-    public bool RefreshOutdated()
-    {
-        string path = Path.Combine(paths.Directory, TourFolderName, PracticalTourFileName);
-        if (IsCurrent(path)) return false;
-
-        Install();
-        logger.LogInformation(
-            "Refreshed the outdated managed practical-tour configuration at {ConfigurationPath}", path);
-        return true;
-    }
-
     /// <summary>Removes the practical-tour configuration from an explicit directory.</summary>
     /// <returns><see langword="true"/> when a file was removed.</returns>
     /// <remarks>Separated from the configuration folder lookup so it can be exercised headlessly.</remarks>

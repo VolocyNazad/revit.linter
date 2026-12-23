@@ -6,6 +6,8 @@ lang: en
 
 # Migrating configuration
 
+> **Historical documentation.** Product support for moving the old files and showing the migration warning was removed in `4.0.0`. This page remains for users who skip several versions and need the manual conversion steps.
+
 Older versions of Revit Linter read three separate files: `config.yaml`, `collision.config.yaml` and `parameter-element.config.yaml`. Configuration format 2 reads one `diagnostics.config.yaml` for each Revit version. **The app does not read the old files.**
 
 On the first start after the update, the app moves the old files of every Revit version folder into a `legacy` subfolder. When it finds old files, it shows one warning that opens this page. The old files stay on disk.

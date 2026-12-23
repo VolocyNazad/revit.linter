@@ -63,12 +63,6 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         InitializeRevitContext();
         InitializeRevitTransactionCache();
 
-        // Move the legacy configuration files of every Revit version before anything reads configuration,
-        // and refresh the managed tour file before the catalog reads it.
-        ConfigurationMigrationWarning migrationWarning = GetService<ConfigurationMigrationWarning>();
-        migrationWarning.Migrate();
-        GetService<IPracticalTour>().RefreshOutdatedConfiguration();
-
         // New built-in diagnostics start disabled for an existing user: the offer writes that choice before
         // the catalog and the panes read the configuration, so nothing new runs without the user's answer.
 #if DEBUG
@@ -120,18 +114,14 @@ internal sealed partial class InitExternalApplication : ExternalApplication
 
         GetService<ITutorialSampleCopyService>().CleanupAbandonedCopies(GetService<IConfigurationPaths>().RevitVersion);
 
-        string productVersion = typeof(InitExternalApplication).Assembly
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? typeof(InitExternalApplication).Assembly.GetName().Version?.ToString()
-            ?? "unknown";
         Logger.LogInformation(
             "Revit.Linter {ProductVersion} started (Revit {RevitVersion})",
-            productVersion,
+            typeof(InitExternalApplication).Assembly
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                ?? typeof(InitExternalApplication).Assembly.GetName().Version?.ToString()
+                ?? "unknown",
             Application.ControlledApplication.VersionNumber);
 
-        // The warning is queued before the wizard: the wizard is modal, so leaving it open would hold the
-        // queued warning back until Revit closes, and the next start would have no files left to report.
-        ScheduleConfigurationMigrationWarning(migrationWarning, productVersion);
         ScheduleWelcomeWizard();
         ScheduleUpdateNotification();
     }

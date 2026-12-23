@@ -62,35 +62,6 @@ public sealed class PracticalTourConfigurationInstallerTests : IDisposable
     }
 
     [Fact]
-    public void Refresh_outdated_replaces_a_tour_file_in_the_old_format()
-    {
-        ConfigurationPaths paths = CreatePaths();
-        Directory.CreateDirectory(Path.GetDirectoryName(paths.PracticalTourConfigPath)!);
-        File.WriteAllText(paths.PracticalTourConfigPath, "- code: \"TOUR001\"\n  description: \"old format\"\n");
-        PracticalTourConfigurationInstaller installer = CreateInstaller(paths);
-
-        Assert.True(installer.RefreshOutdated());
-
-        DiagnosticConfigurationFile file = Assert.IsType<DiagnosticConfigurationFile>(
-            ConfigurationPathUtils.GetDiagnosticConfiguration(paths.PracticalTourConfigPath));
-        Assert.Equal(ConfigurationPathUtils.SupportedConfigurationVersion, file.Version);
-        Assert.Contains(file.Rules, rule => rule.Code == "TOUR001");
-    }
-
-    [Fact]
-    public void Refresh_outdated_keeps_a_current_tour_file()
-    {
-        ConfigurationPaths paths = CreatePaths();
-        PracticalTourConfigurationInstaller installer = CreateInstaller(paths);
-        installer.Install();
-        string installed = File.ReadAllText(paths.PracticalTourConfigPath);
-
-        Assert.False(installer.RefreshOutdated());
-
-        Assert.Equal(installed, File.ReadAllText(paths.PracticalTourConfigPath));
-    }
-
-    [Fact]
     public void Second_install_keeps_the_selection_written_by_the_tour()
     {
         ConfigurationPaths paths = CreatePaths();

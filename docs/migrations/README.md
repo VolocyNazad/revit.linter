@@ -41,7 +41,7 @@ recorded history of a shipped migration.
 
 | Id | Status | Migrates from → to | Introduced | Support removed | User guide |
 |---|---|---|---|---|---|
-| [MIG-0001](0001-single-configuration-file.md) | `Active` | product ≤ 2.0.0 (split YAML files) → configuration format 2 (`3.0.0`); the product moves the legacy files into `legacy` folders automatically | `3.0.0` | planned 4.0.0, gated | [Migrating configuration](../../wiki/Migrating%20configuration.md) (EN) · [Миграция конфигурации](../../wiki/ru/Миграция%20конфигурации.md) (RU) |
+| [MIG-0001](0001-single-configuration-file.md) | `Retired` | product ≤ 2.0.0 (split YAML files) → configuration format 2 (`3.0.0`) | `3.0.0` | `4.0.0` (planned; gate waived by product owner) | [Migrating configuration](../../wiki/Migrating%20configuration.md) (EN) · [Миграция конфигурации](../../wiki/ru/Миграция%20конфигурации.md) (RU), historical |
 
 ## Adding an entry
 

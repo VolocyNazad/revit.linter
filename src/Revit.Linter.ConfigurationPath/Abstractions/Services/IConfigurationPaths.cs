@@ -24,11 +24,4 @@ public interface IConfigurationPaths
 
     /// <summary>Gets the managed practical-tour configuration file path.</summary>
     string PracticalTourConfigPath { get; }
-
-    /// <summary>Gets the folder that contains one configuration folder per Revit version.</summary>
-    /// <remarks>
-    /// The startup migration uses it to move the legacy files of every Revit version at once, not only the
-    /// version that is running.
-    /// </remarks>
-    string VersionsDirectory { get; }
 }
