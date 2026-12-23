@@ -265,7 +265,7 @@ internal sealed class NewDiagnosticOffer(
         }
         else if (decision.ShowPreviewWarning)
         {
-            ShowPreviewWarning(decision.NewPreviewCodes.Count);
+            ShowPreviewWarning(decision.NewPreviewCodes);
             logger.LogInformation(
                 "New preview diagnostics are enabled by the preview mode: {DiagnosticCount}",
                 decision.NewPreviewCodes.Count);
@@ -473,12 +473,14 @@ internal sealed class NewDiagnosticOffer(
             ]));
     }
 
-    private void ShowPreviewWarning(int count)
+    private void ShowPreviewWarning(IReadOnlyList<string> codes)
     {
-        string title = count == 1
-            ? Text("previewWarning_titleOne")
-            : string.Format(CultureInfo.CurrentCulture, Text("previewWarning_title"), count);
-        string message = Text(count == 1 ? "previewWarning_messageOne" : "previewWarning_message");
+        string codeList = string.Join(", ", codes);
+        string title = string.Format(
+            CultureInfo.CurrentCulture,
+            Text(codes.Count == 1 ? "previewWarning_titleOne" : "previewWarning_title"),
+            codeList);
+        string message = Text(codes.Count == 1 ? "previewWarning_messageOne" : "previewWarning_message");
         alertService.Show(new AlertRequest(
             PreviewWarningId,
             AlertPlacement.Diagnostics,
