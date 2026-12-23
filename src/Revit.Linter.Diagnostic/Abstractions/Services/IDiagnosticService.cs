@@ -57,6 +57,41 @@ public interface IDiagnosticService
     DiagnosticCollection Collect(Document document, View? view = null);
 
     /// <summary>
+    /// Executes the selected document diagnostics and element diagnostics of the document and keeps their findings.
+    /// </summary>
+    /// <param name="document">The document to diagnose.</param>
+    /// <param name="view">The optional view that limits element collection and supplies diagnostic context.</param>
+    /// <param name="includedCodes">
+    /// The stable codes of the checks to execute, or <see langword="null"/> to execute every enabled check.
+    /// An empty collection runs no check.
+    /// </param>
+    /// <returns>The findings of the run, including the failure reports of failed checks.</returns>
+    /// <remarks>
+    /// Behaves like <see cref="Collect(Document, View?)"/> and leaves the report panes untouched. A check that
+    /// is disabled, hidden or excluded by the preview mode is not executed even when its code is included.
+    /// </remarks>
+    DiagnosticCollection Collect(Document document, View? view, IReadOnlyCollection<string>? includedCodes);
+
+    /// <summary>
+    /// Executes the selected document diagnostics and element diagnostics of the document and keeps their findings.
+    /// </summary>
+    /// <param name="document">The document to diagnose.</param>
+    /// <param name="view">The optional view that limits element collection and supplies diagnostic context.</param>
+    /// <param name="includedCodes">
+    /// The stable codes of the checks to execute, or <see langword="null"/> to execute every enabled check.
+    /// </param>
+    /// <param name="skipOnDemand">
+    /// Whether checks that run only on an explicit request are left out, for example while a document closes.
+    /// </param>
+    /// <returns>The findings of the run, including the failure reports of failed checks.</returns>
+    /// <remarks>
+    /// Behaves like <see cref="Collect(Document, View?)"/> and leaves the report panes untouched. A check that
+    /// is disabled, hidden or excluded by the preview mode is not executed even when its code is included.
+    /// </remarks>
+    DiagnosticCollection Collect(
+        Document document, View? view, IReadOnlyCollection<string>? includedCodes, bool skipOnDemand);
+
+    /// <summary>
     /// Starts a run that executes one diagnostic per step and publishes its findings to the report panes.
     /// </summary>
     /// <param name="document">The document to diagnose.</param>

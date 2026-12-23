@@ -84,12 +84,29 @@ internal sealed class DiagnosticService(
         });
 
     public DiagnosticCollection Collect(Document document, View? view = null)
+        => Collect(document, view, DiagnosticRunOptions.Collected);
+
+    public DiagnosticCollection Collect(Document document, View? view, IReadOnlyCollection<string>? includedCodes)
+        => Collect(document, view, includedCodes, skipOnDemand: false);
+
+    public DiagnosticCollection Collect(
+        Document document, View? view, IReadOnlyCollection<string>? includedCodes, bool skipOnDemand)
+        => Collect(
+            document,
+            view,
+            DiagnosticRunOptions.Collected with
+            {
+                IncludedCodes = includedCodes,
+                SkipOnDemand = skipOnDemand,
+            });
+
+    private DiagnosticCollection Collect(
+        Document document, View? view, DiagnosticRunOptions options)
     {
         var collector = new CollectingDiagnosticReportSender();
         try
         {
-            using DiagnosticRun run = CreateRun(
-                document, view, DiagnosticRunOptions.Collected, collector);
+            using DiagnosticRun run = CreateRun(document, view, options, collector);
             while (!run.IsCompleted) run.ExecuteNextStep();
             return new DiagnosticCollection(run.Result, collector.Reports);
         }
