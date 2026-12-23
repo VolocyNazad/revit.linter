@@ -22,6 +22,7 @@ public static class ServiceCollectionExtensions
             .AddSingleton<IDiagnosticCatalog, DiagnosticCatalog>()
             .AddSingleton<IDiagnosticRunDurationStore, DiagnosticRunDurationStore>()
             .AddSingleton<IDiagnosticService, DiagnosticService>()
+            .AddSingleton<IDiagnosticRunGate, DiagnosticRunGate>()
             .AddSingleton<IPreviewMode, DisabledPreviewMode>()
         ;
     }

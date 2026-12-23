@@ -26,6 +26,7 @@ internal sealed class BatchCheckRunner(
         IDocumentEventSuppression documentEventSuppression,
         IDiagnosticService diagnosticService,
         IDiagnosticCatalog diagnosticCatalog,
+        IDiagnosticRunGate runGate,
         ILogger<BatchCheckRunner> logger)
     : IBatchCheckRunner
 {
@@ -45,6 +46,7 @@ internal sealed class BatchCheckRunner(
     {
         if (filePaths.Count == 0) return [];
 
+        using IDisposable runLease = runGate.Enter();
         BatchCheckPreparation preparation = await PrepareAsync(filePaths, cancellationToken);
         List<BatchCheckFileResult> results = [with(capacity: preparation.Plan.Count)];
 
