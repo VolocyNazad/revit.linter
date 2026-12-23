@@ -30,6 +30,7 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     private readonly IRevitContext _revitContext;
     private readonly IRevitIdlingScheduler _idlingScheduler;
     private readonly IDiagnosticService _diagnosticService;
+    private readonly IDiagnosticRunGate _runGate;
     private readonly IDiagnosticCatalog _diagnosticCatalog;
     private readonly IDiagnosticReportPresenter _diagnosticReportPresenter;
     private readonly IDiagnosticReportPaneActivator _diagnosticReportPaneActivator;
@@ -59,6 +60,7 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     /// <param name="idlingScheduler">Schedules subscription work in a valid Revit API context.</param>
     /// <param name="revitEventSource">Publishes the Revit application events the view model reacts to.</param>
     /// <param name="diagnosticService">Executes registered diagnostics.</param>
+    /// <param name="runGate">Keeps triggered runs queued while this run is active.</param>
     /// <param name="diagnosticCatalog">Provides the catalog snapshot that lists the enabled diagnostics.</param>
     /// <param name="diagnosticReportViewModel">Presents and refreshes diagnostic results.</param>
     /// <param name="diagnosticReportPaneActivator">Activates the pane that displays diagnostic results.</param>
@@ -75,6 +77,7 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
     public RunDiagnosticViewModel(
             IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
             IDiagnosticService diagnosticService,
+            IDiagnosticRunGate runGate,
             IDiagnosticCatalog diagnosticCatalog,
             IDiagnosticReportPresenter diagnosticReportViewModel,
             IDiagnosticReportPaneActivator diagnosticReportPaneActivator,
@@ -92,6 +95,7 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
         _revitContext = revitContext;
         _idlingScheduler = idlingScheduler;
         _diagnosticService = diagnosticService;
+        _runGate = runGate;
         _diagnosticCatalog = diagnosticCatalog;
         _diagnosticReportPresenter = diagnosticReportViewModel;
         _diagnosticReportPaneActivator = diagnosticReportPaneActivator;
@@ -174,6 +178,7 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
 
         if (!await ConfirmPreviewRun(cancellationToken)) return;
 
+        using IDisposable runLease = _runGate.Enter();
         var stopwatch = Stopwatch.StartNew();
         bool onActiveView = OnActiveViewMode;
         string[] enabledDiagnosticCodes = GetEnabledDiagnosticCodes();

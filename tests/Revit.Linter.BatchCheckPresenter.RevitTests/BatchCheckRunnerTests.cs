@@ -3,6 +3,7 @@ using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Models;
 using Revit.Linter.Diagnostic.Abstractions.Services;
+using Revit.Linter.Diagnostic.Services;
 using Revit.Linter.BatchCheckPresenter.Abstractions.Models;
 using Revit.Linter.BatchCheckPresenter.Abstractions.Services;
 using Revit.Linter.BatchCheckPresenter.Services;
@@ -162,6 +163,7 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
         new NoSuppression(),
         new SingleFindingService(),
         new EmptyCatalog(),
+        new DiagnosticRunGate(),
         NullLogger<BatchCheckRunner>.Instance);
 
     private sealed class NoSuppression : IDocumentEventSuppression
