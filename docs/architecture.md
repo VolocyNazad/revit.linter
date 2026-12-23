@@ -307,17 +307,9 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
 - Diagnostic configuration files carry a single `version` file format envelope around the rule list. Version
   2 is the one-file format with a per-rule `type`; files without it are not read, and a file with a newer
   version than the running product is refused when it is loaded.
-- Before any configuration is read, a startup migration moves the legacy split files of every Revit version
-  folder (the top-level files and their `examples` and `debug` copies) into a `legacy` subfolder of that
-  version folder, preserving the subfolder layout and adding a numeric suffix when a name is already taken.
-  Nothing is deleted; a file that cannot be moved stays in place and is logged. The product then reads none
-  of those files and shows one warning per product version, with a button to the migration guide; there is
-  no persistent banner in the Diagnostics pane and no notice per Revit version.
-- A newly created `diagnostics.config.yaml` carries only the normal format header. The managed practical-tour
-  file is refreshed automatically when it is not in the current format, and installing examples backs up an
-  existing, different `examples\diagnostics.config.yaml` to `.bak-<timestamp>` before replacing it; an
-  identical file is left untouched. The transition is recorded in [migration MIG-0001](migrations/0001-single-configuration-file.md),
-  which lists the code and documentation that are removed once the migration support ends.
+- A newly created `diagnostics.config.yaml` carries only the normal format header. Installing examples backs up
+  an existing, different `examples\diagnostics.config.yaml` to `.bak-<timestamp>` before replacing it; an
+  identical file is left untouched. The managed practical-tour file is installed when the tour starts.
 
 ## Element highlighting
 

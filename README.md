@@ -35,7 +35,7 @@ Ready-made builds are released for Revit 2021 through 2027.
 
 On the **Diagnostics** tab you can open the diagnostics, results, fixes and ignore-list panels. The configuration folder is opened from the Diagnostics pane toolbar.
 
-Diagnostics are configured with one `diagnostics.config.yaml` per Revit version; a startup migration moves the legacy split files into a `legacy` folder. See the [user documentation](wiki/Home.md) for the interface, built-in diagnostics, formulas, and configuration format. The `wiki/` folder contains English and Russian documentation and can also be opened directly as an Obsidian vault.
+Diagnostics are configured with one `diagnostics.config.yaml` per Revit version. See the [user documentation](wiki/Home.md) for the interface, built-in diagnostics, formulas, and configuration format. The `wiki/` folder contains English and Russian documentation and can also be opened directly as an Obsidian vault.
 
 ## License
 

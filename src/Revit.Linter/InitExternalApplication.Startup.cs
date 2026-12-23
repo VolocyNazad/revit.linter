@@ -1,4 +1,4 @@
-// Queued startup notifications: the configuration migration warning, the welcome wizard and the hidden tour pane.
+// Queued startup notifications: the welcome wizard and the hidden tour pane.
 
 using Microsoft.Extensions.Logging;
 using Revit.Linter.Infrastructure.Services;
@@ -12,23 +12,6 @@ namespace Revit.Linter;
 
 internal sealed partial class InitExternalApplication
 {
-    /// <summary>
-    /// Queues the configuration migration warning for the first Idling event.
-    /// </summary>
-    /// <remarks>
-    /// The warning is shown when the startup migration found legacy files or when a previous start moved them but
-    /// could not display the warning, and this product version has not warned yet. It is queued before the modal
-    /// welcome wizard, so an open wizard cannot hold it back. A failure is logged inside the warning service and
-    /// never affects add-in startup.
-    /// </remarks>
-    private static void ScheduleConfigurationMigrationWarning(
-        ConfigurationMigrationWarning warning, string productVersion) =>
-        _ = GetService<RevitIdlingScheduler>().RunAsync(application =>
-        {
-            _ = application;
-            _ = warning.ShowIfNeededAsync(productVersion);
-        });
-
     /// <summary>
     /// Queues the first-run welcome wizard for the first Idling event, when the Revit main window exists.
     /// </summary>

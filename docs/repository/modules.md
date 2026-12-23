@@ -80,7 +80,7 @@ contracts (`IDiagnosticConfigurationService`, the configuration error and proble
 `DiagnosticConfigurationFileProblem`, `IDiagnosticStateEditor` and `IBuiltInDiagnosticStateProvider`),
 delegates format work to it, and applies check state changes through `DiagnosticStateEditor`, which
 updates the shared diagnostic state after a successful write.
-The startup migration of the legacy split files and the validation and dispatch rules are in
+The validation and dispatch rules are in
 [configuration and diagnostics](../architecture.md#diagnostics-and-reports).
 
 ## Document data
@@ -564,8 +564,7 @@ and the installer compile the same file as a source link, so they stay independe
 project reference to the Revit API.
 
 Path composition stays with the owning module: `IConfigurationPaths` for user configurations
-(`Documents\Revit Linter\<year>\`, `diagnostics.config.yaml`, `examples\`, `debug\`, `tour\`, `legacy\`, and
-the `VersionsDirectory` that the startup migration enumerates), `UpdaterPaths` in
+(`Documents\Revit Linter\<year>\`, `diagnostics.config.yaml`, `examples\`, `debug\`, `tour\`), `UpdaterPaths` in
 `Revit.Linter.Updater.Core` for `%LOCALAPPDATA%\Volocy\Revit.Linter\updater\` (`logs/`, `state.json`,
 `downloads/`), `InstallerProduct` for MSI identity and manifest paths, and the composition root for add-in
 logs (`...\logs\`) and the ValueStore settings directory (`%LOCALAPPDATA%\Volocy\Revit.Linter\settings\`).

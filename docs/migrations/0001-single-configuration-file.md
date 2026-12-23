@@ -3,15 +3,17 @@
 | Field | Value |
 |---|---|
 | Id | `MIG-0001` |
-| Status | `Active` |
+| Status | `Retired` |
 | Kind | Breaking configuration format (user data and rule state) |
 | Migrates from | Any product version up to and including the last released split-file version, `2.0.0` (`config.yaml`, `collision.config.yaml`, `parameter-element.config.yaml` plus the per-user override settings) |
 | Migrates to | Configuration format 2, shipped in `3.0.0` (tag `v3.0.0`); see the [migration policy](../policies/migrations.md) |
 | Introduced | `3.0.0` (tag `v3.0.0`) |
 | User action | `manual` for rules, switches and ignores; `automatic` for the startup move of the legacy files and for product-managed files (see below) |
 | User guide | [Migrating configuration](../../wiki/Migrating%20configuration.md) (EN) · [Миграция конфигурации](../../wiki/ru/Миграция%20конфигурации.md) (RU) |
-| Removal target | First major release after the introducing line, planned `4.0.0`, only after the [removal gate](#removal-gate) is met |
-| Tracking | Removal task in `todo/configuration-migration.md`; this entry; the Wiki guide stays after retirement |
+| Removal target | Removed in `4.0.0` by product-owner decision; the [removal gate](#removal-gate) was waived |
+| Tracking | Removal task in `todo/configuration-migration.md` (closed); this entry; the Wiki guide stays as historical documentation |
+
+> Retirement note: support for the old split-file layout was removed in the planned `4.0.0` release before the standard 12-month removal gate at the product owner's decision. The cleanup checklist below is complete; the migration-only code, resources and tests are gone, and the Wiki guide remains as historical documentation.
 
 ## Why
 
@@ -118,6 +120,8 @@ skipped-rule reporting.
 
 ## Removal gate
 
+The gate below was waived for the planned `4.0.0` release by the product owner; it is kept as history of the support condition.
+
 Support may be removed only when **all** conditions hold:
 
 - [ ] At least 12 months have passed since the introducing release.
@@ -129,7 +133,7 @@ Support may be removed only when **all** conditions hold:
       found (`Moved {MovedCount} legacy configuration files ...`), plus the warning for files that could not be
       moved; the `configurationMigrationWarning.yml` value-store file records the product version that showed
       the warning.
-- [ ] The cleanup checklist below is complete, the solution builds without warnings, all headless tests pass,
+- [x] The cleanup checklist below is complete, the solution builds without warnings, all headless tests pass,
       and `scripts/Validate-Repository.ps1` passes.
 
 Update this entry, `docs/architecture.md`, `docs/FEATURES.md`, the release notes and the
@@ -141,57 +145,59 @@ Delete when the removal gate is met.
 
 **ConfigurationPath module**
 
-- [ ] `ConfigurationPathUtils`: the three `Legacy*ConfigFileName` constants and `GetLegacyConfigurationPaths`.
-- [ ] `IConfigurationPaths.VersionsDirectory` and its implementation in `ConfigurationPaths`.
-- [ ] `Abstractions/Services/IConfigurationMigrationService.cs`, `Services/ConfigurationMigrationService.cs`,
+- [x] `ConfigurationPathUtils`: the three `Legacy*ConfigFileName` constants and `GetLegacyConfigurationPaths`.
+- [x] `IConfigurationPaths.VersionsDirectory` and its implementation in `ConfigurationPaths`.
+- [x] `Abstractions/Services/IConfigurationMigrationService.cs`, `Services/ConfigurationMigrationService.cs`,
       `Abstractions/Models/ConfigurationMigrationResult.cs` and their registrations in
       `DI/ServiceCollectionExtensions.cs`.
-- [ ] The `legacy` move logic in `ConfigurationMigrationService`: `LegacyFolderName`, destination under `legacy`
+- [x] The `legacy` move logic in `ConfigurationMigrationService`: `LegacyFolderName`, destination under `legacy`
       with preserved `examples` and `debug` subfolders, numeric-suffix collision handling, the `legacy\README.txt`
       writer, moved/remaining logging and the result model.
-- [ ] `ConfigurationPath.Tests`: `ConfigurationMigrationServiceTests` (whole file) and the
+- [x] `ConfigurationPath.Tests`: `ConfigurationMigrationServiceTests` (whole file) and the
       `Legacy_configuration_paths_cover_the_top_level_examples_and_debug_folders` test in
       `ConfigurationPathUtilsTests`.
 
 **Add-in host**
 
-- [ ] `Infrastructure/Services/ConfigurationMigrationWarning.cs`,
+- [x] `Infrastructure/Services/ConfigurationMigrationWarning.cs`,
       `Infrastructure/Models/ConfigurationMigrationWarningSettings.cs` (and its
       `configurationMigrationWarning.yml` store file), the host DI registration in
       `HostServiceCollectionExtensions` and `InitExternalApplication.Startup.ScheduleConfigurationMigrationWarning`
       with its call in `InitExternalApplication`.
-- [ ] `GlobalLocalizations.resx` / `.ru.resx`: `configurationMigration_warning_message`,
+- [x] `GlobalLocalizations.resx` / `.ru.resx`: `configurationMigration_warning_message`,
       `configurationMigration_warning_remaining_message` and `configurationMigration_warning_openGuide`.
-- [ ] The startup log line that reports the moved files and the warning for the files that could not be moved.
+- [x] The startup log line that reports the moved files and the warning for the files that could not be moved.
 
 **Diagnostic list presenter**
 
-- [ ] No migration-only state remains: there is no banner and no migration command in the presenter.
+- [x] No migration-only state remains: there is no banner and no migration command in the presenter.
 
 **Welcome presenter**
 
-- [ ] Keep the `.bak-<timestamp>` backup: it protects user edits in the examples folder independently of the
+- [x] Keep the `.bak-<timestamp>` backup: it protects user edits in the examples folder independently of the
       legacy layout.
-- [ ] Keep the wizard content version as it is; it is onboarding state, not a migration-only artifact.
+- [x] Keep the wizard content version as it is; it is onboarding state, not a migration-only artifact.
+- [x] Remove the `Install_leaves_the_legacy_example_files_to_the_startup_migration` test from
+      `ExampleConfigurationInstallerTests`.
 
 **Practical tour**
 
-- [ ] `IPracticalTour.RefreshOutdatedConfiguration`, its implementation in `PracticalTour`, the startup call in
+- [x] `IPracticalTour.RefreshOutdatedConfiguration`, its implementation in `PracticalTour`, the startup call in
       `InitExternalApplication`, `PracticalTourConfigurationInstaller.RefreshOutdated` and `TourDiagnosticCode`.
-- [ ] `DiagnosticConfigurationService`: the two `descriptor.IsTour` skip clauses.
-- [ ] The two `Refresh_outdated_*` tests in `PracticalTourConfigurationInstallerTests`.
+- [x] `DiagnosticConfigurationService`: the two `descriptor.IsTour` skip clauses.
+- [x] The two `Refresh_outdated_*` tests in `PracticalTourConfigurationInstallerTests`.
 
 **Documentation and solution**
 
-- [ ] `docs/architecture.md`: rewrite the split-file sentence to the steady state; keep the format-2 rules.
-- [ ] `docs/FEATURES.md`: remove the startup-migration clause from the compatibility contract.
-- [ ] `docs/repository.md`: remove the migration details from the configuration, wizard and tour descriptions.
-- [ ] `docs/testing/onboarding-manual-checklist.md`: remove the **Upgrade from 2.0.0** section.
-- [ ] `todo/configuration-migration.md`: close the removal task.
-- [ ] This entry: status `Retired`, the release that removed support, and a short note that the Wiki guide is now
+- [x] `docs/architecture.md`: rewrite the split-file sentence to the steady state; keep the format-2 rules.
+- [x] `docs/FEATURES.md`: remove the startup-migration clause from the compatibility contract.
+- [x] `docs/repository.md`: remove the migration details from the configuration, wizard and tour descriptions.
+- [x] `docs/testing/onboarding-manual-checklist.md`: remove the **Upgrade from 2.0.0** section.
+- [x] `todo/configuration-migration.md`: close the removal task.
+- [x] This entry: status `Retired`, the release that removed support, and a short note that the Wiki guide is now
       historical.
-- [ ] `docs/migrations/README.md`: update the index row.
-- [ ] Keep `docs/migrations/0001-single-configuration-file.md` forever; do not delete or renumber it.
+- [x] `docs/migrations/README.md`: update the index row.
+- [x] Keep `docs/migrations/0001-single-configuration-file.md` forever; do not delete or renumber it.
 
 ## What stays after removal
 

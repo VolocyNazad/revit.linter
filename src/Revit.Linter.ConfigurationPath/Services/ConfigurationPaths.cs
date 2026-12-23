@@ -25,8 +25,8 @@ public sealed class ConfigurationPaths : IConfigurationPaths
             throw new ArgumentException("The documents directory is required.", nameof(documentsDirectory));
 
         RevitVersion = revitVersion;
-        VersionsDirectory = Path.Combine(documentsDirectory, ProductIdentity.DocumentsFolderName);
-        Directory = Path.Combine(VersionsDirectory, revitVersion.ToString());
+        string versionsDirectory = Path.Combine(documentsDirectory, ProductIdentity.DocumentsFolderName);
+        Directory = Path.Combine(versionsDirectory, revitVersion.ToString());
         ConfigPath = Path.Combine(Directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
         ExampleConfigPath = Path.Combine(
             Directory, ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.DiagnosticsConfigFileName);
@@ -38,9 +38,6 @@ public sealed class ConfigurationPaths : IConfigurationPaths
 
     /// <inheritdoc />
     public int RevitVersion { get; }
-
-    /// <inheritdoc />
-    public string VersionsDirectory { get; }
 
     /// <inheritdoc />
     public string Directory { get; }
