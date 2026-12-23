@@ -3,19 +3,23 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
+using Revit.Linter.DiagnosticTriggers.Abstractions.Models;
+using Revit.Linter.DiagnosticTriggers.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
-using Revit.Linter.Presentation.Abstractions.Services;
-using Revit.Linter.Presentation.Models;
-using System.Globalization;
 using System.Windows.Threading;
 using Revit.Linter.ConfigurationPath.Abstractions.Models;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
+using Revit.Linter.DiagnosticTriggerConfiguration.Validation;
+using Revit.Linter.Presentation.Abstractions.Services;
+using Revit.Linter.Presentation.Models;
+using System.Globalization;
 
 namespace Revit.Linter.Infrastructure.Services;
 
 internal sealed class DiagnosticCatalogNotifier : IDisposable
 {
     private const string DiagnosticChangeAlertId = "diagnostic-configuration-changed";
+    private const string TriggerChangeAlertId = "trigger-configuration-changed";
 
     private readonly IDiagnosticCatalog _catalog;
     private readonly IServiceProvider _serviceProvider;
@@ -24,6 +28,8 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
     private readonly IStringLocalizer<GlobalLocalizations> _localizer;
     private readonly IDiagnosticConfigurationProblemSource _problemSource;
     private readonly IDiagnosticConfigurationParseErrorSource _parseErrorSource;
+    private readonly ITriggerConfigurationProblemSource _triggerProblemSource;
+    private readonly ITriggerList _triggerList;
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private readonly Lock _sync = new();
     private string? _lastError;
@@ -36,7 +42,9 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
         ILogger<DiagnosticCatalogNotifier> logger,
         IStringLocalizer<GlobalLocalizations> localizer,
         IDiagnosticConfigurationProblemSource problemSource,
-        IDiagnosticConfigurationParseErrorSource parseErrorSource)
+        IDiagnosticConfigurationParseErrorSource parseErrorSource,
+        ITriggerConfigurationProblemSource triggerProblemSource,
+        ITriggerList triggerList)
     {
         _catalog = catalog;
         _serviceProvider = serviceProvider;
@@ -45,14 +53,18 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
         _localizer = localizer;
         _problemSource = problemSource;
         _parseErrorSource = parseErrorSource;
+        _triggerProblemSource = triggerProblemSource;
+        _triggerList = triggerList;
         _catalog.Changed += Catalog_Changed;
         _catalog.RefreshFailed += Catalog_RefreshFailed;
 
         // Every configuration problem is published through the same state object, so one subscription
         // shows the parse failure, the structured file problems and the skipped-rule summary together.
-        _problemSource.Changed += ProblemSource_Changed;
+        _problemSource.Changed += ConfigurationProblemsChanged;
+        _triggerProblemSource.Changed += TriggerProblemsChanged;
+        _triggerList.ExternallyChanged += TriggerConfigurationExternallyChanged;
 
-        ShowCurrentProblems();
+        ShowCurrentProblems(_triggerProblemSource.CurrentProblems, _triggerProblemSource.CurrentProblemDetails);
     }
 
     public void Dispose()
@@ -65,7 +77,9 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
 
         _catalog.Changed -= Catalog_Changed;
         _catalog.RefreshFailed -= Catalog_RefreshFailed;
-        _problemSource.Changed -= ProblemSource_Changed;
+        _problemSource.Changed -= ConfigurationProblemsChanged;
+        _triggerProblemSource.Changed -= TriggerProblemsChanged;
+        _triggerList.ExternallyChanged -= TriggerConfigurationExternallyChanged;
     }
 
     private void Catalog_Changed(object? sender, DiagnosticCatalogChangedEventArgs args)
@@ -99,12 +113,32 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
         ShowMessage(_localizer["diagnosticCatalog_refreshFailed_message", args.Exception.Message]);
     }
 
-    private void ProblemSource_Changed(object? sender, EventArgs args)
+    private void ConfigurationProblemsChanged(object? sender, EventArgs args)
     {
         lock (_sync)
             if (_disposed) return;
 
-        ShowCurrentProblems();
+        ShowCurrentProblems(_triggerProblemSource.CurrentProblems, _triggerProblemSource.CurrentProblemDetails);
+    }
+
+    private void TriggerProblemsChanged(object? sender, TriggerConfigurationProblemsChangedEventArgs args)
+    {
+        lock (_sync)
+            if (_disposed) return;
+
+        ShowCurrentProblems(args.CurrentProblems, args.Problems);
+    }
+
+    private void TriggerConfigurationExternallyChanged(object? sender, EventArgs args)
+    {
+        lock (_sync)
+            if (_disposed) return;
+
+        ShowConfigurationChangeAlert(
+            TriggerChangeAlertId,
+            AlertPlacement.Triggers,
+            _localizer["triggerConfiguration_externalChange_title"],
+            _localizer["triggerConfiguration_externalChange_message", FormatChangeDate()]);
     }
 
     private static string FormatChangeDate() =>
@@ -121,8 +155,8 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
         {
             try
             {
-                // The same identity replaces an unread change alert, so the pane keeps one notification
-                // and shows the latest change.
+                // The same identity replaces an unread change alert of this configuration, so the pane
+                // keeps one notification and shows the latest change.
                 _alertService.Show(new AlertRequest(id, placement, AlertSeverity.Info, title, message));
             }
             catch (Exception exception)
@@ -131,7 +165,10 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
             }
         });
     }
-    private void ShowCurrentProblems()
+
+    private void ShowCurrentProblems(
+        string? triggerError,
+        IReadOnlyList<TriggerLoadProblem>? triggerProblems = null)
     {
         List<string> sections = [];
 
@@ -149,8 +186,33 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
         if (_problemSource.CurrentRuleError is { } ruleError)
             sections.Add(_localizer["diagnosticConfiguration_rulesSkipped_message", ruleError]);
 
+        string? formattedTriggerError = triggerProblems is { Count: > 0 }
+            ? string.Join(Environment.NewLine, triggerProblems.Select(FormatTriggerProblem))
+            : triggerError;
+        if (formattedTriggerError is not null)
+            sections.Add(_localizer["diagnosticConfiguration_triggersProblems_message", formattedTriggerError]);
+
         if (sections.Count > 0)
             ShowMessage(string.Join(Environment.NewLine + Environment.NewLine, sections));
+    }
+
+    private string FormatTriggerProblem(TriggerLoadProblem problem)
+    {
+        string message;
+        if (problem.Code == TriggerProblemCode.None)
+        {
+            message = problem.Message;
+        }
+        else
+        {
+            string key = $"triggerConfiguration_problem_{problem.Code}_message";
+            object[] arguments = (problem.Arguments ?? []).Cast<object>().ToArray();
+            message = arguments.Length == 0 ? _localizer[key] : _localizer[key, arguments];
+        }
+
+        return string.IsNullOrWhiteSpace(problem.TriggerName)
+            ? message
+            : $"{problem.TriggerName}: {message}";
     }
 
     private string FormatProblem(DiagnosticConfigurationFileProblem problem) => problem.Code switch

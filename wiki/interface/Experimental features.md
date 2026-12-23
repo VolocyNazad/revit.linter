@@ -35,10 +35,15 @@ Revit warnings that the opened files raise are suppressed, so no warning dialog 
 
 When preview checks are enabled, as described in [[Diagnostic list pane|Diagnostic list]], the batch asks you to continue before it starts.
 
+## Diagnostic triggers
+
+With the mode on, the app reads the optional `triggers.config.yaml` in the configuration folder. A trigger starts the selected checks on a local schedule or after a document event and writes a report to the configured destinations without changing the panes. [[Diagnostic triggers]] describes every field, the confirmation prompt and the snooze behavior.
+
 ## Related
 
 - [[Ribbon buttons]]
 - [[Diagnostic list pane|Diagnostic list]]
+- [[Diagnostic triggers]]
 
 [[User interface|← User interface]]
 

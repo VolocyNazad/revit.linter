@@ -1,10 +1,11 @@
 using Autodesk.Revit.Attributes;
+using Autodesk.Revit.UI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Revit.Async;
 using Revit.Context.Abstractions.Services;
-using Revit.Linter.Core.Abstractions.Services;
+using Revit.Linter.DiagnosticTriggers.Abstractions.Services;
 #if DEBUG
 using Revit.Linter.DevDiagnostics.Services;
 #endif
@@ -14,6 +15,8 @@ using Revit.Linter.ElementDependencyDefiners.Infrastructure;
 using Revit.Linter.Infrastructure.ExternalApplications;
 using Revit.Linter.Infrastructure.Services;
 using Revit.Linter.Localization;
+using Revit.Linter.Infrastructure.Utils;
+using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions;
 using Revit.Linter.TypeCatalogDiagnostics.Abstractions.Services;
 using Revit.Linter.WelcomePresenter.Abstractions.Services;
@@ -22,7 +25,6 @@ using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 using Revit.TransactionMemoryCache.Abstractions.Services;
 using System.Reflection;
 #if !AFTER2024
-using Revit.Sugar;
 #endif
 
 namespace Revit.Linter;
@@ -39,6 +41,8 @@ internal sealed partial class InitExternalApplication : ExternalApplication
     private DiagnosticCatalogNotifier? _diagnosticCatalogNotifier;
     private ValueStoreNotifier? _valueStoreNotifier;
     private RevitApplicationEvents? _applicationEvents;
+    private IDiagnosticTriggerRuntime? _diagnosticTriggers;
+    private IPreviewFeaturesMode? _previewFeaturesMode;
 
     public override void OnStartup()
     {
@@ -63,6 +67,7 @@ internal sealed partial class InitExternalApplication : ExternalApplication
             args.Key,
             args.ResourceBaseName,
             args.Culture.Name);
+
     private void StartApplication()
     {
         LocalizationResourceReader.MissingKey += LocalizationResourceReader_MissingKey;
@@ -114,6 +119,9 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         }
 
         AddRibbonButtons(Application, tabName);
+        _previewFeaturesMode = GetService<IPreviewFeaturesMode>();
+        _previewFeaturesMode.Changed += PreviewFeaturesMode_Changed;
+        if (!_previewFeaturesMode.IsEnabled) HideTriggerPane();
         GetService<ElementContextMenuRegistration>().Register();
 
         GetService<ITypeCatalogChangesMonitor>().Run();
@@ -122,6 +130,16 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         // the add-in host neither subscribes nor handles a Revit application event.
         _applicationEvents = GetService<RevitApplicationEvents>();
         _applicationEvents.Start();
+
+        try
+        {
+            _diagnosticTriggers = GetService<IDiagnosticTriggerRuntime>();
+            _diagnosticTriggers.Start();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Failed to start the diagnostic triggers");
+        }
 
         GetService<ITutorialSampleCopyService>().CleanupAbandonedCopies(GetService<IConfigurationPaths>().RevitVersion);
 
@@ -147,10 +165,16 @@ internal sealed partial class InitExternalApplication : ExternalApplication
             logger.LogInformation("Revit.Linter shutting down");
 
             GetService<ITypeCatalogChangesMonitor>().Stop();
+            if (_previewFeaturesMode is not null)
+                _previewFeaturesMode.Changed -= PreviewFeaturesMode_Changed;
+            _previewFeaturesMode = null;
             _diagnosticCatalogNotifier?.Dispose();
             _diagnosticCatalogNotifier = null;
             _valueStoreNotifier?.Dispose();
             _valueStoreNotifier = null;
+
+            _diagnosticTriggers?.Dispose();
+            _diagnosticTriggers = null;
 
             _applicationEvents?.Dispose();
             _applicationEvents = null;
@@ -186,5 +210,43 @@ internal sealed partial class InitExternalApplication : ExternalApplication
 
 
     private static T GetService<T>() where T : notnull => Program.Provider.GetRequiredService<T>();
+
+    private void PreviewFeaturesMode_Changed(object? sender, EventArgs args)
+    {
+        if (_previewFeaturesMode?.IsEnabled == true)
+            ShowTriggerPane();
+        else
+            HideTriggerPane();
+    }
+
+    private static void ShowTriggerPane()
+    {
+        try
+        {
+            UIApplication? application = GetService<IRevitContext>().UIApplication;
+            if (application is null || !DockablePane.PaneExists(TriggerListPaneUtils.PaneId)) return;
+            DockablePane pane = application.GetDockablePane(TriggerListPaneUtils.PaneId);
+            if (!pane.IsShown()) pane.Show();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Failed to show the diagnostic-triggers pane");
+        }
+    }
+
+    private static void HideTriggerPane()
+    {
+        try
+        {
+            UIApplication? application = GetService<IRevitContext>().UIApplication;
+            if (application is null || !DockablePane.PaneExists(TriggerListPaneUtils.PaneId)) return;
+            DockablePane pane = application.GetDockablePane(TriggerListPaneUtils.PaneId);
+            if (pane.IsShown()) pane.Hide();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Failed to hide the diagnostic-triggers pane");
+        }
+    }
 }
 

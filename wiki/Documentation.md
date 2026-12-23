@@ -18,6 +18,7 @@ Every user page, grouped by task. Start with Installation or Quick start.
 - [[Create your first rule]]
 - [[Configuration file locations|Configuration folders]]
 - [[Configuration file]]
+- [[Diagnostic triggers]]
 - [[Configuration setup]]
 - [[Migrating configuration]]
 - [[Troubleshooting|Troubleshooting and logs]]

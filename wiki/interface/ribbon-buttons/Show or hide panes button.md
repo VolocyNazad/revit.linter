@@ -6,7 +6,7 @@ lang: en
 
 # Show or hide panes button
 
-The **Show/Hide** button opens or hides every Revit Linter dockable pane at once: [[Warnings pane|Warnings]], [[Fix reports pane|Fix list]], [[Diagnostic list pane|Diagnostic list]] and [[Ignoring pane|Ignore list]]. When all of them are shown, the same button hides them. The practical-tour pane is shown and hidden by the tour itself.
+The **Show/Hide** button opens or hides the Revit Linter dockable panes at once: [[Warnings pane|Warnings]], [[Fix reports pane|Fix list]], [[Diagnostic list pane|Diagnostic list]], [[Ignoring pane|Ignore list]] and, while the experimental-feature mode is on, the [[Diagnostic triggers|Schedule pane]]. When all of them are shown, the same button hides them. The practical-tour pane is shown and hidden by the tour itself.
 
 The button sits on the **Panes** panel of the **Diagnostics** tab.
 

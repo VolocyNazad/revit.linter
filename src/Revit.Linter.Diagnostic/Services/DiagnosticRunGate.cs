@@ -18,6 +18,9 @@ public sealed class DiagnosticRunGate : IDiagnosticRunGate
     }
 
     /// <inheritdoc />
+    public event EventHandler? Released;
+
+    /// <inheritdoc />
     public IDisposable Enter()
     {
         lock (_sync)
@@ -40,10 +43,15 @@ public sealed class DiagnosticRunGate : IDiagnosticRunGate
 
     private void Release()
     {
+        bool released;
         lock (_sync)
         {
-            if (_owners > 0) _owners--;
+            if (_owners == 0) return;
+            _owners--;
+            released = _owners == 0;
         }
+
+        if (released) Released?.Invoke(this, EventArgs.Empty);
     }
 
     private sealed class Lease(DiagnosticRunGate owner) : IDisposable

@@ -1,4 +1,7 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.ConfigurationPath;
+using Revit.Linter.ConfigurationPath.Abstractions.Services;
+using Revit.Linter.ConfigurationPath.Services;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.Testing;
 using Revit.Linter.WelcomePresenter.Abstractions.Models;
@@ -213,6 +216,29 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     }
 
     [Fact]
+    public void Install_installs_the_trigger_example_into_the_examples_folder()
+    {
+        ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
+            _tempDirectory,
+            [],
+            [],
+            fileName => File.ReadAllText(fileName == ConfigurationPathUtils.TriggersConfigFileName
+                ? Path.Combine(RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName)
+                : Path.Combine(RepositoryRoot.Find(), "wiki", "examples", "configuration", "en", fileName)),
+            readCheckBlock: null,
+            useLegacyParameterGroups: false,
+            includeTriggerExamples: true);
+
+        InstalledExampleFile installed = Assert.Single(result.Files);
+        Assert.Equal(ConfigurationPathUtils.TriggersConfigFileName, installed.FileName);
+        Assert.Equal(
+            Path.Combine(_tempDirectory, ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.TriggersConfigFileName),
+            installed.Path);
+        Assert.Contains("version: 1", File.ReadAllText(installed.Path), StringComparison.Ordinal);
+        Assert.Contains("After synchronize", File.ReadAllText(installed.Path), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Install_rejects_an_empty_discipline_selection()
     {
         Assert.Throws<ArgumentException>(() => ExampleConfigurationInstaller.Install(
@@ -227,6 +253,9 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
         {
             Assert.Contains(
                 $"Revit.Linter.WelcomePresenter.Examples.{language}.{ConfigurationPathUtils.DiagnosticsConfigFileName}",
+                resources);
+            Assert.Contains(
+                $"Revit.Linter.WelcomePresenter.Examples.{language}.{ConfigurationPathUtils.TriggersConfigFileName}",
                 resources);
         }
     }

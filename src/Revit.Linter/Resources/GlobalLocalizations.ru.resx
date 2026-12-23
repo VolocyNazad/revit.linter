@@ -132,6 +132,9 @@
   <data name="ignoreList_dockablePane_title" xml:space="preserve">
     <value>Игнорирования</value>
   </data>
+  <data name="triggerList_dockablePane_title" xml:space="preserve">
+    <value>Расписание</value>
+  </data>
   <data name="settingsFile_loadFailed_message" xml:space="preserve">
     <value>Изменения файла настроек «{0}» не применены. Используются предыдущие корректные значения.&#xA;&#xA;{1}</value>
   </data>
@@ -144,8 +147,17 @@
   <data name="diagnosticCatalog_externalChange_message" xml:space="preserve">
     <value>Правила диагностик были изменены вне приложения и успешно перезагружены.&#xA;Изменено: {0}</value>
   </data>
+  <data name="triggerConfiguration_externalChange_title" xml:space="preserve">
+    <value>Конфигурация триггеров обновлена</value>
+  </data>
+  <data name="triggerConfiguration_externalChange_message" xml:space="preserve">
+    <value>Конфигурация триггеров изменена вне приложения и успешно перезагружена.&#xA;Изменено: {0}</value>
+  </data>
   <data name="diagnosticConfiguration_rulesSkipped_message" xml:space="preserve">
     <value>Некоторые правила конфигурации некорректны и пропущены; остальные правила используются. Исправьте файл и сохраните его, чтобы перезагрузить правила.&#xA;&#xA;{0}</value>
+  </data>
+  <data name="diagnosticConfiguration_triggersProblems_message" xml:space="preserve">
+    <value>Проблемы конфигурации триггеров; корректные триггеры остаются активными:&#xA;&#xA;{0}</value>
   </data>
   <data name="diagnosticConfiguration_fileProblems_message" xml:space="preserve">
     <value>Некоторые файлы конфигурации не удалось прочитать; корректные правила из них используются. Исправьте файлы и сохраните их, чтобы перезагрузить правила.&#xA;&#xA;{0}</value>
@@ -236,4 +248,49 @@
   <data name="settings_toolTip" xml:space="preserve"><value>Настройки</value></data>
   <data name="settings_longDescription" xml:space="preserve"><value>Открывает настройки Revit Linter. Здесь можно включить экспериментальные возможности, которые ещё в разработке.</value></data>
   <data name="settings_showFailed_message" xml:space="preserve"><value>Не удалось открыть настройки.&#xA;&#xA;{0}</value></data>
+  <data name="triggerConfiguration_problem_FileUnreadable_message" xml:space="preserve"><value>Не удалось прочитать файл конфигурации триггеров: {0}</value></data>
+  <data name="triggerConfiguration_problem_InvalidYaml_message" xml:space="preserve"><value>Файл конфигурации триггеров содержит некорректный YAML: {0}</value></data>
+  <data name="triggerConfiguration_problem_FileEmpty_message" xml:space="preserve"><value>Файл пуст; активных триггеров нет</value></data>
+  <data name="triggerConfiguration_problem_FileVersionUnsupported_message" xml:space="preserve"><value>triggers.config.yaml: неподдерживаемая версия формата {0}; ожидается версия {1}</value></data>
+  <data name="triggerConfiguration_problem_TriggerEntryEmpty_message" xml:space="preserve"><value>запись триггера пуста</value></data>
+  <data name="triggerConfiguration_problem_TriggerNameMissing_message" xml:space="preserve"><value>у триггера не указано имя</value></data>
+  <data name="triggerConfiguration_problem_DuplicateTriggerName_message" xml:space="preserve"><value>имя триггера «{0}» используется несколько раз</value></data>
+  <data name="triggerConfiguration_problem_ChecksEmpty_message" xml:space="preserve"><value>список checks пуст; укажите all, чтобы запускать все включённые проверки</value></data>
+  <data name="triggerConfiguration_problem_ChecksEmptyEntry_message" xml:space="preserve"><value>список checks содержит пустой элемент</value></data>
+  <data name="triggerConfiguration_problem_InvalidSnooze_message" xml:space="preserve"><value>недопустимая длительность snooze «{0}»</value></data>
+  <data name="triggerConfiguration_problem_WindowNoIntervals_message" xml:space="preserve"><value>в window нет интервалов</value></data>
+  <data name="triggerConfiguration_problem_WindowIntervalMissingBound_message" xml:space="preserve"><value>в интервале window должен быть указан from или to</value></data>
+  <data name="triggerConfiguration_problem_InvalidWindowFrom_message" xml:space="preserve"><value>недопустимое время from в window «{0}»</value></data>
+  <data name="triggerConfiguration_problem_InvalidWindowTo_message" xml:space="preserve"><value>недопустимое время to в window «{0}»</value></data>
+  <data name="triggerConfiguration_problem_WindowToNotLater_message" xml:space="preserve"><value>время to в window должно быть позже времени from</value></data>
+  <data name="triggerConfiguration_problem_UnknownReportMode_message" xml:space="preserve"><value>неизвестный reportMode «{0}»; ожидается replace или append</value></data>
+  <data name="triggerConfiguration_problem_ReportDestinationEmpty_message" xml:space="preserve"><value>запись назначения отчёта пуста</value></data>
+  <data name="triggerConfiguration_problem_UnknownReportDestinationType_message" xml:space="preserve"><value>неизвестный тип назначения отчёта «{0}»; ожидается local или http</value></data>
+  <data name="triggerConfiguration_problem_ReportDestinationNoPath_message" xml:space="preserve"><value>у назначения отчёта не указан path</value></data>
+  <data name="triggerConfiguration_problem_HttpReportDestinationNoUrl_message" xml:space="preserve"><value>у HTTP-назначения отчёта не указан url</value></data>
+  <data name="triggerConfiguration_problem_InvalidHttpReportUrl_message" xml:space="preserve"><value>недопустимый url HTTP-назначения отчёта «{0}»; ожидается абсолютный адрес http или https</value></data>
+  <data name="triggerConfiguration_problem_UnknownReportFormat_message" xml:space="preserve"><value>неизвестный формат отчёта «{0}»; ожидается html, csv, json или yaml</value></data>
+  <data name="triggerConfiguration_problem_WhenMixedShorthandAndGroup_message" xml:space="preserve"><value>when не может сочетать mode/sources с any/all</value></data>
+  <data name="triggerConfiguration_problem_UnknownWhenMode_message" xml:space="preserve"><value>неизвестный режим when «{0}»; ожидается any или all</value></data>
+  <data name="triggerConfiguration_problem_WhenModeWithoutSources_message" xml:space="preserve"><value>в when указан режим, но нет sources</value></data>
+  <data name="triggerConfiguration_problem_WhenBothAnyAndAll_message" xml:space="preserve"><value>в when указаны одновременно any и all</value></data>
+  <data name="triggerConfiguration_problem_WhenNestedTooDeep_message" xml:space="preserve"><value>слишком большая вложенность when; максимальная глубина — {0}</value></data>
+  <data name="triggerConfiguration_problem_WhenGroupEmpty_message" xml:space="preserve"><value>группа условий пуста</value></data>
+  <data name="triggerConfiguration_problem_WhenConditionEmpty_message" xml:space="preserve"><value>запись условия триггера пуста</value></data>
+  <data name="triggerConfiguration_problem_WhenTooManyConditions_message" xml:space="preserve"><value>в when слишком много условий; максимум — {0}</value></data>
+  <data name="triggerConfiguration_problem_WhenConditionBothAnyAndAll_message" xml:space="preserve"><value>в условии указаны одновременно any и all</value></data>
+  <data name="triggerConfiguration_problem_WhenConditionMixedFields_message" xml:space="preserve"><value>условие сочетает поля источника с any или all</value></data>
+  <data name="triggerConfiguration_problem_SourceTypeMissing_message" xml:space="preserve"><value>у источника триггера не указан type</value></data>
+  <data name="triggerConfiguration_problem_UnknownSourceType_message" xml:space="preserve"><value>неизвестный тип источника триггера «{0}»</value></data>
+  <data name="triggerConfiguration_problem_TimeSourceNeedsIntervalOrTimeOfDay_message" xml:space="preserve"><value>источнику time нужен ровно один из параметров interval или timeOfDay</value></data>
+  <data name="triggerConfiguration_problem_InvalidTimeInterval_message" xml:space="preserve"><value>недопустимый интервал времени «{0}»</value></data>
+  <data name="triggerConfiguration_problem_InvalidTimeOfDay_message" xml:space="preserve"><value>недопустимое значение timeOfDay «{0}»</value></data>
+  <data name="triggerConfiguration_problem_MissedUntilRequiresRunMissed_message" xml:space="preserve"><value>missedUntil требует timeOfDay и runMissed: true</value></data>
+  <data name="triggerConfiguration_problem_InvalidMissedUntil_message" xml:space="preserve"><value>недопустимое значение missedUntil «{0}»</value></data>
+  <data name="triggerConfiguration_problem_MissedUntilNotLater_message" xml:space="preserve"><value>missedUntil «{1}» должно быть позже timeOfDay «{0}»</value></data>
+  <data name="triggerConfiguration_problem_UnknownDayName_message" xml:space="preserve"><value>в days указано неизвестное название дня</value></data>
+  <data name="triggerConfiguration_problem_SkippedNoSources_message" xml:space="preserve"><value>Триггер пропущен: у него нет источников</value></data>
+  <data name="triggerConfiguration_problem_SkippedChecksEmpty_message" xml:space="preserve"><value>Триггер пропущен: список проверок пуст</value></data>
+  <data name="triggerConfiguration_problem_SkippedNoReportDestinations_message" xml:space="preserve"><value>Триггер пропущен: у него нет назначений отчёта</value></data>
+  <data name="triggerConfiguration_problem_SkippedImpossibleAll_message" xml:space="preserve"><value>Триггер не может сработать: группа all сочетает разные типы событий или источник времени с событием</value></data>
 </root>

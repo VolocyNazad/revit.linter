@@ -132,6 +132,9 @@
   <data name="ignoreList_dockablePane_title" xml:space="preserve">
     <value>Ignore list</value>
   </data>
+  <data name="triggerList_dockablePane_title" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
   <data name="settingsFile_loadFailed_message" xml:space="preserve">
     <value>Changes to the settings file '{0}' were not applied. The previous valid values are still in use.&#xA;&#xA;{1}</value>
   </data>
@@ -144,8 +147,17 @@
   <data name="diagnosticCatalog_externalChange_message" xml:space="preserve">
     <value>Diagnostic rules were changed outside the application and reloaded successfully.&#xA;Changed: {0}</value>
   </data>
+  <data name="triggerConfiguration_externalChange_title" xml:space="preserve">
+    <value>Trigger configuration updated</value>
+  </data>
+  <data name="triggerConfiguration_externalChange_message" xml:space="preserve">
+    <value>Trigger configuration was changed outside the application and reloaded successfully.&#xA;Changed: {0}</value>
+  </data>
   <data name="diagnosticConfiguration_rulesSkipped_message" xml:space="preserve">
     <value>Some configuration rules are invalid and were skipped; the other rules are in use. Fix the file and save it to reload the rules.&#xA;&#xA;{0}</value>
+  </data>
+  <data name="diagnosticConfiguration_triggersProblems_message" xml:space="preserve">
+    <value>Trigger configuration problems; valid triggers stay active:&#xA;&#xA;{0}</value>
   </data>
   <data name="diagnosticConfiguration_fileProblems_message" xml:space="preserve">
     <value>Some configuration files could not be read; the valid rules they contain are in use. Fix the files and save them to reload the rules.&#xA;&#xA;{0}</value>
@@ -236,4 +248,49 @@ tour</value></data>
   <data name="settings_toolTip" xml:space="preserve"><value>Settings</value></data>
   <data name="settings_longDescription" xml:space="preserve"><value>Opens the Revit Linter settings. Here you can turn on the experimental features that are still in development.</value></data>
   <data name="settings_showFailed_message" xml:space="preserve"><value>Failed to open the settings.&#xA;&#xA;{0}</value></data>
+  <data name="triggerConfiguration_problem_FileUnreadable_message" xml:space="preserve"><value>Unable to read the trigger configuration file: {0}</value></data>
+  <data name="triggerConfiguration_problem_InvalidYaml_message" xml:space="preserve"><value>The trigger configuration file contains invalid YAML: {0}</value></data>
+  <data name="triggerConfiguration_problem_FileEmpty_message" xml:space="preserve"><value>The file is empty; no triggers are active</value></data>
+  <data name="triggerConfiguration_problem_FileVersionUnsupported_message" xml:space="preserve"><value>triggers.config.yaml: unsupported format version {0}; expected version {1}</value></data>
+  <data name="triggerConfiguration_problem_TriggerEntryEmpty_message" xml:space="preserve"><value>the trigger entry is empty</value></data>
+  <data name="triggerConfiguration_problem_TriggerNameMissing_message" xml:space="preserve"><value>the trigger has no name</value></data>
+  <data name="triggerConfiguration_problem_DuplicateTriggerName_message" xml:space="preserve"><value>the trigger name '{0}' is used more than once</value></data>
+  <data name="triggerConfiguration_problem_ChecksEmpty_message" xml:space="preserve"><value>checks is empty; use all to run every enabled check</value></data>
+  <data name="triggerConfiguration_problem_ChecksEmptyEntry_message" xml:space="preserve"><value>checks contains an empty entry</value></data>
+  <data name="triggerConfiguration_problem_InvalidSnooze_message" xml:space="preserve"><value>invalid snooze duration '{0}'</value></data>
+  <data name="triggerConfiguration_problem_WindowNoIntervals_message" xml:space="preserve"><value>window has no intervals</value></data>
+  <data name="triggerConfiguration_problem_WindowIntervalMissingBound_message" xml:space="preserve"><value>window interval needs from or to</value></data>
+  <data name="triggerConfiguration_problem_InvalidWindowFrom_message" xml:space="preserve"><value>invalid window from time '{0}'</value></data>
+  <data name="triggerConfiguration_problem_InvalidWindowTo_message" xml:space="preserve"><value>invalid window to time '{0}'</value></data>
+  <data name="triggerConfiguration_problem_WindowToNotLater_message" xml:space="preserve"><value>window to must be later than window from</value></data>
+  <data name="triggerConfiguration_problem_UnknownReportMode_message" xml:space="preserve"><value>unknown reportMode '{0}'; expected replace or append</value></data>
+  <data name="triggerConfiguration_problem_ReportDestinationEmpty_message" xml:space="preserve"><value>the report destination entry is empty</value></data>
+  <data name="triggerConfiguration_problem_UnknownReportDestinationType_message" xml:space="preserve"><value>unknown report destination type '{0}'; expected local or http</value></data>
+  <data name="triggerConfiguration_problem_ReportDestinationNoPath_message" xml:space="preserve"><value>the report destination has no path</value></data>
+  <data name="triggerConfiguration_problem_HttpReportDestinationNoUrl_message" xml:space="preserve"><value>the HTTP report destination has no url</value></data>
+  <data name="triggerConfiguration_problem_InvalidHttpReportUrl_message" xml:space="preserve"><value>invalid HTTP report destination url '{0}'; expected an absolute http or https address</value></data>
+  <data name="triggerConfiguration_problem_UnknownReportFormat_message" xml:space="preserve"><value>unknown report format '{0}'; expected html, csv, json or yaml</value></data>
+  <data name="triggerConfiguration_problem_WhenMixedShorthandAndGroup_message" xml:space="preserve"><value>when cannot mix mode/sources with any/all</value></data>
+  <data name="triggerConfiguration_problem_UnknownWhenMode_message" xml:space="preserve"><value>unknown when mode '{0}'; expected any or all</value></data>
+  <data name="triggerConfiguration_problem_WhenModeWithoutSources_message" xml:space="preserve"><value>when has a mode but no sources</value></data>
+  <data name="triggerConfiguration_problem_WhenBothAnyAndAll_message" xml:space="preserve"><value>when has both any and all</value></data>
+  <data name="triggerConfiguration_problem_WhenNestedTooDeep_message" xml:space="preserve"><value>when is nested too deeply; maximum depth is {0}</value></data>
+  <data name="triggerConfiguration_problem_WhenGroupEmpty_message" xml:space="preserve"><value>condition group is empty</value></data>
+  <data name="triggerConfiguration_problem_WhenConditionEmpty_message" xml:space="preserve"><value>the trigger condition entry is empty</value></data>
+  <data name="triggerConfiguration_problem_WhenTooManyConditions_message" xml:space="preserve"><value>when has too many conditions; maximum is {0}</value></data>
+  <data name="triggerConfiguration_problem_WhenConditionBothAnyAndAll_message" xml:space="preserve"><value>condition has both any and all</value></data>
+  <data name="triggerConfiguration_problem_WhenConditionMixedFields_message" xml:space="preserve"><value>condition mixes source fields with any or all</value></data>
+  <data name="triggerConfiguration_problem_SourceTypeMissing_message" xml:space="preserve"><value>the trigger source has no type</value></data>
+  <data name="triggerConfiguration_problem_UnknownSourceType_message" xml:space="preserve"><value>unknown trigger source type '{0}'</value></data>
+  <data name="triggerConfiguration_problem_TimeSourceNeedsIntervalOrTimeOfDay_message" xml:space="preserve"><value>a time source needs exactly one of interval or timeOfDay</value></data>
+  <data name="triggerConfiguration_problem_InvalidTimeInterval_message" xml:space="preserve"><value>invalid time interval '{0}'</value></data>
+  <data name="triggerConfiguration_problem_InvalidTimeOfDay_message" xml:space="preserve"><value>invalid timeOfDay '{0}'</value></data>
+  <data name="triggerConfiguration_problem_MissedUntilRequiresRunMissed_message" xml:space="preserve"><value>missedUntil requires timeOfDay with runMissed: true</value></data>
+  <data name="triggerConfiguration_problem_InvalidMissedUntil_message" xml:space="preserve"><value>invalid missedUntil '{0}'</value></data>
+  <data name="triggerConfiguration_problem_MissedUntilNotLater_message" xml:space="preserve"><value>missedUntil '{1}' must be later than timeOfDay '{0}'</value></data>
+  <data name="triggerConfiguration_problem_UnknownDayName_message" xml:space="preserve"><value>days contains an unknown day name</value></data>
+  <data name="triggerConfiguration_problem_SkippedNoSources_message" xml:space="preserve"><value>Trigger was skipped: it has no sources</value></data>
+  <data name="triggerConfiguration_problem_SkippedChecksEmpty_message" xml:space="preserve"><value>Trigger was skipped: its checks list is empty</value></data>
+  <data name="triggerConfiguration_problem_SkippedNoReportDestinations_message" xml:space="preserve"><value>Trigger was skipped: it has no report destinations</value></data>
+  <data name="triggerConfiguration_problem_SkippedImpossibleAll_message" xml:space="preserve"><value>Trigger cannot fire: an all group combines different event source types or a time source with an event source</value></data>
 </root>

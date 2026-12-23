@@ -14,4 +14,7 @@ public enum AlertPlacement
 
     /// <summary>The Ignoring pane.</summary>
     IgnoreList,
+
+    /// <summary>The trigger schedule pane.</summary>
+    Triggers,
 }

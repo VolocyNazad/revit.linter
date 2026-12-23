@@ -24,4 +24,10 @@ public interface IConfigurationPaths
 
     /// <summary>Gets the managed practical-tour configuration file path.</summary>
     string PracticalTourConfigPath { get; }
+
+    /// <summary>Gets the trigger configuration file path.</summary>
+    string TriggersConfigPath { get; }
+
+    /// <summary>Gets the installed example trigger configuration file path.</summary>
+    string ExampleTriggersConfigPath { get; }
 }

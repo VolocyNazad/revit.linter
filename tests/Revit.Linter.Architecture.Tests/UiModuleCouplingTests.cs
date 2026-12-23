@@ -16,6 +16,7 @@ public sealed class UiModuleCouplingTests
     private static readonly Dictionary<string, string[]> AllowedPresenterReferences = new(StringComparer.Ordinal)
     {
         ["Revit.Linter.DiagnosticListPresenter"] = ["Revit.Linter.DialogPresenter", "Revit.Linter.RunDiagnosticPresenter"],
+        ["Revit.Linter.DiagnosticTriggersPresenter"] = ["Revit.Linter.DialogPresenter", "Revit.Linter.RunDiagnosticPresenter"],
         ["Revit.Linter.DiagnosticReportPresenter"] = ["Revit.Linter.DialogPresenter", "Revit.Linter.OpenedDocuments", "Revit.Linter.RunDiagnosticPresenter"],
         ["Revit.Linter.FixReportPresenter"] = ["Revit.Linter.OpenedDocuments", "Revit.Linter.RunDiagnosticPresenter"],
         ["Revit.Linter.IgnoreListPresenter"] = ["Revit.Linter.DialogPresenter", "Revit.Linter.RunDiagnosticPresenter"],
@@ -31,6 +32,7 @@ public sealed class UiModuleCouplingTests
     private static readonly Dictionary<string, string[]> PresenterViewModelTypes = new(StringComparer.Ordinal)
     {
         ["Revit.Linter.DiagnosticListPresenter"] = ["DiagnosticListViewModel"],
+        ["Revit.Linter.DiagnosticTriggersPresenter"] = ["TriggerListViewModel", "TriggerPromptViewModel", "TriggerItemViewModel", "TriggerStateFilterViewModel"],
         ["Revit.Linter.DiagnosticReportPresenter"] = ["DiagnosticReportViewModel"],
         ["Revit.Linter.FixReportPresenter"] = ["FixReportViewModel"],
         ["Revit.Linter.IgnoreListPresenter"] = ["IgnoreListViewModel"],
@@ -47,6 +49,7 @@ public sealed class UiModuleCouplingTests
     private static readonly (string View, string Module)[] AllowedXamlComposition =
     [
         ("src/Revit.Linter.DiagnosticListPresenter/Views/DiagnosticListView.xaml", "Revit.Linter.RunDiagnosticPresenter"),
+        ("src/Revit.Linter.DiagnosticTriggersPresenter/Views/TriggerListView.xaml", "Revit.Linter.RunDiagnosticPresenter"),
         ("src/Revit.Linter.DiagnosticReportPresenter/Views/DiagnosticReportView.xaml", "Revit.Linter.RunDiagnosticPresenter"),
         ("src/Revit.Linter.FixReportPresenter/Views/FixReportView.xaml", "Revit.Linter.RunDiagnosticPresenter"),
         ("src/Revit.Linter.IgnoreListPresenter/Views/IgnoreListView.xaml", "Revit.Linter.RunDiagnosticPresenter"),

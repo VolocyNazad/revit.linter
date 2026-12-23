@@ -11,6 +11,9 @@ public interface IDiagnosticRunGate
     /// <summary>Gets whether any run currently holds the gate.</summary>
     bool IsBusy { get; }
 
+    /// <summary>Occurs after the last active lease is released and the gate becomes free.</summary>
+    event EventHandler? Released;
+
     /// <summary>Enters the gate for a run that must start; the returned lease releases it when disposed.</summary>
     IDisposable Enter();
 

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="triggers_label" xml:space="preserve"><value>Расписание:</value></data>
+  <data name="configurationChanged_title" xml:space="preserve"><value>Конфигурация триггеров обновлена</value></data>
+  <data name="configurationChanged_message" xml:space="preserve"><value>Конфигурация триггеров изменена вне приложения и успешно перезагружена.&#xA;Изменено: {0}</value></data>
+  <data name="isActive_header" xml:space="preserve"><value>Активен</value></data>
+  <data name="name_header" xml:space="preserve"><value>Наименование</value></data>
+  <data name="when_header" xml:space="preserve"><value>Когда</value></data>
+  <data name="document_header" xml:space="preserve"><value>Документы</value></data>
+  <data name="checks_header" xml:space="preserve"><value>Проверки</value></data>
+  <data name="report_header" xml:space="preserve"><value>Отчёты</value></data>
+  <data name="empty_text" xml:space="preserve"><value>Триггеры не настроены. Откройте triggers.config.yaml, чтобы добавить триггер.</value></data>
+  <data name="openConfiguration_title" xml:space="preserve"><value>Открыть конфигурацию триггеров</value></data>
+  <data name="openConfiguration_description" xml:space="preserve"><value>Открывает triggers.config.yaml; меню также позволяет выбрать приложение через «Открыть с помощью», открыть в Блокноте и показать файл в Проводнике.</value></data>
+  <data name="openRowConfigurationTitle_text" xml:space="preserve"><value>Открыть конфигурацию триггера</value></data>
+  <data name="openRowConfigurationDescription_text" xml:space="preserve"><value>Открывает YAML-файл, которым задан этот триггер; в меню также доступны «Открыть с помощью», Блокнот и показ файла в проводнике.</value></data>
+  <data name="openConfiguration_text" xml:space="preserve"><value>Открыть</value></data>
+  <data name="openConfigurationWith_text" xml:space="preserve"><value>Открыть с помощью…</value></data>
+  <data name="openConfigurationInNotepad_text" xml:space="preserve"><value>Открыть в Блокноте</value></data>
+  <data name="revealConfigurationInExplorer_text" xml:space="preserve"><value>Показать в Проводнике</value></data>
+  <data name="openConfigurationFolder_title" xml:space="preserve"><value>Открыть папку конфигурации</value></data>
+  <data name="openConfigurationFolder_description" xml:space="preserve"><value>Открывает папку с файлами конфигурации проверок и триггеров.</value></data>
+  <data name="configurationFolder_openFailed_message" xml:space="preserve"><value>Не удалось открыть папку конфигурации.&#xA;&#xA;{0}</value></data>
+  <data name="configurationFile_openFailed_message" xml:space="preserve"><value>Не удалось открыть конфигурацию триггеров.&#xA;&#xA;{0}</value></data>
+  <data name="setActiveFailed_message" xml:space="preserve"><value>Не удалось сохранить активность триггера «{0}».&#xA;&#xA;{1}</value></data>
+  <data name="openHelp_text" xml:space="preserve"><value>Документация</value></data>
+  <data name="openHelp_description" xml:space="preserve"><value>Открывает документацию по триггерам проверок в браузере по умолчанию.</value></data>
+  <data name="search_text" xml:space="preserve"><value>Поиск</value></data>
+  <data name="matchCase_text" xml:space="preserve"><value>Учитывать регистр</value></data>
+  <data name="matchCase_description" xml:space="preserve"><value>Ищет только текст с тем же регистром. Применяется к имени триггера, условию, документам, проверкам и отчётам.</value></data>
+  <data name="matchWholeWord_text" xml:space="preserve"><value>Слово целиком</value></data>
+  <data name="matchWholeWord_description" xml:space="preserve"><value>Находит только слово целиком, поэтому запрос wall не найдёт wallboard. Применяется к имени триггера, условию, документам, проверкам и отчётам.</value></data>
+  <data name="search_description" xml:space="preserve"><value>Ищет по имени триггера, условию, документам, проверкам и отчётам без учёта регистра, подходит и часть слова. Кнопка Aa включает учёт регистра, кнопка ab| ищет слово целиком. Список обновляется, когда вы покидаете поле.</value></data>
+  <data name="moreFilters_title" xml:space="preserve"><value>Фильтры</value></data>
+  <data name="moreFilters_description" xml:space="preserve"><value>Выберите, какие строки показывает таблица. Число рядом с фильтром — количество подходящих строк.</value></data>
+  <data name="filterActive_text" xml:space="preserve"><value>Активные</value></data>
+  <data name="filterInactive_text" xml:space="preserve"><value>Неактивные</value></data>
+  <data name="columns_title" xml:space="preserve"><value>Столбцы</value></data>
+  <data name="columns_description" xml:space="preserve"><value>Выберите, какие столбцы показывает таблица. Хотя бы один столбец всегда остаётся видимым.</value></data>
+  <data name="resetColumns_text" xml:space="preserve"><value>Вернуть все столбцы</value></data>
+  <data name="resetView_text" xml:space="preserve"><value>Сбросить настройки таблицы</value></data>
+  <data name="resetView_description" xml:space="preserve"><value>Сбрасывает поиск, фильтры, сортировку и столбцы таблицы к значениям по умолчанию.</value></data>
+  <data name="deleteTrigger_text" xml:space="preserve"><value>Удалить триггер</value></data>
+  <data name="deleteTriggerConfirm_message" xml:space="preserve"><value>Удалить триггер «{0}» из файла конфигурации?</value></data>
+  <data name="deleteTriggerFailed_message" xml:space="preserve"><value>Не удалось удалить триггер «{0}».&#xA;&#xA;{1}</value></data>
+</root>

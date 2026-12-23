@@ -23,6 +23,9 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
   - `Revit.Linter.ConfigurationPath` keeps the Revit-version-aware paths behind `IConfigurationPaths`, source
     precedence, change watching, the configuration-reading contracts and the built-in state overrides, and
     delegates format work to this module.
+- `Revit.Linter.DiagnosticTriggerConfiguration` owns the trigger configuration format, YAML reading, validation and
+  default merging for `triggers.config.yaml`. It is Revit-independent and does not depend on the
+  diagnostic configuration format.
 - The configuration file is hand-documented: comments, `section` markers, key order and quoting are part of
   the user-facing file. Writers patch the affected text spans instead of serializing the parsed model; the
   shared editor guarantees that invariant for both writers.
@@ -41,11 +44,13 @@ module boundary, the Revit integration, a host seam or a runtime rule changes.
     `Revit.Linter.PreviewFeaturesPresenter.Interactions`).
   - Cross-cutting contracts implemented by the host live in `Revit.Linter.Core.Abstractions`
     (`IRevitEventSource`, `IClipboardService`, `IShellLauncher`, `IDocumentationLauncher`,
-    `IUserInterfaceActivityStream`, `IFormulaCompilationNotifier`); `IRevitIdlingScheduler`, which takes
-    `UIApplication`, is in `Revit.Linter.Core`. Their single implementation lives in
+    `IUserInterfaceActivityStream`, `IFormulaCompilationNotifier`, `IDocumentEventSuppression` and
+    `IDocumentLifecycleOccurrenceSource`, whose event carries the document title, not the Revit document);
+    `IRevitIdlingScheduler`, which takes `UIApplication`, is in `Revit.Linter.Core`. Their single
+    implementation lives in
     `src/Revit.Linter/Infrastructure/Services`, and modules receive them through constructor injection
     instead of starting shell processes, touching the clipboard or subscribing to Revit application events.
-- View-model composition between UI modules is limited to the documented points: the four pane views compose
+- View-model composition between UI modules is limited to the documented points: the five pane views compose
   `RunDiagnosticViewModel` through `ViewLocatorExtension`, and a pane receives the opened-document selector
   through the `IOpenedDocuments` contract of `Revit.Linter.OpenedDocuments`. A presenter consumes another UI
   module only through that module's contracts and shared infrastructure;
@@ -124,7 +129,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   from the list and the training findings are cleared from the report pane; the run of the training check
   is the session's only checkpoint, so resuming continues at that step and finds fresh findings for the
   remaining tasks. Starting a session also clears any leftover training findings and restores the
-  diagnostics pane view 鈥?search, filters and sort order 鈥?so the training row the first steps point at
+  diagnostics pane view — search, filters and sort order — so the training row the first steps point at
   cannot be hidden by earlier work. A step that points at a table column reveals that column for the
   duration of the step through the host and restores the saved visibility afterwards, so the spotlight
   never lands on a hidden header and the user's column choice is never overwritten.
@@ -141,8 +146,8 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   `LinterAlertTemplate` in the Info, Success, Warning and Error tones. A pane shows the current alert of its
   placement above the tool bar with a `1 / N` counter and previous/next arrows; handling the current one
   brings the next. A message raised by any module looks the same and no presenter draws its own banner.
-  External changes of the diagnostic rules are reported by an inline alert in the Diagnostics pane with the
-  change date, and a newer change replaces the older one.
+  External configuration changes are alerts of the Diagnostics and Triggers placements with one identity per
+  configuration, so only the latest change of that configuration stays in the queue and it shows the date.
 - Per-user presentation state is owned by `Revit.Linter.Presentation.State`: `ITableColumnsService` keeps
   the `columns.yml` choice and widths, `ITableStateService` keeps the search, filters and sort in
   `tables.yml`, `SuppressedNotices` implements `ISuppressedNotices` over `suppressedNotices.yml`, and
@@ -204,7 +209,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   observes the token between its own probes, so the run stops there instead of waiting for the whole check.
   A probe transaction is rolled back, so the host does not publish its document change as an edit and the
   panes and the ignore list do not reload for every probe.
-- The element context menu of Revit 2025鈥?027 is the separate adapter module `Revit.Linter.ElementContextMenu`:
+- The element context menu of Revit 2025–2027 is the separate adapter module `Revit.Linter.ElementContextMenu`:
   its contract lives in `Revit.Linter.ElementContextMenu.Interactions`, which owns `IElementContextMenuActions`,
   the fix and ignore entries and the scopes. `Revit.Linter.DiagnosticReportPresenter` implements that contract
   and publishes the unique fixes and ignores of the selected elements; the context menu module depends only on
@@ -213,7 +218,7 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   and their scopes, and maps each menu slot to its own external command class, because `CommandMenuItem` passes
   no argument to the command. The registration hands the actions and logger to the command context, so a
   command started by Revit needs no service lookup. A chosen action runs synchronously in the command's Revit
-  API context and applies its transaction directly instead of going through `RevitTask`; on Revit 2021鈥?024
+  API context and applies its transaction directly instead of going through `RevitTask`; on Revit 2021–2024
   the module is a no-op.
 - `Revit.Linter.SizeTableDiagnostics` keeps the family lookup table checks separate from the general
   document diagnostics. It owns their identities, message resources, filters, the unused-table fix and the
@@ -309,6 +314,28 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
 - Diagnostic configuration files carry a single `version` file format envelope around the rule list. Version
   2 is the one-file format with a per-rule `type`; files without it are not read, and a file with a newer
   version than the running product is refused when it is loaded.
+- Diagnostic triggers live in `Revit.Linter.DiagnosticTriggers` with the Revit-free trigger format and
+  resolution rules in `Revit.Linter.DiagnosticTriggerConfiguration`. `triggers.config.yaml` is a separate optional file with
+  `version: 1`, `defaults` and `triggers`; each trigger merges its defaults at load time, compiles its
+  `document` formula through `DocumentFilterFactory`, and is skipped with a log warning when it is invalid.
+  The host publishes document lifecycle events (`Opened`, `Saved`, `Synchronized` after success, `Closing`)
+  through `IDocumentLifecycleOccurrenceSource` on the same event adapter instead of letting modules subscribe to
+  Revit events; the event carries the document title and the coordinator resolves the open document by that
+  title through `IDocumentProvider` as soon as the event arrives. The saved event is published on the
+  idle step after Revit updates the title, so a save under another name carries the new title. The coordinator
+  evaluates lifecycle events and local time schedules on the Revit thread through the trigger-specific
+  `IRevitIdlingScheduler` and the shared `IDocumentProvider`, so it does not touch the UI assembly; the
+  report metadata comes from the shared `IApplicationEnvironment`. Time triggers and snoozed requests use a
+  timer that only posts work to the idle scheduler; a
+  time occurrence with no active document is deferred until a document opens. A triggered run uses the
+  selected-code overload of `IDiagnosticService.Collect`, so it leaves the panes untouched, and writes
+  local reports through `IDiagnosticReportExportWriter`; remote reports are rendered in memory by
+  `IDiagnosticReportContentRenderer` and posted off the Revit thread through the host seam
+  `ITriggerReportTransport`. `IDiagnosticRunGate` keeps triggered runs queued while a manual run or batch
+  check is active. Only one confirmation prompt is open per document and lists every trigger waiting for
+  confirmation, a timeout closes it and schedules the snooze retry, and closing asks once per document and
+  waits for the answer while skipping on-demand checks. A file-level reload error keeps the previous valid triggers active and publishes the problem
+  through `ITriggerConfigurationProblemSource`; the feature is gated by the experimental-feature mode.
 - A newly created `diagnostics.config.yaml` carries only the normal format header. Installing examples backs up
   an existing, different `examples\diagnostics.config.yaml` to `.bak-<timestamp>` before replacing it; an
   identical file is left untouched. The managed practical-tour file is installed when the tour starts.
@@ -388,13 +415,13 @@ files and their build, and the localization validation are in the
 
 ## Logging and failures
 
-Logging 鈥?where Serilog is configured, what each level is for, logging a failure once, structured messages,
+Logging — where Serilog is configured, what each level is for, logging a failure once, structured messages,
 privacy and the isolation of a failed diagnostic - is defined by the [logging policy](policies/logging.md).
 
 ## Packaging, releases and updates
 
-Build units and release mechanics 鈥?the separate solutions, the independent updater build unit, the MSI and
-its identity, release tags and channels 鈥?are defined by the [build and toolchain policy](policies/build.md)
+Build units and release mechanics — the separate solutions, the independent updater build unit, the MSI and
+its identity, release tags and channels — are defined by the [build and toolchain policy](policies/build.md)
 and the [release policy](policies/releases.md).
 
 - Update discovery runs in the separate short-lived `Revit.Linter.Updater` process. Its core has no Revit API

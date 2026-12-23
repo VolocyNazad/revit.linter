@@ -1,0 +1,104 @@
+# Revit Linter diagnostic triggers (format version 1).
+# Copy this file to Documents\Revit Linter\<year>\triggers.config.yaml.
+# The feature works only while the experimental-feature mode is on.
+#
+# Every field in "defaults" is inherited by triggers that do not specify it.
+# See the wiki page "Diagnostic triggers" for the complete field reference.
+
+version: 1
+
+defaults:
+  # Codes, masks ("SHRD*"), tags ("#Parameters") or "all".
+  checks: ["all"]
+  # Document formula; empty accepts every document.
+  document: ""
+  # Ask with a modeless prompt before the triggered run.
+  askBeforeRun: false
+  # Wait before asking again after "Later" or an unanswered prompt.
+  snooze: "15m"
+  # "replace" replaces the default report list; "append" adds to it.
+  reportMode: replace
+  report:
+    - type: local
+      format: html
+      path: "%DOCUMENTS%/Revit Linter/reports/{doc}-%Y-%m-%d.html"
+    # To also send the report to an HTTP endpoint, add:
+    # - type: http
+    #   format: json
+    #   url: "https://reports.example.test/revit-linter"
+
+triggers:
+  - name: "After synchronize"
+    isActive: true
+    when:
+      mode: any
+      sources:
+        - type: documentSynchronized
+    checks: ["DOC*", "#Parameters"]
+    askBeforeRun: true
+    snooze: "10m"
+    reportMode: append
+    report:
+      - type: local
+        format: json
+        path: "%DOCUMENTS%/Revit Linter/reports/{doc}-sync.json"
+
+  - name: "After save"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentSaved
+
+  - name: "Daily check"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: time
+          timeOfDay: "18:00"
+          days: ["Mon", "Tue", "Wed", "Thu", "Fri"]
+          runMissed: true
+
+  - name: "Before close"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentClosing
+
+  - name: "After open"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentOpened
+
+  - name: "Save, synchronize or evening time"
+    isActive: false
+    when:
+      any:
+        - type: documentSaved
+        - type: documentSynchronized
+        - type: time
+          timeOfDay: "18:00"
+
+  - name: "After synchronize in the evening"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentSynchronized
+    window:
+      from: "18:00"
+      to: "24:00"
+
+  - name: "Save in the afternoon"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentSaved
+    window:
+      from: "15:00"
+      to: "16:00"

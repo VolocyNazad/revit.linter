@@ -20,4 +20,7 @@ public static class TableColumnIds
 
     /// <summary>The table of the ignore list pane.</summary>
     public const string IgnoreList = "ignore-list";
+
+    /// <summary>The table of the diagnostic triggers pane.</summary>
+    public const string Triggers = "triggers";
 }

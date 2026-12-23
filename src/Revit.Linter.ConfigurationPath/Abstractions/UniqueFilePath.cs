@@ -6,9 +6,15 @@ public static class UniqueFilePath
     /// <summary>Returns the candidate path, or adds a numeric suffix until the path is free.</summary>
     /// <param name="candidate">The preferred file path.</param>
     /// <returns>A path that does not point to an existing file.</returns>
-    public static string Create(string candidate)
+    public static string Create(string candidate) => Create(candidate, File.Exists);
+
+    /// <summary>Returns the candidate path, or adds a numeric suffix until the path is free.</summary>
+    /// <param name="candidate">The preferred file path.</param>
+    /// <param name="fileExists">Tests whether a path already exists.</param>
+    /// <returns>A path that does not point to an existing file.</returns>
+    public static string Create(string candidate, Func<string, bool> fileExists)
     {
-        if (!File.Exists(candidate)) return candidate;
+        if (!fileExists(candidate)) return candidate;
 
         string? directory = Path.GetDirectoryName(candidate);
         string name = Path.GetFileNameWithoutExtension(candidate);
@@ -20,7 +26,7 @@ public static class UniqueFilePath
             next = Path.Combine(directory ?? string.Empty, $"{name}-{index}{extension}");
             index++;
         }
-        while (File.Exists(next));
+        while (fileExists(next));
 
         return next;
     }

@@ -19,6 +19,7 @@ internal sealed class ExampleConfigurationInstaller(
 {
     internal const string ExamplesFolderName = ConfigurationPathUtils.ExamplesFolderName;
     private const string ExampleFileName = ConfigurationPathUtils.DiagnosticsConfigFileName;
+    private const string TriggerExampleFileName = ConfigurationPathUtils.TriggersConfigFileName;
 
     private const string ResourcePrefix = "Revit.Linter.WelcomePresenter.Examples.";
     private const string CheckResourcePrefix = "Revit.Linter.WelcomePresenter.TemplateChecks.";
@@ -28,24 +29,28 @@ internal sealed class ExampleConfigurationInstaller(
     public string TargetDirectory => paths.Directory;
 
     public ExampleInstallationResult Install(IReadOnlyCollection<ExampleDiscipline> disciplines) =>
-        Install(disciplines, []);
+        Install(disciplines, [], includeTriggerExamples: false);
 
     public ExampleInstallationResult Install(
-        IReadOnlyCollection<ExampleDiscipline> disciplines, IReadOnlyCollection<TemplateCheckPack> packs)
+        IReadOnlyCollection<ExampleDiscipline> disciplines,
+        IReadOnlyCollection<TemplateCheckPack> packs,
+        bool includeTriggerExamples = false)
     {
         string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "ru" : "en";
         bool useLegacyParameterGroups = paths.RevitVersion < FirstRevitVersionWithGroupTypeIds;
+
         ExampleInstallationResult result = Install(
             TargetDirectory,
             disciplines,
             packs,
             fileName => ReadTemplate(language, fileName),
             packs.Count == 0 ? null : pack => ReadCheckBlock(language, pack, useLegacyParameterGroups),
-            useLegacyParameterGroups);
+            useLegacyParameterGroups,
+            includeTriggerExamples);
 
         logger.LogInformation(
-            "Installed the example configuration for {Disciplines} and check packs {Packs} into {Directory}: {Files}",
-            disciplines, packs, TargetDirectory, result.Files.Select(file => file.Path));
+            "Installed the example configuration for {Disciplines}, check packs {Packs} and trigger examples ({Triggers}) into {Directory}: {Files}",
+            disciplines, packs, includeTriggerExamples, TargetDirectory, result.Files.Select(file => file.Path));
         return result;
     }
 
@@ -57,8 +62,9 @@ internal sealed class ExampleConfigurationInstaller(
         string targetDirectory,
         IReadOnlyCollection<ExampleDiscipline> disciplines,
         Func<string, string> readTemplate,
-        bool useLegacyParameterGroups) =>
-        Install(targetDirectory, disciplines, [], readTemplate, null, useLegacyParameterGroups);
+        bool useLegacyParameterGroups,
+        bool includeTriggerExamples = false) =>
+        Install(targetDirectory, disciplines, [], readTemplate, null, useLegacyParameterGroups, includeTriggerExamples);
 
     /// <summary>
     /// Installs the example and the selected template check blocks into the examples subfolder.
@@ -70,28 +76,41 @@ internal sealed class ExampleConfigurationInstaller(
         IReadOnlyCollection<TemplateCheckPack> packs,
         Func<string, string> readTemplate,
         Func<TemplateCheckPack, string>? readCheckBlock,
-        bool useLegacyParameterGroups)
+        bool useLegacyParameterGroups,
+        bool includeTriggerExamples = false)
     {
-        if (disciplines.Count == 0 && packs.Count == 0)
-            throw new ArgumentException("At least one discipline or check pack must be selected.");
-
-        string[] sections = disciplines.Distinct().Select(ToSectionName).ToArray();
-        UTF8Encoding encoding = new(encoderShouldEmitUTF8Identifier: false);
+        if (disciplines.Count == 0 && packs.Count == 0 && !includeTriggerExamples)
+            throw new ArgumentException("At least one discipline, check pack or trigger example must be selected.");
 
         string examplesDirectory = Path.Combine(targetDirectory, ExamplesFolderName);
         Directory.CreateDirectory(examplesDirectory);
+        List<InstalledExampleFile> files = [];
 
-        string content = ExampleConfigurationComposer.Compose(
-            readTemplate(ExampleFileName), sections, useLegacyParameterGroups);
-        if (packs.Count > 0)
+        if (disciplines.Count > 0 || packs.Count > 0)
         {
-            content = TemplateCheckComposer.Append(
-                content,
-                packs.Distinct().OrderBy(TemplateCheckComposer.GetCodeNumber).ToArray(),
-                readCheckBlock ?? throw new ArgumentNullException(nameof(readCheckBlock)));
+            string[] sections = disciplines.Distinct().Select(ToSectionName).ToArray();
+            string content = ExampleConfigurationComposer.Compose(
+                readTemplate(ExampleFileName), sections, useLegacyParameterGroups);
+            if (packs.Count > 0)
+            {
+                content = TemplateCheckComposer.Append(
+                    content,
+                    packs.Distinct().OrderBy(TemplateCheckComposer.GetCodeNumber).ToArray(),
+                    readCheckBlock ?? throw new ArgumentNullException(nameof(readCheckBlock)));
+            }
+
+            files.Add(WriteExampleFile(examplesDirectory, ExampleFileName, content));
         }
 
-        string path = Path.Combine(examplesDirectory, ExampleFileName);
+        if (includeTriggerExamples)
+            files.Add(WriteExampleFile(examplesDirectory, TriggerExampleFileName, readTemplate(TriggerExampleFileName)));
+
+        return new ExampleInstallationResult(files);
+    }
+
+    private static InstalledExampleFile WriteExampleFile(string examplesDirectory, string fileName, string content)
+    {
+        string path = Path.Combine(examplesDirectory, fileName);
 
         // The examples folder is inside the user's configuration folder. An identical file means the example
         // is already installed, so it is left untouched; a different or empty file is replaced, and a
@@ -103,13 +122,10 @@ internal sealed class ExampleConfigurationInstaller(
             string existing = File.ReadAllText(path);
             if (string.Equals(existing, content, StringComparison.Ordinal))
             {
-                return new ExampleInstallationResult(
-                [
-                    new InstalledExampleFile(ExampleFileName, path)
-                    {
-                        Outcome = ExampleInstallationOutcome.Unchanged,
-                    },
-                ]);
+                return new InstalledExampleFile(fileName, path)
+                {
+                    Outcome = ExampleInstallationOutcome.Unchanged,
+                };
             }
 
             if (!string.IsNullOrWhiteSpace(existing))
@@ -120,15 +136,12 @@ internal sealed class ExampleConfigurationInstaller(
             }
         }
 
-        File.WriteAllText(path, content, encoding);
-        return new ExampleInstallationResult(
-        [
-            new InstalledExampleFile(ExampleFileName, path)
-            {
-                Outcome = outcome,
-                BackupPath = backupPath,
-            },
-        ]);
+        File.WriteAllText(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        return new InstalledExampleFile(fileName, path)
+        {
+            Outcome = outcome,
+            BackupPath = backupPath,
+        };
     }
 
     private static string ToSectionName(ExampleDiscipline discipline) => discipline switch

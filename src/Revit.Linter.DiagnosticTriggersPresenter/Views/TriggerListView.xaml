@@ -1,0 +1,278 @@
+<UserControl
+    x:Class="Revit.Linter.DiagnosticTriggersPresenter.Views.TriggerListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="clr-namespace:Revit.Linter.Behaviors;assembly=Revit.Linter.Behaviors"
+    xmlns:composition="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation"
+    xmlns:controls="clr-namespace:Revit.Linter.ThemeManaging.Controls;assembly=Revit.Linter.ThemeManaging"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:designData="clr-namespace:Revit.Linter.DiagnosticTriggersPresenter.DesignData"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="clr-namespace:Revit.Linter.Presentation.Models;assembly=Revit.Linter.Presentation.State"
+    xmlns:runDiagnostic="clr-namespace:Revit.Linter.RunDiagnosticPresenter.ViewModels;assembly=Revit.Linter.RunDiagnosticPresenter"
+    xmlns:state="clr-namespace:Revit.Linter.Presentation;assembly=Revit.Linter.Presentation.State"
+    xmlns:theme="clr-namespace:Revit.Linter.ThemeManaging.Resources;assembly=Revit.Linter.ThemeManaging"
+    behaviors:HelpToolTip.HelpCommand="{Binding OpenHelpCommand}"
+    d:DataContext="{d:DesignInstance Type={x:Type designData:TriggerListDesignData}, IsDesignTimeCreatable=True}"
+    d:DesignHeight="400"
+    d:DesignWidth="800"
+    Style="{DynamicResource LinterViewRoot}"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <theme:SharedThemeResources />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding InitializeCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+    <Border Style="{StaticResource LinterViewPanel}">
+        <DockPanel>
+            <ContentControl
+                Content="{Binding CurrentAlert}"
+                ContentTemplate="{StaticResource LinterAlertTemplate}"
+                DockPanel.Dock="Top"
+                Visibility="{Binding HasAlerts, Converter={StaticResource BooleanToVisibility}}" />
+            <DockPanel DockPanel.Dock="Top" Style="{StaticResource LinterToolBarPanel}">
+                <ContentControl Content="{composition:ViewLocatorExtension {x:Type runDiagnostic:RunDiagnosticViewModel}}" />
+                <Button
+                    behaviors:HelpToolTip.Description="{Binding OpenHelpDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding OpenHelpText, Mode=OneWay}"
+                    Command="{Binding OpenHelpCommand}"
+                    Content="{controls:Icon Kind=HelpCircleOutline}"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource LinterToolBarIconButton}" />
+                <Button
+                    behaviors:HelpToolTip.Description="{Binding OpenConfigurationFolderDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding OpenConfigurationFolderTitle, Mode=OneWay}"
+                    Command="{Binding OpenConfigurationFolderCommand}"
+                    Content="{controls:Icon Kind=FolderOutline}"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource LinterToolBarIconButton}" />
+                <Button
+                    behaviors:HelpToolTip.Description="{Binding OpenConfigurationDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding OpenConfigurationTitle, Mode=OneWay}"
+                    Content="{controls:Icon Kind=FileDocumentOutline}"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource LinterToolBarIconButton}">
+                    <i:Interaction.Behaviors>
+                        <behaviors:OpenContextMenuOnClickBehavior OpenOnClick="True" />
+                    </i:Interaction.Behaviors>
+                    <Button.ContextMenu>
+                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                            <MenuItem Command="{Binding OpenConfigurationCommand}" Header="{Binding OpenConfigurationText}" />
+                            <MenuItem Command="{Binding OpenConfigurationWithCommand}" Header="{Binding OpenConfigurationWithText}" />
+                            <MenuItem Command="{Binding OpenConfigurationInNotepadCommand}" Header="{Binding OpenConfigurationInNotepadText}" />
+                            <Separator />
+                            <MenuItem Command="{Binding RevealConfigurationInExplorerCommand}" Header="{Binding RevealConfigurationInExplorerText}" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Rectangle DockPanel.Dock="Right" Style="{StaticResource LinterVerticalDivider}" />
+                <controls:ColumnsMenu
+                    Description="{Binding ColumnsDescription}"
+                    DockPanel.Dock="Right"
+                    ItemsSource="{Binding Columns.Columns}"
+                    ResetCommand="{Binding Columns.ShowAllCommand}"
+                    ResetText="{Binding ResetColumnsText}"
+                    Title="{Binding ColumnsTitle}" />
+                <Button
+                    behaviors:HelpToolTip.Description="{Binding ResetViewDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding ResetViewText, Mode=OneWay}"
+                    Command="{Binding ResetViewCommand}"
+                    Content="{controls:Icon Kind=TableRefresh}"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource LinterToolBarIconButton}" />
+                <ToggleButton
+                    behaviors:HelpToolTip.Description="{Binding MoreFiltersDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding MoreFiltersTitle, Mode=OneWay}"
+                    Content="{controls:Icon Kind=Filter}"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource LinterToolBarPopupToggleButton}">
+                    <i:Interaction.Behaviors>
+                        <behaviors:PopupToggleBehavior Popup="{Binding ElementName=FiltersPopup}" />
+                    </i:Interaction.Behaviors>
+                </ToggleButton>
+                <Popup
+                    x:Name="FiltersPopup"
+                    Style="{StaticResource LinterToolBarPopup}">
+                    <Border Style="{StaticResource LinterPopupPanel}">
+                        <ItemsControl ItemTemplate="{StaticResource LinterFilterCheckBoxTemplate}" ItemsSource="{Binding Filters}" />
+                    </Border>
+                </Popup>
+                <Rectangle DockPanel.Dock="Right" Style="{StaticResource LinterVerticalDivider}" />
+                <controls:SearchTextBox
+                    behaviors:HelpToolTip.Description="{Binding SearchDescription, Mode=OneWay}"
+                    behaviors:HelpToolTip.Title="{Binding SearchText, Mode=OneWay}"
+                    controls:Hint.Text="{Binding SearchText}"
+                    DockPanel.Dock="Right"
+                    History="{Binding SearchHistory}"
+                    MatchCase="{Binding SearchOptions.MatchCase, Mode=TwoWay}"
+                    MatchCaseDescription="{Binding MatchCaseDescription}"
+                    MatchCaseText="{Binding MatchCaseText}"
+                    MatchWholeWord="{Binding SearchOptions.MatchWholeWord, Mode=TwoWay}"
+                    MatchWholeWordDescription="{Binding MatchWholeWordDescription}"
+                    MatchWholeWordText="{Binding MatchWholeWordText}"
+                    Style="{StaticResource LinterSearchTextBox}"
+                    Text="{Binding SearchField, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource LinterToolBarLabel}"
+                    Text="{Binding TriggersLabel}" />
+                <UIElement />
+            </DockPanel>
+            <Rectangle DockPanel.Dock="Top" Style="{StaticResource LinterHorizontalDivider}" />
+            <Grid>
+                <DataGrid
+                    state:TableColumns.Source="{Binding Columns}"
+                    AutoGenerateColumns="False"
+                    CanUserAddRows="False"
+                    ItemsSource="{Binding CollectionViewSource.View}">
+                    <i:Interaction.Behaviors>
+                        <behaviors:DataGridRowsRecyclingBehavior />
+                    </i:Interaction.Behaviors>
+                    <DataGrid.Resources>
+                        <composition:BindingProxy x:Key="proxy" DataContext="{Binding}" />
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <!--  Button columns keep fixed widths: accidental header drags must not collapse them.  -->
+                        <DataGridTemplateColumn
+                            MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                            MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                            CanUserResize="False"
+                            CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button
+                                        behaviors:HelpToolTip.Description="{Binding DataContext.OpenRowConfigurationDescription, Source={StaticResource proxy}, Mode=OneWay}"
+                                        behaviors:HelpToolTip.Title="{Binding DataContext.OpenRowConfigurationTitle, Source={StaticResource proxy}, Mode=OneWay}"
+                                        Content="{controls:Icon Kind=FileDocumentOutline}"
+                                        Style="{StaticResource LinterGridIconButton}"
+                                        Visibility="{Binding HasConfiguration, Converter={StaticResource BooleanToVisibility}}">
+                                        <i:Interaction.Behaviors>
+                                            <behaviors:OpenContextMenuOnClickBehavior OpenOnClick="True" />
+                                        </i:Interaction.Behaviors>
+                                        <Button.ContextMenu>
+                                            <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                <MenuItem Command="{Binding OpenConfigurationCommand}" Header="{Binding OpenConfigurationText}" />
+                                                <MenuItem Command="{Binding OpenConfigurationWithCommand}" Header="{Binding OpenConfigurationWithText}" />
+                                                <MenuItem Command="{Binding OpenConfigurationInNotepadCommand}" Header="{Binding OpenConfigurationInNotepadText}" />
+                                                <Separator />
+                                                <MenuItem Command="{Binding RevealConfigurationInExplorerCommand}" Header="{Binding RevealConfigurationInExplorerText}" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn
+                            Width="Auto"
+                            MinWidth="{StaticResource LinterGridToggleColumnMinWidth}"
+                            CanUserResize="False"
+                            state:TableColumns.Key="{x:Static models:TableColumnKeys.IsActive}"
+                            Header="{Binding DataContext.IsActiveHeader, Source={StaticResource proxy}}"
+                            SortMemberPath="IsActive">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" IsChecked="{Binding IsActive, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn
+                            Width="Auto"
+                            MinWidth="{StaticResource LinterGridCodeColumnMinWidth}"
+                            state:TableColumns.Key="{x:Static models:TableColumnKeys.Name}"
+                            Header="{Binding DataContext.NameHeader, Source={StaticResource proxy}}"
+                            SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}" Text="{Binding Name, Mode=OneWay}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn
+                            Width="*"
+                            MinWidth="{StaticResource LinterStretchColumnMinWidth}"
+                            state:TableColumns.Key="{x:Static models:TableColumnKeys.When}"
+                            Header="{Binding DataContext.WhenHeader, Source={StaticResource proxy}}"
+                            SortMemberPath="WhenText">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}" Text="{Binding WhenText, Mode=OneWay}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn
+                            Width="Auto"
+                            MinWidth="{StaticResource LinterGridDocumentColumnMinWidth}"
+                            state:TableColumns.Key="{x:Static models:TableColumnKeys.Document}"
+                            Header="{Binding DataContext.DocumentHeader, Source={StaticResource proxy}}"
+                            SortMemberPath="DocumentText">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}" Text="{Binding DocumentText, Mode=OneWay}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn
+                            Width="Auto"
+                            MinWidth="{StaticResource LinterGridTagsColumnMinWidth}"
+                            state:TableColumns.Key="{x:Static models:TableColumnKeys.Checks}"
+                            Header="{Binding DataContext.ChecksHeader, Source={StaticResource proxy}}"
+                            SortMemberPath="ChecksText">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}" Text="{Binding ChecksText, Mode=OneWay}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn
+                            Width="Auto"
+                            MinWidth="{StaticResource LinterGridDocumentColumnMinWidth}"
+                            state:TableColumns.Key="{x:Static models:TableColumnKeys.Report}"
+                            Header="{Binding DataContext.ReportHeader, Source={StaticResource proxy}}"
+                            SortMemberPath="ReportText">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBox Style="{StaticResource LinterReadOnlyCellTextBox}" Text="{Binding ReportText, Mode=OneWay}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn
+                            MinWidth="{StaticResource LinterGridIconColumnWidth}"
+                            MaxWidth="{StaticResource LinterGridIconColumnWidth}"
+                            CanUserResize="False"
+                            CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button
+                                        Command="{Binding DataContext.DeleteTriggerCommand, Source={StaticResource proxy}}"
+                                        CommandParameter="{Binding}"
+                                        Content="{controls:Icon Kind=Delete}"
+                                        Style="{StaticResource LinterGridIconButton}"
+                                        ToolTip="{Binding DataContext.DeleteTriggerText, Source={StaticResource proxy}}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock
+                    Margin="16"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource LinterSecondaryForegroundBrush}"
+                    Style="{StaticResource LinterParagraphText}"
+                    Text="{Binding EmptyText}"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibility}}" />
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

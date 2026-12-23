@@ -48,6 +48,12 @@ _Avoid_: Scenario, script
 The `diagnostics.config.yaml` file for one Revit version. It holds the user rules and the built-in overrides.
 _Avoid_: Config, settings file
 
+## Triggers
+
+**Trigger**:
+A configured rule that starts selected checks while Revit is running, by a local schedule or by a document event, and sends a report to its destinations without changing the panes. The rules live in `triggers.config.yaml`. The Russian Wiki calls it «триггер».
+_Avoid_: Scenario, script, scheduled task
+
 ## Onboarding
 
 **Onboarding**:

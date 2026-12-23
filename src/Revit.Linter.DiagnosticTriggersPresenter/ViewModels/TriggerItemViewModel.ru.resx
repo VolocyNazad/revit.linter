@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="when_source_documentSaved" xml:space="preserve"><value>после сохранения</value></data>
+  <data name="when_source_documentSynchronized" xml:space="preserve"><value>после синхронизации</value></data>
+  <data name="when_source_documentClosing" xml:space="preserve"><value>перед закрытием</value></data>
+  <data name="when_source_documentOpened" xml:space="preserve"><value>после открытия</value></data>
+  <data name="when_time_at" xml:space="preserve"><value>в {0}</value></data>
+  <data name="when_time_every" xml:space="preserve"><value>раз в {0}</value></data>
+  <data name="when_duration_seconds" xml:space="preserve"><value>{0} с</value></data>
+  <data name="when_duration_minutes" xml:space="preserve"><value>{0} мин</value></data>
+  <data name="when_duration_hours" xml:space="preserve"><value>{0} ч</value></data>
+  <data name="when_duration_days" xml:space="preserve"><value>{0} д</value></data>
+  <data name="when_days_weekdays" xml:space="preserve"><value>по будням</value></data>
+  <data name="when_days_weekends" xml:space="preserve"><value>по выходным</value></data>
+  <data name="when_days_on" xml:space="preserve"><value>по {0}</value></data>
+  <data name="when_condition_any" xml:space="preserve"><value>или</value></data>
+  <data name="when_condition_all" xml:space="preserve"><value>и</value></data>
+  <data name="when_window_prefix" xml:space="preserve"><value>только</value></data>
+  <data name="when_window_from_to" xml:space="preserve"><value>с {0} до {1}</value></data>
+  <data name="when_window_from" xml:space="preserve"><value>с {0}</value></data>
+  <data name="when_window_until" xml:space="preserve"><value>до {0}</value></data>
+  <data name="checks_all" xml:space="preserve"><value>все проверки</value></data>
+  <data name="checks_tag" xml:space="preserve"><value>тег {0}</value></data>
+  <data name="checks_code" xml:space="preserve"><value>код {0}</value></data>
+  <data name="checks_mask" xml:space="preserve"><value>маска {0}</value></data>
+  <data name="report_local" xml:space="preserve"><value>файл {0}: {1}</value></data>
+  <data name="report_http" xml:space="preserve"><value>HTTP {0}: {1}</value></data>
+  <data name="document_all" xml:space="preserve"><value>все документы</value></data>
+  <data name="document_families" xml:space="preserve"><value>только семейства</value></data>
+  <data name="document_except_families" xml:space="preserve"><value>только не семейства</value></data>
+  <data name="document_formula" xml:space="preserve"><value>по формуле: {0}</value></data>
+  <data name="document_property_family" xml:space="preserve"><value>семейный документ</value></data>
+  <data name="document_property_title" xml:space="preserve"><value>название</value></data>
+  <data name="document_property_name" xml:space="preserve"><value>имя</value></data>
+  <data name="document_property_path" xml:space="preserve"><value>путь к файлу</value></data>
+  <data name="document_property_workshared" xml:space="preserve"><value>общая модель</value></data>
+  <data name="document_property_generic" xml:space="preserve"><value>свойство «{0}»</value></data>
+  <data name="document_method_warnings" xml:space="preserve"><value>предупреждения</value></data>
+  <data name="document_method_generic" xml:space="preserve"><value>метод «{0}»</value></data>
+  <data name="document_and" xml:space="preserve"><value>и</value></data>
+  <data name="document_or" xml:space="preserve"><value>или</value></data>
+  <data name="document_not" xml:space="preserve"><value>не</value></data>
+</root>

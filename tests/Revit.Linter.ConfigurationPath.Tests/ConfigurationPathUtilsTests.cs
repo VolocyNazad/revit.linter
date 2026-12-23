@@ -104,5 +104,14 @@ public sealed class ConfigurationPathUtilsTests : IDisposable
         Assert.Contains(ConfigurationPathUtils.DebugFolderName, ConfigurationPathUtils.DebugConfigPath, StringComparison.Ordinal);
         Assert.Contains(ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.ExampleConfigPath, StringComparison.Ordinal);
         Assert.Contains(ConfigurationPathUtils.TourFolderName, ConfigurationPathUtils.PracticalTourConfigPath, StringComparison.Ordinal);
+        Assert.Equal("triggers.config.yaml", ConfigurationPathUtils.TriggersConfigFileName);
+        Assert.EndsWith(
+            ConfigurationPathUtils.TriggersConfigFileName, ConfigurationPathUtils.TriggersConfigPath, StringComparison.Ordinal);
+        Assert.Contains(
+            ConfigurationPathUtils.ExamplesFolderName,
+            ConfigurationPathUtils.ExampleTriggersConfigPath,
+            StringComparison.Ordinal);
+        Assert.EndsWith(
+            ConfigurationPathUtils.TriggersConfigFileName, ConfigurationPathUtils.ExampleTriggersConfigPath, StringComparison.Ordinal);
     }
 }
