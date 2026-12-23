@@ -56,9 +56,15 @@ scopes): the context menu adapter depends only on that contract, and the report 
 
 ## Supporting projects
 
-`Revit.Linter.Localization.Generator` is the in-repo Roslyn incremental generator that turns
-`[GenerateLocalizedProperties]` on a view-model class into typed localized properties backed by the
-project's neutral `.resx` files. The projects reference it as an analyzer, not as a runtime dependency.
+`Revit.Linter.Localization.Generator` is the in-repo Roslyn incremental generator and key analyzer.
+From `[GenerateLocalizedProperties]` it generates typed localized properties, a nested static
+`Strings` accessor, format methods for indexed placeholders and the members of static
+`*Localizations` helper classes from the neutral `.resx` files. It supports additional resource owner
+types passed to the attribute, keeps type parameters and constraints of generic partial types, and
+falls back through the resource list in order. `LocalizationKeyAnalyzer` reports unknown constant
+keys (`LOC001`) and resource base names (`LOC002`). Every source project references it as an
+analyzer, not as a runtime dependency; `[GenerateLocalizedProperties]` itself lives in
+`Revit.Linter.Localization`.
 
 `Revit.Linter.ElementContextMenu.Generator` is the in-repo Roslyn incremental generator that emits the 192 fix
 and 192 ignore external command classes of the element context menu, each class in its own generated file.

@@ -30,6 +30,7 @@ namespace Revit.Linter.Behaviors;
         """,
     GetterXmlDocumentation = "<summary>Gets whether the element scales while highlighted.</summary>",
     SetterXmlDocumentation = "<summary>Sets whether the element scales while highlighted.</summary>")]
+[GenerateLocalizedProperties]
 public static partial class OnboardingHighlight
 {
     // Matches the spotlight fallback, so the button frame and the glow stay one color outside the theme dictionaries.
@@ -358,8 +359,7 @@ internal sealed partial class SpotlightAdorner : Adorner, IDisposable
                 FontFamily = SystemFonts.MessageFontFamily,
                 FontSize = SystemFonts.MessageFontSize,
                 FontWeight = FontWeights.SemiBold,
-                Text = LocalizationResourceReader.GetString(
-                    "Revit.Linter.Localization.Behaviors.OnboardingHighlight", "nextStep_text"),
+                Text = OnboardingHighlight.NextStepText,
             },
         };
         AddVisualChild(_label);

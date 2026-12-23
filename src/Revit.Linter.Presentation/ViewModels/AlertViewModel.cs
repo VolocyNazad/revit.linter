@@ -6,9 +6,9 @@ using System.Windows.Input;
 namespace Revit.Linter.Presentation.ViewModels;
 
 /// <summary>Shows one inline alert in a pane and runs the work of its buttons.</summary>
-public sealed class AlertViewModel
+[GenerateLocalizedProperties]
+public sealed partial class AlertViewModel
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.Presentation.ViewModels.AlertViewModel";
 
     /// <summary>Creates the row of one alert.</summary>
     /// <param name="alert">The alert to show.</param>
@@ -60,12 +60,6 @@ public sealed class AlertViewModel
 
     /// <summary>Gets whether the alert shows the queue navigation controls.</summary>
     public bool HasNavigation => CounterText is not null;
-
-    /// <summary>Gets the tooltip of the previous-alert button.</summary>
-    public string PreviousToolTip { get; } = LocalizationResourceReader.GetString(ResourceBaseName, "previous_toolTip");
-
-    /// <summary>Gets the tooltip of the next-alert button.</summary>
-    public string NextToolTip { get; } = LocalizationResourceReader.GetString(ResourceBaseName, "next_toolTip");
 
     /// <summary>Gets whether the alert shows the close button.</summary>
     public bool IsDismissible { get; }

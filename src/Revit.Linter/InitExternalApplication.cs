@@ -13,6 +13,7 @@ using Revit.Linter.ElementContextMenu;
 using Revit.Linter.ElementDependencyDefiners.Infrastructure;
 using Revit.Linter.Infrastructure.ExternalApplications;
 using Revit.Linter.Infrastructure.Services;
+using Revit.Linter.Localization;
 using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions;
 using Revit.Linter.TypeCatalogDiagnostics.Abstractions.Services;
 using Revit.Linter.WelcomePresenter.Abstractions.Services;
@@ -47,14 +48,24 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         }
         catch (Exception exception)
         {
+            LocalizationResourceReader.MissingKey -= LocalizationResourceReader_MissingKey;
             Serilog.Log.Fatal(exception, "Revit.Linter failed to start");
             Result = Autodesk.Revit.UI.Result.Failed;
             Program.Shutdown();
         }
     }
 
+    private static void LocalizationResourceReader_MissingKey(
+        object? sender,
+        LocalizationMissingKeyEventArgs args) =>
+        Serilog.Log.Warning(
+            "Localization key '{LocalizationKey}' was not found in '{ResourceBaseName}' for culture '{Culture}'",
+            args.Key,
+            args.ResourceBaseName,
+            args.Culture.Name);
     private void StartApplication()
     {
+        LocalizationResourceReader.MissingKey += LocalizationResourceReader_MissingKey;
         RevitTask.Initialize(Application);
         GetService<RevitIdlingScheduler>().Initialize(Application);
 
@@ -158,6 +169,7 @@ internal sealed partial class InitExternalApplication : ExternalApplication
         }
         finally
         {
+            LocalizationResourceReader.MissingKey -= LocalizationResourceReader_MissingKey;
             Program.Shutdown();
         }
     }

@@ -32,7 +32,7 @@ and future work in [todo/TODO.md](../../todo/TODO.md).
 | [Wiki policy](wiki.md) | Wiki as a mirror of `wiki/`, publication rules | `.github/workflows/publish-wiki.yml`, `scripts/Prepare-Wiki.ps1` |
 | [Release policy](releases.md) | Release channels, tags, versioning, release metadata, MSI artifacts, publish automation | `.github/workflows/publish-release.yml` and `scripts/Verify-Release.ps1` check the tag and the changelog |
 | [Logging policy](logging.md) | Log levels, one log per failure, structured messages, privacy, failed diagnostics | Review |
-| [Localization policy](localization.md) | Neutral language and cultures, resource ownership, RESX validation, satellites | `VolocyNazad.ResxAnalyzer` (`RESX001`-`RESX007`) and the localization tests in the release build |
+| [Localization policy](localization.md) | Neutral language and cultures, resource ownership, RESX validation, satellites | `VolocyNazad.ResxAnalyzer` (`RESX001`-`RESX007`), `LocalizationKeyAnalyzer` (`LOC001`-`LOC002`) and the localization tests in the release build |
 | [Presentation policy](presentation.md) | WPF views and view models, fix confirmation, design-time data, shared styles and resources, help helpers | `Revit.Linter.Architecture.Tests` for composition and design-time data coverage; the rest is review |
 | [Migration policy](migrations.md) | Migration lifecycle, version window, data safety, removal gate | Review; the registry in `docs/migrations/` is the source of truth for entries |
 | [Build and toolchain policy](build.md) | .NET SDK selection, build units, central packages, Revit version constants, warnings, Roslyn baseline | `.github/workflows/build-and-test.yml` (warnings as errors); the release build treats warnings as errors |

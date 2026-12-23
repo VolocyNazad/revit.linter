@@ -1,12 +1,11 @@
 #pragma warning disable S2325 // The XAML designer binds to instance members only, so design properties stay non-static.
 
 using CommunityToolkit.Mvvm.Input;
-using Revit.Linter.Localization;
 using Revit.Linter.WelcomePresenter.Abstractions.Models;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.IO;
 using System.Windows.Input;
+using Revit.Linter.WelcomePresenter.ViewModels;
 
 namespace Revit.Linter.WelcomePresenter.DesignData;
 
@@ -16,8 +15,6 @@ namespace Revit.Linter.WelcomePresenter.DesignData;
 /// <remarks>The preview shows the main page, matching the design-time content template of the view.</remarks>
 internal sealed class WelcomeDesignData
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.WelcomePresenter.ViewModels.WelcomeViewModel";
-
     /// <summary>Initializes the sample wizard state with the main page selected.</summary>
     public WelcomeDesignData()
     {
@@ -61,19 +58,16 @@ internal sealed class WelcomeDesignData
     }
 
     /// <summary>Gets the sample window title.</summary>
-    public string WindowTitle => LocalizationResourceReader.GetString(ResourceBaseName, "window_title");
+    public string WindowTitle => WelcomeViewModel.Strings.WindowTitle;
 
     /// <summary>Gets the sample version of the installed product.</summary>
-    public string VersionText => string.Format(
-        CultureInfo.CurrentCulture,
-        LocalizationResourceReader.GetString(ResourceBaseName, "version_format"),
-        "3.0.0");
+    public string VersionText => WelcomeViewModel.Strings.FormatVersionFormat("3.0.0");
 
     /// <summary>Gets the localized close button text.</summary>
-    public string CloseButtonText => LocalizationResourceReader.GetString(ResourceBaseName, "closeButton_text");
+    public string CloseButtonText => WelcomeViewModel.Strings.CloseButtonText;
 
     /// <summary>Gets the localized back button text.</summary>
-    public string BackButtonText => LocalizationResourceReader.GetString(ResourceBaseName, "backButton_text");
+    public string BackButtonText => WelcomeViewModel.Strings.BackButtonText;
 
     /// <summary>Gets a value indicating whether the back arrow is shown; the main page has nowhere to go back.</summary>
     public bool CanGoBack => false;
@@ -144,50 +138,46 @@ internal sealed class WelcomeContentsEntryDesignData
 /// <summary>Provides sample values for the intro step content of <see cref="Views.WelcomeView"/>.</summary>
 internal sealed class WelcomeIntroStepDesignData : WelcomeStepDesignData
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.WelcomePresenter.ViewModels.WelcomeIntroStepViewModel";
-
     /// <inheritdoc />
-    public override string Title => LocalizationResourceReader.GetString(ResourceBaseName, "title_text");
+    public override string Title => WelcomeIntroStepViewModel.Strings.TitleText;
 
     /// <inheritdoc />
     public override string Caption => string.Empty;
 
     /// <inheritdoc />
-    public override string Summary => LocalizationResourceReader.GetString(ResourceBaseName, "summary_text");
+    public override string Summary => WelcomeIntroStepViewModel.Strings.SummaryText;
 
     /// <summary>Gets the sample rows listed in the contents of the main page.</summary>
     public ObservableCollection<WelcomeContentsEntryDesignData> Contents { get; } = [];
 
     /// <summary>Gets the sample introduction sentence.</summary>
-    public string AboutText => LocalizationResourceReader.GetString(ResourceBaseName, "about_text");
+    public string AboutText => WelcomeIntroStepViewModel.Strings.AboutText;
 
     /// <summary>Gets the localized quick-start text.</summary>
-    public string QuickStartText => LocalizationResourceReader.GetString(ResourceBaseName, "quickStart_text");
+    public string QuickStartText => WelcomeIntroStepViewModel.Strings.QuickStartText;
 
     /// <summary>Gets the localized quick-start description.</summary>
     public string QuickStartSummaryText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "quickStartSummary_text");
+        WelcomeIntroStepViewModel.Strings.QuickStartSummaryText;
 
     /// <summary>Gets the localized documentation text.</summary>
-    public string DocumentationText => LocalizationResourceReader.GetString(ResourceBaseName, "documentation_text");
+    public string DocumentationText => WelcomeIntroStepViewModel.Strings.DocumentationText;
 
     /// <summary>Gets the localized documentation description.</summary>
     public string DocumentationSummaryText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "documentationSummary_text");
+        WelcomeIntroStepViewModel.Strings.DocumentationSummaryText;
 
     /// <summary>Gets the localized support text.</summary>
-    public string SupportText => LocalizationResourceReader.GetString(ResourceBaseName, "support_text");
+    public string SupportText => WelcomeIntroStepViewModel.Strings.SupportText;
 
     /// <summary>Gets the localized support description.</summary>
     public string SupportSummaryText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "supportSummary_text");
+        WelcomeIntroStepViewModel.Strings.SupportSummaryText;
 }
 
 /// <summary>Provides sample values for the examples step content of <see cref="Views.WelcomeView"/>.</summary>
 internal sealed class WelcomeExamplesStepDesignData : WelcomeStepDesignData
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.WelcomePresenter.ViewModels.WelcomeExamplesStepViewModel";
-
     /// <summary>Gets the sample target directory of the example configuration.</summary>
     private static readonly string SampleTargetDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
@@ -197,13 +187,13 @@ internal sealed class WelcomeExamplesStepDesignData : WelcomeStepDesignData
         "Configuration");
 
     /// <inheritdoc />
-    public override string Title => LocalizationResourceReader.GetString(ResourceBaseName, "title_text");
+    public override string Title => WelcomeExamplesStepViewModel.Strings.TitleText;
 
     /// <inheritdoc />
-    public override string Caption => LocalizationResourceReader.GetString(ResourceBaseName, "caption_text");
+    public override string Caption => WelcomeExamplesStepViewModel.Strings.CaptionText;
 
     /// <inheritdoc />
-    public override string Summary => LocalizationResourceReader.GetString(ResourceBaseName, "summary_text");
+    public override string Summary => WelcomeExamplesStepViewModel.Strings.SummaryText;
 
     /// <inheritdoc />
     public override bool HasPrimaryAction => true;
@@ -216,56 +206,56 @@ internal sealed class WelcomeExamplesStepDesignData : WelcomeStepDesignData
 
     /// <summary>Gets the sample header of the regular examples column.</summary>
     public string ExamplesHeaderText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "examplesHeader_text");
+        WelcomeExamplesStepViewModel.Strings.ExamplesHeaderText;
 
     /// <summary>Gets the sample label of the MEP discipline.</summary>
-    public string MepText => LocalizationResourceReader.GetString(ResourceBaseName, "mep_text");
+    public string MepText => WelcomeExamplesStepViewModel.Strings.MepText;
 
     /// <summary>Gets the sample label of the architecture discipline.</summary>
-    public string ArchitectureText => LocalizationResourceReader.GetString(ResourceBaseName, "architecture_text");
+    public string ArchitectureText => WelcomeExamplesStepViewModel.Strings.ArchitectureText;
 
     /// <summary>Gets the sample label of the structure discipline.</summary>
-    public string StructureText => LocalizationResourceReader.GetString(ResourceBaseName, "structure_text");
+    public string StructureText => WelcomeExamplesStepViewModel.Strings.StructureText;
 
     /// <summary>Gets the sample description of the installed content.</summary>
-    public string ContentsText => LocalizationResourceReader.GetString(ResourceBaseName, "contents_text");
+    public string ContentsText => WelcomeExamplesStepViewModel.Strings.ContentsText;
 
     /// <summary>Gets the sample header of the ADSK template check block.</summary>
-    public string AdskChecksHeaderText => LocalizationResourceReader.GetString(ResourceBaseName, "adskChecksHeader_text");
+    public string AdskChecksHeaderText => WelcomeExamplesStepViewModel.Strings.AdskChecksHeaderText;
 
     /// <summary>Gets the sample introduction of the ADSK template check block.</summary>
-    public string AdskChecksIntroText => LocalizationResourceReader.GetString(ResourceBaseName, "adskChecksIntro_text");
+    public string AdskChecksIntroText => WelcomeExamplesStepViewModel.Strings.AdskChecksIntroText;
 
     /// <summary>Gets the sample label of the architecture check pack.</summary>
     public string AdskCheckArchitectureText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "adskCheckArchitecture_text");
+        WelcomeExamplesStepViewModel.Strings.AdskCheckArchitectureText;
 
     /// <summary>Gets the sample label of the water supply check pack.</summary>
     public string AdskCheckWaterSupplyText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "adskCheckWaterSupply_text");
+        WelcomeExamplesStepViewModel.Strings.AdskCheckWaterSupplyText;
 
     /// <summary>Gets the sample label of the reinforced concrete check pack.</summary>
     public string AdskCheckReinforcedConcreteText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "adskCheckReinforcedConcrete_text");
+        WelcomeExamplesStepViewModel.Strings.AdskCheckReinforcedConcreteText;
 
     /// <summary>Gets the sample label of the steel structures check pack.</summary>
     public string AdskCheckSteelStructuresText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "adskCheckSteelStructures_text");
+        WelcomeExamplesStepViewModel.Strings.AdskCheckSteelStructuresText;
 
     /// <summary>Gets the sample label of the heating and ventilation check pack.</summary>
-    public string AdskCheckHvacText => LocalizationResourceReader.GetString(ResourceBaseName, "adskCheckHvac_text");
+    public string AdskCheckHvacText => WelcomeExamplesStepViewModel.Strings.AdskCheckHvacText;
 
     /// <summary>Gets the sample label of the low-current systems check pack.</summary>
     public string AdskCheckLowCurrentText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "adskCheckLowCurrent_text");
+        WelcomeExamplesStepViewModel.Strings.AdskCheckLowCurrentText;
 
     /// <summary>Gets the sample label of the technology check pack.</summary>
     public string AdskCheckTechnologyText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "adskCheckTechnology_text");
+        WelcomeExamplesStepViewModel.Strings.AdskCheckTechnologyText;
 
     /// <summary>Gets the sample label of the electrical check pack.</summary>
     public string AdskCheckElectricalText =>
-        LocalizationResourceReader.GetString(ResourceBaseName, "adskCheckElectrical_text");
+        WelcomeExamplesStepViewModel.Strings.AdskCheckElectricalText;
 
     /// <summary>Gets or sets a value indicating whether the architecture check pack is selected.</summary>
     public bool IsCheckArchitectureSelected { get; set; } = true;
@@ -292,10 +282,7 @@ internal sealed class WelcomeExamplesStepDesignData : WelcomeStepDesignData
     public bool IsCheckElectricalSelected { get; set; }
 
     /// <summary>Gets the sample sentence naming the installation target.</summary>
-    public string TargetInfo => string.Format(
-        CultureInfo.CurrentCulture,
-        LocalizationResourceReader.GetString(ResourceBaseName, "target_format"),
-        SampleTargetDirectory);
+    public string TargetInfo => WelcomeExamplesStepViewModel.Strings.FormatTargetFormat(SampleTargetDirectory);
 
     /// <summary>Gets or sets a value indicating whether the MEP discipline is selected.</summary>
     public bool IsMepSelected { get; set; } = true;
@@ -310,11 +297,8 @@ internal sealed class WelcomeExamplesStepDesignData : WelcomeStepDesignData
     public bool IsInstalled => true;
 
     /// <summary>Gets the sample success message shown after the examples have been written.</summary>
-    public string InstallationFeedback => string.Format(
-        CultureInfo.CurrentCulture,
-        LocalizationResourceReader.GetString(ResourceBaseName, "installed_format"),
-        6,
-        SampleTargetDirectory);
+    public string InstallationFeedback =>
+        WelcomeExamplesStepViewModel.Strings.FormatInstalledFormat(SampleTargetDirectory);
 
     /// <summary>Gets the plain failure details of the last installation attempt; no failure is shown.</summary>
     public string? StatusMessage => null;
@@ -323,14 +307,12 @@ internal sealed class WelcomeExamplesStepDesignData : WelcomeStepDesignData
     public ICommand InstallCommand { get; } = new RelayCommand(() => { });
 
     /// <summary>Gets the localized install button text.</summary>
-    public string InstallButtonText => LocalizationResourceReader.GetString(ResourceBaseName, "installButton_text");
+    public string InstallButtonText => WelcomeExamplesStepViewModel.Strings.InstallButtonText;
 }
 
 /// <summary>Provides sample values for the practical-tour step content of <see cref="Views.WelcomeView"/>.</summary>
 internal sealed class WelcomePracticalStepDesignData : WelcomeStepDesignData
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.WelcomePresenter.ViewModels.WelcomePracticalStepViewModel";
-
     /// <summary>Gets the sample Autodesk samples available for the practical tour.</summary>
     public IReadOnlyList<TutorialSampleCandidate> TutorialSamples { get; } =
     [
@@ -355,22 +337,22 @@ internal sealed class WelcomePracticalStepDesignData : WelcomeStepDesignData
     public WelcomePracticalStepDesignData() => SelectedTutorialSample = TutorialSamples[0];
 
     /// <inheritdoc />
-    public override string Title => LocalizationResourceReader.GetString(ResourceBaseName, "title_text");
+    public override string Title => WelcomePracticalStepViewModel.Strings.TitleText;
 
     /// <inheritdoc />
-    public override string Caption => LocalizationResourceReader.GetString(ResourceBaseName, "caption_text");
+    public override string Caption => WelcomePracticalStepViewModel.Strings.CaptionText;
 
     /// <inheritdoc />
-    public override string Summary => LocalizationResourceReader.GetString(ResourceBaseName, "summary_text");
+    public override string Summary => WelcomePracticalStepViewModel.Strings.SummaryText;
 
     /// <summary>Gets the localized practical-tour checkbox text.</summary>
-    public string StartPracticalTourText => LocalizationResourceReader.GetString(ResourceBaseName, "startPracticalTour_text");
+    public string StartPracticalTourText => WelcomePracticalStepViewModel.Strings.StartPracticalTourText;
 
     /// <summary>Gets or sets a value indicating whether the practical tour starts after the wizard closes.</summary>
     public bool StartPracticalTour { get; set; } = true;
 
     /// <summary>Gets the localized text of the Autodesk sample checkbox.</summary>
-    public string UseTutorialSampleText => LocalizationResourceReader.GetString(ResourceBaseName, "useTutorialSample_text");
+    public string UseTutorialSampleText => WelcomePracticalStepViewModel.Strings.UseTutorialSampleText;
 
     /// <summary>Gets or sets a value indicating whether an Autodesk sample is used for the tour.</summary>
     public bool UseTutorialSample { get; set; } = true;
@@ -388,13 +370,13 @@ internal sealed class WelcomePracticalStepDesignData : WelcomeStepDesignData
     public string? TutorialSampleStatusText => null;
 
     /// <summary>Gets the sample action that follows completion of the wizard.</summary>
-    public string NextActionText => LocalizationResourceReader.GetString(ResourceBaseName, "prepareSample_text");
+    public string NextActionText => WelcomePracticalStepViewModel.Strings.PrepareSampleText;
 
     /// <summary>Gets the sample remark about the practical tour.</summary>
-    public string Note => LocalizationResourceReader.GetString(ResourceBaseName, "practicalTourReset_text");
+    public string Note => WelcomePracticalStepViewModel.Strings.PracticalTourResetText;
 
     /// <summary>Gets the localized reset button text.</summary>
-    public string ResetPracticalTourText => LocalizationResourceReader.GetString(ResourceBaseName, "resetPracticalTour_text");
+    public string ResetPracticalTourText => WelcomePracticalStepViewModel.Strings.ResetPracticalTourText;
 
     /// <summary>Gets the command that resets the practical tour; it does nothing in the designer.</summary>
     public ICommand ResetPracticalTourCommand { get; } = new RelayCommand(() => { });

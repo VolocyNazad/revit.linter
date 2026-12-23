@@ -1,6 +1,5 @@
 <Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
 	<PropertyGroup>
-		<UsesLocalizationGenerator>true</UsesLocalizationGenerator>
 		<UseWPF>true</UseWPF>
 	</PropertyGroup>
 	<ItemGroup>
@@ -15,9 +14,6 @@
 		<PackageReference Include="VolocyNazad.Revit.Context" />
 		<PackageReference Include="VolocyNazad.ValueStore" />
 		<PackageReference Include="YamlDotNet" />
-	</ItemGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\Revit.Linter.Localization.Generator\Revit.Linter.Localization.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 	<ItemGroup>
 		<!-- The installed examples are the Wiki example files themselves, so the documentation and the product cannot drift apart. -->

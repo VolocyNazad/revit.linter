@@ -2,7 +2,6 @@
 
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.IgnoreListPresenter.ViewModels;
-using Revit.Linter.Localization;
 using Revit.Linter.Presentation.DesignData;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -12,7 +11,6 @@ namespace Revit.Linter.IgnoreListPresenter.DesignData;
 /// <summary>Provides representative sample values for <see cref="Views.IgnoreListView"/> in the XAML designer.</summary>
 internal sealed class IgnoreListDesignData : PaneDesignDataBase
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.IgnoreListPresenter.ViewModels.IgnoreListViewModel";
     private const string SampleDocumentTitle = "Sample Project - Architecture.rvt";
 
     /// <summary>Initializes the sample ignore entries and the collection view the grid renders.</summary>
@@ -23,7 +21,7 @@ internal sealed class IgnoreListDesignData : PaneDesignDataBase
             new()
             {
                 Code = "DOC001",
-                ScopeText = Localized("scopeElement_text"),
+                ScopeText = IgnoreListViewModel.Strings.ScopeElementText,
                 TargetText = "Basic Wall: Generic - 200mm",
                 HasLiveElement = true,
                 ElementIdValue = 1234567,
@@ -32,15 +30,15 @@ internal sealed class IgnoreListDesignData : PaneDesignDataBase
             new()
             {
                 Code = "DOC002",
-                ScopeText = Localized("scopeElement_text"),
-                TargetText = Localized("deletedTarget_text"),
+                ScopeText = IgnoreListViewModel.Strings.ScopeElementText,
+                TargetText = IgnoreListViewModel.Strings.DeletedTargetText,
                 IsMissing = true,
                 DocumentTitle = SampleDocumentTitle,
             },
             new()
             {
                 Code = "PRM001",
-                ScopeText = Localized("scopeDocument_text"),
+                ScopeText = IgnoreListViewModel.Strings.ScopeDocumentText,
                 TargetText = SampleDocumentTitle,
                 DocumentTitle = SampleDocumentTitle,
             },
@@ -67,43 +65,43 @@ internal sealed class IgnoreListDesignData : PaneDesignDataBase
     public string ActiveDocumentTitle => SampleDocumentTitle;
 
     /// <summary>Gets the localized entry-count label of the toolbar.</summary>
-    public string EntriesText => Localized("entries_text");
+    public string EntriesText => IgnoreListViewModel.Strings.EntriesText;
 
     /// <summary>Gets the localized refresh button text.</summary>
-    public string RefreshText => Localized("refresh_text");
+    public string RefreshText => IgnoreListViewModel.Strings.RefreshText;
 
     /// <summary>Gets the localized refresh tooltip description.</summary>
-    public string RefreshDescription => Localized("refresh_description");
+    public string RefreshDescription => IgnoreListViewModel.Strings.RefreshDescription;
 
     /// <summary>Gets the localized clear-all button text.</summary>
-    public string ClearAllText => Localized("clearAll_text");
+    public string ClearAllText => IgnoreListViewModel.Strings.ClearAllText;
 
     /// <summary>Gets the localized clear-all tooltip description.</summary>
-    public string ClearAllDescription => Localized("clearAll_description");
+    public string ClearAllDescription => IgnoreListViewModel.Strings.ClearAllDescription;
 
     /// <summary>Gets the localized documentation button text.</summary>
-    public string OpenHelpText => Localized("openHelp_text");
+    public string OpenHelpText => IgnoreListViewModel.Strings.OpenHelpText;
 
     /// <summary>Gets the localized documentation tooltip description.</summary>
-    public string OpenHelpDescription => Localized("openHelp_description");
+    public string OpenHelpDescription => IgnoreListViewModel.Strings.OpenHelpDescription;
 
     /// <summary>Gets the localized code column header.</summary>
-    public string CodeHeader => Localized("code_header");
+    public string CodeHeader => IgnoreListViewModel.Strings.CodeHeader;
 
     /// <summary>Gets the localized scope column header.</summary>
-    public string ScopeHeader => Localized("scope_header");
+    public string ScopeHeader => IgnoreListViewModel.Strings.ScopeHeader;
 
     /// <summary>Gets the localized identifier column header.</summary>
-    public string IdHeader => Localized("id_header");
+    public string IdHeader => IgnoreListViewModel.Strings.IdHeader;
 
     /// <summary>Gets the localized target column header.</summary>
-    public string TargetHeader => Localized("target_header");
+    public string TargetHeader => IgnoreListViewModel.Strings.TargetHeader;
 
     /// <summary>Gets the localized show-entry button tooltip.</summary>
-    public string ShowSelectedText => Localized("showSelected_text");
+    public string ShowSelectedText => IgnoreListViewModel.Strings.ShowSelectedText;
 
     /// <summary>Gets the localized remove-entry button tooltip.</summary>
-    public string RemoveSelectedText => Localized("removeSelected_text");
+    public string RemoveSelectedText => IgnoreListViewModel.Strings.RemoveSelectedText;
 
     /// <summary>Gets the command that initializes the pane when the view is loaded.</summary>
     public ICommand InitializeCommand { get; } = new RelayCommand(() => { });
@@ -124,5 +122,5 @@ internal sealed class IgnoreListDesignData : PaneDesignDataBase
     public ICommand RemoveSelectedCommand { get; } = new RelayCommand<object?>(_ => { });
 
     protected override string Localized(string key) =>
-        LocalizationResourceReader.GetString(ResourceBaseName, key);
+        IgnoreListViewModel.Strings.GetString(key);
 }

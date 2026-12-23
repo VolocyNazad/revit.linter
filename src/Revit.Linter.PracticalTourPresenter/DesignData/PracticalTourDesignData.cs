@@ -1,47 +1,45 @@
 #pragma warning disable S2325 // The XAML designer binds to instance members only, so design properties stay non-static.
 using CommunityToolkit.Mvvm.Input;
-using Revit.Linter.Localization;
 using System.Windows.Input;
+using Revit.Linter.PracticalTourPresenter.ViewModels;
 
 namespace Revit.Linter.PracticalTourPresenter.DesignData;
 
 /// <summary>Provides representative sample values for <see cref="Views.PracticalTourView"/> in the XAML designer.</summary>
 internal sealed class PracticalTourDesignData
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.PracticalTourPresenter.ViewModels.PracticalTourViewModel";
-
     /// <summary>Gets the sample tour title.</summary>
-    public string TitleText => LocalizationResourceReader.GetString(ResourceBaseName, "title_text");
+    public string TitleText => PracticalTourViewModel.Strings.TitleText;
 
     /// <summary>Gets the sample tour steps; the search-and-filters step is the current one.</summary>
     public IReadOnlyList<PracticalTourStepDesignData> Steps { get; } =
     [
-        new(GetString("openDocumentStep_text"), GetString("openDocument_text"), false, true, false),
-        new(GetString("searchAndFiltersStep_text"), GetString("searchAndFilters_text"), true, false, false),
-        new(GetString("openConfigurationFolderStep_text"), GetString("openConfigurationFolder_text"), false, false, false),
-        new(GetString("selectDiagnosticStep_text"), GetString("selectDiagnostic_text"), false, false, false),
-        new(GetString("runDiagnosticsStep_text"), GetString("runDiagnostics_text"), false, false, false),
-        new(GetString("inspectFindingStep_text"), GetString("inspectFinding_text"), false, false, false),
-        new(GetString("openHelpStep_text"), GetString("openHelp_text"), false, false, false),
-        new(GetString("showElementStep_text"), GetString("showElement_text"), false, false, false),
-        new(GetString("selectVisualizationStep_text"), GetString("selectVisualization_text"), false, false, false),
-        new(GetString("navigateFindingsStep_text"), GetString("navigateFindings_text"), false, false, false),
-        new(GetString("inspectFixesStep_text"), GetString("understandFix_text"), false, false, false),
-        new(GetString("fixListStep_text"), GetString("fixList_text"), false, false, false),
-        new(GetString("understandIgnoreStep_text"), GetString("understandIgnore_text"), false, false, false),
-        new(GetString("ignoreListStep_text"), GetString("ignoreList_text"), false, false, false),
-        new(GetString("exportReportStep_text"), GetString("exportReport_text"), false, false, false),
-        new(GetString("exportReportAnotherFormatStep_text"), GetString("exportReportAnotherFormat_text"), false, false, false),
+        new(PracticalTourViewModel.Strings.OpenDocumentStepText, PracticalTourViewModel.Strings.OpenDocumentText, false, true, false),
+        new(PracticalTourViewModel.Strings.SearchAndFiltersStepText, PracticalTourViewModel.Strings.SearchAndFiltersText, true, false, false),
+        new(PracticalTourViewModel.Strings.OpenConfigurationFolderStepText, PracticalTourViewModel.Strings.OpenConfigurationFolderText, false, false, false),
+        new(PracticalTourViewModel.Strings.SelectDiagnosticStepText, PracticalTourViewModel.Strings.SelectDiagnosticText, false, false, false),
+        new(PracticalTourViewModel.Strings.RunDiagnosticsStepText, PracticalTourViewModel.Strings.RunDiagnosticsText, false, false, false),
+        new(PracticalTourViewModel.Strings.InspectFindingStepText, PracticalTourViewModel.Strings.InspectFindingText, false, false, false),
+        new(PracticalTourViewModel.Strings.OpenHelpStepText, PracticalTourViewModel.Strings.OpenHelpText, false, false, false),
+        new(PracticalTourViewModel.Strings.ShowElementStepText, PracticalTourViewModel.Strings.ShowElementText, false, false, false),
+        new(PracticalTourViewModel.Strings.SelectVisualizationStepText, PracticalTourViewModel.Strings.SelectVisualizationText, false, false, false),
+        new(PracticalTourViewModel.Strings.NavigateFindingsStepText, PracticalTourViewModel.Strings.NavigateFindingsText, false, false, false),
+        new(PracticalTourViewModel.Strings.InspectFixesStepText, PracticalTourViewModel.Strings.UnderstandFixText, false, false, false),
+        new(PracticalTourViewModel.Strings.FixListStepText, PracticalTourViewModel.Strings.FixListText, false, false, false),
+        new(PracticalTourViewModel.Strings.UnderstandIgnoreStepText, PracticalTourViewModel.Strings.UnderstandIgnoreText, false, false, false),
+        new(PracticalTourViewModel.Strings.IgnoreListStepText, PracticalTourViewModel.Strings.IgnoreListText, false, false, false),
+        new(PracticalTourViewModel.Strings.ExportReportStepText, PracticalTourViewModel.Strings.ExportReportText, false, false, false),
+        new(PracticalTourViewModel.Strings.ExportReportAnotherFormatStepText, PracticalTourViewModel.Strings.ExportReportAnotherFormatText, false, false, false),
     ];
 
     /// <summary>Gets the localized stop button text.</summary>
-    public string StopText => LocalizationResourceReader.GetString(ResourceBaseName, "stop_text");
+    public string StopText => PracticalTourViewModel.Strings.StopText;
 
     /// <summary>Gets the localized restart button text.</summary>
-    public string RestartText => LocalizationResourceReader.GetString(ResourceBaseName, "restart_text");
+    public string RestartText => PracticalTourViewModel.Strings.RestartText;
 
     /// <summary>Gets the localized opt-out button text.</summary>
-    public string OptOutText => LocalizationResourceReader.GetString(ResourceBaseName, "optOut_text");
+    public string OptOutText => PracticalTourViewModel.Strings.OptOutText;
 
     /// <summary>Gets the command that pauses the practical tour; it does nothing in the designer.</summary>
     public ICommand StopCommand { get; } = new RelayCommand(() => { });
@@ -51,8 +49,6 @@ internal sealed class PracticalTourDesignData
 
     /// <summary>Gets the command that disables the practical tour; it does nothing in the designer.</summary>
     public ICommand OptOutCommand { get; } = new RelayCommand(() => { });
-
-    private static string GetString(string key) => LocalizationResourceReader.GetString(ResourceBaseName, key);
 }
 
 /// <summary>Describes one sample row of the practical tour.</summary>

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
-using System.Xml.Linq;
 using Xunit;
 
 namespace Revit.Linter.Localization.Artifact.Tests;
@@ -132,19 +131,69 @@ public sealed class LocalizationArtifactTests
 
     private static string[] GetExpectedResourceNames()
     {
-        string projectPath = Path.Combine(
-            FindRepositoryRoot(),
-            "src",
-            "Revit.Linter.Localization",
-            "Revit.Linter.Localization.csproj");
-
-        return XDocument.Load(projectPath)
-            .Descendants("EmbeddedResource")
-            .Select(element => element.Attribute("LogicalName")?.Value)
-            .Where(name => !string.IsNullOrWhiteSpace(name))
+        string root = FindRepositoryRoot();
+        string sourceDirectory = Path.Combine(root, "src");
+        return Directory.GetFiles(sourceDirectory, "*.resx", SearchOption.AllDirectories)
+            .Where(path => !path
+                .Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.None)
+                .Any(segment => segment is "bin" or "obj"))
+            .Select(path => TryGetLogicalName(path, root))
+            .Where(name => name is not null)
             .Select(name => name!)
             .Distinct(StringComparer.Ordinal)
             .OrderBy(name => name, StringComparer.Ordinal)
             .ToArray();
+    }
+
+    private static string? TryGetLogicalName(string path, string root)
+    {
+        string relative = ToRelativePath(root, path);
+        if (!relative.StartsWith("src/", StringComparison.Ordinal)) return null;
+        relative = relative.Substring("src/".Length);
+        if (!relative.EndsWith(".resx", StringComparison.OrdinalIgnoreCase)) return null;
+        relative = relative.Substring(0, relative.Length - ".resx".Length);
+
+        string[] segments = relative.Split('/');
+        if (segments.Length < 2) return null;
+        string project = segments[0];
+        string name = segments[segments.Length - 1];
+        if (name.EndsWith(".ru", StringComparison.Ordinal))
+            name = name.Substring(0, name.Length - ".ru".Length);
+
+        IEnumerable<string> directories = segments.Skip(1).Take(segments.Length - 2);
+        List<string> parts = [];
+        if (project == "Revit.Linter.Localization")
+        {
+            parts.Add("Revit.Linter.Localization");
+            parts.AddRange(directories);
+        }
+        else if (project == "Revit.Linter")
+        {
+            parts.Add("Revit.Linter.Localization");
+            parts.AddRange(directories.Where(segment => segment != "Resources"));
+        }
+        else if (project.StartsWith("Revit.Linter.", StringComparison.Ordinal))
+        {
+            parts.Add("Revit.Linter.Localization");
+            parts.Add(project.Substring("Revit.Linter.".Length));
+            parts.AddRange(directories);
+        }
+        else
+        {
+            return null;
+        }
+
+        parts.Add(name);
+        return string.Join(".", parts) + ".resources";
+    }
+
+    private static string ToRelativePath(string root, string path)
+    {
+        string rootPath = Path.GetFullPath(root).TrimEnd(
+            Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        string fullPath = Path.GetFullPath(path);
+        if (!fullPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
+            return fullPath.Replace('\\', '/');
+        return fullPath.Substring(rootPath.Length).Replace('\\', '/');
     }
 }

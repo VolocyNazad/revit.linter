@@ -1,16 +1,14 @@
 #pragma warning disable S2325 // The XAML designer binds to instance members only, so design properties stay non-static.
 
 using CommunityToolkit.Mvvm.Input;
-using Revit.Linter.Localization;
 using System.Windows.Input;
+using Revit.Linter.DialogPresenter.ViewModels;
 
 namespace Revit.Linter.DialogPresenter.DesignData;
 
 /// <summary>Provides representative sample values for <see cref="Views.ChoiceDialogView"/> in the XAML designer.</summary>
 internal sealed class ChoiceDialogDesignData
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.DialogPresenter.ViewModels.ChoiceDialogViewModel";
-
     /// <summary>Gets the sample question, rendered through the string template of the view.</summary>
     public string Content => "Choose the view Revit uses to generate the document preview.";
 
@@ -27,7 +25,7 @@ internal sealed class ChoiceDialogDesignData
     public int SelectedIndex { get; set; }
 
     /// <summary>Gets the localized close button text.</summary>
-    public string CloseButtonText => LocalizationResourceReader.GetString(ResourceBaseName, "closeButton_text");
+    public string CloseButtonText => ChoiceDialogViewModel.Strings.CloseButtonText;
 
     /// <summary>Gets the dialog result the window behavior applies; no preset result is shown.</summary>
     public bool? DialogResult => null;
