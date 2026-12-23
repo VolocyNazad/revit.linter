@@ -6,7 +6,7 @@ namespace Revit.Linter;
 
 internal sealed class GlobalStringLocalizer : IStringLocalizer<GlobalLocalizations>
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.GlobalLocalizations";
+    private const string ResourceBaseName = GlobalLocalizations.Strings.ResourceBaseName;
 
     public LocalizedString this[string name] => CreateLocalizedString(name);
 

@@ -138,7 +138,7 @@ internal sealed partial class PracticalTourViewModel(PracticalTourStateMachine s
     private static string Localize(string? resourceKey) =>
         resourceKey is null
             ? string.Empty
-            : LocalizationResourceReader.GetString(PracticalTourStepCatalog.ResourceBaseName, resourceKey);
+            : Strings.GetString(resourceKey);
 
     #region [Stop] Command - Stop
 

@@ -3,6 +3,7 @@ using Revit.Linter.ConfigurationPath.Abstractions.Models;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DiagnosticListPresenter.Models;
+using Revit.Linter.DiagnosticListPresenter.ViewModels;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.Abstractions.Services;
 using Revit.Linter.Presentation.Models;
@@ -38,8 +39,6 @@ internal sealed class NewDiagnosticOffer(
     private const string AlertId = "new-diagnostics";
     private const string PreviewAlertId = "new-preview-diagnostics";
     private const string PreviewWarningId = "new-preview-diagnostics-warning";
-    private const string ResourceBaseName =
-        "Revit.Linter.Localization.DiagnosticListPresenter.ViewModels.DiagnosticListViewModel";
     private readonly Lock _sync = new();
     private string[] _pendingCodes = [];
     private string[] _pendingPreviewCodes = [];
@@ -432,11 +431,11 @@ internal sealed class NewDiagnosticOffer(
     private void ShowAlert(int count)
     {
         string title = count == 1
-            ? Text("newDiagnosticsAlert_titleOne")
-            : string.Format(CultureInfo.CurrentCulture, Text("newDiagnosticsAlert_title"), count);
-        string message = Text(count == 1
-            ? "newDiagnosticsAlert_messageOne"
-            : "newDiagnosticsAlert_message");
+            ? DiagnosticListViewModel.Strings.NewDiagnosticsAlertTitleOne
+            : DiagnosticListViewModel.Strings.FormatNewDiagnosticsAlertTitle(count);
+        string message = count == 1
+            ? DiagnosticListViewModel.Strings.NewDiagnosticsAlertMessageOne
+            : DiagnosticListViewModel.Strings.NewDiagnosticsAlertMessage;
         // "Decide later" only hides the alert: the offer stays pending and returns on the next start.
         alertService.Show(new AlertRequest(
             AlertId,
@@ -446,8 +445,8 @@ internal sealed class NewDiagnosticOffer(
             message,
             Actions:
             [
-                new AlertAction(Text("newDiagnosticsAlert_enable"), EnablePending),
-                new AlertAction(Text("newDiagnosticsAlert_later")),
+                new AlertAction(DiagnosticListViewModel.Strings.NewDiagnosticsAlertEnable, EnablePending),
+                new AlertAction(DiagnosticListViewModel.Strings.NewDiagnosticsAlertLater),
             ],
             OnDismiss: DismissPending));
     }
@@ -455,9 +454,11 @@ internal sealed class NewDiagnosticOffer(
     private void ShowPreviewOffer(int count)
     {
         string title = count == 1
-            ? Text("previewAlert_titleOne")
-            : string.Format(CultureInfo.CurrentCulture, Text("previewAlert_title"), count);
-        string message = Text(count == 1 ? "previewAlert_messageOne" : "previewAlert_message");
+            ? DiagnosticListViewModel.Strings.PreviewAlertTitleOne
+            : DiagnosticListViewModel.Strings.FormatPreviewAlertTitle(count);
+        string message = count == 1
+            ? DiagnosticListViewModel.Strings.PreviewAlertMessageOne
+            : DiagnosticListViewModel.Strings.PreviewAlertMessage;
         // The close button only hides the alert: the preview offer stays pending for the next start.
         alertService.Show(new AlertRequest(
             PreviewAlertId,
@@ -467,20 +468,21 @@ internal sealed class NewDiagnosticOffer(
             message,
             Actions:
             [
-                new AlertAction(Text("previewAlert_enable"), EnablePreview),
-                new AlertAction(Text("previewAlert_decline"), DeclinePreview),
-                new AlertAction(Text("previewAlert_later")),
+                new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertEnable, EnablePreview),
+                new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertDecline, DeclinePreview),
+                new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertLater),
             ]));
     }
 
     private void ShowPreviewWarning(IReadOnlyList<string> codes)
     {
         string codeList = string.Join(", ", codes);
-        string title = string.Format(
-            CultureInfo.CurrentCulture,
-            Text(codes.Count == 1 ? "previewWarning_titleOne" : "previewWarning_title"),
-            codeList);
-        string message = Text(codes.Count == 1 ? "previewWarning_messageOne" : "previewWarning_message");
+        string title = codes.Count == 1
+            ? DiagnosticListViewModel.Strings.FormatPreviewWarningTitleOne(codeList)
+            : DiagnosticListViewModel.Strings.FormatPreviewWarningTitle(codeList);
+        string message = codes.Count == 1
+            ? DiagnosticListViewModel.Strings.PreviewWarningMessageOne
+            : DiagnosticListViewModel.Strings.PreviewWarningMessage;
         alertService.Show(new AlertRequest(
             PreviewWarningId,
             AlertPlacement.Diagnostics,
@@ -519,9 +521,6 @@ internal sealed class NewDiagnosticOffer(
         .Distinct(StringComparer.Ordinal)
         .OrderBy(code => code, StringComparer.Ordinal)
         .ToArray();
-
-    private static string Text(string key) =>
-        LocalizationResourceReader.GetString(ResourceBaseName, key);
 
     private sealed record BuiltInDiagnostic(
         string Code,

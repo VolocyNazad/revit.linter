@@ -1,4 +1,5 @@
 using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions.Models;
+using Revit.Linter.PracticalTourPresenter.ViewModels;
 
 namespace Revit.Linter.PracticalTourPresenter.Infrastructure.Services;
 
@@ -44,7 +45,7 @@ internal static class PracticalTourStepCatalog
 {
     /// <summary>The base name of the resource set that holds the step texts.</summary>
     internal const string ResourceBaseName =
-        "Revit.Linter.Localization.PracticalTourPresenter.ViewModels.PracticalTourViewModel";
+        PracticalTourViewModel.Strings.ResourceBaseName;
 
     /// <summary>Gets the steps in tour order, including the final completed step.</summary>
     internal static readonly PracticalTourStepDefinition[] Definitions =

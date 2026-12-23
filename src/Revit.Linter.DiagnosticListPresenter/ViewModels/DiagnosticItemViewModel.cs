@@ -23,9 +23,6 @@ internal sealed partial class DiagnosticItemViewModel(
     INewDiagnosticOffer newDiagnosticOffer,
     ILogger<DiagnosticItemViewModel> logger) : ObservableObject
 {
-    private const string ResourceBaseName =
-        "Revit.Linter.Localization.DiagnosticListPresenter.ViewModels.DiagnosticListViewModel";
-
     private DiagnosticState? _state;
     private DiagnosticRuleType? _ruleType;
 
@@ -93,28 +90,28 @@ internal sealed partial class DiagnosticItemViewModel(
     // The XAML row menu binds to instance members, so these labels stay instance properties.
 #pragma warning disable S2325 // Members can be made static
     /// <summary>Gets the menu label that opens the file with its associated application.</summary>
-    public string OpenConfigurationText => LocalizationResourceReader.GetString(ResourceBaseName, "openConfiguration_text");
+    public string OpenConfigurationText => DiagnosticListViewModel.Strings.OpenConfigurationText;
 
     /// <summary>Gets the menu label that shows the Windows "Open with" dialog.</summary>
-    public string OpenConfigurationWithText => LocalizationResourceReader.GetString(ResourceBaseName, "openConfigurationWith_text");
+    public string OpenConfigurationWithText => DiagnosticListViewModel.Strings.OpenConfigurationWithText;
 
     /// <summary>Gets the menu label that opens the file in Notepad.</summary>
-    public string OpenConfigurationInNotepadText => LocalizationResourceReader.GetString(ResourceBaseName, "openConfigurationInNotepad_text");
+    public string OpenConfigurationInNotepadText => DiagnosticListViewModel.Strings.OpenConfigurationInNotepadText;
 
     /// <summary>Gets the menu label that shows the file selected in File Explorer.</summary>
-    public string RevealConfigurationInExplorerText => LocalizationResourceReader.GetString(ResourceBaseName, "revealConfigurationInExplorer_text");
+    public string RevealConfigurationInExplorerText => DiagnosticListViewModel.Strings.RevealConfigurationInExplorerText;
 
     /// <summary>Gets the menu label that returns the check to the values that ship with the product.</summary>
-    public string ResetToDefaultsText => LocalizationResourceReader.GetString(ResourceBaseName, "resetToDefaults_text");
+    public string ResetToDefaultsText => DiagnosticListViewModel.Strings.ResetToDefaultsText;
 
     /// <summary>Gets the menu label that deletes the rule that declares the check.</summary>
-    public string DeleteDiagnosticText => LocalizationResourceReader.GetString(ResourceBaseName, "deleteDiagnostic_text");
+    public string DeleteDiagnosticText => DiagnosticListViewModel.Strings.DeleteDiagnosticText;
 
     /// <summary>Gets the explanation of the dot that marks a diagnostic the user has not seen before.</summary>
-    public string NewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_description");
+    public string NewBadgeDescription => DiagnosticListViewModel.Strings.NewBadgeDescription;
 
     /// <summary>Gets the explanation of the flask that marks a diagnostic still in preview.</summary>
-    public string PreviewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "previewBadge_description");
+    public string PreviewBadgeDescription => DiagnosticListViewModel.Strings.PreviewBadgeDescription;
 #pragma warning restore S2325 // Members can be made static
 
     public bool IsActive
@@ -328,7 +325,7 @@ internal sealed partial class DiagnosticItemViewModel(
     {
         LastRunDurationText = duration is { } value
             ? FormatRunDuration(value)
-            : LocalizationResourceReader.GetString(ResourceBaseName, "lastRunNever_text");
+            : DiagnosticListViewModel.Strings.LastRunNeverText;
         LastRunDurationSortKey = duration?.TotalMilliseconds ?? -1;
         OnPropertyChanged(nameof(LastRunDurationText));
         OnPropertyChanged(nameof(LastRunDurationSortKey));
@@ -337,20 +334,13 @@ internal sealed partial class DiagnosticItemViewModel(
     private static string FormatRunDuration(TimeSpan duration)
     {
         double milliseconds = duration.TotalMilliseconds;
-        string format = LocalizationResourceReader.GetString(
-            ResourceBaseName,
-            milliseconds < 1000 ? "lastRunMilliseconds_text" : "lastRunSeconds_text");
-        return string.Format(
-            CultureInfo.CurrentCulture,
-            format,
-            milliseconds < 1000 ? milliseconds : duration.TotalSeconds);
+        return milliseconds < 1000
+            ? DiagnosticListViewModel.Strings.FormatLastRunMillisecondsText(milliseconds)
+            : DiagnosticListViewModel.Strings.FormatLastRunSecondsText(duration.TotalSeconds);
     }
 
     private static string FormatMessage(string key, params object[] arguments) =>
-        string.Format(
-            CultureInfo.CurrentCulture,
-            LocalizationResourceReader.GetString(ResourceBaseName, key),
-            arguments);
+        DiagnosticListViewModel.Strings.GetString(key, arguments);
 
     /// <summary>Creates the state change a bulk command persists for this row.</summary>
     /// <param name="isActive">The execution state the row must receive.</param>

@@ -9,14 +9,14 @@ using Revit.Linter.ThemeManaging.Controls;
 using System.Collections;
 using System.Windows.Data;
 using System.Windows.Input;
+using Revit.Linter.DiagnosticReportPresenter.ViewModels;
+using Revit.Linter.OpenedDocuments;
 
 namespace Revit.Linter.DiagnosticReportPresenter.DesignData;
 
 /// <summary>Provides representative sample values for <see cref="Views.DiagnosticReportView"/> in the XAML designer.</summary>
 internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.DiagnosticReportPresenter.ViewModels.DiagnosticReportViewModel";
-
     /// <summary>Initializes the column visibility popup with the localized headers of the table.</summary>
     public DiagnosticReportDesignData()
     {
@@ -32,10 +32,10 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
     }
 
     private static readonly string ShowElementToolTipTemplate =
-        LocalizationResourceReader.GetString(ResourceBaseName, "showElement_toolTip");
+        DiagnosticReportViewModel.Strings.ShowElementToolTip;
 
     private static readonly string ExpandListToolTipTemplate =
-        LocalizationResourceReader.GetString(ResourceBaseName, "expandList_toolTip");
+        DiagnosticReportViewModel.Strings.ExpandListToolTip;
 
     private static readonly IReadOnlyList<ReportTextPart> FoldedHiddenNames =
     [
@@ -240,43 +240,43 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
     public DateTime AgeRefreshTime { get; } = DateTime.Now;
 
     /// <summary>Gets the localized name of the document selector.</summary>
-    public string DocumentText => LocalizationResourceReader.GetString(ResourceBaseName, "document_text");
+    public string DocumentText => DiagnosticReportViewModel.Strings.DocumentText;
 
     /// <summary>Gets the localized document selector tooltip description.</summary>
-    public string DocumentDescription => LocalizationResourceReader.GetString(ResourceBaseName, "document_description");
+    public string DocumentDescription => DiagnosticReportViewModel.Strings.DocumentDescription;
 
     /// <summary>Gets the localized text of the export action.</summary>
-    public string ExportReportText => LocalizationResourceReader.GetString(ResourceBaseName, "exportReport_text");
+    public string ExportReportText => DiagnosticReportViewModel.Strings.ExportReportText;
 
     /// <summary>Gets the localized export tooltip description.</summary>
-    public string ExportReportDescription => LocalizationResourceReader.GetString(ResourceBaseName, "exportReport_description");
+    public string ExportReportDescription => DiagnosticReportViewModel.Strings.ExportReportDescription;
 
     /// <summary>Gets the localized text of the reports counter.</summary>
-    public string ReportsText => LocalizationResourceReader.GetString(ResourceBaseName, "reports_text");
+    public string ReportsText => DiagnosticReportViewModel.Strings.ReportsText;
 
     /// <summary>Gets the localized documentation tooltip title.</summary>
-    public string OpenHelpText => LocalizationResourceReader.GetString(ResourceBaseName, "openHelp_text");
+    public string OpenHelpText => DiagnosticReportViewModel.Strings.OpenHelpText;
 
     /// <summary>Gets the localized documentation tooltip description.</summary>
-    public string OpenHelpDescription => LocalizationResourceReader.GetString(ResourceBaseName, "openHelp_description");
+    public string OpenHelpDescription => DiagnosticReportViewModel.Strings.OpenHelpDescription;
 
     /// <summary>Gets the localized text of the previous finding action.</summary>
-    public string ShowPreviousText => LocalizationResourceReader.GetString(ResourceBaseName, "showPrevious_text");
+    public string ShowPreviousText => DiagnosticReportViewModel.Strings.ShowPreviousText;
 
     /// <summary>Gets the localized description of the previous finding action.</summary>
-    public string ShowPreviousDescription => LocalizationResourceReader.GetString(ResourceBaseName, "showPrevious_description");
+    public string ShowPreviousDescription => DiagnosticReportViewModel.Strings.ShowPreviousDescription;
 
     /// <summary>Gets the localized text of the next finding action.</summary>
-    public string ShowNextText => LocalizationResourceReader.GetString(ResourceBaseName, "showNext_text");
+    public string ShowNextText => DiagnosticReportViewModel.Strings.ShowNextText;
 
     /// <summary>Gets the localized description of the next finding action.</summary>
-    public string ShowNextDescription => LocalizationResourceReader.GetString(ResourceBaseName, "showNext_description");
+    public string ShowNextDescription => DiagnosticReportViewModel.Strings.ShowNextDescription;
 
     /// <summary>Gets the localized filter popup tooltip title.</summary>
-    public string MoreFiltersTitle => LocalizationResourceReader.GetString(ResourceBaseName, "moreFilters_title");
+    public string MoreFiltersTitle => DiagnosticReportViewModel.Strings.MoreFiltersTitle;
 
     /// <summary>Gets the localized filter popup tooltip description.</summary>
-    public string MoreFiltersDescription => LocalizationResourceReader.GetString(ResourceBaseName, "moreFilters_description");
+    public string MoreFiltersDescription => DiagnosticReportViewModel.Strings.MoreFiltersDescription;
 
     /// <summary>Gets the command that applies or removes the findings heat map.</summary>
     public ICommand ToggleHeatmapCommand { get; } = new RelayCommand(() => { });
@@ -285,46 +285,46 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
     public bool IsHeatmapActive { get; set; } = true;
 
     /// <summary>Gets the localized text of the findings heat map action.</summary>
-    public string HeatmapText => LocalizationResourceReader.GetString(ResourceBaseName, "heatmap_text");
+    public string HeatmapText => DiagnosticReportViewModel.Strings.HeatmapText;
 
     /// <summary>Gets the localized description of the findings heat map action.</summary>
-    public string HeatmapDescription => LocalizationResourceReader.GetString(ResourceBaseName, "heatmap_description");
+    public string HeatmapDescription => DiagnosticReportViewModel.Strings.HeatmapDescription;
 
     /// <summary>Gets the localized header of the code column.</summary>
-    public string CodeHeader => LocalizationResourceReader.GetString(ResourceBaseName, "code_header");
+    public string CodeHeader => DiagnosticReportViewModel.Strings.CodeHeader;
 
     /// <summary>Gets the localized header of the message column.</summary>
-    public string MessageHeader => LocalizationResourceReader.GetString(ResourceBaseName, "message_header");
+    public string MessageHeader => DiagnosticReportViewModel.Strings.MessageHeader;
 
     /// <summary>Gets the localized header of the document column.</summary>
-    public string DocumentHeader => LocalizationResourceReader.GetString(ResourceBaseName, "document_header");
+    public string DocumentHeader => DiagnosticReportViewModel.Strings.DocumentHeader;
 
     /// <summary>Gets the localized header of the created column.</summary>
-    public string CreatedHeader => LocalizationResourceReader.GetString(ResourceBaseName, "created_header");
+    public string CreatedHeader => DiagnosticReportViewModel.Strings.CreatedHeader;
 
     /// <summary>Gets the localized header of the tags column.</summary>
-    public string TagsHeader => LocalizationResourceReader.GetString(ResourceBaseName, "tags_header");
+    public string TagsHeader => DiagnosticReportViewModel.Strings.TagsHeader;
 
     /// <summary>Gets the localized tooltip description of the tags column.</summary>
-    public string TagsDescription => LocalizationResourceReader.GetString(ResourceBaseName, "tags_description");
+    public string TagsDescription => DiagnosticReportViewModel.Strings.TagsDescription;
 
     /// <summary>Gets the localized tooltip title of the row documentation button.</summary>
-    public string OpenDocumentationText => LocalizationResourceReader.GetString(ResourceBaseName, "openDocumentation_text");
+    public string OpenDocumentationText => DiagnosticReportViewModel.Strings.OpenDocumentationText;
 
     /// <summary>Gets the localized tooltip title of the row fix button.</summary>
-    public string FixTitle => LocalizationResourceReader.GetString(ResourceBaseName, "fix_title");
+    public string FixTitle => DiagnosticReportViewModel.Strings.FixTitle;
 
     /// <summary>Gets the localized tooltip description of the row fix button.</summary>
-    public string FixDescription => LocalizationResourceReader.GetString(ResourceBaseName, "fix_description");
+    public string FixDescription => DiagnosticReportViewModel.Strings.FixDescription;
 
     /// <summary>Gets the localized tooltip title of the row visualization button.</summary>
-    public string ShowVisualizationText => LocalizationResourceReader.GetString(ResourceBaseName, "showVisualization_text");
+    public string ShowVisualizationText => DiagnosticReportViewModel.Strings.ShowVisualizationText;
 
     /// <summary>Gets the localized tooltip description of the row visualization button.</summary>
-    public string ShowVisualizationDescription => LocalizationResourceReader.GetString(ResourceBaseName, "showVisualization_description");
+    public string ShowVisualizationDescription => DiagnosticReportViewModel.Strings.ShowVisualizationDescription;
 
     protected override string Localized(string key) =>
-        LocalizationResourceReader.GetString(ResourceBaseName, key);
+        DiagnosticReportViewModel.Strings.GetString(key);
 }
 
 /// <summary>Provides a representative filter of <see cref="Views.DiagnosticReportView"/>.</summary>
@@ -463,15 +463,13 @@ internal sealed class DiagnosticReportVisualizationDesignData
 /// <summary>Provides representative values for the document selector of <see cref="Views.DiagnosticReportView"/>.</summary>
 internal sealed class OpenedDocumentsDesignData
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.OpenedDocuments.ViewModels.OpenedDocumentsViewModel";
-
     /// <summary>Gets the selectable documents, starting with the item that represents all documents.</summary>
     public IReadOnlyList<OpenedDocument> Documents { get; } =
     [
         new OpenedDocument
         {
             Title = string.Empty,
-            DisplayName = LocalizationResourceReader.GetString(ResourceBaseName, "allDocuments_text"),
+            DisplayName = OpenedDocumentsTexts.AllDocumentsText,
         },
         new OpenedDocument { Title = "Sample Project.rvt", DisplayName = "Sample Project.rvt" },
         new OpenedDocument { Title = "Family.rfa", DisplayName = "Family.rfa" },

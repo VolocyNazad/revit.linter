@@ -1,9 +1,9 @@
 #pragma warning disable S2325 // The XAML designer binds to instance members only, so design properties stay non-static.
 
 using CommunityToolkit.Mvvm.Input;
-using Revit.Linter.Localization;
 using Revit.Linter.Presentation.Models;
 using System.Windows.Input;
+using Revit.Linter.Presentation.ViewModels;
 
 namespace Revit.Linter.DiagnosticListPresenter.DesignData;
 
@@ -39,11 +39,11 @@ internal sealed class DiagnosticAlertDesignData(
 
     /// <summary>Gets the tooltip of the previous-alert button.</summary>
     public string PreviousToolTip =>
-        LocalizationResourceReader.GetString("Revit.Linter.Localization.Presentation.ViewModels.AlertViewModel", "previous_toolTip");
+        AlertViewModel.Strings.PreviousToolTip;
 
     /// <summary>Gets the tooltip of the next-alert button.</summary>
     public string NextToolTip =>
-        LocalizationResourceReader.GetString("Revit.Linter.Localization.Presentation.ViewModels.AlertViewModel", "next_toolTip");
+        AlertViewModel.Strings.NextToolTip;
 
     /// <summary>Gets whether the alert shows the close button.</summary>
     public bool IsDismissible => true;

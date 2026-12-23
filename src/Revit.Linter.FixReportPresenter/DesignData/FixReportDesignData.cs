@@ -2,26 +2,26 @@
 
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Behaviors;
-using Revit.Linter.Localization;
 using Revit.Linter.OpenedDocuments.Abstractions.Models;
 using Revit.Linter.Presentation.DesignData;
 using Revit.Linter.ReportMessaging;
 using System.Windows.Data;
 using System.Windows.Input;
+using Revit.Linter.FixReportPresenter.ViewModels;
+using Revit.Linter.OpenedDocuments;
 
 namespace Revit.Linter.FixReportPresenter.DesignData;
 
 /// <summary>Provides representative sample values for <see cref="Views.FixReportView"/> in the XAML designer.</summary>
 internal sealed class FixReportDesignData : PaneDesignDataBase
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.FixReportPresenter.ViewModels.FixReportViewModel";
     private const string SampleDocumentTitle = "Sample Project - Architecture.rvt";
 
     /// <summary>Initializes the sample fix rows and the collection view the grid renders.</summary>
     public FixReportDesignData()
     {
-        string showElementToolTipFormat = Localized("showElement_toolTip");
-        string expandListToolTip = Localized("expandList_toolTip");
+        string showElementToolTipFormat = FixReportViewModel.Strings.ShowElementToolTip;
+        string expandListToolTip = FixReportViewModel.Strings.ExpandListToolTip;
         List<FixReportRowDesignData> rows =
         [
             new()
@@ -82,37 +82,37 @@ internal sealed class FixReportDesignData : PaneDesignDataBase
     public string? TargetDocumentTitle { get; set; }
 
     /// <summary>Gets the localized fix-count label of the toolbar.</summary>
-    public string FixesText => Localized("fixes_text");
+    public string FixesText => FixReportViewModel.Strings.FixesText;
 
     /// <summary>Gets the localized documentation button text.</summary>
-    public string OpenHelpText => Localized("openHelp_text");
+    public string OpenHelpText => FixReportViewModel.Strings.OpenHelpText;
 
     /// <summary>Gets the localized documentation tooltip description.</summary>
-    public string OpenHelpDescription => Localized("openHelp_description");
+    public string OpenHelpDescription => FixReportViewModel.Strings.OpenHelpDescription;
 
     /// <summary>Gets the localized document filter button text.</summary>
-    public string DocumentText => Localized("document_text");
+    public string DocumentText => FixReportViewModel.Strings.DocumentText;
 
     /// <summary>Gets the localized document filter tooltip description.</summary>
-    public string DocumentDescription => Localized("document_description");
+    public string DocumentDescription => FixReportViewModel.Strings.DocumentDescription;
 
     /// <summary>Gets the localized additional-filters button text.</summary>
-    public string MoreFiltersTitle => Localized("moreFilters_title");
+    public string MoreFiltersTitle => FixReportViewModel.Strings.MoreFiltersTitle;
 
     /// <summary>Gets the localized additional-filters tooltip description.</summary>
-    public string MoreFiltersDescription => Localized("moreFilters_description");
+    public string MoreFiltersDescription => FixReportViewModel.Strings.MoreFiltersDescription;
 
     /// <summary>Gets the localized code column header.</summary>
-    public string CodeHeader => Localized("code_header");
+    public string CodeHeader => FixReportViewModel.Strings.CodeHeader;
 
     /// <summary>Gets the localized message column header.</summary>
-    public string MessageHeader => Localized("message_header");
+    public string MessageHeader => FixReportViewModel.Strings.MessageHeader;
 
     /// <summary>Gets the localized document column header.</summary>
-    public string DocumentHeader => Localized("document_header");
+    public string DocumentHeader => FixReportViewModel.Strings.DocumentHeader;
 
     /// <summary>Gets the localized created column header.</summary>
-    public string CreatedHeader => Localized("created_header");
+    public string CreatedHeader => FixReportViewModel.Strings.CreatedHeader;
 
     /// <summary>Gets the command that initializes the pane when the view is loaded.</summary>
     public ICommand InitializeCommand { get; } = new RelayCommand(() => { });
@@ -121,7 +121,7 @@ internal sealed class FixReportDesignData : PaneDesignDataBase
     public ICommand OpenHelpCommand { get; } = new RelayCommand(() => { });
 
     protected override string Localized(string key) =>
-        LocalizationResourceReader.GetString(ResourceBaseName, key);
+        FixReportViewModel.Strings.GetString(key);
 }
 
 /// <summary>Provides one representative fix-report row for the XAML designer.</summary>
@@ -170,15 +170,13 @@ internal sealed class FixReportRowDesignData : IHasDiagnosticCode
 /// <summary>Provides the document selector entries of the fix-report pane for the XAML designer.</summary>
 internal sealed class OpenedDocumentsDesignData
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.OpenedDocuments.ViewModels.OpenedDocumentsViewModel";
-
     /// <summary>Gets the documents available in the selector, starting with the entry for all documents.</summary>
     public IReadOnlyList<OpenedDocument> Documents { get; } =
     [
         new OpenedDocument
         {
             Title = string.Empty,
-            DisplayName = LocalizationResourceReader.GetString(ResourceBaseName, "allDocuments_text"),
+            DisplayName = OpenedDocumentsTexts.AllDocumentsText,
         },
         new OpenedDocument { Title = "Sample Project - Architecture.rvt", DisplayName = "Sample Project - Architecture.rvt" },
         new OpenedDocument { Title = "Sample Project - Structure.rvt", DisplayName = "Sample Project - Structure.rvt" },

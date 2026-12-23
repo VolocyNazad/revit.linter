@@ -6,17 +6,15 @@ using Revit.Linter.Presentation.DesignData;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
 using Revit.Linter.ReportMessaging;
-using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Input;
+using Revit.Linter.DiagnosticListPresenter.ViewModels;
 
 namespace Revit.Linter.DiagnosticListPresenter.DesignData;
 
 /// <summary>Provides representative sample values for <see cref="Views.DiagnosticListView"/> in the XAML designer.</summary>
 internal sealed class DiagnosticListDesignData : PaneDesignDataBase
 {
-    private const string ResourceBaseName = "Revit.Linter.Localization.DiagnosticListPresenter.ViewModels.DiagnosticListViewModel";
-
     /// <summary>Initializes the column visibility popup with the localized headers of the table.</summary>
     public DiagnosticListDesignData()
     {
@@ -126,14 +124,11 @@ internal sealed class DiagnosticListDesignData : PaneDesignDataBase
     public DiagnosticAlertDesignData? CurrentAlert { get; } =
         new DiagnosticAlertDesignData(
             AlertSeverity.Info,
-            string.Format(
-                CultureInfo.CurrentCulture,
-                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_title"),
-                3),
-            LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_message"),
+            DiagnosticListViewModel.Strings.FormatNewDiagnosticsAlertTitle(3),
+            DiagnosticListViewModel.Strings.NewDiagnosticsAlertMessage,
             [
-                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_enable"),
-                LocalizationResourceReader.GetString(ResourceBaseName, "newDiagnosticsAlert_later"),
+                DiagnosticListViewModel.Strings.NewDiagnosticsAlertEnable,
+                DiagnosticListViewModel.Strings.NewDiagnosticsAlertLater,
             ],
             "1 / 3");
 
@@ -144,118 +139,118 @@ internal sealed class DiagnosticListDesignData : PaneDesignDataBase
     public bool IsPreviewModeEnabled { get; set; } = true;
 
     /// <summary>Gets the localized title of the settings popup.</summary>
-    public string SettingsTitle => LocalizationResourceReader.GetString(ResourceBaseName, "settings_title");
+    public string SettingsTitle => DiagnosticListViewModel.Strings.SettingsTitle;
 
     /// <summary>Gets the localized description of the settings popup.</summary>
-    public string SettingsDescription => LocalizationResourceReader.GetString(ResourceBaseName, "settings_description");
+    public string SettingsDescription => DiagnosticListViewModel.Strings.SettingsDescription;
 
     /// <summary>Gets the localized label of the preview mode switch.</summary>
-    public string PreviewModeText => LocalizationResourceReader.GetString(ResourceBaseName, "previewMode_text");
+    public string PreviewModeText => DiagnosticListViewModel.Strings.PreviewModeText;
 
     /// <summary>Gets the localized text of the diagnostics counter.</summary>
-    public string DiagnosticsText => LocalizationResourceReader.GetString(ResourceBaseName, "diagnostics_text");
+    public string DiagnosticsText => DiagnosticListViewModel.Strings.DiagnosticsText;
 
     /// <summary>Gets the localized documentation tooltip title.</summary>
-    public string OpenHelpText => LocalizationResourceReader.GetString(ResourceBaseName, "openHelp_text");
+    public string OpenHelpText => DiagnosticListViewModel.Strings.OpenHelpText;
 
     /// <summary>Gets the localized documentation tooltip description.</summary>
-    public string OpenHelpDescription => LocalizationResourceReader.GetString(ResourceBaseName, "openHelp_description");
+    public string OpenHelpDescription => DiagnosticListViewModel.Strings.OpenHelpDescription;
 
     /// <summary>Gets the localized configuration folder tooltip title.</summary>
-    public string OpenConfigurationFolderTitle => LocalizationResourceReader.GetString(ResourceBaseName, "openConfigurationFolder_title");
+    public string OpenConfigurationFolderTitle => DiagnosticListViewModel.Strings.OpenConfigurationFolderTitle;
 
     /// <summary>Gets the localized configuration folder tooltip description.</summary>
-    public string OpenConfigurationFolderDescription => LocalizationResourceReader.GetString(ResourceBaseName, "openConfigurationFolder_description");
+    public string OpenConfigurationFolderDescription => DiagnosticListViewModel.Strings.OpenConfigurationFolderDescription;
 
     /// <summary>Gets the localized reset settings tooltip title.</summary>
-    public string ResetSettingsText => LocalizationResourceReader.GetString(ResourceBaseName, "resetSettings_text");
+    public string ResetSettingsText => DiagnosticListViewModel.Strings.ResetSettingsText;
 
     /// <summary>Gets the localized reset settings tooltip description.</summary>
-    public string ResetSettingsDescription => LocalizationResourceReader.GetString(ResourceBaseName, "resetSettings_description");
+    public string ResetSettingsDescription => DiagnosticListViewModel.Strings.ResetSettingsDescription;
 
     /// <summary>Gets the localized filter popup tooltip title.</summary>
-    public string MoreFiltersTitle => LocalizationResourceReader.GetString(ResourceBaseName, "moreFilters_title");
+    public string MoreFiltersTitle => DiagnosticListViewModel.Strings.MoreFiltersTitle;
 
     /// <summary>Gets the localized filter popup tooltip description.</summary>
-    public string MoreFiltersDescription => LocalizationResourceReader.GetString(ResourceBaseName, "moreFilters_description");
+    public string MoreFiltersDescription => DiagnosticListViewModel.Strings.MoreFiltersDescription;
 
     /// <summary>Gets the localized text of the check all action.</summary>
-    public string CheckAllText => LocalizationResourceReader.GetString(ResourceBaseName, "checkAll_text");
+    public string CheckAllText => DiagnosticListViewModel.Strings.CheckAllText;
 
     /// <summary>Gets the localized description of the check all action.</summary>
-    public string CheckAllDescription => LocalizationResourceReader.GetString(ResourceBaseName, "checkAll_description");
+    public string CheckAllDescription => DiagnosticListViewModel.Strings.CheckAllDescription;
 
     /// <summary>Gets the localized text of the uncheck all action.</summary>
-    public string UncheckAllText => LocalizationResourceReader.GetString(ResourceBaseName, "uncheckAll_text");
+    public string UncheckAllText => DiagnosticListViewModel.Strings.UncheckAllText;
 
     /// <summary>Gets the localized description of the uncheck all action.</summary>
-    public string UncheckAllDescription => LocalizationResourceReader.GetString(ResourceBaseName, "uncheckAll_description");
+    public string UncheckAllDescription => DiagnosticListViewModel.Strings.UncheckAllDescription;
 
     /// <summary>Gets the localized text of the check visible action.</summary>
-    public string CheckVisibleText => LocalizationResourceReader.GetString(ResourceBaseName, "checkVisible_text");
+    public string CheckVisibleText => DiagnosticListViewModel.Strings.CheckVisibleText;
 
     /// <summary>Gets the localized description of the check visible action.</summary>
-    public string CheckVisibleDescription => LocalizationResourceReader.GetString(ResourceBaseName, "checkVisible_description");
+    public string CheckVisibleDescription => DiagnosticListViewModel.Strings.CheckVisibleDescription;
 
     /// <summary>Gets the localized text of the uncheck visible action.</summary>
-    public string UncheckVisibleText => LocalizationResourceReader.GetString(ResourceBaseName, "uncheckVisible_text");
+    public string UncheckVisibleText => DiagnosticListViewModel.Strings.UncheckVisibleText;
 
     /// <summary>Gets the localized description of the uncheck visible action.</summary>
-    public string UncheckVisibleDescription => LocalizationResourceReader.GetString(ResourceBaseName, "uncheckVisible_description");
+    public string UncheckVisibleDescription => DiagnosticListViewModel.Strings.UncheckVisibleDescription;
 
     /// <summary>Gets the localized text of the invert all action.</summary>
-    public string InvertAllText => LocalizationResourceReader.GetString(ResourceBaseName, "invertAll_text");
+    public string InvertAllText => DiagnosticListViewModel.Strings.InvertAllText;
 
     /// <summary>Gets the localized description of the invert all action.</summary>
-    public string InvertAllDescription => LocalizationResourceReader.GetString(ResourceBaseName, "invertAll_description");
+    public string InvertAllDescription => DiagnosticListViewModel.Strings.InvertAllDescription;
 
     /// <summary>Gets the localized text of the invert visible action.</summary>
-    public string InvertVisibleText => LocalizationResourceReader.GetString(ResourceBaseName, "invertVisible_text");
+    public string InvertVisibleText => DiagnosticListViewModel.Strings.InvertVisibleText;
 
     /// <summary>Gets the localized description of the invert visible action.</summary>
-    public string InvertVisibleDescription => LocalizationResourceReader.GetString(ResourceBaseName, "invertVisible_description");
+    public string InvertVisibleDescription => DiagnosticListViewModel.Strings.InvertVisibleDescription;
 
     /// <summary>Gets the localized header of the active column.</summary>
-    public string IsActiveHeader => LocalizationResourceReader.GetString(ResourceBaseName, "isActive_header");
+    public string IsActiveHeader => DiagnosticListViewModel.Strings.IsActiveHeader;
 
     /// <summary>Gets the localized tooltip description of the active column.</summary>
-    public string IsActiveDescription => LocalizationResourceReader.GetString(ResourceBaseName, "isActive_description");
+    public string IsActiveDescription => DiagnosticListViewModel.Strings.IsActiveDescription;
 
     /// <summary>Gets the localized header of the code column.</summary>
-    public string CodeHeader => LocalizationResourceReader.GetString(ResourceBaseName, "code_header");
+    public string CodeHeader => DiagnosticListViewModel.Strings.CodeHeader;
 
     /// <summary>Gets the localized header of the severity column.</summary>
-    public string SeverityHeader => LocalizationResourceReader.GetString(ResourceBaseName, "severity_header");
+    public string SeverityHeader => DiagnosticListViewModel.Strings.SeverityHeader;
 
     /// <summary>Gets the localized tooltip description of the severity column.</summary>
-    public string SeverityDescription => LocalizationResourceReader.GetString(ResourceBaseName, "severity_description");
+    public string SeverityDescription => DiagnosticListViewModel.Strings.SeverityDescription;
 
     /// <summary>Gets the localized header of the description column.</summary>
-    public string DescriptionHeader => LocalizationResourceReader.GetString(ResourceBaseName, "description_header");
+    public string DescriptionHeader => DiagnosticListViewModel.Strings.DescriptionHeader;
 
     /// <summary>Gets the localized header of the tags column.</summary>
-    public string TagsHeader => LocalizationResourceReader.GetString(ResourceBaseName, "tags_header");
+    public string TagsHeader => DiagnosticListViewModel.Strings.TagsHeader;
 
     /// <summary>Gets the localized tooltip description of the tags column.</summary>
-    public string TagsDescription => LocalizationResourceReader.GetString(ResourceBaseName, "tags_description");
+    public string TagsDescription => DiagnosticListViewModel.Strings.TagsDescription;
 
     /// <summary>Gets the localized header of the last-run column.</summary>
-    public string LastRunHeader => LocalizationResourceReader.GetString(ResourceBaseName, "lastRun_header");
+    public string LastRunHeader => DiagnosticListViewModel.Strings.LastRunHeader;
 
     /// <summary>Gets the localized tooltip description of the last-run column.</summary>
-    public string LastRunDescription => LocalizationResourceReader.GetString(ResourceBaseName, "lastRun_description");
+    public string LastRunDescription => DiagnosticListViewModel.Strings.LastRunDescription;
 
     /// <summary>Gets the localized tooltip title of the row documentation button.</summary>
-    public string OpenDocumentationText => LocalizationResourceReader.GetString(ResourceBaseName, "openDocumentation_text");
+    public string OpenDocumentationText => DiagnosticListViewModel.Strings.OpenDocumentationText;
 
     /// <summary>Gets the localized tooltip title of the row configuration button.</summary>
-    public string OpenConfigurationTitleText => LocalizationResourceReader.GetString(ResourceBaseName, "openConfigurationTitle_text");
+    public string OpenConfigurationTitleText => DiagnosticListViewModel.Strings.OpenConfigurationTitleText;
 
     /// <summary>Gets the localized tooltip description of the row configuration button.</summary>
-    public string OpenConfigurationDescriptionText => LocalizationResourceReader.GetString(ResourceBaseName, "openConfigurationDescription_text");
+    public string OpenConfigurationDescriptionText => DiagnosticListViewModel.Strings.OpenConfigurationDescriptionText;
 
     protected override string Localized(string key) =>
-        LocalizationResourceReader.GetString(ResourceBaseName, key);
+        DiagnosticListViewModel.Strings.GetString(key);
 }
 
 /// <summary>Provides a representative target-type filter of <see cref="Views.DiagnosticListView"/>.</summary>
@@ -274,9 +269,6 @@ internal sealed class DiagnosticFilterDesignData(bool isActive, int count, strin
 /// <summary>Provides a representative diagnostic row of <see cref="Views.DiagnosticListView"/>.</summary>
 internal sealed class DiagnosticRowDesignData
 {
-    private const string ResourceBaseName =
-        "Revit.Linter.Localization.DiagnosticListPresenter.ViewModels.DiagnosticListViewModel";
-
     /// <summary>Gets the code of the diagnostic.</summary>
     public required string Code { get; init; }
 
@@ -314,10 +306,10 @@ internal sealed class DiagnosticRowDesignData
     public bool IsPreview { get; init; }
 
     /// <summary>Gets the localized explanation of the dot that marks a new diagnostic.</summary>
-    public string NewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "newBadge_description");
+    public string NewBadgeDescription => DiagnosticListViewModel.Strings.NewBadgeDescription;
 
     /// <summary>Gets the localized explanation of the flask that marks a diagnostic in preview.</summary>
-    public string PreviewBadgeDescription => LocalizationResourceReader.GetString(ResourceBaseName, "previewBadge_description");
+    public string PreviewBadgeDescription => DiagnosticListViewModel.Strings.PreviewBadgeDescription;
 
     /// <summary>Gets the tags as one text, used to sort the column.</summary>
     public string TagsText => string.Join(", ", Tags);
@@ -359,20 +351,20 @@ internal sealed class DiagnosticRowDesignData
     public ICommand OpenDocumentationCommand { get; } = new RelayCommand(() => { });
 
     /// <summary>Gets the localized menu label that opens the configuration with its associated application.</summary>
-    public string OpenConfigurationText => LocalizationResourceReader.GetString(ResourceBaseName, "openConfiguration_text");
+    public string OpenConfigurationText => DiagnosticListViewModel.Strings.OpenConfigurationText;
 
     /// <summary>Gets the localized menu label that shows the Windows "Open with" dialog.</summary>
-    public string OpenConfigurationWithText => LocalizationResourceReader.GetString(ResourceBaseName, "openConfigurationWith_text");
+    public string OpenConfigurationWithText => DiagnosticListViewModel.Strings.OpenConfigurationWithText;
 
     /// <summary>Gets the localized menu label that opens the configuration in Notepad.</summary>
-    public string OpenConfigurationInNotepadText => LocalizationResourceReader.GetString(ResourceBaseName, "openConfigurationInNotepad_text");
+    public string OpenConfigurationInNotepadText => DiagnosticListViewModel.Strings.OpenConfigurationInNotepadText;
 
     /// <summary>Gets the localized menu label that shows the configuration in File Explorer.</summary>
-    public string RevealConfigurationInExplorerText => LocalizationResourceReader.GetString(ResourceBaseName, "revealConfigurationInExplorer_text");
+    public string RevealConfigurationInExplorerText => DiagnosticListViewModel.Strings.RevealConfigurationInExplorerText;
 
     /// <summary>Gets the localized menu label that returns the check to the values that ship with the product.</summary>
-    public string ResetToDefaultsText => LocalizationResourceReader.GetString(ResourceBaseName, "resetToDefaults_text");
+    public string ResetToDefaultsText => DiagnosticListViewModel.Strings.ResetToDefaultsText;
 
     /// <summary>Gets the localized menu label that deletes the rule that declares the check.</summary>
-    public string DeleteDiagnosticText => LocalizationResourceReader.GetString(ResourceBaseName, "deleteDiagnostic_text");
+    public string DeleteDiagnosticText => DiagnosticListViewModel.Strings.DeleteDiagnosticText;
 }
