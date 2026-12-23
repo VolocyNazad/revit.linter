@@ -141,6 +141,8 @@ WPF rules are in the [presentation policy](policies/presentation.md); the module
   `LinterAlertTemplate` in the Info, Success, Warning and Error tones. A pane shows the current alert of its
   placement above the tool bar with a `1 / N` counter and previous/next arrows; handling the current one
   brings the next. A message raised by any module looks the same and no presenter draws its own banner.
+  External changes of the diagnostic rules are reported by an inline alert in the Diagnostics pane with the
+  change date, and a newer change replaces the older one.
 - Per-user presentation state is owned by `Revit.Linter.Presentation.State`: `ITableColumnsService` keeps
   the `columns.yml` choice and widths, `ITableStateService` keeps the search, filters and sort in
   `tables.yml`, `SuppressedNotices` implements `ISuppressedNotices` over `suppressedNotices.yml`, and

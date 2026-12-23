@@ -4,6 +4,9 @@ using Microsoft.Extensions.Logging;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
+using Revit.Linter.Presentation.Abstractions.Services;
+using Revit.Linter.Presentation.Models;
+using System.Globalization;
 using System.Windows.Threading;
 using Revit.Linter.ConfigurationPath.Abstractions.Models;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
@@ -12,8 +15,11 @@ namespace Revit.Linter.Infrastructure.Services;
 
 internal sealed class DiagnosticCatalogNotifier : IDisposable
 {
+    private const string DiagnosticChangeAlertId = "diagnostic-configuration-changed";
+
     private readonly IDiagnosticCatalog _catalog;
     private readonly IServiceProvider _serviceProvider;
+    private readonly IAlertService _alertService;
     private readonly ILogger<DiagnosticCatalogNotifier> _logger;
     private readonly IStringLocalizer<GlobalLocalizations> _localizer;
     private readonly IDiagnosticConfigurationProblemSource _problemSource;
@@ -26,6 +32,7 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
     public DiagnosticCatalogNotifier(
         IDiagnosticCatalog catalog,
         IServiceProvider serviceProvider,
+        IAlertService alertService,
         ILogger<DiagnosticCatalogNotifier> logger,
         IStringLocalizer<GlobalLocalizations> localizer,
         IDiagnosticConfigurationProblemSource problemSource,
@@ -33,6 +40,7 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
     {
         _catalog = catalog;
         _serviceProvider = serviceProvider;
+        _alertService = alertService;
         _logger = logger;
         _localizer = localizer;
         _problemSource = problemSource;
@@ -72,7 +80,11 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
             _problemSource.CurrentRuleError is null &&
             _problemSource.CurrentProblems.Count == 0 &&
             _parseErrorSource.CurrentError is null)
-            ShowMessage(_localizer["diagnosticCatalog_externalChange_message"]);
+            ShowConfigurationChangeAlert(
+                DiagnosticChangeAlertId,
+                AlertPlacement.Diagnostics,
+                _localizer["diagnosticCatalog_externalChange_title"],
+                _localizer["diagnosticCatalog_externalChange_message", FormatChangeDate()]);
     }
 
     private void Catalog_RefreshFailed(object? sender, DiagnosticCatalogRefreshFailedEventArgs args)
@@ -95,6 +107,30 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
         ShowCurrentProblems();
     }
 
+    private static string FormatChangeDate() =>
+        DateTimeOffset.Now.ToString("g", CultureInfo.CurrentUICulture);
+
+    private void ShowConfigurationChangeAlert(
+        string id,
+        AlertPlacement placement,
+        string title,
+        string message)
+    {
+        if (_dispatcher.HasShutdownStarted) return;
+        _ = _dispatcher.InvokeAsync(() =>
+        {
+            try
+            {
+                // The same identity replaces an unread change alert, so the pane keeps one notification
+                // and shows the latest change.
+                _alertService.Show(new AlertRequest(id, placement, AlertSeverity.Info, title, message));
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Failed to show a configuration change notification");
+            }
+        });
+    }
     private void ShowCurrentProblems()
     {
         List<string> sections = [];

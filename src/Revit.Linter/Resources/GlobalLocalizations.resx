@@ -138,8 +138,11 @@
   <data name="diagnosticCatalog_refreshFailed_message" xml:space="preserve">
     <value>Configuration changes were not applied. The previous valid version is still in use.&#xA;&#xA;{0}</value>
   </data>
+  <data name="diagnosticCatalog_externalChange_title" xml:space="preserve">
+    <value>Diagnostic rules updated</value>
+  </data>
   <data name="diagnosticCatalog_externalChange_message" xml:space="preserve">
-    <value>Diagnostic rules were changed outside the application and reloaded successfully.</value>
+    <value>Diagnostic rules were changed outside the application and reloaded successfully.&#xA;Changed: {0}</value>
   </data>
   <data name="diagnosticConfiguration_rulesSkipped_message" xml:space="preserve">
     <value>Some configuration rules are invalid and were skipped; the other rules are in use. Fix the file and save it to reload the rules.&#xA;&#xA;{0}</value>
