@@ -1,3 +1,4 @@
+using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Infrastructure.Services;
 
@@ -33,5 +34,20 @@ public sealed class RevitEventSourceTests
 
         Assert.Single(changes);
         Assert.Same(change, changes[0]);
+    }
+
+    [Fact]
+    public void Document_lifecycle_occurrence_reaches_every_subscriber()
+    {
+        RevitEventSource source = new();
+        List<DocumentLifecycleOccurrence> occurrences = [];
+        source.Occurred += occurrences.Add;
+        source.Occurred += occurrences.Add;
+        DocumentLifecycleOccurrence occurrence = new(
+            DocumentLifecycleOccurrenceType.Saved, "Project.rvt", DateTimeOffset.Now);
+
+        source.Raise(occurrence);
+
+        Assert.Equal([occurrence, occurrence], occurrences);
     }
 }

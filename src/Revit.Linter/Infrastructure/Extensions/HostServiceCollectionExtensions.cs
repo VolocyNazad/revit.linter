@@ -39,6 +39,7 @@ internal static class HostServiceCollectionExtensions
             .AddSingleton<RevitEventSource>()
             .AddSingleton<IRevitEventSource>(provider => provider.GetRequiredService<RevitEventSource>())
             .AddSingleton<IRevitDocumentChangeSource>(provider => provider.GetRequiredService<RevitEventSource>())
+            .AddSingleton<IDocumentLifecycleOccurrenceSource>(provider => provider.GetRequiredService<RevitEventSource>())
             .AddSingleton<IApplicationEnvironment, ApplicationEnvironment>()
             .AddSingleton<RevitApplicationEvents>()
             .AddSingleton<IDocumentEventSuppression, DocumentEventSuppression>()
