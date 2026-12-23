@@ -1,3 +1,4 @@
+using Revit.Linter.Core.Abstractions;
 using System.Text;
 
 namespace Revit.Linter.TypeCatalogDiagnostics.Diagnostics.FamilyTypeCatalog;
@@ -60,9 +61,7 @@ internal static class FamilyTypeCatalogCsv
 
     /// <summary>Wraps a field in quotes when it contains a separator or a quote.</summary>
     public static string FormatField(string value) =>
-        value.Contains(',') || value.Contains('"') || value.Contains('\n') || value.Contains('\r')
-            ? "\"" + value.Replace("\"", "\"\"") + "\""
-            : value;
+        CsvFieldFormatter.Format(value, ',');
 
     /// <summary>Joins already formatted fields into one line.</summary>
     public static string Join(IEnumerable<string> fields) => string.Join(",", fields);

@@ -125,8 +125,8 @@ internal sealed class FakeDialog : IDialog
     }
 }
 
-/// <summary>Provides no Revit objects; the report environment only needs plain version strings.</summary>
-internal sealed class FakeReportEnvironment : IReportEnvironment
+/// <summary>Provides no Revit objects; the application environment only needs plain version strings.</summary>
+internal sealed class FakeApplicationEnvironment : IApplicationEnvironment
 {
     public string RevitVersion => "2025";
 

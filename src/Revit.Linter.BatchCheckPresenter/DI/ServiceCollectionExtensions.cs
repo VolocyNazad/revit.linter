@@ -20,7 +20,6 @@ public static class ServiceCollectionExtensions
             .AddSingleton<IRevitDocumentHost, RevitDocumentHost>()
             .AddSingleton<IFamilyFileDialogService, FamilyFileDialogService>()
             .AddSingleton<IUiDispatcher, WpfUiDispatcher>()
-            .AddSingleton<IReportEnvironment, RevitReportEnvironment>()
             .AddSingleton<BatchCheckWindowFactory>()
             .AddSingleton<BatchCheck>()
             .AddSingleton<IBatchCheckPresenter>(provider => provider.GetRequiredService<BatchCheck>())

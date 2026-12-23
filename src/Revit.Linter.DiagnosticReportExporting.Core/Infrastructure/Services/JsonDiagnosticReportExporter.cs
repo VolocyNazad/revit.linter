@@ -1,4 +1,3 @@
-using System.IO;
 using System.Text;
 using System.Text.Json;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
@@ -6,7 +5,7 @@ using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticReportExporting.Infrastructure.Services;
 
-internal sealed class JsonDiagnosticReportExporter : IDiagnosticReportExporter
+internal sealed class JsonDiagnosticReportExporter : IDiagnosticReportExporter, IDiagnosticReportContentExporter
 {
     // JsonSerializerOptions is intended for reuse: it caches serialization metadata.
     private static readonly JsonSerializerOptions Options = new()
@@ -17,12 +16,15 @@ internal sealed class JsonDiagnosticReportExporter : IDiagnosticReportExporter
 
     public string Extension => ".json";
     public string Filter => "JSON (*.json)|*.json";
+    public string Format => "json";
+    public string ContentType => "application/json";
 
     public void Export(
         string fileName,
         DiagnosticReportExportLabels labels,
-        DiagnosticReportExportDocument document)
-    {
-        File.WriteAllText(fileName, JsonSerializer.Serialize(document, Options), new UTF8Encoding(false));
-    }
+        DiagnosticReportExportDocument document) =>
+        File.WriteAllBytes(fileName, Render(labels, document));
+
+    public byte[] Render(DiagnosticReportExportLabels labels, DiagnosticReportExportDocument document) =>
+        new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(document, Options));
 }

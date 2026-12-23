@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Revit.Context.Abstractions.Services;
-using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.DiagnosticReportPresenter.Interactions.Abstractions.Services;
@@ -165,6 +164,7 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
     private readonly IVisualizationViewReference _visualizationViewReference;
     private readonly IElementHeatmapService _heatmapService;
     private readonly ILogger<DiagnosticReportViewModel> _logger;
+    private readonly IApplicationEnvironment _applicationEnvironment;
     private readonly IConfirmationDialog _confirmationDialog;
     private readonly IDiagnosticReportExportService _exportService;
     private readonly IClipboardService _clipboardService;
@@ -217,6 +217,7 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
             IElementHeatmapService heatmapService,
             IDiagnosticReportExportService exportService, IClipboardService clipboardService,
             IShellLauncher shellLauncher, IValueStore<ReportExportSettings> reportExportSettings,
+            IApplicationEnvironment applicationEnvironment,
             IOpenedDocuments openedDocuments,
             ITableColumnsService tableColumnsService,
             ITableStateService tableState,
@@ -250,6 +251,7 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
         _exportService = exportService;
         _clipboardService = clipboardService;
         _shellLauncher = shellLauncher;
+        _applicationEnvironment = applicationEnvironment;
         _reportExportSettings = reportExportSettings;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;

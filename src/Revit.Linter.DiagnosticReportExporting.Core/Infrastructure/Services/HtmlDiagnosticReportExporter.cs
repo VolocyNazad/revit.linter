@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.IO;
 using System.Net;
 using System.Text;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
@@ -7,7 +6,7 @@ using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticReportExporting.Infrastructure.Services;
 
-internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
+internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter, IDiagnosticReportContentExporter
 {
     // The severity names are the stable DiagnosticSeverity enum names. They are compared as text so this
     // module stays free of a Revit API dependency; the presenter supplies them through the export items.
@@ -17,11 +16,16 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
 
     public string Extension => ".html";
     public string Filter => "HTML (*.html)|*.html";
+    public string Format => "html";
+    public string ContentType => "text/html";
 
     public void Export(
         string fileName,
         DiagnosticReportExportLabels labels,
-        DiagnosticReportExportDocument document)
+        DiagnosticReportExportDocument document) =>
+        File.WriteAllBytes(fileName, Render(labels, document));
+
+    public byte[] Render(DiagnosticReportExportLabels labels, DiagnosticReportExportDocument document)
     {
         IReadOnlyCollection<DiagnosticReportExportItem> items = document.Items;
         int errorCount = items.Count(item => item.Severity == ErrorSeverity);
@@ -108,7 +112,7 @@ internal sealed class HtmlDiagnosticReportExporter : IDiagnosticReportExporter
         }
 
         content.AppendLine("</main></body></html>");
-        File.WriteAllText(fileName, content.ToString(), new UTF8Encoding(false));
+        return new UTF8Encoding(false).GetBytes(content.ToString());
     }
 
     private static void AppendSummaryCard(
