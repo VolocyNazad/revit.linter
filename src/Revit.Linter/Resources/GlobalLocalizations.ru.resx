@@ -138,8 +138,11 @@
   <data name="settingsFile_loadFailed_message" xml:space="preserve">
     <value>Изменения файла настроек «{0}» не применены. Используются предыдущие корректные значения.&#xA;&#xA;{1}</value>
   </data>
+  <data name="diagnosticCatalog_refreshFailed_title" xml:space="preserve">
+    <value>Правила диагностик не перезагружены</value>
+  </data>
   <data name="diagnosticCatalog_refreshFailed_message" xml:space="preserve">
-    <value>Изменения конфигурации не применены. Используется предыдущая корректная версия.&#xA;&#xA;{0}</value>
+    <value>Изменения конфигурации не применены. Используется предыдущая корректная версия.&#xA;{0}</value>
   </data>
   <data name="diagnosticCatalog_externalChange_title" xml:space="preserve">
     <value>Правила диагностик обновлены</value>
@@ -153,14 +156,20 @@
   <data name="triggerConfiguration_externalChange_message" xml:space="preserve">
     <value>Конфигурация триггеров изменена вне приложения и успешно перезагружена.&#xA;Изменено: {0}</value>
   </data>
+  <data name="diagnosticConfiguration_fileProblems_title" xml:space="preserve">
+    <value>Проблемы конфигурации проверок</value>
+  </data>
+  <data name="triggerConfiguration_problems_title" xml:space="preserve">
+    <value>Проблемы конфигурации триггеров</value>
+  </data>
   <data name="diagnosticConfiguration_rulesSkipped_message" xml:space="preserve">
-    <value>Некоторые правила конфигурации некорректны и пропущены; остальные правила используются. Исправьте файл и сохраните его, чтобы перезагрузить правила.&#xA;&#xA;{0}</value>
+    <value>Некоторые правила конфигурации некорректны и пропущены. Остальные правила используются. Исправьте файл и сохраните его, чтобы перезагрузить правила.&#xA;{0}</value>
   </data>
   <data name="diagnosticConfiguration_triggersProblems_message" xml:space="preserve">
-    <value>Проблемы конфигурации триггеров; корректные триггеры остаются активными:&#xA;&#xA;{0}</value>
+    <value>Корректные триггеры остаются активными. Исправьте файл и сохраните его, чтобы перезагрузить триггеры.&#xA;{0}</value>
   </data>
   <data name="diagnosticConfiguration_fileProblems_message" xml:space="preserve">
-    <value>Некоторые файлы конфигурации не удалось прочитать; корректные правила из них используются. Исправьте файлы и сохраните их, чтобы перезагрузить правила.&#xA;&#xA;{0}</value>
+    <value>Некоторые файлы конфигурации не удалось прочитать. Корректные правила из них используются. Исправьте файлы и сохраните их, чтобы перезагрузить правила.&#xA;{0}</value>
   </data>
   <data name="diagnosticConfiguration_fileEmpty_message" xml:space="preserve">
     <value>{0}: файл пуст; добавьте version: 2 и список rules</value>
@@ -202,7 +211,7 @@
     <value>правило некорректно: {0}</value>
   </data>
   <data name="userDiagnosticConfiguration_parseFailed_message" xml:space="preserve">
-    <value>Конфигурацию диагностик не удалось разобрать, поэтому она считается пустой. Исправьте diagnostics.config.yaml и сохраните файл, чтобы перезагрузить правила.&#xA;&#xA;{0}</value>
+    <value>Конфигурацию диагностик не удалось разобрать, поэтому она считается пустой. Исправьте diagnostics.config.yaml и сохраните файл, чтобы перезагрузить правила.&#xA;{0}</value>
   </data>
   <data name="formulaCompilation_failed_message" xml:space="preserve">
     <value>Ошибка компиляции формулы. Исправьте файл конфигурации и перезапустите Revit.</value>
@@ -293,4 +302,6 @@
   <data name="triggerConfiguration_problem_SkippedChecksEmpty_message" xml:space="preserve"><value>Триггер пропущен: список проверок пуст</value></data>
   <data name="triggerConfiguration_problem_SkippedNoReportDestinations_message" xml:space="preserve"><value>Триггер пропущен: у него нет назначений отчёта</value></data>
   <data name="triggerConfiguration_problem_SkippedImpossibleAll_message" xml:space="preserve"><value>Триггер не может сработать: группа all сочетает разные типы событий или источник времени с событием</value></data>
+  <data name="triggerConfiguration_problem_SkippedInvalidDocumentFormula_message" xml:space="preserve"><value>Триггер пропущен: не удалось скомпилировать формулу документа: {0}</value></data>
+  <data name="triggerConfiguration_problem_SkippedInvalidTimeSource_message" xml:space="preserve"><value>Триггер пропущен: некорректный источник времени</value></data>
 </root>

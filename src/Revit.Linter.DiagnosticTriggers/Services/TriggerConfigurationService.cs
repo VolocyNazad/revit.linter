@@ -36,7 +36,10 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
     private IReadOnlyList<CompiledTrigger> _triggers = [];
     private IReadOnlyList<ResolvedTrigger> _activeResolved = [];
     private IReadOnlyList<ResolvedTrigger> _configuredTriggers = [];
+    private IReadOnlyList<TriggerLoadProblem> _loadProblemDetails = [];
+    private IReadOnlyList<TriggerLoadProblem> _compileProblemDetails = [];
     private IReadOnlyList<TriggerLoadProblem> _currentProblemDetails = [];
+    private string? _loadProblems;
     private string? _currentProblems;
     private int _changeVersion = 1;
     private int _loadedVersion;
@@ -274,14 +277,20 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
                 fileContents[_paths[index]] = ReadFileContent(_paths[index]);
             }
 
-            currentProblems = problemLines.Count == 0 ? null : string.Join(Environment.NewLine, problemLines);
-            currentProblemDetails = problemDetails;
-            problemsChanged = !string.Equals(previousProblems, currentProblems, StringComparison.Ordinal)
-                || !ProblemsEqual(previousProblemDetails, currentProblemDetails);
+            string? loadProblems = problemLines.Count == 0 ? null : string.Join(Environment.NewLine, problemLines);
             lock (_sync)
             {
                 _activeResolved = active;
                 _configuredTriggers = configured;
+                _loadProblems = loadProblems;
+                _loadProblemDetails = problemDetails;
+                // The previous active set is replaced, so problems found while compiling it no longer apply
+                // until the new active set is compiled.
+                _compileProblemDetails = [];
+                currentProblems = CombineProblemsLocked();
+                currentProblemDetails = [.. _loadProblemDetails, .. _compileProblemDetails];
+                problemsChanged = !string.Equals(previousProblems, currentProblems, StringComparison.Ordinal)
+                    || !ProblemsEqual(previousProblemDetails, currentProblemDetails);
                 _currentProblems = currentProblems;
                 _currentProblemDetails = currentProblemDetails;
                 foreach (KeyValuePair<string, string?> entry in fileContents)
@@ -300,6 +309,9 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
 
     private void EnsureCompiled()
     {
+        bool problemsChanged = false;
+        string? currentProblems = null;
+        IReadOnlyList<TriggerLoadProblem> currentProblemDetails = [];
         lock (_reloadSync)
         {
             int version;
@@ -311,16 +323,51 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
                 active = [.. _activeResolved];
             }
 
-            IReadOnlyList<CompiledTrigger> compiled = CompileTriggers(active);
+            (IReadOnlyList<CompiledTrigger> compiled, IReadOnlyList<TriggerLoadProblem> compileProblems) =
+                CompileTriggers(active);
             lock (_sync)
             {
+                string? previousProblems = _currentProblems;
+                IReadOnlyList<TriggerLoadProblem> previousProblemDetails = _currentProblemDetails;
                 if (version >= _compiledVersion)
                 {
                     _triggers = compiled;
                     _compiledVersion = version;
+                    _compileProblemDetails = compileProblems;
+                    currentProblems = CombineProblemsLocked();
+                    currentProblemDetails = [.. _loadProblemDetails, .. _compileProblemDetails];
+                    problemsChanged = !string.Equals(previousProblems, currentProblems, StringComparison.Ordinal)
+                        || !ProblemsEqual(previousProblemDetails, currentProblemDetails);
+                    _currentProblems = currentProblems;
+                    _currentProblemDetails = currentProblemDetails;
                 }
             }
         }
+
+        if (problemsChanged)
+        {
+            ProblemChanged?.Invoke(
+                this,
+                new TriggerConfigurationProblemsChangedEventArgs(currentProblems, currentProblemDetails));
+        }
+    }
+
+    private string? CombineProblemsLocked()
+    {
+        if (_compileProblemDetails.Count == 0) return _loadProblems;
+
+        List<string> lines = [];
+        string? loadProblems = _loadProblems;
+        if (!string.IsNullOrWhiteSpace(loadProblems)) lines.Add(loadProblems ?? string.Empty);
+        foreach (TriggerLoadProblem problem in _compileProblemDetails)
+        {
+            string message = problem.Message ?? string.Empty;
+            lines.Add(problem.TriggerName is { } name
+                ? $"{name}: {message}"
+                : message);
+        }
+
+        return string.Join(Environment.NewLine, lines);
     }
 
     private static bool ProblemsEqual(
@@ -379,17 +426,20 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
         return false;
     }
 
-    private IReadOnlyList<CompiledTrigger> CompileTriggers(IReadOnlyList<ResolvedTrigger> resolvedTriggers)
+    private (IReadOnlyList<CompiledTrigger> Triggers, IReadOnlyList<TriggerLoadProblem> Problems) CompileTriggers(
+        IReadOnlyList<ResolvedTrigger> resolvedTriggers)
     {
         List<CompiledTrigger> compiled = [];
+        List<TriggerLoadProblem> problems = [];
         foreach (ResolvedTrigger resolved in resolvedTriggers)
         {
-            CompiledTrigger? compiledTrigger = Compile(resolved);
+            CompiledTrigger? compiledTrigger = Compile(resolved, problems);
             if (compiledTrigger is not null) compiled.Add(compiledTrigger);
         }
 
+        LogProblems(problems);
         _logger.LogInformation("Loaded {TriggerCount} active diagnostic triggers", compiled.Count);
-        return compiled;
+        return (compiled, problems);
     }
 
     private void LogProblems(IReadOnlyList<TriggerLoadProblem> problems)
@@ -405,17 +455,18 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
         }
     }
 
-    private CompiledTrigger? Compile(ResolvedTrigger resolved)
+    private CompiledTrigger? Compile(ResolvedTrigger resolved, List<TriggerLoadProblem> problems)
     {
         Func<Autodesk.Revit.DB.Document, bool>? documentFilter = null;
         if (resolved.DocumentFormula is not null)
         {
             if (!_documentFilterFactory.TryValidateBoolean(resolved.DocumentFormula))
             {
-                _logger.LogWarning(
-                    "Trigger '{TriggerName}' was skipped: its document formula cannot be compiled: {Formula}",
+                problems.Add(TriggerLoadProblem.Warning(
                     resolved.Name,
-                    resolved.DocumentFormula);
+                    $"Trigger '{resolved.Name}' was skipped: its document formula cannot be compiled: {resolved.DocumentFormula}",
+                    TriggerProblemCode.SkippedInvalidDocumentFormula,
+                    [resolved.DocumentFormula]));
                 return null;
             }
 
@@ -423,7 +474,7 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
         }
 
         List<CompiledTriggerSource> sources = [];
-        CompiledTriggerCondition? when = CompileCondition(resolved.When, resolved.Name, sources);
+        CompiledTriggerCondition? when = CompileCondition(resolved.When, resolved.Name, sources, problems);
         if (when is null) return null;
 
         List<CompiledTriggerReportDestination> report =
@@ -449,19 +500,25 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
     }
 
     private CompiledTriggerCondition? CompileCondition(
-        TriggerCondition condition, string triggerName, List<CompiledTriggerSource> sources)
+        TriggerCondition condition,
+        string triggerName,
+        List<CompiledTriggerSource> sources,
+        List<TriggerLoadProblem> problems)
     {
         if (condition.Any is { } any)
-            return CompileGroup(TriggerWhenMode.Any, any, triggerName, sources);
+            return CompileGroup(TriggerWhenMode.Any, any, triggerName, sources, problems);
         if (condition.All is { } all)
-            return CompileGroup(TriggerWhenMode.All, all, triggerName, sources);
+            return CompileGroup(TriggerWhenMode.All, all, triggerName, sources, problems);
 
         if (string.Equals(condition.Type, TriggerSourceTypes.Time, StringComparison.Ordinal))
         {
             TimeTriggerSchedule? schedule = TimeTriggerSchedule.TryCreate(condition, _clock.Now);
             if (schedule is null)
             {
-                _logger.LogWarning("Trigger '{TriggerName}' was skipped: its time source is invalid", triggerName);
+                problems.Add(TriggerLoadProblem.Warning(
+                    triggerName,
+                    $"Trigger '{triggerName}' was skipped: its time source is invalid",
+                    TriggerProblemCode.SkippedInvalidTimeSource));
                 return null;
             }
 
@@ -479,13 +536,14 @@ internal sealed class TriggerConfigurationService : IDisposable, ITriggerConfigu
         TriggerWhenMode mode,
         IReadOnlyList<TriggerCondition> conditions,
         string triggerName,
-        List<CompiledTriggerSource> sources)
+        List<CompiledTriggerSource> sources,
+        List<TriggerLoadProblem> problems)
     {
         List<CompiledTriggerCondition> children = [];
         foreach (TriggerCondition child in conditions)
         {
             if (child is null) continue;
-            CompiledTriggerCondition? compiled = CompileCondition(child, triggerName, sources);
+            CompiledTriggerCondition? compiled = CompileCondition(child, triggerName, sources, problems);
             if (compiled is null) return null;
             children.Add(compiled);
         }

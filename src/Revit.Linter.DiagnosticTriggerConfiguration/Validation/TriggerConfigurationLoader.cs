@@ -25,12 +25,11 @@ public static class TriggerConfigurationLoader
                 return new TriggerLoadResult(
                     [],
                     [
-                        new TriggerLoadProblem(
+                        TriggerLoadProblem.Error(
                             null,
                             $"Unable to read the file: {detail}",
-                            true,
-                            error,
                             TriggerProblemCode.InvalidYaml,
+                            error,
                             [detail]),
                     ]);
             }
@@ -40,12 +39,11 @@ public static class TriggerConfigurationLoader
             return new TriggerLoadResult(
                 [],
                 [
-                    new TriggerLoadProblem(
+                    TriggerLoadProblem.Error(
                         null,
                         exception.Message,
-                        true,
-                        exception,
                         TriggerProblemCode.FileUnreadable,
+                        exception,
                         [exception.Message]),
                 ]);
         }
@@ -67,11 +65,10 @@ public static class TriggerConfigurationLoader
             return new TriggerLoadResult(
                 [],
                 [
-                    new TriggerLoadProblem(
+                    TriggerLoadProblem.Warning(
                         null,
                         "The file is empty; no triggers are active",
-                        false,
-                        Code: TriggerProblemCode.FileEmpty),
+                        TriggerProblemCode.FileEmpty),
                 ]);
         }
 

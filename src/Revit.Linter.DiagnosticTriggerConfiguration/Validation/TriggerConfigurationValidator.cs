@@ -460,16 +460,13 @@ public static class TriggerConfigurationValidator
         TriggerProblemCode code,
         string message,
         params string[] arguments) =>
-        new(
-            triggerName,
-            message,
-            triggerName is null or "defaults",
-            Code: code,
-            Arguments: arguments);
+        triggerName is null or "defaults"
+            ? TriggerLoadProblem.Error(triggerName, message, code, arguments: arguments)
+            : TriggerLoadProblem.Warning(triggerName, message, code, arguments);
 
     private static TriggerLoadProblem FileProblem(
         TriggerProblemCode code,
         string message,
         params string[] arguments) =>
-        new(null, message, true, Code: code, Arguments: arguments);
+        TriggerLoadProblem.Error(null, message, code, arguments: arguments);
 }

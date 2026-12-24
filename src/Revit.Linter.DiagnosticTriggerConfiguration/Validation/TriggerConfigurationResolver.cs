@@ -104,7 +104,7 @@ public static class TriggerConfigurationResolver
 
     private static TriggerLoadProblem Warning(
         string triggerName, TriggerProblemCode code, string message) =>
-        new(triggerName, message, false, Code: code);
+        TriggerLoadProblem.Warning(triggerName, message, code);
 
     private static TriggerCondition? ResolveWhen(TriggerWhen? when)
     {

@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio">
@@ -28,6 +29,7 @@
     <ProjectReference Include="..\..\src\Revit.Linter.DiagnosticTriggers\Revit.Linter.DiagnosticTriggers.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.DiagnosticTriggersPresenter\Revit.Linter.DiagnosticTriggersPresenter.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.Languages\Revit.Linter.Languages.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,6 +37,7 @@
          independent of the Revit API projects in Revit.Linter.Testing. -->
     <Compile Include="..\Revit.Linter.Testing\RepositoryRoot.cs" Link="RepositoryRoot.cs" />
     <Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\HttpTriggerReportTransport.cs" Link="HttpTriggerReportTransport.cs" />
+    <Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\DiagnosticCatalogNotifier.cs" Link="DiagnosticCatalogNotifier.cs" />
   </ItemGroup>
 
 </Project>

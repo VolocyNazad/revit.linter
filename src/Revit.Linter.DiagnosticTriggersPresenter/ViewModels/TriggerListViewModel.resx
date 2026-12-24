@@ -5,8 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="triggers_label" xml:space="preserve"><value>Schedule:</value></data>
-  <data name="configurationChanged_title" xml:space="preserve"><value>Trigger configuration updated</value></data>
-  <data name="configurationChanged_message" xml:space="preserve"><value>Trigger configuration was changed outside the application and reloaded successfully.&#xA;Changed: {0}</value></data>
   <data name="isActive_header" xml:space="preserve"><value>Active</value></data>
   <data name="name_header" xml:space="preserve"><value>Name</value></data>
   <data name="when_header" xml:space="preserve"><value>When</value></data>

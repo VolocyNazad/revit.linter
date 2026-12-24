@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Presentation.DesignData;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.ViewModels;
-using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Input;
 using Revit.Linter.DiagnosticTriggersPresenter.ViewModels;
@@ -57,8 +56,8 @@ internal sealed class TriggerListDesignData : PaneDesignDataBase
         new(
             "trigger-configuration-changed",
             AlertSeverity.Info,
-            TriggerListViewModel.Strings.ConfigurationChangedTitle,
-            TriggerListViewModel.Strings.FormatConfigurationChangedMessage(DateTimeOffset.Now.ToString("g", CultureInfo.CurrentCulture)),
+            "Trigger configuration updated",
+            "Trigger configuration was changed outside the application and reloaded successfully.\nChanged: 01.01.2026 12:00",
             [],
             IsDismissible: true),
         () => { },

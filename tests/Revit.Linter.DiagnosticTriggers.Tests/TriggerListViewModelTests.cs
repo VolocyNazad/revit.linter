@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.Windows.Data;
 using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.Linter.Core.Abstractions.Models;
@@ -343,48 +342,39 @@ public sealed class TriggerListViewModelTests
     }
 
     [Fact]
-    public void An_external_trigger_configuration_change_shows_an_alert_in_the_schedule_pane()
+    public void An_external_trigger_configuration_change_refreshes_the_list_without_creating_a_duplicate_alert()
     {
         StaTest.Run(() =>
         {
-            CultureInfo previousCulture = CultureInfo.CurrentUICulture;
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
+            FakeAlertService alerts = new();
+            FakeTriggerList triggers = new(CreateTrigger("Saved", isActive: true));
+            using TriggerListViewModel viewModel = new(
+                triggers,
+                new FakeConfigurationPaths(),
+                new FakeShellLauncher(),
+                new FakeDocumentationLauncher(),
+                new FakeDialog(),
+                new FakeConfirmationDialog(),
+                new SilentRevitEventSource(),
+                new TableColumnsService(new TestValueStore<TableColumnsSettings>()),
+                new TableStateService(new TestValueStore<TableStateSettings>()),
+                alerts,
+                NullLogger<TriggerListViewModel>.Instance);
             try
             {
-                FakeAlertService alerts = new();
-                FakeTriggerList triggers = new(CreateTrigger("Saved", isActive: true));
-                using TriggerListViewModel viewModel = new(
-                    triggers,
-                    new FakeConfigurationPaths(),
-                    new FakeShellLauncher(),
-                    new FakeDocumentationLauncher(),
-                    new FakeDialog(),
-                    new FakeConfirmationDialog(),
-                    new SilentRevitEventSource(),
-                    new TableColumnsService(new TestValueStore<TableColumnsSettings>()),
-                    new TableStateService(new TestValueStore<TableStateSettings>()),
-                    alerts,
-                    NullLogger<TriggerListViewModel>.Instance);
-                try
-                {
-                    Assert.False(viewModel.HasAlerts);
+                Assert.Equal(["Saved"], VisibleNames(viewModel));
 
-                    triggers.NotifyExternalChange();
+                triggers.Triggers.Clear();
+                triggers.Triggers.Add(CreateTrigger("Reloaded", isActive: true));
+                triggers.NotifyExternalChange();
 
-                    Alert alert = Assert.Single(alerts.GetAlerts(AlertPlacement.Triggers));
-                    Assert.Equal("Trigger configuration updated", alert.Title);
-                    Assert.Contains("Changed:", alert.Message, StringComparison.Ordinal);
-                    Assert.True(viewModel.HasAlerts);
-                    Assert.Equal("Trigger configuration updated", viewModel.CurrentAlert!.Title);
-                }
-                finally
-                {
-                    viewModel.Dispose();
-                }
+                Assert.Equal(["Reloaded"], VisibleNames(viewModel));
+                Assert.Empty(alerts.GetAlerts(AlertPlacement.Triggers));
+                Assert.False(viewModel.HasAlerts);
             }
             finally
             {
-                CultureInfo.CurrentUICulture = previousCulture;
+                viewModel.Dispose();
             }
         });
     }

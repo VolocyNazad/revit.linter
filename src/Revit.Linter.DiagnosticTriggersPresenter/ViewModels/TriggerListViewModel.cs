@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Globalization;
 using System.IO;
 using System.Windows.Data;
 using System.Windows.Threading;
@@ -290,14 +289,6 @@ internal sealed partial class TriggerListViewModel : SearchPaneViewModel, IDispo
     private void OnTriggerListChanged(object? sender, EventArgs args)
     {
         if (_suppressRefresh) return;
-        _alertService.Show(new AlertRequest(
-            "trigger-configuration-changed",
-            AlertPlacement.Triggers,
-            AlertSeverity.Info,
-            GetLocalizedString("configurationChanged_title"),
-            GetLocalizedString(
-                "configurationChanged_message",
-                DateTimeOffset.Now.ToString("g", CultureInfo.CurrentCulture))));
         Refresh();
     }
 

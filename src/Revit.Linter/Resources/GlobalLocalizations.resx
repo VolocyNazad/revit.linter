@@ -138,8 +138,11 @@
   <data name="settingsFile_loadFailed_message" xml:space="preserve">
     <value>Changes to the settings file '{0}' were not applied. The previous valid values are still in use.&#xA;&#xA;{1}</value>
   </data>
+  <data name="diagnosticCatalog_refreshFailed_title" xml:space="preserve">
+    <value>Diagnostic rules were not reloaded</value>
+  </data>
   <data name="diagnosticCatalog_refreshFailed_message" xml:space="preserve">
-    <value>Configuration changes were not applied. The previous valid version is still in use.&#xA;&#xA;{0}</value>
+    <value>Configuration changes were not applied. The previous valid version is still in use.&#xA;{0}</value>
   </data>
   <data name="diagnosticCatalog_externalChange_title" xml:space="preserve">
     <value>Diagnostic rules updated</value>
@@ -153,14 +156,20 @@
   <data name="triggerConfiguration_externalChange_message" xml:space="preserve">
     <value>Trigger configuration was changed outside the application and reloaded successfully.&#xA;Changed: {0}</value>
   </data>
+  <data name="diagnosticConfiguration_fileProblems_title" xml:space="preserve">
+    <value>Diagnostic configuration problems</value>
+  </data>
+  <data name="triggerConfiguration_problems_title" xml:space="preserve">
+    <value>Trigger configuration problems</value>
+  </data>
   <data name="diagnosticConfiguration_rulesSkipped_message" xml:space="preserve">
-    <value>Some configuration rules are invalid and were skipped; the other rules are in use. Fix the file and save it to reload the rules.&#xA;&#xA;{0}</value>
+    <value>Some configuration rules are invalid and were skipped. The other rules are in use. Fix the file and save it to reload the rules.&#xA;{0}</value>
   </data>
   <data name="diagnosticConfiguration_triggersProblems_message" xml:space="preserve">
-    <value>Trigger configuration problems; valid triggers stay active:&#xA;&#xA;{0}</value>
+    <value>Valid triggers stay active. Fix the file and save it to reload the triggers.&#xA;{0}</value>
   </data>
   <data name="diagnosticConfiguration_fileProblems_message" xml:space="preserve">
-    <value>Some configuration files could not be read; the valid rules they contain are in use. Fix the files and save them to reload the rules.&#xA;&#xA;{0}</value>
+    <value>Some configuration files could not be read. The valid rules they contain are in use. Fix the files and save them to reload the rules.&#xA;{0}</value>
   </data>
   <data name="diagnosticConfiguration_fileEmpty_message" xml:space="preserve">
     <value>{0}: the file is empty; add version: 2 and a rules list</value>
@@ -202,7 +211,7 @@
     <value>the rule is not valid: {0}</value>
   </data>
   <data name="userDiagnosticConfiguration_parseFailed_message" xml:space="preserve">
-    <value>The diagnostic configuration could not be parsed and is being treated as empty. Fix diagnostics.config.yaml and save it to reload the rules.&#xA;&#xA;{0}</value>
+    <value>The diagnostic configuration could not be parsed and is being treated as empty. Fix diagnostics.config.yaml and save it to reload the rules.&#xA;{0}</value>
   </data>
   <data name="formulaCompilation_failed_message" xml:space="preserve">
     <value>Formula compilation failed. Fix the configuration file and restart Revit.</value>
@@ -293,4 +302,6 @@ tour</value></data>
   <data name="triggerConfiguration_problem_SkippedChecksEmpty_message" xml:space="preserve"><value>Trigger was skipped: its checks list is empty</value></data>
   <data name="triggerConfiguration_problem_SkippedNoReportDestinations_message" xml:space="preserve"><value>Trigger was skipped: it has no report destinations</value></data>
   <data name="triggerConfiguration_problem_SkippedImpossibleAll_message" xml:space="preserve"><value>Trigger cannot fire: an all group combines different event source types or a time source with an event source</value></data>
+  <data name="triggerConfiguration_problem_SkippedInvalidDocumentFormula_message" xml:space="preserve"><value>Trigger was skipped: its document formula cannot be compiled: {0}</value></data>
+  <data name="triggerConfiguration_problem_SkippedInvalidTimeSource_message" xml:space="preserve"><value>Trigger was skipped: its time source is invalid</value></data>
 </root>

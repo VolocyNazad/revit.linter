@@ -12,6 +12,7 @@ using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 using Revit.Linter.DiagnosticReportExporting.DI;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
+using Revit.Linter.DiagnosticTriggerConfiguration.Validation;
 using Revit.Linter.DiagnosticTriggers.Abstractions.Models;
 using Revit.Linter.DiagnosticTriggers.Abstractions.Services;
 using Revit.Linter.DiagnosticTriggers.Services;
@@ -81,6 +82,11 @@ public sealed class TriggerCoordinatorRevitTests : RevitApiTest
         await Assert.That(trigger.Name).IsEqualTo("Project only");
         await Assert.That(trigger.DocumentFilter).IsNotNull();
         await Assert.That(trigger.DocumentFilter!(_document)).IsTrue();
+        await Assert.That(service.CurrentProblemDetails.Any(problem =>
+            problem.TriggerName == "Broken"
+            && problem.Code == TriggerProblemCode.SkippedInvalidDocumentFormula)).IsTrue();
+        await Assert.That(service.CurrentProblems).Contains("Broken");
+        await Assert.That(service.GetConfiguredTriggers().Select(item => item.Name)).IsEquivalentTo(["Project only", "Broken"]);
     }
 
     [Test]

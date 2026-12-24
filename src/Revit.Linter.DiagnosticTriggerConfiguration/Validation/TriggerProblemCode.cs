@@ -140,4 +140,10 @@ public enum TriggerProblemCode
 
     /// <summary>The trigger cannot fire because an all group combines incompatible sources.</summary>
     SkippedImpossibleAll,
+
+    /// <summary>The trigger was skipped because its document filter formula could not be compiled.</summary>
+    SkippedInvalidDocumentFormula,
+
+    /// <summary>The trigger was skipped because its time source could not be scheduled.</summary>
+    SkippedInvalidTimeSource,
 }
