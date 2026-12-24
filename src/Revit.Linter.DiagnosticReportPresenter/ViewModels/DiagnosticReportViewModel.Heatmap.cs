@@ -4,13 +4,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Revit.Async;
-using Revit.Linter.DialogPresenter.Abstractions;
+using Revit.Linter.Presentation.Models;
 using System.Windows.Threading;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
 internal sealed partial class DiagnosticReportViewModel
 {
+    private const string HeatmapAlertId = "heatmap-notification";
     private IElementHeatmapSession? _activeHeatmap;
     private Document? _activeHeatmapDocument;
     private readonly object _heatmapRestoreSync = new();
@@ -24,11 +25,12 @@ internal sealed partial class DiagnosticReportViewModel
     [RelayCommand]
     private async Task ToggleHeatmap(CancellationToken cancellationToken)
     {
+        _ = cancellationToken;
         if (_activeHeatmap is not null
             && _activeHeatmapDocument is { IsValidObject: true } activeHeatmapDocument
             && activeHeatmapDocument.Equals(_revitContext.ActiveDocument))
         {
-            await RemoveHeatmapAsync(cancellationToken);
+            await RemoveHeatmapAsync();
             return;
         }
 
@@ -36,16 +38,20 @@ internal sealed partial class DiagnosticReportViewModel
         if (document is null)
         {
             IsHeatmapActive = false;
-            await _dialog.Show(
-                new DialogRequest(GetLocalizedString("heatmapNoDocument_message")), cancellationToken);
+            ShowReportAlert(
+                HeatmapAlertId,
+                HeatmapAlertTitle,
+                GetLocalizedString("heatmapNoDocument_message"));
             return;
         }
 
         if (document.IsFamilyDocument)
         {
             IsHeatmapActive = false;
-            await _dialog.Show(
-                new DialogRequest(GetLocalizedString("heatmapFamilyDocument_message")), cancellationToken);
+            ShowReportAlert(
+                HeatmapAlertId,
+                HeatmapAlertTitle,
+                GetLocalizedString("heatmapFamilyDocument_message"));
             return;
         }
 
@@ -53,8 +59,10 @@ internal sealed partial class DiagnosticReportViewModel
         if (entries.Count == 0)
         {
             IsHeatmapActive = false;
-            await _dialog.Show(
-                new DialogRequest(GetLocalizedString("heatmapNoFindings_message")), cancellationToken);
+            ShowReportAlert(
+                HeatmapAlertId,
+                HeatmapAlertTitle,
+                GetLocalizedString("heatmapNoFindings_message"));
             return;
         }
 
@@ -66,8 +74,10 @@ internal sealed partial class DiagnosticReportViewModel
             {
                 session?.Dispose();
                 IsHeatmapActive = false;
-                await _dialog.Show(
-                    new DialogRequest(GetLocalizedString("heatmapNoGeometry_message")), cancellationToken);
+                ShowReportAlert(
+                    HeatmapAlertId,
+                    HeatmapAlertTitle,
+                    GetLocalizedString("heatmapNoGeometry_message"));
                 return;
             }
 
@@ -86,9 +96,11 @@ internal sealed partial class DiagnosticReportViewModel
                 "Failed to apply the findings heat map for document {DocumentTitle}",
                 document.Title);
             IsHeatmapActive = false;
-            await _dialog.Show(
-                new DialogRequest(GetLocalizedString("heatmapFailed_message", exception.Message)),
-                cancellationToken);
+            ShowReportAlert(
+                HeatmapAlertId,
+                HeatmapAlertTitle,
+                GetLocalizedString("heatmapFailed_message", exception.Message),
+                AlertSeverity.Error);
         }
     }
 
@@ -130,7 +142,7 @@ internal sealed partial class DiagnosticReportViewModel
         return (session, session.ColoredElementCount, session.SkippedElementCount);
     }
 
-    private async Task RemoveHeatmapAsync(CancellationToken cancellationToken)
+    private async Task RemoveHeatmapAsync()
     {
         try
         {
@@ -140,9 +152,11 @@ internal sealed partial class DiagnosticReportViewModel
         {
             _logger.LogError(exception, "Failed to remove the findings heat map");
             IsHeatmapActive = true;
-            await _dialog.Show(
-                new DialogRequest(GetLocalizedString("heatmapRestoreFailed_message", exception.Message)),
-                cancellationToken);
+            ShowReportAlert(
+                HeatmapAlertId,
+                HeatmapAlertTitle,
+                GetLocalizedString("heatmapRestoreFailed_message", exception.Message),
+                AlertSeverity.Error);
         }
     }
 

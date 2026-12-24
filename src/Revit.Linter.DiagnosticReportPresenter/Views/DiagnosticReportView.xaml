@@ -27,7 +27,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <theme:SharedThemeResources />
             </ResourceDictionary.MergedDictionaries>
-
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
         </ResourceDictionary>
     </UserControl.Resources>
     <i:Interaction.Triggers>
@@ -37,6 +37,11 @@
     </i:Interaction.Triggers>
     <Border Style="{StaticResource LinterViewPanel}">
         <DockPanel>
+            <ContentControl
+                Content="{Binding CurrentAlert}"
+                ContentTemplate="{StaticResource LinterAlertTemplate}"
+                DockPanel.Dock="Top"
+                Visibility="{Binding HasAlerts, Converter={StaticResource BooleanToVisibility}}" />
             <DockPanel DockPanel.Dock="Top" Style="{StaticResource LinterToolBarPanel}">
                 <ContentControl Content="{composition:ViewLocatorExtension {x:Type runDiagnostic:RunDiagnosticViewModel}}" />
                 <Rectangle DockPanel.Dock="Left" Style="{StaticResource LinterVerticalDivider}" />
