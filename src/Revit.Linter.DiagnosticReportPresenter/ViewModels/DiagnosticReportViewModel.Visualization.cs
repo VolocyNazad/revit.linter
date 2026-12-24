@@ -2,14 +2,16 @@
 
 using Microsoft.Extensions.Logging;
 using Revit.Async;
-using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
+using Revit.Linter.Presentation.Models;
 using System.Windows.Threading;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 
 internal sealed partial class DiagnosticReportViewModel
 {
+    private const string VisualizationAlertId = "visualization-failed";
+
     internal IReadOnlyList<VisualizationPipelineViewModel> CreateVisualizationPipelines(DiagnosticReport report)
     {
         if (report.Target is not Element target)
@@ -125,7 +127,11 @@ internal sealed partial class DiagnosticReportViewModel
                 _ => ApplyVisualization(request, pipeline, cancellationToken));
 
             if (!success && !restoredOnly)
-                await _dialog.Show(new DialogRequest(VisualizationFailedMessage), cancellationToken);
+                ShowReportAlert(
+                    VisualizationAlertId,
+                    VisualizationFailedTitle,
+                    VisualizationFailedMessage,
+                    AlertSeverity.Error);
             else if (success && !restoredOnly)
                 _activityStream.Publish(new VisualizationAppliedActivity(
                     request.Report.Code, selectedFromMenu, request.PipelineCount));
@@ -144,7 +150,11 @@ internal sealed partial class DiagnosticReportViewModel
 
             // The failure is feedback, not an unhandled command failure: an exception that leaves the
             // command reaches the WPF dispatcher, and Revit closes the whole session when it does.
-            await _dialog.Show(new DialogRequest(VisualizationFailedMessage), cancellationToken);
+            ShowReportAlert(
+                VisualizationAlertId,
+                VisualizationFailedTitle,
+                VisualizationFailedMessage,
+                AlertSeverity.Error);
         }
     }
 

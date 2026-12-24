@@ -301,8 +301,8 @@ validation and default merging live in `Revit.Linter.DiagnosticTriggerConfigurat
 `tests/Revit.Linter.DiagnosticTriggers.Tests`.
 
 `Revit.Linter.DiagnosticReportPresenter` owns the Diagnostic results pane: its view model and rows, the
-refresh scheduler, the severity filter, navigation and visualization actions, fixes, check settings and the
-findings heat map. It implements `IElementContextMenuActions` from `Revit.Linter.ElementContextMenu.Interactions`:
+refresh scheduler, the severity filter, navigation and visualization actions, fixes, check settings, the
+findings heat map and the pane's inline notifications for heat map and visualization feedback. It implements `IElementContextMenuActions` from `Revit.Linter.ElementContextMenu.Interactions`:
 it composes the unique fixes and per-check ignores of the findings shown for the selected elements, and applies
 a chosen entry in the chosen scope in the current Revit API context. Its headless menu-composition tests live
 in `tests/Revit.Linter.DiagnosticReportPresenter.Tests`.

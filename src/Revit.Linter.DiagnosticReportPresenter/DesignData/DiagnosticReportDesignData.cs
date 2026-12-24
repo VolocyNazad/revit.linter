@@ -4,6 +4,8 @@ using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Localization;
 using Revit.Linter.OpenedDocuments.Abstractions.Models;
 using Revit.Linter.Presentation.DesignData;
+using Revit.Linter.Presentation.Models;
+using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.ReportMessaging;
 using Revit.Linter.ThemeManaging.Controls;
 using System.Collections;
@@ -178,6 +180,23 @@ internal sealed class DiagnosticReportDesignData : PaneDesignDataBase
             Tags = ["Families", "Family"],
         },
     ];
+
+    /// <summary>Gets the inline alert shown above the table.</summary>
+    public AlertViewModel? CurrentAlert { get; } = new(
+        new(
+            "heatmap-notification",
+            AlertSeverity.Warning,
+            DiagnosticReportViewModel.Strings.GetString("heatmapAlert_title"),
+            DiagnosticReportViewModel.Strings.GetString("heatmapNoFindings_message"),
+            [],
+            IsDismissible: true),
+        () => { },
+        counterText: "1 / 2",
+        previous: () => { },
+        next: () => { });
+
+    /// <summary>Gets whether the pane has an inline alert to show.</summary>
+    public bool HasAlerts => CurrentAlert is not null;
 
     /// <summary>Gets the command that initializes the report when the pane is shown.</summary>
     public ICommand InitializeCommand { get; } = new RelayCommand(() => { });

@@ -173,6 +173,8 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
     private readonly IRevitIdlingScheduler _idlingScheduler;
     private readonly ITableColumnsService _tableColumnsService;
     private readonly ITableStateService _tableState;
+    private readonly IAlertService _alertService;
+    private readonly AlertQueueViewModel _alertQueue;
     private readonly IDiagnosticRefreshScheduler _refreshScheduler;
     private readonly IDiagnosticStateEditor _diagnosticStateEditor;
     private readonly INewDiagnosticOffer _newDiagnosticOffer;
@@ -209,7 +211,7 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
             IDiagnosticCatalog diagnosticCatalog,
             IDiagnosticService diagnosticService, IIgnoreElementProvider ignoreElementProvider,
             IIgnoreListManager ignoreListManager,
-            IDialog dialog, IConfirmationDialog confirmationDialog, IChoiceDialog choiceDialog,
+            IDialog dialog, IAlertService alertService, IConfirmationDialog confirmationDialog, IChoiceDialog choiceDialog,
             IDocumentationLauncher documentationLauncher,
             IUserInterfaceActivityStream activityStream,
             IVisualizationViewProvider visualizationViewProvider,
@@ -255,6 +257,8 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
         _reportExportSettings = reportExportSettings;
         _tableColumnsService = tableColumnsService;
         _tableState = tableState;
+        _alertService = alertService;
+        _alertQueue = new AlertQueueViewModel(alertService, AlertPlacement.DiagnosticReport);
         _refreshScheduler = refreshScheduler;
         _diagnosticStateEditor = diagnosticStateEditor;
         _newDiagnosticOffer = newDiagnosticOffer;
@@ -282,6 +286,12 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
 
     [ObservableProperty]
     public partial CollectionViewSource? CollectionViewSource { get; private set; }
+
+    /// <summary>Gets the inline alert shown now; the remaining alerts wait in the alert service.</summary>
+    public AlertViewModel? CurrentAlert => _alertQueue.CurrentAlert;
+
+    /// <summary>Gets whether the pane has an inline alert to show.</summary>
+    public bool HasAlerts => _alertQueue.HasAlerts;
 
     /// <summary>Gets the report rows currently selected in the table.</summary>
     /// <remarks>The selection behavior of the table keeps this list in step with the grid.</remarks>
@@ -505,6 +515,9 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
         _elementChangesReceiver.Sent += ElementChangesReceiver_ElementChangesSent;
         _ignoreListManager.EntriesRemoved += IgnoreListManager_EntriesRemoved;
         _refreshScheduler.RefreshRequested += DiagnosticRefreshScheduler_RefreshRequested;
+        _alertService.Changed += AlertService_Changed;
+        _alertQueue.PropertyChanged += AlertQueue_PropertyChanged;
+        _alertQueue.Refresh();
 
         TargetDocumentTitle = _revitContext.ActiveDocument?.Title;
         LastActiveDocumentTitle = TargetDocumentTitle;
@@ -524,11 +537,48 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
         _elementChangesReceiver.Sent -= ElementChangesReceiver_ElementChangesSent;
         _ignoreListManager.EntriesRemoved -= IgnoreListManager_EntriesRemoved;
         _refreshScheduler.RefreshRequested -= DiagnosticRefreshScheduler_RefreshRequested;
+        _alertService.Changed -= AlertService_Changed;
+        _alertQueue.PropertyChanged -= AlertQueue_PropertyChanged;
         _refreshScheduler.ClearPending();
         _catalogLease?.Dispose();
         _catalogLease = null;
         _dispatcher = null;
         await base.OnDeinitializing(cancellationToken);
+    }
+
+    private void AlertService_Changed(object? sender, EventArgs args) =>
+        RunOnReportDispatcher(() => _alertQueue.Refresh());
+
+    private void AlertQueue_PropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (!string.Equals(args.PropertyName, nameof(AlertQueueViewModel.CurrentAlert), StringComparison.Ordinal)) return;
+        OnPropertyChanged(nameof(CurrentAlert));
+        OnPropertyChanged(nameof(HasAlerts));
+    }
+
+    /// <summary>Shows an inline notification in the report pane, replacing an earlier one with the same identity.</summary>
+    internal void ShowReportAlert(
+        string id,
+        string title,
+        string message,
+        AlertSeverity severity = AlertSeverity.Warning)
+    {
+        try
+        {
+            _alertService.Show(new AlertRequest(id, AlertPlacement.DiagnosticReport, severity, title, message));
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Failed to show a report pane notification");
+        }
+    }
+
+    private void RunOnReportDispatcher(Action action)
+    {
+        Dispatcher? dispatcher = _dispatcher;
+        if (dispatcher is null || dispatcher.HasShutdownStarted) return;
+        if (dispatcher.CheckAccess()) action();
+        else _ = dispatcher.InvokeAsync(action);
     }
 
     private void DiagnosticCatalog_Changed(object? sender, DiagnosticCatalogChangedEventArgs args)
