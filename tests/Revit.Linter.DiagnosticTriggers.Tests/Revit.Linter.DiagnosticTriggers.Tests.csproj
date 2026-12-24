@@ -38,6 +38,7 @@
     <Compile Include="..\Revit.Linter.Testing\RepositoryRoot.cs" Link="RepositoryRoot.cs" />
     <Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\HttpTriggerReportTransport.cs" Link="HttpTriggerReportTransport.cs" />
     <Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\DiagnosticCatalogNotifier.cs" Link="DiagnosticCatalogNotifier.cs" />
+    <Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\FormulaCompilationNotifier.cs" Link="FormulaCompilationNotifier.cs" />
   </ItemGroup>
 
 </Project>

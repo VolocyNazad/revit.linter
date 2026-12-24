@@ -1,37 +1,36 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Revit.Linter.Core.Abstractions.Services;
-using Revit.Linter.DialogPresenter.Abstractions;
-using System.Windows.Threading;
+using Revit.Linter.Presentation.Abstractions.Services;
+using Revit.Linter.Presentation.Models;
 
 namespace Revit.Linter.Infrastructure.Services;
 
 internal sealed class FormulaCompilationNotifier(
-    IServiceProvider serviceProvider,
+    IAlertService alertService,
     IStringLocalizer<GlobalLocalizations> localizer,
     ILogger<FormulaCompilationNotifier> logger) : IFormulaCompilationNotifier
 {
-    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+    private const string AlertId = "formula-compilation-failed";
     private int _notificationRequested;
 
     public void Notify()
     {
-        if (Interlocked.Exchange(ref _notificationRequested, 1) != 0 ||
-            _dispatcher.HasShutdownStarted)
+        if (Interlocked.Exchange(ref _notificationRequested, 1) != 0)
             return;
 
-        _ = _dispatcher.InvokeAsync(() =>
+        try
         {
-            try
-            {
-                _ = serviceProvider.GetRequiredService<IDialog>().Show(
-                    new DialogRequest(localizer["formulaCompilation_failed_message"]));
-            }
-            catch (Exception exception)
-            {
-                logger.LogError(exception, "Failed to show a formula compilation error");
-            }
-        });
+            alertService.Show(new AlertRequest(
+                AlertId,
+                AlertPlacement.Diagnostics,
+                AlertSeverity.Warning,
+                localizer["formulaCompilation_failed_title"],
+                localizer["formulaCompilation_failed_message"]));
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to show a formula compilation error");
+        }
     }
 }
