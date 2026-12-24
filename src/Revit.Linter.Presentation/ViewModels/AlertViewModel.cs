@@ -1,14 +1,18 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Localization;
 using Revit.Linter.Presentation.Models;
+using System.Globalization;
 using System.Windows.Input;
 
 namespace Revit.Linter.Presentation.ViewModels;
 
 /// <summary>Shows one inline alert in a pane and runs the work of its buttons.</summary>
 [GenerateLocalizedProperties]
-public sealed partial class AlertViewModel
+public sealed partial class AlertViewModel : ObservableObject
 {
+    private const int MaxVisibleCauses = 3;
+    private const string ListItemMarker = "\u2022 ";
 
     /// <summary>Creates the row of one alert.</summary>
     /// <param name="alert">The alert to show.</param>
@@ -31,6 +35,20 @@ public sealed partial class AlertViewModel
         Severity = alert.Severity;
         Title = alert.Title;
         Message = alert.Message;
+
+        IReadOnlyList<string> lines = SplitLines(alert.Message);
+        int visibleLineCount = Math.Min(lines.Count, 1 + MaxVisibleCauses);
+        VisibleMessage = lines.Count == 0
+            ? alert.Message
+            : string.Join(Environment.NewLine, lines.Take(visibleLineCount));
+        int hiddenLineCount = Math.Max(0, lines.Count - visibleLineCount);
+        HasHiddenLines = hiddenLineCount > 0;
+        ExpanderText = HasHiddenLines ? "+" + hiddenLineCount.ToString(CultureInfo.InvariantCulture) : string.Empty;
+        ExpandedMessage = HasHiddenLines
+            ? string.Join(
+                Environment.NewLine,
+                lines.Skip(1).Select(static line => ListItemMarker + line))
+            : string.Empty;
         CounterText = counterText;
         IsDismissible = alert.IsDismissible;
         DismissCommand = new RelayCommand(dismiss);
@@ -49,11 +67,27 @@ public sealed partial class AlertViewModel
     /// <summary>Gets the short heading.</summary>
     public string Title { get; }
 
-    /// <summary>Gets the explanation under the heading.</summary>
+    /// <summary>Gets the complete explanation under the heading.</summary>
     public string Message { get; }
+
+    /// <summary>Gets the visible part of the explanation, limited to the lead line and three causes.</summary>
+    public string VisibleMessage { get; }
+
+    /// <summary>Gets the complete cause list with a bullet marker on each line for the popup.</summary>
+    public string ExpandedMessage { get; }
+
+    /// <summary>Gets the label of the expander that opens the folded causes.</summary>
+    public string ExpanderText { get; }
+
+    /// <summary>Gets whether the alert folds some of its cause lines behind the expander.</summary>
+    public bool HasHiddenLines { get; }
 
     /// <summary>Gets whether the alert shows the explanation.</summary>
     public bool HasMessage => !string.IsNullOrWhiteSpace(Message);
+
+    /// <summary>Gets or sets whether the popup with all causes is open.</summary>
+    [ObservableProperty]
+    private bool _isListExpanded;
 
     /// <summary>Gets the queue position shown in the corner, or <see langword="null"/> when the alert is alone.</summary>
     public string? CounterText { get; }
@@ -78,6 +112,29 @@ public sealed partial class AlertViewModel
 
     /// <summary>Gets the command that shows the next alert in the queue.</summary>
     public ICommand NextCommand { get; }
+
+    /// <summary>Opens the popup with all causes of the alert.</summary>
+    [RelayCommand]
+    private void ExpandList()
+    {
+        IsListExpanded = false;
+        IsListExpanded = true;
+    }
+
+    /// <summary>Marks the expanded causes popup as closed.</summary>
+    [RelayCommand]
+    private void CollapseList() => IsListExpanded = false;
+
+    private static List<string> SplitLines(string message)
+    {
+        List<string> lines = [];
+        foreach (string rawLine in message.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            string line = rawLine.TrimEnd();
+            if (!string.IsNullOrWhiteSpace(line)) lines.Add(line);
+        }
+        return lines;
+    }
 }
 
 /// <summary>Shows one action button of an inline alert.</summary>

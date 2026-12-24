@@ -1673,10 +1673,49 @@
                     Margin="8,0,8,0"
                     VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource LinterAlertTitle}" Text="{Binding Title}" />
-                    <TextBlock
-                        Style="{StaticResource LinterAlertMessage}"
-                        Text="{Binding Message}"
-                        Visibility="{Binding HasMessage, Converter={StaticResource LinterBooleanToVisibility}}" />
+                    <StackPanel Visibility="{Binding HasMessage, Converter={StaticResource LinterBooleanToVisibility}}">
+                        <TextBlock
+                            x:Name="FoldedAlertMessage"
+                            Style="{StaticResource LinterAlertMessage}"
+                            Text="{Binding VisibleMessage}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Margin="0,1,0,0"
+                            Visibility="{Binding HasHiddenLines, Converter={StaticResource LinterBooleanToVisibility}}">
+                            <Hyperlink
+                                Command="{Binding ExpandListCommand}"
+                                Style="{StaticResource LinterReportHyperlink}"
+                                ToolTip="{Binding ExpandListToolTip}">
+                                <Run Text="{Binding ExpanderText, Mode=OneWay}" />
+                            </Hyperlink>
+                        </TextBlock>
+                        <Popup
+                            IsOpen="{Binding IsListExpanded, Mode=TwoWay}"
+                            Placement="Bottom"
+                            PlacementTarget="{Binding ElementName=FoldedAlertMessage}"
+                            StaysOpen="False">
+                            <i:Interaction.Behaviors>
+                                <behaviors:PopupClosedCommandBehavior ClosedCommand="{Binding CollapseListCommand}" />
+                            </i:Interaction.Behaviors>
+                            <Border
+                                Width="420"
+                                MaxHeight="240"
+                                Padding="8"
+                                Background="{DynamicResource LinterSurfaceBrush}"
+                                BorderBrush="{DynamicResource LinterStrongBorderBrush}"
+                                BorderThickness="1"
+                                TextElement.Foreground="{DynamicResource LinterForegroundBrush}">
+                                <ScrollViewer
+                                    HorizontalScrollBarVisibility="Disabled"
+                                    VerticalScrollBarVisibility="Auto">
+                                    <TextBlock
+                                        Style="{StaticResource LinterAlertMessage}"
+                                        Text="{Binding ExpandedMessage}"
+                                        TextWrapping="Wrap" />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
                 </StackPanel>
                 <ItemsControl
                     Grid.Column="2"
