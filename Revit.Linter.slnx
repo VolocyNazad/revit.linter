@@ -71,6 +71,9 @@
     <Project Path="src/Revit.Linter.DiagnosticReportProvider/Revit.Linter.DiagnosticReportProvider.csproj">
       <Platform Project="x64" />
     </Project>
+    <Project Path="src/Revit.Linter.DiagnosticTriggers/Revit.Linter.DiagnosticTriggers.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Revit.Linter.ElementChangesProvider/Revit.Linter.ElementChangesProvider.csproj">
       <Platform Project="x64" />
     </Project>
@@ -95,6 +98,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.DiagnosticConfiguration/Revit.Linter.DiagnosticConfiguration.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.DiagnosticTriggerConfiguration/Revit.Linter.DiagnosticTriggerConfiguration.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.DocumentQueries/Revit.Linter.DocumentQueries.csproj">
@@ -191,6 +197,12 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.DiagnosticReportProvider.RevitTests/Revit.Linter.DiagnosticReportProvider.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.DiagnosticTriggers.Tests/Revit.Linter.DiagnosticTriggers.Tests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.DiagnosticTriggers.RevitTests/Revit.Linter.DiagnosticTriggers.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.DocumentQueries.RevitTests/Revit.Linter.DocumentQueries.RevitTests.csproj">
@@ -304,6 +316,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.DiagnosticReportPresenter/Revit.Linter.DiagnosticReportPresenter.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Revit.Linter.DiagnosticTriggersPresenter/Revit.Linter.DiagnosticTriggersPresenter.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.DialogPresenter/Revit.Linter.DialogPresenter.csproj">
@@ -623,6 +638,7 @@
     <File Path="docs/changelog/archive.md" />
   </Folder>
   <Folder Name="/docs/testing/">
+    <File Path="docs/testing/diagnostic-triggers-manual-checklist.md" />
     <File Path="docs/testing/diagnostics-manual-checklist.md" />
     <File Path="docs/testing/onboarding-manual-checklist.md" />
   </Folder>

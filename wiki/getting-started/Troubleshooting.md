@@ -19,7 +19,7 @@ Useful records include add-in startup and shutdown, configuration loads, check r
 5. Undo can restore a visualization the app had already restored, for example when you undo a fix that removed its elements. The next **Show** click replaces the leftover view state instead of failing, and the application log records a warning.
 6. If findings that were ignored by an older installation are reported again, check the [[Ignoring pane|Ignore list]] and ignore them again: the current version reads only the ignore list stored in the document, so the old entries are not carried over. The unused project parameters may stay in the model.
 
-> **Note:** A malformed configuration file is loaded as an empty list. This prevents stale rules from continuing to run, but it can make the check list appear empty until the file is corrected. A single invalid rule is skipped on its own and described in the notification.
+> **Note:** A malformed configuration file is loaded as an empty list. This prevents stale rules from continuing to run, but it can make the check list appear empty until the file is corrected. A single invalid rule is skipped on its own and described in the inline notification in the pane.
 
 > **Note:** Old `config.yaml`, `collision.config.yaml` and `parameter-element.config.yaml` files are moved into a `legacy` folder at startup and are no longer read. See [[Migrating configuration]].
 

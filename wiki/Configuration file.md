@@ -68,8 +68,13 @@ The document button in a check row opens a menu with actions for that check:
 
 When a new version adds a built-in check, the app writes an `isActive: false` entry for it on the first start, so an update does not change your set of checks. Turn the check on from the alert above the check table or from its row. On the very first start the app records the checks of that start and turns nothing off.
 
+## Triggers
+
+Diagnostic triggers are configured in a separate optional `triggers.config.yaml` next to this file. The [[Diagnostic triggers]] page describes every field, the sources, confirmation and report destinations.
+
 ## Related pages
 
+- [[Diagnostic triggers]]
 - [[Check parameters]]
 - [[Check tags]]
 - [[Severity levels]]

@@ -24,8 +24,11 @@
   <data name="adskCheckElectrical_text" xml:space="preserve"><value>Электроснабжение (ЭОМ)</value></data>
   <data name="target_format" xml:space="preserve"><value>Пример всегда записывается в подпапку «examples» в {0}. Идентичный файл примера не затрагивается; отличающийся или изменённый файл перед заменой сохраняется как копия .bak-&lt;timestamp&gt;.</value></data>
   <data name="installButton_text" xml:space="preserve"><value>Загрузить примеры</value></data>
-  <data name="installed_format" xml:space="preserve"><value>Готово. Пример конфигурации записан в {0}. Примеры уже доступны в списке проверок.</value></data>
+  <data name="installed_format" xml:space="preserve"><value>Готово. Примеры записаны в {0}. Примеры проверок доступны в списке проверок, а примеры триггеров — на панели «Расписание».</value></data>
   <data name="unchanged_format" xml:space="preserve"><value>Пример конфигурации в {0} уже актуален; ничего не изменено.</value></data>
   <data name="updated_format" xml:space="preserve"><value>Пример конфигурации в {0} обновлён. Предыдущий файл сохранён как {1}.</value></data>
   <data name="failed_format" xml:space="preserve"><value>Не удалось записать примеры: {0}</value></data>
+  <data name="triggersHeader_text" xml:space="preserve"><value>Триггеры проверок</value></data>
+  <data name="triggers_text" xml:space="preserve"><value>Примеры триггеров</value></data>
+  <data name="triggersDescription_text" xml:space="preserve"><value>Добавляет пример triggers.config.yaml в папку examples. Включите режим экспериментальных возможностей, чтобы увидеть триггеры на панели «Расписание».</value></data>
 </root>

@@ -79,6 +79,10 @@ internal sealed partial class WelcomeExamplesStepViewModel(
     [NotifyCanExecuteChangedFor(nameof(InstallCommand))]
     public partial bool IsCheckElectricalSelected { get; set; }
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(InstallCommand))]
+    public partial bool IsTriggersSelected { get; set; }
+
     /// <summary>Gets a value indicating whether the examples were installed during this wizard session.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(InstallCommand))]
@@ -98,7 +102,7 @@ internal sealed partial class WelcomeExamplesStepViewModel(
 
     private bool CanInstall() =>
         !IsInstalled
-        && (IsMepSelected || IsArchitectureSelected || IsStructureSelected || HasSelectedCheckPack());
+        && (IsMepSelected || IsArchitectureSelected || IsStructureSelected || HasSelectedCheckPack() || IsTriggersSelected);
 
     private bool HasSelectedCheckPack() =>
         IsCheckArchitectureSelected || IsCheckWaterSupplySelected || IsCheckReinforcedConcreteSelected
@@ -127,7 +131,7 @@ internal sealed partial class WelcomeExamplesStepViewModel(
 
         try
         {
-            ExampleInstallationResult result = installer.Install(disciplines, packs);
+            ExampleInstallationResult result = installer.Install(disciplines, packs, IsTriggersSelected);
 
             IsInstalled = true;
             string examplesDirectory = Path.Combine(

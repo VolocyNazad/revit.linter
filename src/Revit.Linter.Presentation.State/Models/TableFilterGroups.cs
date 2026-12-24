@@ -17,4 +17,7 @@ public static class TableFilterGroups
 
     /// <summary>The actual and obsolete filters of the diagnostic report table.</summary>
     public const string Flags = "flags";
+
+    /// <summary>The active and inactive filters of the diagnostic triggers table.</summary>
+    public const string TriggerState = "trigger-state";
 }

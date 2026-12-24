@@ -116,6 +116,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock
                             FontWeight="SemiBold"
@@ -175,6 +176,17 @@
                                 Margin="0,0,0,8"
                                 Content="{Binding AdskCheckElectricalText, Mode=OneWay}"
                                 IsChecked="{Binding IsCheckElectricalSelected}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,8,0,0">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Style="{StaticResource LinterParagraphText}"
+                                Text="{Binding TriggersHeaderText, Mode=OneWay}" />
+                            <CheckBox
+                                Margin="0,8,0,0"
+                                Content="{Binding TriggersText, Mode=OneWay}"
+                                IsChecked="{Binding IsTriggersSelected}"
+                                ToolTip="{Binding TriggersDescriptionText, Mode=OneWay}" />
                         </StackPanel>
                     </Grid>
                     <Border

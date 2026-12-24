@@ -19,6 +19,8 @@
 		<!-- The installed examples are the Wiki example files themselves, so the documentation and the product cannot drift apart. -->
 		<EmbeddedResource Include="..\..\wiki\examples\configuration\diagnostics.config.yaml" LogicalName="Revit.Linter.WelcomePresenter.Examples.en.diagnostics.config.yaml" Link="Examples\en\diagnostics.config.yaml" />
 		<EmbeddedResource Include="..\..\wiki\examples\configuration\ru\diagnostics.config.yaml" LogicalName="Revit.Linter.WelcomePresenter.Examples.ru.diagnostics.config.yaml" Link="Examples\ru\diagnostics.config.yaml" />
+		<EmbeddedResource Include="..\..\wiki\examples\configuration\triggers.config.yaml" LogicalName="Revit.Linter.WelcomePresenter.Examples.en.triggers.config.yaml" Link="Examples\en\triggers.config.yaml" />
+		<EmbeddedResource Include="..\..\wiki\examples\configuration\ru\triggers.config.yaml" LogicalName="Revit.Linter.WelcomePresenter.Examples.ru.triggers.config.yaml" Link="Examples\ru\triggers.config.yaml" />
 		<!-- Project-parameter check blocks generated from the ADSK Revit 2021 templates; the files document
 		     themselves in the Wiki and are appended to the installed example configuration. The root
 		     folders hold the Revit 2021-2023 PG_* edition; the 2024 folders hold the ForgeTypeId edition. -->

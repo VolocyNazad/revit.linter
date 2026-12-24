@@ -257,6 +257,18 @@ internal sealed class WelcomeExamplesStepDesignData : WelcomeStepDesignData
     public string AdskCheckElectricalText =>
         WelcomeExamplesStepViewModel.Strings.AdskCheckElectricalText;
 
+    /// <summary>Gets the sample header of the trigger examples section.</summary>
+    public string TriggersHeaderText =>
+        WelcomeExamplesStepViewModel.Strings.TriggersHeaderText;
+
+    /// <summary>Gets the sample label of the trigger examples option.</summary>
+    public string TriggersText =>
+        WelcomeExamplesStepViewModel.Strings.TriggersText;
+
+    /// <summary>Gets the sample description of the trigger examples option.</summary>
+    public string TriggersDescriptionText =>
+        WelcomeExamplesStepViewModel.Strings.TriggersDescriptionText;
+
     /// <summary>Gets or sets a value indicating whether the architecture check pack is selected.</summary>
     public bool IsCheckArchitectureSelected { get; set; } = true;
 
@@ -280,6 +292,9 @@ internal sealed class WelcomeExamplesStepDesignData : WelcomeStepDesignData
 
     /// <summary>Gets or sets a value indicating whether the electrical check pack is selected.</summary>
     public bool IsCheckElectricalSelected { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the trigger example is selected.</summary>
+    public bool IsTriggersSelected { get; set; } = true;
 
     /// <summary>Gets the sample sentence naming the installation target.</summary>
     public string TargetInfo => WelcomeExamplesStepViewModel.Strings.FormatTargetFormat(SampleTargetDirectory);

@@ -29,6 +29,7 @@ Features:
 - The table controls, including the search switches, columns and the saved view, are shared with the other panes; see [[Dockable panes]]. The practical tour resets the view for its own session without replacing the saved one
 - The **Last run** column shows how long each check took during the last full run of the active document, for example `24 ms` or `1.4 s`, so a slow check is easy to spot. A dash means the check has not run in this document during this session; a disabled or ignored check keeps the value of its last run. The **Run diagnostics** button fills the column, while the automatic recheck after a model change does not, because it visits only the changed elements
 - Find checks by tag: the **Tags** column shows the tags of each check, and clicking a tag puts `#tag` in the search box. Without `#`, the search looks only at the code and the description. See [[Check tags]] for the matching rules and the full tag list
+- Configuration problems of the diagnostic rules are shown by an inline notification in the pane and disappear after the file is fixed
 - Copy text
 - Batch enable/disable checks: check or uncheck all or only the visible rows, and invert the selection
 - The pane also has the shared check controls: run, pause and **On active view**.

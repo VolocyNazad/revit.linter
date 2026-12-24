@@ -1,0 +1,43 @@
+<Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\StaTest.cs" Link="StaTest.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Revit.Linter.ConfigurationPath\Revit.Linter.ConfigurationPath.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.Core.Abstractions\Revit.Linter.Core.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.Diagnostic\Revit.Linter.Diagnostic.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.DiagnosticTriggerConfiguration\Revit.Linter.DiagnosticTriggerConfiguration.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.DiagnosticTriggers\Revit.Linter.DiagnosticTriggers.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.DiagnosticTriggersPresenter\Revit.Linter.DiagnosticTriggersPresenter.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.Languages\Revit.Linter.Languages.csproj" />
+    <ProjectReference Include="..\..\src\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The helper is a source link, like ProductIdentity in independent build units: it keeps the tests
+         independent of the Revit API projects in Revit.Linter.Testing. -->
+    <Compile Include="..\Revit.Linter.Testing\RepositoryRoot.cs" Link="RepositoryRoot.cs" />
+    <Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\HttpTriggerReportTransport.cs" Link="HttpTriggerReportTransport.cs" />
+    <Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\DiagnosticCatalogNotifier.cs" Link="DiagnosticCatalogNotifier.cs" />
+  </ItemGroup>
+
+</Project>

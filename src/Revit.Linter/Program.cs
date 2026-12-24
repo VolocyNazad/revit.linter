@@ -12,6 +12,8 @@ using Revit.Linter.DiagnosticListPresenter.DI;
 using Revit.Linter.DiagnosticReportExporting.DI;
 using Revit.Linter.DiagnosticReportPresenter.DI;
 using Revit.Linter.DiagnosticReportProvider.DI;
+using Revit.Linter.DiagnosticTriggers.DI;
+using Revit.Linter.DiagnosticTriggersPresenter.DI;
 using Revit.Linter.DialogPresenter.DI;
 using Revit.Linter.DocumentDiagnostics.DI;
 #if DEBUG
@@ -148,6 +150,7 @@ internal sealed class Program
                 .AddParameterElementDiagnostics()
                 .AddDiagnosticReportProviderModule().AddFixReportProviderModule().AddElementChangesProviderModule()
                 .AddRunDiagnosticModule().AddDiagnosticReportExportingModule().AddDiagnosticReportPresenterModule()
+                .AddDiagnosticTriggersModule().AddDiagnosticTriggersPresenterModule()
                 .AddDiagnosticListPresenterModule().AddFixReportPresenterModule().AddIgnoreListPresenterModule().AddDialogModule()
                 .AddWelcomePresenterModule()
                 .AddPracticalTourPresenterModule()

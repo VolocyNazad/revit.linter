@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Revit-independent trigger configuration format: the trigger schema, YAML reading, validation and
+    default merging for triggers.config.yaml. Used by the trigger runtime and configuration paths.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Revit.Linter.DiagnosticTriggerConfiguration</RootNamespace>
+    <AssemblyName>Revit.Linter.DiagnosticTriggerConfiguration</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Revit.Linter.Core.Abstractions\Revit.Linter.Core.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

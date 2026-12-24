@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="when_source_documentSaved" xml:space="preserve"><value>after save</value></data>
+  <data name="when_source_documentSynchronized" xml:space="preserve"><value>after synchronize</value></data>
+  <data name="when_source_documentClosing" xml:space="preserve"><value>before close</value></data>
+  <data name="when_source_documentOpened" xml:space="preserve"><value>after open</value></data>
+  <data name="when_time_at" xml:space="preserve"><value>at {0}</value></data>
+  <data name="when_time_every" xml:space="preserve"><value>every {0}</value></data>
+  <data name="when_duration_seconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="when_duration_minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="when_duration_hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="when_duration_days" xml:space="preserve"><value>{0} d</value></data>
+  <data name="when_days_weekdays" xml:space="preserve"><value>on weekdays</value></data>
+  <data name="when_days_weekends" xml:space="preserve"><value>on weekends</value></data>
+  <data name="when_days_on" xml:space="preserve"><value>on {0}</value></data>
+  <data name="when_condition_any" xml:space="preserve"><value>or</value></data>
+  <data name="when_condition_all" xml:space="preserve"><value>and</value></data>
+  <data name="when_window_prefix" xml:space="preserve"><value>only</value></data>
+  <data name="when_window_from_to" xml:space="preserve"><value>from {0} to {1}</value></data>
+  <data name="when_window_from" xml:space="preserve"><value>from {0}</value></data>
+  <data name="when_window_until" xml:space="preserve"><value>until {0}</value></data>
+  <data name="checks_all" xml:space="preserve"><value>all checks</value></data>
+  <data name="checks_tag" xml:space="preserve"><value>tag {0}</value></data>
+  <data name="checks_code" xml:space="preserve"><value>code {0}</value></data>
+  <data name="checks_mask" xml:space="preserve"><value>mask {0}</value></data>
+  <data name="report_local" xml:space="preserve"><value>file {0}: {1}</value></data>
+  <data name="report_http" xml:space="preserve"><value>HTTP {0}: {1}</value></data>
+  <data name="document_all" xml:space="preserve"><value>all documents</value></data>
+  <data name="document_families" xml:space="preserve"><value>families only</value></data>
+  <data name="document_except_families" xml:space="preserve"><value>all documents except families</value></data>
+  <data name="document_formula" xml:space="preserve"><value>by formula: {0}</value></data>
+  <data name="document_property_family" xml:space="preserve"><value>family document</value></data>
+  <data name="document_property_title" xml:space="preserve"><value>title</value></data>
+  <data name="document_property_name" xml:space="preserve"><value>name</value></data>
+  <data name="document_property_path" xml:space="preserve"><value>file path</value></data>
+  <data name="document_property_workshared" xml:space="preserve"><value>workshared model</value></data>
+  <data name="document_property_generic" xml:space="preserve"><value>property '{0}'</value></data>
+  <data name="document_method_warnings" xml:space="preserve"><value>warnings</value></data>
+  <data name="document_method_generic" xml:space="preserve"><value>method '{0}'</value></data>
+  <data name="document_and" xml:space="preserve"><value>and</value></data>
+  <data name="document_or" xml:space="preserve"><value>or</value></data>
+  <data name="document_not" xml:space="preserve"><value>not</value></data>
+</root>

@@ -23,6 +23,7 @@ internal sealed class DiagnosticPanesVisibility(
         FixReportPaneUtils.PaneId,
         DiagnosticListPaneUtils.PaneId,
         IgnoreListPaneUtils.PaneId,
+        TriggerListPaneUtils.PaneId,
     ];
 
     private readonly DiagnosticPanesState _state = new();

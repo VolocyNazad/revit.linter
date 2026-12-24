@@ -17,7 +17,9 @@ commands, the dockable panes, the logging setup and the Revit event adapters. It
 `Infrastructure/Services` implements the host seams that the modules consume, and
 `RevitApplicationEvents` is its Revit event adapter: it takes the Revit objects from `IRevitContext`,
 owns the single subscription to the application events and their handlers, and pairs every add with its
-removal. The host references `Revit.Linter.DevDiagnostics` only in a Debug configuration.
+removal. `RevitEventSource` also implements `IDocumentLifecycleOccurrenceSource` and publishes document
+lifecycle events (`Opened`, `Saved`, `Synchronized` after success and `Closing`). The host references
+`Revit.Linter.DevDiagnostics` only in a Debug configuration.
 
 ## Core and shared contracts
 
@@ -39,7 +41,10 @@ guided session and hides its checks outside one. A Revit-free type stays there o
 
 The host seams live in `Revit.Linter.Core.Abstractions`: `IRevitEventSource`, `IClipboardService`,
 `IShellLauncher`, `IDocumentationLauncher`, `IUserInterfaceActivityStream`,
-`IFormulaCompilationNotifier` and `IDocumentEventSuppression`. `IRevitIdlingScheduler`, which takes `UIApplication`, and
+`IFormulaCompilationNotifier`, `IDocumentEventSuppression`, `IDocumentLifecycleOccurrenceSource`, whose
+event carries the document title rather than the Revit document, and `IApplicationEnvironment`, the
+single contract for the Revit version, Revit build and add-in version. `IDocumentProvider`,
+which returns `Document`, `IRevitIdlingScheduler`, which takes `UIApplication`, and
 `IVisualizationViewProvider`, which returns `View3D`, stay with the Revit-facing contracts in
 `Revit.Linter.Core/Abstractions`. Their implementations live in
 `src/Revit.Linter/Infrastructure/Services` and the host registers them. `IVisualizationViewService`
@@ -86,6 +91,9 @@ contracts (`IDiagnosticConfigurationService`, the configuration error and proble
 `DiagnosticConfigurationFileProblem`, `IDiagnosticStateEditor` and `IBuiltInDiagnosticStateProvider`),
 delegates format work to it, and applies check state changes through `DiagnosticStateEditor`, which
 updates the shared diagnostic state after a successful write.
+`Revit.Linter.DiagnosticTriggerConfiguration` owns the trigger configuration format for `triggers.config.yaml`:
+its models, YAML reading, validation and default merging. It is Revit-independent and does not depend on
+the diagnostic configuration format.
 The validation and dispatch rules are in
 [configuration and diagnostics](../architecture.md#diagnostics-and-reports).
 
@@ -167,10 +175,9 @@ keeps them, `AlertQueueViewModel` keeps the single visible alert of one placemen
 `AlertViewModel` shows it. `SharedThemeResources` draws it through `LinterAlertTemplate` in the Info, Success,
 Warning and Error tones with a `1 / N` counter and previous/next arrows when several alerts wait; handling the
 current alert brings the next one. A pane places its queue above the tool bar. Other panes use the same service
-when they need a status message instead of drawing their own banner.
- External changes of the diagnostic rules
-raise alerts in the Diagnostics pane under one identity per configuration, so a newer change replaces the older
-one and shows its date.
+when they need a status message instead of drawing their own banner. External changes of the diagnostic and
+trigger configurations raise alerts in the Diagnostics and Schedule panes under one identity per configuration,
+so a newer change replaces the older one and shows its date.
 
 It references `Revit.Linter.Core` and the Revit API for the row type's element identifiers,
 `Revit.Linter.ReportMessaging` for the shared message parser, and `Revit.Linter.Presentation.State` for
@@ -282,6 +289,17 @@ derives the `Preview` display tag, `DiagnosticCatalogSnapshotFactory` hides the 
 off, and a new preview check is offered together with the mode or, with the mode already on, runs and is only
 announced. The gear popup of the pane shows the mode.
 
+`Revit.Linter.DiagnosticTriggers` owns the trigger runtime: `TriggerConfigurationService` watches and
+compiles `triggers.config.yaml`, `DiagnosticTriggerCoordinator` evaluates document lifecycle events and
+local time schedules, resolves the document named by a lifecycle event through `IDocumentProvider`,
+asks for confirmation and serializes triggered runs, and `TriggerReportExporter` writes or sends their
+reports. Local destinations use `IDiagnosticReportExportWriter`, while HTTP destinations are rendered by
+`IDiagnosticReportContentRenderer` and posted through `ITriggerReportTransport`, implemented by
+`HttpTriggerReportTransport` in the host. `Revit.Linter.DiagnosticTriggersPresenter` shows the combined confirmation prompt, which lists the triggers of the document and always offers Run, Later and Skip (closing omits Later), and the Schedule pane (`TriggerListView`), which hosts the shared run control, reads and updates the list through `ITriggerList`, formats document filters for display, uses the shared search, filters, column selection and saved table view, and uses `TriggerConfigurationEditor` to persist `isActive` and delete triggers without reformatting the file. The host
+publishes document lifecycle events through `IDocumentLifecycleOccurrenceSource`; the trigger format models,
+validation and default merging live in `Revit.Linter.DiagnosticTriggerConfiguration`. Its headless tests are
+`tests/Revit.Linter.DiagnosticTriggers.Tests`.
+
 `Revit.Linter.DiagnosticReportPresenter` owns the Diagnostic results pane: its view model and rows, the
 refresh scheduler, the severity filter, navigation and visualization actions, fixes, check settings and the
 findings heat map. It implements `IElementContextMenuActions` from `Revit.Linter.ElementContextMenu.Interactions`:
@@ -293,7 +311,7 @@ in `tests/Revit.Linter.DiagnosticReportPresenter.Tests`.
 the element selection actions.
 
 `Revit.Linter.RunDiagnosticPresenter` owns the run control and the progress window: the run, stop and
-batch-check commands, the progress view model and the pane activation seam. The four pane views compose
+batch-check commands, the progress view model and the pane activation seam. The five pane views compose
 its `RunDiagnosticViewModel` through `ViewLocatorExtension`.
 
 `Revit.Linter.DiagnosticReportProvider` and `Revit.Linter.FixReportProvider` are the in-memory report
@@ -336,8 +354,11 @@ family. It registers through `AddFragileFamilyParametersDiagnostics`, depends on
 `tests/Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests`.
 
 `Revit.Linter.DiagnosticReportExporting.Core` owns the Revit-free and WPF-free report export: the shared
-export document contract, the CSV/JSON/YAML/HTML exporters behind `IDiagnosticReportExporter`, and
-`IDiagnosticReportExportWriter`, which writes a report to a caller-chosen path.
+export document contract, the CSV/JSON/YAML/HTML exporters behind `IDiagnosticReportExporter`,
+`IDiagnosticReportExportWriter`, which writes a report to a caller-chosen path, and
+`IDiagnosticReportContentRenderer`, which renders the same formats to bytes for transport without a
+file. The host implements `IApplicationEnvironment` once and the run, batch-check and trigger reports
+consume it.
 
 `Revit.Linter.DiagnosticReportExporting` is the interactive adapter: `IDiagnosticReportExportService`
 suggests a file name, asks for the file through `ISaveFileDialogService` and hands the path to the
@@ -372,14 +393,14 @@ registrations of a module from that module's implementation types, so the built-
 share one registration path, and provides the select-only pipeline base for findings with no model geometry
 to show.
 
-`Revit.Linter.ElementContextMenu` is the Revit 2025鈥?027 element context menu adapter. It depends only on
+`Revit.Linter.ElementContextMenu` is the Revit 2025–2027 element context menu adapter. It depends only on
 `Revit.Linter.ElementContextMenu.Interactions`, `Revit.Context` and the Revit API. Its
 `ElementContextMenuRegistration` takes `IRevitContext`, `IElementContextMenuActions` and the logger through
 dependency injection and registers the creator with the localized diagnostics title, which Revit shows as the
 submenu title; inside the submenu the creator adds the fix and ignore groups and their scopes. The slot
 external commands run a chosen entry and take their actions from the context configured by
 the registration, because Revit instantiates a command by its class name without arguments. The module
-registers through `AddElementContextMenuModule()` and does nothing on Revit 2021鈥?024. Its live Revit tests
+registers through `AddElementContextMenuModule()` and does nothing on Revit 2021–2024. Its live Revit tests
 live in `tests/Revit.Linter.RevitTests`.
 
 `Revit.Linter.ElementHeatmap` owns the findings heat map: it filters the report targets to the model
@@ -390,7 +411,7 @@ is applied. It registers through `AddElementHeatmap`, depends on `Revit.Linter.C
 `Revit.Linter.ElementAccentor` and `Revit.Linter.Localization`, and its Revit tests live in
 `tests/Revit.Linter.ElementHeatmap.RevitTests`.
 
-The diagnostic report presenter obtains the persistent `Revit Linter 鈥?Visualization` isometric view
+The diagnostic report presenter obtains the persistent `Revit Linter — Visualization` isometric view
 and passes it to the pipeline. The host owns the `RevitAPIUI` seam and activation behind
 `IVisualizationViewProvider`, and `Revit.Linter.ElementVisualization` owns the document-bound creation
 and preparation behind `IVisualizationViewService`, keeping `RevitAPIUI` calls out of the presenter.
@@ -463,8 +484,10 @@ Both presenters share the per-user onboarding state (`welcomeSettings.yml` in th
 owned by `Revit.Linter.OnboardingState`: it keeps the completed wizard version, the example offers per
 Revit version and the resumable practical-tour progress per Revit version.
 
-The installed example is the `diagnostics.config.yaml` file under `wiki/examples/configuration/`
-(English) and its `ru/` subfolder, embedded as resources. The **Examples** step also installs the
+The installed examples are the `diagnostics.config.yaml` and `triggers.config.yaml` files under
+`wiki/examples/configuration/` (English) and their `ru/` subfolder, embedded as resources; the trigger
+example is installed into `examples\` alongside the diagnostics one and is read by the trigger
+configuration service after the user file. The **Examples** step also installs the
 check blocks generated from the ADSK Revit 2021 project templates, stored under
 `wiki/examples/template-checks/`: each block holds one project-parameter rule and one element fill
 check for every text parameter of the template. The blocks ship in two editions: the root `en/` and
@@ -574,7 +597,8 @@ and the installer compile the same file as a source link, so they stay independe
 project reference to the Revit API.
 
 Path composition stays with the owning module: `IConfigurationPaths` for user configurations
-(`Documents\Revit Linter\<year>\`, `diagnostics.config.yaml`, `examples\`, `debug\`, `tour\`), `UpdaterPaths` in
+(`Documents\Revit Linter\<year>\`, `diagnostics.config.yaml`, `triggers.config.yaml`, `examples\`, `debug\`,
+`tour\`), `UpdaterPaths` in
 `Revit.Linter.Updater.Core` for `%LOCALAPPDATA%\Volocy\Revit.Linter\updater\` (`logs/`, `state.json`,
 `downloads/`), `InstallerProduct` for MSI identity and manifest paths, and the composition root for add-in
 logs (`...\logs\`) and the ValueStore settings directory (`%LOCALAPPDATA%\Volocy\Revit.Linter\settings\`).

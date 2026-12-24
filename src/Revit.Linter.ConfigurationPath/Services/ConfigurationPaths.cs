@@ -34,6 +34,9 @@ public sealed class ConfigurationPaths : IConfigurationPaths
             Directory, ConfigurationPathUtils.DebugFolderName, ConfigurationPathUtils.DiagnosticsConfigFileName);
         PracticalTourConfigPath = Path.Combine(
             Directory, ConfigurationPathUtils.TourFolderName, ConfigurationPathUtils.PracticalTourFileName);
+        TriggersConfigPath = Path.Combine(Directory, ConfigurationPathUtils.TriggersConfigFileName);
+        ExampleTriggersConfigPath = Path.Combine(
+            Directory, ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.TriggersConfigFileName);
     }
 
     /// <inheritdoc />
@@ -53,6 +56,12 @@ public sealed class ConfigurationPaths : IConfigurationPaths
 
     /// <inheritdoc />
     public string PracticalTourConfigPath { get; }
+
+    /// <inheritdoc />
+    public string TriggersConfigPath { get; }
+
+    /// <inheritdoc />
+    public string ExampleTriggersConfigPath { get; }
 
     private static int TargetRevitVersion =>
 #if IS2021

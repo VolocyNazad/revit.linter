@@ -46,6 +46,9 @@
 	  </EmbeddedResource>
 	</ItemGroup>
 
+	<ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+		<Reference Include="System.Net.Http" />
+	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Extensions.Localization" />
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
@@ -74,6 +77,8 @@
 		<ProjectReference Include="..\Revit.Linter.DiagnosticReportPresenter\Revit.Linter.DiagnosticReportPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DiagnosticReportProvider\Revit.Linter.DiagnosticReportProvider.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Diagnostic\Revit.Linter.Diagnostic.csproj" />
+		<ProjectReference Include="..\Revit.Linter.DiagnosticTriggers\Revit.Linter.DiagnosticTriggers.csproj" />
+		<ProjectReference Include="..\Revit.Linter.DiagnosticTriggersPresenter\Revit.Linter.DiagnosticTriggersPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DialogPresenter\Revit.Linter.DialogPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DocumentDiagnostics\Revit.Linter.DocumentDiagnostics.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DocumentQueries\Revit.Linter.DocumentQueries.csproj" />

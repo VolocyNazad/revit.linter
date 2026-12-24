@@ -45,4 +45,16 @@ public static class TableColumnKeys
 
     /// <summary>The duration of the last full run of a diagnostic.</summary>
     public const string LastRun = "last-run";
+
+    /// <summary>The name of a diagnostic trigger.</summary>
+    public const string Name = "name";
+
+    /// <summary>The condition of a diagnostic trigger.</summary>
+    public const string When = "when";
+
+    /// <summary>The checks a diagnostic trigger runs.</summary>
+    public const string Checks = "checks";
+
+    /// <summary>The report destinations of a diagnostic trigger.</summary>
+    public const string Report = "report";
 }

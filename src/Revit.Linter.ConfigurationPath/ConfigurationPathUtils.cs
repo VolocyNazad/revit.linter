@@ -3,6 +3,7 @@ using Revit.Linter.ConfigurationPath.Services;
 using Revit.Linter.DiagnosticConfiguration;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.DiagnosticConfiguration.Parsing;
+using Revit.Linter.DiagnosticTriggerConfiguration;
 
 namespace Revit.Linter.ConfigurationPath;
 
@@ -16,6 +17,9 @@ public static class ConfigurationPathUtils
 
     /// <summary>Gets the managed practical-tour configuration file name.</summary>
     public const string PracticalTourFileName = "practical-tour.config.yaml";
+
+    /// <summary>Gets the trigger configuration file name.</summary>
+    public const string TriggersConfigFileName = TriggerConfigurationFormat.FileName;
 
     /// <summary>Gets the subfolder that receives examples without overwriting user files.</summary>
     public const string ExamplesFolderName = "examples";
@@ -55,6 +59,12 @@ public static class ConfigurationPathUtils
     /// <summary>Gets the managed practical-tour configuration file path.</summary>
     public static string PracticalTourConfigPath => _defaultPaths.PracticalTourConfigPath;
 
+    /// <summary>Gets the trigger configuration file path.</summary>
+    public static string TriggersConfigPath => _defaultPaths.TriggersConfigPath;
+
+    /// <summary>Gets the installed example trigger configuration file path.</summary>
+    public static string ExampleTriggersConfigPath => _defaultPaths.ExampleTriggersConfigPath;
+
     /// <summary>
     /// Gets the header written into a newly created configuration file.
     /// </summary>
@@ -71,6 +81,9 @@ public static class ConfigurationPathUtils
     /// for a newer one. Version 2 is the single-file format with a per-rule <c>type</c> discriminator.
     /// </remarks>
     public const int SupportedConfigurationVersion = DiagnosticConfigurationFormat.SupportedVersion;
+
+    /// <summary>Gets the trigger configuration file format version this product reads.</summary>
+    public const int SupportedTriggerConfigurationVersion = TriggerConfigurationFormat.SupportedVersion;
 
     /// <summary>
     /// Creates the parent directory and a configuration file with the format header when the file does not exist.

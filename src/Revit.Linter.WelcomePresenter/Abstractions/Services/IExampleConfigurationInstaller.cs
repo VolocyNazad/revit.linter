@@ -29,8 +29,9 @@ public interface IExampleConfigurationInstaller
     /// </summary>
     /// <param name="disciplines">The example disciplines whose blocks are included; may be empty.</param>
     /// <param name="packs">The template check packs whose blocks are appended; may be empty.</param>
+    /// <param name="includeTriggerExamples">Whether the example trigger configuration is installed into the examples folder.</param>
     /// <returns>The files that were written.</returns>
-    /// <exception cref="System.ArgumentException">Both collections are empty.</exception>
+    /// <exception cref="System.ArgumentException">Both collections are empty and trigger examples are not selected.</exception>
     /// <remarks>
     /// Both selections are composed into the single installed example file. The check blocks are appended
     /// after the example rules, so installing checks alone still keeps the element checks of the example in
@@ -38,5 +39,7 @@ public interface IExampleConfigurationInstaller
     /// Revit version: the <c>PG_*</c> blocks through Revit 2023 and the ForgeTypeId blocks from Revit 2024.
     /// </remarks>
     ExampleInstallationResult Install(
-        IReadOnlyCollection<ExampleDiscipline> disciplines, IReadOnlyCollection<TemplateCheckPack> packs);
+        IReadOnlyCollection<ExampleDiscipline> disciplines,
+        IReadOnlyCollection<TemplateCheckPack> packs,
+        bool includeTriggerExamples = false);
 }

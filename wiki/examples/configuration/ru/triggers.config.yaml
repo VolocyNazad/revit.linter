@@ -1,0 +1,104 @@
+# Триггеры диагностики Revit Linter (формат версии 1).
+# Скопируйте файл в Documents\Revit Linter\<year>\triggers.config.yaml.
+# Возможность работает только при включённом режиме экспериментальных возможностей.
+#
+# Все поля из "defaults" наследуются триггерами, которые их не указали.
+# Полное описание полей — на странице вики «Триггеры проверок».
+
+version: 1
+
+defaults:
+  # Коды, маски ("SHRD*"), теги ("#Parameters") или "all".
+  checks: ["all"]
+  # Формула документа; пустое значение подходит любому документу.
+  document: ""
+  # Спрашивать немодальным уведомлением перед запуском триггера.
+  askBeforeRun: false
+  # Через сколько переспрашивать после «Позже» или при отсутствии ответа.
+  snooze: "15m"
+  # "replace" заменяет общий список отчётов; "append" дополняет его.
+  reportMode: replace
+  report:
+    - type: local
+      format: html
+      path: "%DOCUMENTS%/Revit Linter/reports/{doc}-%Y-%m-%d.html"
+    # Чтобы дополнительно отправлять отчёт на HTTP-адрес, добавьте:
+    # - type: http
+    #   format: json
+    #   url: "https://reports.example.test/revit-linter"
+
+triggers:
+  - name: "После синхронизации"
+    isActive: true
+    when:
+      mode: any
+      sources:
+        - type: documentSynchronized
+    checks: ["DOC*", "#Parameters"]
+    askBeforeRun: true
+    snooze: "10m"
+    reportMode: append
+    report:
+      - type: local
+        format: json
+        path: "%DOCUMENTS%/Revit Linter/reports/{doc}-sync.json"
+
+  - name: "После сохранения"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentSaved
+
+  - name: "Ежедневная проверка"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: time
+          timeOfDay: "18:00"
+          days: ["Mon", "Tue", "Wed", "Thu", "Fri"]
+          runMissed: true
+
+  - name: "Перед закрытием"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentClosing
+
+  - name: "После открытия"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentOpened
+
+  - name: "Сохранение, синхронизация или вечернее время"
+    isActive: false
+    when:
+      any:
+        - type: documentSaved
+        - type: documentSynchronized
+        - type: time
+          timeOfDay: "18:00"
+
+  - name: "После синхронизации вечером"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentSynchronized
+    window:
+      from: "18:00"
+      to: "24:00"
+
+  - name: "Сохранение днём"
+    isActive: false
+    when:
+      mode: any
+      sources:
+        - type: documentSaved
+    window:
+      from: "15:00"
+      to: "16:00"
