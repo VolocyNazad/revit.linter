@@ -268,7 +268,7 @@ internal sealed class DiagnosticCatalogNotifier : IDisposable
         {
             // The same identity replaces an unread alert of this configuration, so the pane keeps one
             // notification and shows the latest state.
-            _alertService.Show(new AlertRequest(id, placement, severity, title, message));
+            _alertService.Show(AlertRequest.Create(id, placement, severity, title, message));
         }
         catch (Exception exception)
         {

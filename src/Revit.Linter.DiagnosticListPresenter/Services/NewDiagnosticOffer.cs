@@ -437,18 +437,11 @@ internal sealed class NewDiagnosticOffer(
             ? DiagnosticListViewModel.Strings.NewDiagnosticsAlertMessageOne
             : DiagnosticListViewModel.Strings.NewDiagnosticsAlertMessage;
         // "Decide later" only hides the alert: the offer stays pending and returns on the next start.
-        alertService.Show(new AlertRequest(
-            AlertId,
-            AlertPlacement.Diagnostics,
-            AlertSeverity.Info,
-            title,
-            message,
-            Actions:
-            [
+        alertService.Show(AlertRequest.Info(AlertId, AlertPlacement.Diagnostics, title, message)
+            .WithActions(
                 new AlertAction(DiagnosticListViewModel.Strings.NewDiagnosticsAlertEnable, EnablePending),
-                new AlertAction(DiagnosticListViewModel.Strings.NewDiagnosticsAlertLater),
-            ],
-            OnDismiss: DismissPending));
+                new AlertAction(DiagnosticListViewModel.Strings.NewDiagnosticsAlertLater))
+            .WithDismiss(DismissPending));
     }
 
     private void ShowPreviewOffer(int count)
@@ -460,18 +453,11 @@ internal sealed class NewDiagnosticOffer(
             ? DiagnosticListViewModel.Strings.PreviewAlertMessageOne
             : DiagnosticListViewModel.Strings.PreviewAlertMessage;
         // The close button only hides the alert: the preview offer stays pending for the next start.
-        alertService.Show(new AlertRequest(
-            PreviewAlertId,
-            AlertPlacement.Diagnostics,
-            AlertSeverity.Info,
-            title,
-            message,
-            Actions:
-            [
+        alertService.Show(AlertRequest.Info(PreviewAlertId, AlertPlacement.Diagnostics, title, message)
+            .WithActions(
                 new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertEnable, EnablePreview),
                 new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertDecline, DeclinePreview),
-                new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertLater),
-            ]));
+                new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertLater)));
     }
 
     private void ShowPreviewWarning(IReadOnlyList<string> codes)
@@ -483,10 +469,9 @@ internal sealed class NewDiagnosticOffer(
         string message = codes.Count == 1
             ? DiagnosticListViewModel.Strings.PreviewWarningMessageOne
             : DiagnosticListViewModel.Strings.PreviewWarningMessage;
-        alertService.Show(new AlertRequest(
+        alertService.Show(AlertRequest.Info(
             PreviewWarningId,
             AlertPlacement.Diagnostics,
-            AlertSeverity.Info,
             title,
             message));
     }
