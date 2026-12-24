@@ -3,7 +3,6 @@ using Microsoft.Extensions.Localization;
 using System.Net.Http;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.Linter.Core.Abstractions.Services;
-using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 using Revit.Linter.DiagnosticTriggers.Abstractions.Services;
 using Revit.Linter.DiagnosticTriggers.Services;
 using Revit.Linter.Infrastructure.Services;

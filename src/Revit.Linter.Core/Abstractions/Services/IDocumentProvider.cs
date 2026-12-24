@@ -1,5 +1,3 @@
-using Autodesk.Revit.DB;
-
 namespace Revit.Linter.Core.Abstractions.Services;
 
 /// <summary>Provides the active document and finds open documents by their current title.</summary>

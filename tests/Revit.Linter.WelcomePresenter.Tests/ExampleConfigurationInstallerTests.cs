@@ -1,7 +1,4 @@
-using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.ConfigurationPath;
-using Revit.Linter.ConfigurationPath.Abstractions.Services;
-using Revit.Linter.ConfigurationPath.Services;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.Testing;
 using Revit.Linter.WelcomePresenter.Abstractions.Models;

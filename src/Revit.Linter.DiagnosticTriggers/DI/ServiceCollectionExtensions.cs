@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.Linter.DiagnosticTriggers.Abstractions.Services;
 using Revit.Linter.DiagnosticTriggers.Services;
 using Revit.Linter.Languages.DI;
