@@ -213,6 +213,9 @@
   <data name="userDiagnosticConfiguration_parseFailed_message" xml:space="preserve">
     <value>Конфигурацию диагностик не удалось разобрать, поэтому она считается пустой. Исправьте diagnostics.config.yaml и сохраните файл, чтобы перезагрузить правила.&#xA;{0}</value>
   </data>
+  <data name="formulaCompilation_failed_title" xml:space="preserve">
+    <value>Не удалось скомпилировать формулу</value>
+  </data>
   <data name="formulaCompilation_failed_message" xml:space="preserve">
     <value>Ошибка компиляции формулы. Исправьте файл конфигурации и перезапустите Revit.</value>
   </data>

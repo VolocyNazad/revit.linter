@@ -123,7 +123,8 @@ presenters adapt `ElementId` values through the generic link factory.
 configuration formulas into document predicates, element functions and native element filters. The
 diagnostic modules share them through `AddFormulaFactories` and compile the formulas of every
 configured rule while they register it. The runtime factories keep their fallback for any remaining
-compile failure, logged and reported through `IFormulaCompilationNotifier`.
+compile failure, logged and reported through `IFormulaCompilationNotifier`, which shows an inline alert
+in the Diagnostics pane.
 
 ## Presentation
 
