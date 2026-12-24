@@ -1,5 +1,3 @@
-using Autodesk.Revit.UI;
-
 namespace Revit.Linter.Infrastructure.Utils;
 
 internal static class TriggerListPaneUtils

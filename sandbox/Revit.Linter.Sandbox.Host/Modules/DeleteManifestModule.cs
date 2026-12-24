@@ -3,7 +3,6 @@ using ModularPipelines.Attributes;
 using ModularPipelines.Configuration;
 using ModularPipelines.Context;
 using ModularPipelines.Modules;
-using Revit.Linter.Sandbox.Host.Models;
 
 namespace Revit.Linter.Sandbox.Host.Modules;
 

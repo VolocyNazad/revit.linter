@@ -5,8 +5,6 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Models;
 using Revit.Linter.Diagnostic.Abstractions.Services;
 using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
-using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
-using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 
 namespace Revit.Linter.DiagnosticTriggers.Services;
 
