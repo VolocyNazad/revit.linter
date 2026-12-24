@@ -78,6 +78,32 @@ public sealed class DiagnosticReportExporterTests : IDisposable
     }
 
     [Fact]
+    public void Fluent_request_builder_fills_defaults_and_overrides()
+    {
+        DiagnosticReportExportLabels labels = CreateLabels();
+        DateTimeOffset exportedAt = new(2026, 10, 1, 10, 0, 0, TimeSpan.FromHours(5));
+
+        DiagnosticReportExportRequest request = DiagnosticReportExportRequest
+            .Create([], labels)
+            .WithTotalItemCount(5)
+            .ForDocument("Project A")
+            .WithFilters("wall", ["Error"], ["Active"])
+            .WithEnvironment("2025", "25.0.2.419", "1.8.0", exportedAt);
+
+        Assert.Empty(request.Items);
+        Assert.Equal(5, request.TotalItemCount);
+        Assert.Equal("Project A", request.TargetDocumentTitle);
+        Assert.Equal("wall", request.SearchText);
+        Assert.Equal(["Error"], request.Severities);
+        Assert.Equal(["Active"], request.States);
+        Assert.Same(labels, request.Labels);
+        Assert.Equal("2025", request.RevitVersion);
+        Assert.Equal("25.0.2.419", request.RevitBuild);
+        Assert.Equal("1.8.0", request.AddInVersion);
+        Assert.Equal(exportedAt, request.ExportedAt);
+    }
+
+    [Fact]
     public void Writer_saves_the_report_to_the_requested_path()
     {
         var writer = new DiagnosticReportExportWriter(
@@ -151,23 +177,23 @@ public sealed class DiagnosticReportExporterTests : IDisposable
         return path;
     }
 
-    private static DiagnosticReportExportRequest CreateExportRequest() => new(
-        [
-            new DiagnosticReportExportItem(
-                "Error", "Error", "ELM002", "Wall", "Project A",
-                new DateTimeOffset(2026, 10, 1, 9, 30, 0, TimeSpan.FromHours(5)),
-                false, null, "101", [], ["Project"])
-        ],
-        TotalItemCount: 1,
-        TargetDocumentTitle: "Project A",
-        SearchText: null,
-        Severities: ["Error"],
-        States: ["Active"],
-        Labels: CreateLabels(),
-        RevitVersion: "2025",
-        RevitBuild: "25.0.2.419",
-        AddInVersion: "1.8.0",
-        ExportedAt: new DateTimeOffset(2026, 10, 1, 10, 0, 0, TimeSpan.FromHours(5)));
+    private static DiagnosticReportExportRequest CreateExportRequest() =>
+        DiagnosticReportExportRequest
+            .Create(
+                [
+                    new DiagnosticReportExportItem(
+                        "Error", "Error", "ELM002", "Wall", "Project A",
+                        new DateTimeOffset(2026, 10, 1, 9, 30, 0, TimeSpan.FromHours(5)),
+                        false, null, "101", [], ["Project"]),
+                ],
+                CreateLabels())
+            .ForDocument("Project A")
+            .WithFilters(null, ["Error"], ["Active"])
+            .WithEnvironment(
+                "2025",
+                "25.0.2.419",
+                "1.8.0",
+                new DateTimeOffset(2026, 10, 1, 10, 0, 0, TimeSpan.FromHours(5)));
 
     private static DiagnosticReportExportLabels CreateLabels(string listSeparator = ",")
     {
