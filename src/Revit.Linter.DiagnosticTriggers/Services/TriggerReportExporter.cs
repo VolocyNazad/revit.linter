@@ -68,18 +68,15 @@ internal sealed class TriggerReportExporter(
             DiagnosticReportExportLocalizations.GetString,
             DiagnosticSeverityLocalizations.GetString);
 
-        return new DiagnosticReportExportRequest(
-            items,
-            collection.Reports.Count,
-            document.Title,
-            null,
-            [],
-            [],
-            labels,
-            environment.RevitVersion,
-            environment.RevitBuild,
-            environment.AddInVersion,
-            now);
+        return DiagnosticReportExportRequest
+            .Create(items, labels)
+            .WithTotalItemCount(collection.Reports.Count)
+            .ForDocument(document.Title)
+            .WithEnvironment(
+                environment.RevitVersion,
+                environment.RevitBuild,
+                environment.AddInVersion,
+                now);
     }
 
     private static ElementId? TryGetElementId(Element? element)

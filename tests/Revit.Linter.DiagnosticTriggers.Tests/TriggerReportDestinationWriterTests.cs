@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
@@ -247,51 +246,11 @@ public sealed class TriggerReportDestinationWriterTests : IDisposable
             transport ?? new FakeTransport(),
             logger ?? NullLogger<TriggerReportDestinationWriter>.Instance);
 
-    private static DiagnosticReportExportRequest CreateRequest() => new(
-        [],
-        0,
-        "Document",
-        null,
-        [],
-        [],
-        new DiagnosticReportExportLabels
-        {
-            Culture = CultureInfo.InvariantCulture,
-            UiCulture = CultureInfo.InvariantCulture,
-            SeverityHeader = "Severity",
-            CodeHeader = "Code",
-            MessageHeader = "Message",
-            DocumentHeader = "Document",
-            CreatedHeader = "Created",
-            TagsHeader = "Tags",
-            ReportTitle = "Report",
-            GeneratedLabel = "Generated",
-            TotalLabel = "Total",
-            SummaryByCodeTitle = "Summary",
-            CountHeader = "Count",
-            DetailsTitle = "Details",
-            NoResultsText = "No results",
-            ErrorText = "Error",
-            WarningText = "Warning",
-            MessageText = "Message",
-            AllDocumentsText = "All documents",
-            SearchLabel = "Search",
-            SearchPlaceholder = "Search",
-            SeverityFilterLabel = "Severity",
-            CodeFilterLabel = "Code",
-            DocumentFilterLabel = "Document",
-            TagFilterLabel = "Tag",
-            GroupByLabel = "Group by",
-            GroupNoneText = "None",
-            AllText = "All",
-            ClearFiltersText = "Clear",
-            ResetColumnWidthsText = "Reset",
-            FilteredCountFormat = "{0} of {1}",
-        },
-        "2025",
-        "build",
-        "1.0",
-        DateTimeOffset.Now);
+    private static DiagnosticReportExportRequest CreateRequest() =>
+        DiagnosticReportExportRequest
+            .Create([], DiagnosticReportExportLabelsFactory.Create(key => key, key => key))
+            .ForDocument("Document")
+            .WithEnvironment("2025", "build", "1.0", DateTimeOffset.Now);
 
     private sealed class FakeContentRenderer(DiagnosticReportRenderedContent? content = null) : IDiagnosticReportContentRenderer
     {

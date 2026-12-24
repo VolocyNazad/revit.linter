@@ -67,28 +67,29 @@ internal sealed partial class DiagnosticReportViewModel
         DiagnosticReportExportLabels labels = DiagnosticReportExportLabelsFactory.Create(
             DiagnosticReportExportLocalizations.GetString,
             DiagnosticSeverityLocalizations.GetString);
-        DiagnosticReportExportRequest request = new(
-            items,
-            Collection.Count,
-            string.IsNullOrWhiteSpace(TargetDocumentTitle) ? null : TargetDocumentTitle,
-            string.IsNullOrWhiteSpace(SearchField) ? null : SearchField,
-            SeverityFilters
-                .OfType<DiagnosticSeverityFilterViewModel>()
-                .Where(filter => filter.IsActive)
-                .Select(filter => filter.Value.ToString())
-                .ToArray(),
-            Filters
-                .Where(filter => filter.IsActive)
-                .Select(filter => filter is FilterViewModel<DiagnosticReportItemViewModel, bool> state
-                    && state.Value
-                    ? "Obsolete"
-                    : "Actual")
-                .ToArray(),
-            labels,
-            _applicationEnvironment.RevitVersion,
-            _applicationEnvironment.RevitBuild,
-            _applicationEnvironment.AddInVersion,
-            DateTimeOffset.Now);
+        DiagnosticReportExportRequest request = DiagnosticReportExportRequest
+            .Create(items, labels)
+            .WithTotalItemCount(Collection.Count)
+            .ForDocument(string.IsNullOrWhiteSpace(TargetDocumentTitle) ? null : TargetDocumentTitle)
+            .WithFilters(
+                string.IsNullOrWhiteSpace(SearchField) ? null : SearchField,
+                SeverityFilters
+                    .OfType<DiagnosticSeverityFilterViewModel>()
+                    .Where(filter => filter.IsActive)
+                    .Select(filter => filter.Value.ToString())
+                    .ToArray(),
+                Filters
+                    .Where(filter => filter.IsActive)
+                    .Select(filter => filter is FilterViewModel<DiagnosticReportItemViewModel, bool> state
+                        && state.Value
+                        ? "Obsolete"
+                        : "Actual")
+                    .ToArray())
+            .WithEnvironment(
+                _applicationEnvironment.RevitVersion,
+                _applicationEnvironment.RevitBuild,
+                _applicationEnvironment.AddInVersion,
+                DateTimeOffset.Now);
         DiagnosticReportExportResult result = _exportService.Export(request);
         if (result.Completed && result.Extension is not null)
             _activityStream.Publish(new DiagnosticReportExportedActivity(result.Extension));
