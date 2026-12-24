@@ -25,11 +25,35 @@ internal sealed class DiagnosticAlertDesignData(
     /// <summary>Gets the short heading.</summary>
     public string Title { get; } = title;
 
-    /// <summary>Gets the explanation under the heading.</summary>
+    /// <summary>Gets the complete explanation under the heading.</summary>
     public string Message { get; } = message;
+
+    /// <summary>Gets the visible part of the explanation.</summary>
+    public string VisibleMessage { get; } = message;
+
+    /// <summary>Gets the complete cause list shown in the popup.</summary>
+    public string ExpandedMessage { get; } = message;
+
+    /// <summary>Gets the label of the expander that opens the folded causes.</summary>
+    public string ExpanderText { get; } = string.Empty;
+
+    /// <summary>Gets whether the alert folds some of its cause lines behind the expander.</summary>
+    public bool HasHiddenLines => false;
 
     /// <summary>Gets whether the alert shows the explanation.</summary>
     public bool HasMessage => !string.IsNullOrWhiteSpace(Message);
+
+    /// <summary>Gets the localized tooltip of the expander that opens the folded causes.</summary>
+    public string ExpandListToolTip => AlertViewModel.Strings.ExpandListToolTip;
+
+    /// <summary>Gets or sets whether the popup with all causes is open.</summary>
+    public bool IsListExpanded { get; set; }
+
+    /// <summary>Gets the command that opens the popup with all causes.</summary>
+    public ICommand ExpandListCommand { get; } = new RelayCommand(() => { });
+
+    /// <summary>Gets the command that marks the expanded causes popup as closed.</summary>
+    public ICommand CollapseListCommand { get; } = new RelayCommand(() => { });
 
     /// <summary>Gets the queue position shown in the corner, or <see langword="null"/> when the alert is alone.</summary>
     public string? CounterText { get; } = counterText;

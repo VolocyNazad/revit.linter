@@ -136,7 +136,7 @@
     <value>Расписание</value>
   </data>
   <data name="settingsFile_loadFailed_message" xml:space="preserve">
-    <value>Изменения файла настроек «{0}» не применены. Используются предыдущие корректные значения.&#xA;&#xA;{1}</value>
+    <value>Изменения файла настроек «{0}» не применены. Используются предыдущие корректные значения.&#xA;{1}</value>
   </data>
   <data name="diagnosticCatalog_refreshFailed_title" xml:space="preserve">
     <value>Правила диагностик не перезагружены</value>

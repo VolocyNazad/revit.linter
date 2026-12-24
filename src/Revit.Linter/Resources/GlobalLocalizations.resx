@@ -136,7 +136,7 @@
     <value>Schedule</value>
   </data>
   <data name="settingsFile_loadFailed_message" xml:space="preserve">
-    <value>Changes to the settings file '{0}' were not applied. The previous valid values are still in use.&#xA;&#xA;{1}</value>
+    <value>Changes to the settings file '{0}' were not applied. The previous valid values are still in use.&#xA;{1}</value>
   </data>
   <data name="diagnosticCatalog_refreshFailed_title" xml:space="preserve">
     <value>Diagnostic rules were not reloaded</value>

@@ -75,6 +75,59 @@ public sealed class AlertViewModelTests
     }
 
     [Fact]
+    public void A_long_alert_message_shows_the_lead_and_three_causes_behind_an_expander()
+    {
+        string message = string.Join(
+            "\n",
+            "Lead sentence",
+            "cause 1",
+            "cause 2",
+            "cause 3",
+            "cause 4",
+            "cause 5");
+        var viewModel = new AlertViewModel(
+            new Alert("offer", AlertSeverity.Warning, "Title", message, [], IsDismissible: true),
+            () => { });
+
+        Assert.Equal(
+            string.Join(Environment.NewLine, "Lead sentence", "cause 1", "cause 2", "cause 3"),
+            viewModel.VisibleMessage);
+        Assert.True(viewModel.HasHiddenLines);
+        Assert.Equal("+2", viewModel.ExpanderText);
+        Assert.Contains("\u2022 cause 1", viewModel.ExpandedMessage, StringComparison.Ordinal);
+        Assert.Contains("\u2022 cause 5", viewModel.ExpandedMessage, StringComparison.Ordinal);
+        Assert.NotEmpty(viewModel.ExpandListToolTip);
+        Assert.False(viewModel.IsListExpanded);
+
+        viewModel.ExpandListCommand.Execute(null);
+        Assert.True(viewModel.IsListExpanded);
+
+        viewModel.CollapseListCommand.Execute(null);
+        Assert.False(viewModel.IsListExpanded);
+    }
+
+    [Fact]
+    public void A_short_alert_message_is_not_folded()
+    {
+        string message = string.Join(
+            "\n",
+            "Lead sentence",
+            "cause 1",
+            "cause 2",
+            "cause 3");
+        var viewModel = new AlertViewModel(
+            new Alert("offer", AlertSeverity.Warning, "Title", message, [], IsDismissible: true),
+            () => { });
+
+        Assert.Equal(
+            string.Join(Environment.NewLine, "Lead sentence", "cause 1", "cause 2", "cause 3"),
+            viewModel.VisibleMessage);
+        Assert.False(viewModel.HasHiddenLines);
+        Assert.Empty(viewModel.ExpanderText);
+        Assert.Empty(viewModel.ExpandedMessage);
+    }
+
+    [Fact]
     public void The_navigation_commands_switch_to_the_neighbouring_alerts()
     {
         int previous = 0;

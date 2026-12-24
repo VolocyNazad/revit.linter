@@ -6,4 +6,5 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="previous_toolTip" xml:space="preserve"><value>Previous notification</value></data>
   <data name="next_toolTip" xml:space="preserve"><value>Next notification</value></data>
+  <data name="expandList_toolTip" xml:space="preserve"><value>Show the full list</value></data>
 </root>
