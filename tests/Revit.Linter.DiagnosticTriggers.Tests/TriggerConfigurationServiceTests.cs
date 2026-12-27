@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.ConfigurationPath.Services;
 using Revit.Linter.Core.Abstractions.Services;
@@ -12,22 +14,9 @@ namespace Revit.Linter.DiagnosticTriggers.Tests;
 
 public sealed class TriggerConfigurationServiceTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), nameof(TriggerConfigurationServiceTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _directory = new(nameof(TriggerConfigurationServiceTests));
 
-    public TriggerConfigurationServiceTests() => Directory.CreateDirectory(_directory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     [Fact]
     public void Resolver_merges_defaults_and_trigger_overrides()
@@ -265,7 +254,7 @@ public sealed class TriggerConfigurationServiceTests : IDisposable
     [Fact]
     public void Configured_triggers_combine_the_user_file_and_the_installed_example()
     {
-        string documents = Path.Combine(_directory, "documents");
+        string documents = Path.Combine(_directory.Path, "documents");
         ConfigurationPaths paths = new(2050, documents);
         Directory.CreateDirectory(paths.Directory);
         Directory.CreateDirectory(Path.GetDirectoryName(paths.ExampleTriggersConfigPath)!);
@@ -307,7 +296,7 @@ public sealed class TriggerConfigurationServiceTests : IDisposable
     [Fact]
     public void Missing_file_means_no_triggers()
     {
-        using TriggerConfigurationService service = CreateService(Path.Combine(_directory, "missing.yaml"));
+        using TriggerConfigurationService service = CreateService(Path.Combine(_directory.Path, "missing.yaml"));
 
         Assert.Empty(service.GetTriggers());
         Assert.Null(service.CurrentProblems);
@@ -316,7 +305,7 @@ public sealed class TriggerConfigurationServiceTests : IDisposable
     [Fact]
     public void Invalid_file_reports_the_problem_without_loading_triggers()
     {
-        string path = Path.Combine(_directory, "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "triggers.config.yaml");
         File.WriteAllText(path, "version: 1\ntriggers: [\n");
         using TriggerConfigurationService service = CreateService(path);
         ITriggerConfigurationProblemSource problems = service;
@@ -341,7 +330,7 @@ public sealed class TriggerConfigurationServiceTests : IDisposable
     [Fact]
     public async Task Configured_triggers_snapshot_survives_a_file_error_and_refreshes_after_the_fix()
     {
-        string path = Path.Combine(_directory, "snapshot", "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "snapshot", "triggers.config.yaml");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 #pragma warning disable S6966 // Asynchronous file APIs are unavailable in .NET Framework 4.8.
         File.WriteAllText(path, """
@@ -421,7 +410,7 @@ public sealed class TriggerConfigurationServiceTests : IDisposable
     [Fact]
     public async Task Writing_trigger_file_raises_one_external_change_notification()
     {
-        string path = Path.Combine(_directory, "watched", "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "watched", "triggers.config.yaml");
         using TriggerConfigurationService service = CreateService(path);
         int external = 0;
         service.ExternallyChanged += (_, _) => Interlocked.Increment(ref external);
@@ -437,7 +426,7 @@ public sealed class TriggerConfigurationServiceTests : IDisposable
     [Fact]
     public async Task Own_trigger_write_does_not_raise_external_notification()
     {
-        string path = Path.Combine(_directory, "own-write", "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "own-write", "triggers.config.yaml");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 #pragma warning disable S6966 // Asynchronous file APIs are unavailable in .NET Framework 4.8.
         File.WriteAllText(path, """
@@ -469,7 +458,7 @@ public sealed class TriggerConfigurationServiceTests : IDisposable
     [Fact]
     public async Task External_trigger_write_right_after_own_write_is_still_reported()
     {
-        string path = Path.Combine(_directory, "own-then-external", "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "own-then-external", "triggers.config.yaml");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 #pragma warning disable S6966 // Asynchronous file APIs are unavailable in .NET Framework 4.8.
         File.WriteAllText(path, """
@@ -502,7 +491,7 @@ public sealed class TriggerConfigurationServiceTests : IDisposable
     [Fact]
     public void Delete_trigger_edits_the_file_and_raises_changed()
     {
-        string path = Path.Combine(_directory, "delete", "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "delete", "triggers.config.yaml");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, """
             # keep this comment

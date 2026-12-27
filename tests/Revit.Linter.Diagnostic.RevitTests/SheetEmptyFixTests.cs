@@ -18,13 +18,7 @@ public sealed class SheetEmptyFixTests : ProjectDocumentTestBase
         ElementId sheetId = sheet.Id;
         var fix = new DeleteEmptySheet();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test sheet"))
-        {
-            transaction.Start();
-            result = fix.Execute(sheet);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, sheet);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0017");
         await Assert.That(result).IsTrue();

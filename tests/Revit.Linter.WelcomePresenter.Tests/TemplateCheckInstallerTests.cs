@@ -10,6 +10,10 @@ namespace Revit.Linter.WelcomePresenter.Tests;
 
 public sealed class TemplateCheckInstallerTests : IDisposable
 {
+    private readonly TempDirectory _tempDirectory = new(nameof(TemplateCheckInstallerTests));
+
+    public void Dispose() => _tempDirectory.Dispose();
+
     // Each block holds the single project-parameter rule and one custom fill check per text
     // parameter of the ADSK template. The counts are the same in both group editions.
     public static TheoryData<TemplateCheckPack, string, int, int> CheckPacks => new()
@@ -27,25 +31,6 @@ public sealed class TemplateCheckInstallerTests : IDisposable
     private const int ExampleCustomRuleCount = 6;
 
     private const string ForgeGroupPrefix = "autodesk.parameter.group:";
-
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(),
-        nameof(TemplateCheckInstallerTests),
-        Guid.NewGuid().ToString("N"));
-
-    public TemplateCheckInstallerTests() => Directory.CreateDirectory(_tempDirectory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempDirectory)) Directory.Delete(_tempDirectory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
 
     private static string ReadExampleTemplate(string language, string fileName) => File.ReadAllText(
         Path.Combine(
@@ -101,7 +86,7 @@ public sealed class TemplateCheckInstallerTests : IDisposable
         foreach (bool useLegacyParameterGroups in new[] { true, false })
         {
             string directory = Path.Combine(
-                _tempDirectory, "packs", useLegacyParameterGroups ? "legacy" : "forge", code);
+                _tempDirectory.Path, "packs", useLegacyParameterGroups ? "legacy" : "forge", code);
             DiagnosticConfigurationFile file = ReadInstalledFile(
                 directory, [pack], useLegacyParameterGroups: useLegacyParameterGroups);
 
@@ -175,12 +160,12 @@ public sealed class TemplateCheckInstallerTests : IDisposable
         foreach (TemplateCheckPack pack in Enum.GetValues(typeof(TemplateCheckPack)).Cast<TemplateCheckPack>())
         {
             DiagnosticRule legacy = Assert.Single(
-                ReadInstalledFile(Path.Combine(_tempDirectory, "same", "legacy", pack.ToString()), [pack])
+                ReadInstalledFile(Path.Combine(_tempDirectory.Path, "same", "legacy", pack.ToString()), [pack])
                     .Rules,
                 rule => rule.Type == "parameter");
             DiagnosticRule forge = Assert.Single(
                 ReadInstalledFile(
-                    Path.Combine(_tempDirectory, "same", "forge", pack.ToString()),
+                    Path.Combine(_tempDirectory.Path, "same", "forge", pack.ToString()),
                     [pack],
                     useLegacyParameterGroups: false).Rules,
                 rule => rule.Type == "parameter");
@@ -243,7 +228,7 @@ public sealed class TemplateCheckInstallerTests : IDisposable
             .ToArray();
 
         DiagnosticConfigurationFile combined = ReadInstalledFile(
-            Path.Combine(_tempDirectory, "unique-all", useLegacyParameterGroups.ToString()), packs,
+            Path.Combine(_tempDirectory.Path, "unique-all", useLegacyParameterGroups.ToString()), packs,
             useLegacyParameterGroups: useLegacyParameterGroups);
         string[] combinedFillCodes = combined.Rules
             .Where(rule => IsFillRule(rule, "CSTM4"))
@@ -257,7 +242,7 @@ public sealed class TemplateCheckInstallerTests : IDisposable
         {
             string prefix = GetFillCodePrefix(pack);
             DiagnosticConfigurationFile blockFile = ReadInstalledFile(
-                Path.Combine(_tempDirectory, "unique", useLegacyParameterGroups.ToString(), prefix),
+                Path.Combine(_tempDirectory.Path, "unique", useLegacyParameterGroups.ToString(), prefix),
                 [pack],
                 useLegacyParameterGroups: useLegacyParameterGroups);
             string[] codes = blockFile.Rules
@@ -286,10 +271,10 @@ public sealed class TemplateCheckInstallerTests : IDisposable
         string prefix = GetFillCodePrefix(pack);
 
         DiagnosticConfigurationFile english = ReadInstalledFile(
-            Path.Combine(_tempDirectory, "localized-en", useLegacyParameterGroups.ToString()), [pack],
+            Path.Combine(_tempDirectory.Path, "localized-en", useLegacyParameterGroups.ToString()), [pack],
             useLegacyParameterGroups: useLegacyParameterGroups);
         DiagnosticConfigurationFile russian = ReadInstalledFile(
-            Path.Combine(_tempDirectory, "localized-ru", useLegacyParameterGroups.ToString()), [pack], "ru",
+            Path.Combine(_tempDirectory.Path, "localized-ru", useLegacyParameterGroups.ToString()), [pack], "ru",
             useLegacyParameterGroups);
 
         Dictionary<string, DiagnosticRule> englishFills = english.Rules
@@ -314,7 +299,7 @@ public sealed class TemplateCheckInstallerTests : IDisposable
     [Fact]
     public void Install_appends_every_selected_pack_in_code_order()
     {
-        string directory = Path.Combine(_tempDirectory, "order");
+        string directory = Path.Combine(_tempDirectory.Path, "order");
 
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
             directory,
@@ -343,7 +328,7 @@ public sealed class TemplateCheckInstallerTests : IDisposable
     [Fact]
     public void Install_with_only_check_packs_keeps_the_element_checks()
     {
-        string directory = Path.Combine(_tempDirectory, "checks-only");
+        string directory = Path.Combine(_tempDirectory.Path, "checks-only");
 
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
             directory,
@@ -363,7 +348,7 @@ public sealed class TemplateCheckInstallerTests : IDisposable
     [Fact]
     public void Install_supports_check_packs_for_revit_2024_and_newer()
     {
-        string directory = Path.Combine(_tempDirectory, "forge-edition");
+        string directory = Path.Combine(_tempDirectory.Path, "forge-edition");
 
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
             directory,
@@ -407,8 +392,8 @@ public sealed class TemplateCheckInstallerTests : IDisposable
     [Fact]
     public void Install_without_packs_produces_the_plain_example()
     {
-        string withPacksDirectory = Path.Combine(_tempDirectory, "plain-a");
-        string plainDirectory = Path.Combine(_tempDirectory, "plain-b");
+        string withPacksDirectory = Path.Combine(_tempDirectory.Path, "plain-a");
+        string plainDirectory = Path.Combine(_tempDirectory.Path, "plain-b");
         ExampleInstallationResult plain = ExampleConfigurationInstaller.Install(
             plainDirectory,
             [ExampleDiscipline.Mep],
@@ -431,7 +416,7 @@ public sealed class TemplateCheckInstallerTests : IDisposable
     public void Install_rejects_an_empty_selection()
     {
         Assert.Throws<ArgumentException>(() => ExampleConfigurationInstaller.Install(
-            _tempDirectory, [], [], _ => string.Empty, _ => string.Empty, useLegacyParameterGroups: true));
+            _tempDirectory.Path, [], [], _ => string.Empty, _ => string.Empty, useLegacyParameterGroups: true));
     }
 
     [Theory]

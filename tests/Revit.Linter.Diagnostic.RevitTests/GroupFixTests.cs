@@ -14,13 +14,7 @@ public sealed class GroupFixTests : ProjectDocumentTestBase
         ElementId groupId = group.Id;
         var fix = new UngroupGroup();
 
-        bool result;
-        using (Transaction transaction = new(document, "Ungroup test group"))
-        {
-            transaction.Start();
-            result = fix.Execute(group);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, group);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0027");
         await Assert.That(result).IsTrue();
@@ -43,13 +37,7 @@ public sealed class GroupFixTests : ProjectDocumentTestBase
 
         await Assert.That(inner.GroupId).IsNotEqualTo(ElementId.InvalidElementId);
 
-        bool result;
-        using (Transaction transaction = new(document, "Ungroup test nested group"))
-        {
-            transaction.Start();
-            result = fix.Execute(inner);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, inner);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0021");
         await Assert.That(result).IsTrue();
@@ -72,13 +60,7 @@ public sealed class GroupFixTests : ProjectDocumentTestBase
         }
         var fix = new UngroupGroup();
 
-        bool result;
-        using (Transaction transaction = new(document, "Ungroup test element"))
-        {
-            transaction.Start();
-            result = fix.Execute(target);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, target);
 
         await Assert.That(result).IsFalse();
     }

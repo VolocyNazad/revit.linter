@@ -361,7 +361,8 @@ path rule and the file watch live in `tests/Revit.Linter.TypeCatalogDiagnostics.
 `DOC006`, `DOC007`), their filters, the unused-table fix and the formula reader. It registers through
 `AddSizeTableDiagnostics`, depends on `Revit.Linter.Core`, `IDotUnderstand` and the Revit API,
 and does not use `DocumentQueries`. Its Revit tests live in
-`tests/Revit.Linter.SizeTableDiagnostics.RevitTests`.
+`tests/Revit.Linter.SizeTableDiagnostics.RevitTests`; the headless formula reader tests live in
+`tests/Revit.Linter.SizeTableDiagnostics.Tests`.
 
 `Revit.Linter.FragileFamilyParametersDiagnostics` owns the fragile family parameter check (`SHRD0043`),
 its filters, its select-only visualization pipeline and the probing helpers that change and roll back the

@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.DiagnosticConfiguration.Parsing;
@@ -75,21 +77,14 @@ public sealed class DiagnosticConfigurationReaderTests
     [Fact]
     public void TryReadFile_converts_a_yaml_failure_into_a_failed_result()
     {
-        string directory = Path.Combine(Path.GetTempPath(), nameof(DiagnosticConfigurationReaderTests), Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
-        string path = Path.Combine(directory, "diagnostics.config.yaml");
+        using TempDirectory directory = new(nameof(DiagnosticConfigurationReaderTests));
+        string path = directory.GetPath("diagnostics.config.yaml");
         File.WriteAllText(path, "rules: [\n");
-        try
-        {
-            bool loaded = DiagnosticConfigurationReader.TryReadFile(path, out DiagnosticConfigurationFile? file, out Exception? error);
 
-            Assert.False(loaded);
-            Assert.Null(file);
-            Assert.IsAssignableFrom<YamlException>(error);
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        bool loaded = DiagnosticConfigurationReader.TryReadFile(path, out DiagnosticConfigurationFile? file, out Exception? error);
+
+        Assert.False(loaded);
+        Assert.Null(file);
+        Assert.IsAssignableFrom<YamlException>(error);
     }
 }

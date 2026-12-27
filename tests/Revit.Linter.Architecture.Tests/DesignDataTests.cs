@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
@@ -20,7 +22,7 @@ namespace Revit.Linter.Architecture.Tests;
 /// </remarks>
 public sealed class DesignDataTests
 {
-    private static readonly string RepositoryRoot = FindRepositoryRoot();
+    private static readonly string RepositoryRootPath = RepositoryRoot.Find();
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
     private static readonly XNamespace Design = "http://schemas.microsoft.com/expression/blend/2008";
 
@@ -302,7 +304,7 @@ public sealed class DesignDataTests
     private static IReadOnlyList<ViewFile> LoadViews()
     {
         var views = new List<ViewFile>();
-        foreach (string file in Directory.EnumerateFiles(Path.Combine(RepositoryRoot, "src"), "*.xaml", SearchOption.AllDirectories))
+        foreach (string file in Directory.EnumerateFiles(Path.Combine(RepositoryRootPath, "src"), "*.xaml", SearchOption.AllDirectories))
         {
             if (IsBuildOutput(file)) continue;
             if (ToRelativePath(file).IndexOf("/Views/", StringComparison.Ordinal) < 0) continue;
@@ -328,7 +330,7 @@ public sealed class DesignDataTests
     private static IReadOnlyDictionary<string, HashSet<string>> LoadDesignDataBaseMembers()
     {
         var members = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        string sourceRoot = Path.Combine(RepositoryRoot, "src");
+        string sourceRoot = Path.Combine(RepositoryRootPath, "src");
         foreach (string file in Directory.EnumerateFiles(sourceRoot, "*.cs", SearchOption.AllDirectories))
         {
             if (IsBuildOutput(file)) continue;
@@ -409,7 +411,7 @@ public sealed class DesignDataTests
     {
         var keys = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         var sources = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (string file in Directory.EnumerateFiles(Path.Combine(RepositoryRoot, "src"), "*.resx", SearchOption.AllDirectories))
+        foreach (string file in Directory.EnumerateFiles(Path.Combine(RepositoryRootPath, "src"), "*.resx", SearchOption.AllDirectories))
         {
             if (IsBuildOutput(file)) continue;
 
@@ -483,14 +485,14 @@ public sealed class DesignDataTests
     }
 
     private static IEnumerable<string> DesignFiles() =>
-        Directory.EnumerateFiles(Path.Combine(RepositoryRoot, "src"), "*.cs", SearchOption.AllDirectories)
+        Directory.EnumerateFiles(Path.Combine(RepositoryRootPath, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(file => !IsBuildOutput(file) && IsDesignFile(file));
 
     private static bool IsDesignFile(string file) =>
         Path.GetFileName(Path.GetDirectoryName(file)) == "DesignData";
 
     private static IEnumerable<string> ProjectFiles(string project, string pattern) =>
-        Directory.EnumerateFiles(Path.Combine(RepositoryRoot, "src", project), pattern, SearchOption.AllDirectories)
+        Directory.EnumerateFiles(Path.Combine(RepositoryRootPath, "src", project), pattern, SearchOption.AllDirectories)
             .Where(file => !IsBuildOutput(file));
 
     private static string ProjectOf(string file)
@@ -511,9 +513,9 @@ public sealed class DesignDataTests
     private static string ToRelativePath(string file)
     {
         string separator = Path.DirectorySeparatorChar.ToString();
-        string root = RepositoryRoot.EndsWith(separator, StringComparison.Ordinal)
-            ? RepositoryRoot
-            : RepositoryRoot + separator;
+        string root = RepositoryRootPath.EndsWith(separator, StringComparison.Ordinal)
+            ? RepositoryRootPath
+            : RepositoryRootPath + separator;
         string relative = file.StartsWith(root, StringComparison.OrdinalIgnoreCase)
             ? file.Substring(root.Length)
             : file;
@@ -525,21 +527,6 @@ public sealed class DesignDataTests
         || ToRelativePath(file).IndexOf("/obj/", StringComparison.Ordinal) >= 0;
 
     private static string WithoutStringLiterals(string content) => StringLiteral.Replace(content, "\"\"");
-
-    private static string FindRepositoryRoot()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "Revit.Linter.slnx")))
-                return directory.FullName;
-
-            directory = directory.Parent;
-        }
-
-        throw new InvalidOperationException(
-            "The repository root was not found above the test output directory.");
-    }
 
     private sealed record ViewFile(string Path, string Project, XDocument Document)
     {

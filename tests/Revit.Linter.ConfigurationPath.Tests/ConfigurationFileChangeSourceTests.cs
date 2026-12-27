@@ -1,17 +1,19 @@
 #pragma warning disable S6966 // Asynchronous file APIs are unavailable in .NET Framework 4.8.
+using Revit.Linter.Testing;
 using static Revit.Linter.Testing.FileWatcherTest;
 
 namespace Revit.Linter.ConfigurationPath.Tests;
 
 public sealed class ConfigurationFileChangeSourceTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), nameof(ConfigurationFileChangeSourceTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _tempDirectory = new(nameof(ConfigurationFileChangeSourceTests));
+
+    public void Dispose() => _tempDirectory.Dispose();
 
     [Fact]
     public void Constructor_creates_configuration_directory()
     {
-        string filePath = GetPath("nested", "configuration.yaml");
+        string filePath = _tempDirectory.GetPath("nested", "configuration.yaml");
 
         using var source = new ConfigurationFileChangeSource(filePath);
 
@@ -21,7 +23,7 @@ public sealed class ConfigurationFileChangeSourceTests : IDisposable
     [Fact]
     public async Task Creating_watched_file_notifies_subscriber()
     {
-        string filePath = GetPath("configuration.yaml");
+        string filePath = _tempDirectory.GetPath("configuration.yaml");
         using var source = new ConfigurationFileChangeSource(filePath);
         var notified = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         using IDisposable subscription = source.OnChange(() => notified.TrySetResult(true));
@@ -35,8 +37,8 @@ public sealed class ConfigurationFileChangeSourceTests : IDisposable
     [Fact]
     public async Task Updating_watched_file_notifies_subscriber()
     {
-        string filePath = GetPath("configuration.yaml");
-        Directory.CreateDirectory(_tempDirectory);
+        string filePath = _tempDirectory.GetPath("configuration.yaml");
+        Directory.CreateDirectory(_tempDirectory.Path);
         File.WriteAllText(filePath, "value: initial");
         using var source = new ConfigurationFileChangeSource(filePath);
 
@@ -50,8 +52,8 @@ public sealed class ConfigurationFileChangeSourceTests : IDisposable
     [Fact]
     public async Task Deleting_watched_file_notifies_subscriber()
     {
-        string filePath = GetPath("configuration.yaml");
-        Directory.CreateDirectory(_tempDirectory);
+        string filePath = _tempDirectory.GetPath("configuration.yaml");
+        Directory.CreateDirectory(_tempDirectory.Path);
         File.WriteAllText(filePath, "value: initial");
         using var source = new ConfigurationFileChangeSource(filePath);
 
@@ -65,9 +67,9 @@ public sealed class ConfigurationFileChangeSourceTests : IDisposable
     [Fact]
     public async Task Renaming_watched_file_notifies_subscriber()
     {
-        string filePath = GetPath("configuration.yaml");
-        string renamedPath = GetPath("configuration.backup.yaml");
-        Directory.CreateDirectory(_tempDirectory);
+        string filePath = _tempDirectory.GetPath("configuration.yaml");
+        string renamedPath = _tempDirectory.GetPath("configuration.backup.yaml");
+        Directory.CreateDirectory(_tempDirectory.Path);
         File.WriteAllText(filePath, "value: initial");
         using var source = new ConfigurationFileChangeSource(filePath);
 
@@ -81,7 +83,7 @@ public sealed class ConfigurationFileChangeSourceTests : IDisposable
     [Fact]
     public async Task Disposed_subscription_is_not_notified()
     {
-        string filePath = GetPath("configuration.yaml");
+        string filePath = _tempDirectory.GetPath("configuration.yaml");
         using var source = new ConfigurationFileChangeSource(filePath);
         int notificationCount = 0;
         IDisposable subscription = source.OnChange(() => Interlocked.Increment(ref notificationCount));
@@ -96,20 +98,13 @@ public sealed class ConfigurationFileChangeSourceTests : IDisposable
     [Fact]
     public void Disposed_source_rejects_new_subscriptions()
     {
-        string filePath = GetPath("configuration.yaml");
+        string filePath = _tempDirectory.GetPath("configuration.yaml");
         var source = new ConfigurationFileChangeSource(filePath);
         source.Dispose();
 
         Assert.Throws<ObjectDisposedException>(() => source.OnChange(() => { }));
         source.Dispose();
     }
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory)) Directory.Delete(_tempDirectory, recursive: true);
-    }
-
-    private string GetPath(params string[] parts) => parts.Aggregate(_tempDirectory, Path.Combine);
 
     private static async Task AssertNotification(
         ConfigurationFileChangeSource source, Func<Task> change)

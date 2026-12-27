@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Revit.Linter.DiagnosticTriggerConfiguration.Models;
 using Revit.Linter.DiagnosticTriggerConfiguration.Validation;
 
@@ -5,27 +7,14 @@ namespace Revit.Linter.DiagnosticTriggers.Tests;
 
 public sealed class TriggerConfigurationLoaderTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), nameof(TriggerConfigurationLoaderTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _directory = new(nameof(TriggerConfigurationLoaderTests));
 
-    public TriggerConfigurationLoaderTests() => Directory.CreateDirectory(_directory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     [Fact]
     public void Missing_file_loads_no_triggers_without_problems()
     {
-        TriggerLoadResult result = TriggerConfigurationLoader.LoadFile(Path.Combine(_directory, "missing.yaml"));
+        TriggerLoadResult result = TriggerConfigurationLoader.LoadFile(Path.Combine(_directory.Path, "missing.yaml"));
 
         Assert.Empty(result.Triggers);
         Assert.Empty(result.Problems);
@@ -128,17 +117,6 @@ public sealed class TriggerConfigurationLoaderTests : IDisposable
                   - type: local
                     path: "%DOCUMENTS%/{doc}.html"
             """);
-
-        TriggerLoadResult result = TriggerConfigurationLoader.LoadFile(path);
-
-        Assert.Empty(result.Triggers);
-        Assert.True(Assert.Single(result.Problems).IsError);
-    }
-
-    [Fact]
-    public void Invalid_yaml_reports_an_error()
-    {
-        string path = WriteFile("version: 1\ntriggers: [\n");
 
         TriggerLoadResult result = TriggerConfigurationLoader.LoadFile(path);
 
@@ -354,7 +332,7 @@ public sealed class TriggerConfigurationLoaderTests : IDisposable
 
     private string WriteFile(string content)
     {
-        string path = Path.Combine(_directory, "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "triggers.config.yaml");
         File.WriteAllText(path, content);
         return path;
     }

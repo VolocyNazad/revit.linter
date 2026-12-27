@@ -10,8 +10,8 @@ public sealed class DuplicateMaterialTests : ProjectDocumentTestBase
     public async Task Identical_materials_are_reported()
     {
         Document document = _document!;
-        Material first = CreateMaterial(document, "LinterDuplicateMaterialA");
-        Material second = CreateMaterial(document, "LinterDuplicateMaterialB");
+        Material first = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterDuplicateMaterialA");
+        Material second = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterDuplicateMaterialB");
         Material canonical = first.Id < second.Id ? first : second;
         Material duplicate = first.Id < second.Id ? second : first;
         // The test query cache never invalidates: the diagnostic is created after every document
@@ -31,8 +31,8 @@ public sealed class DuplicateMaterialTests : ProjectDocumentTestBase
     public async Task Diverged_materials_are_valid()
     {
         Document document = _document!;
-        Material first = CreateMaterial(document, "LinterTransparencyMaterialA");
-        Material second = CreateMaterial(document, "LinterTransparencyMaterialB");
+        Material first = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterTransparencyMaterialA");
+        Material second = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterTransparencyMaterialB");
         SetTransparency(document, second, 50);
         var diagnostic = new DuplicateMaterialDiagnostic(TestDocumentQueries.Create());
 
@@ -49,8 +49,8 @@ public sealed class DuplicateMaterialTests : ProjectDocumentTestBase
         // Color is part of the compared settings, so changing only it must separate
         // materials that were duplicates before.
         Document document = _document!;
-        Material first = CreateMaterial(document, "LinterColorMaterialA");
-        Material second = CreateMaterial(document, "LinterColorMaterialB");
+        Material first = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterColorMaterialA");
+        Material second = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterColorMaterialB");
         SetColor(document, second, new Color(10, 20, 30));
         var diagnostic = new DuplicateMaterialDiagnostic(TestDocumentQueries.Create());
 
@@ -65,19 +65,13 @@ public sealed class DuplicateMaterialTests : ProjectDocumentTestBase
     public async Task Unused_duplicate_fix_deletes_material()
     {
         Document document = _document!;
-        Material first = CreateMaterial(document, "LinterFixDuplicateMaterialA");
-        Material second = CreateMaterial(document, "LinterFixDuplicateMaterialB");
+        Material first = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterFixDuplicateMaterialA");
+        Material second = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterFixDuplicateMaterialB");
         Material duplicate = first.Id < second.Id ? second : first;
         ElementId duplicateId = duplicate.Id;
         var fix = new DeleteDuplicateMaterial(TestDocumentQueries.Create());
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test duplicate material"))
-        {
-            transaction.Start();
-            result = fix.Execute(duplicate);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, duplicate);
 
         await Assert.That(result).IsTrue();
         await Assert.That(document.GetElement(duplicateId)).IsNull();
@@ -89,32 +83,17 @@ public sealed class DuplicateMaterialTests : ProjectDocumentTestBase
         // Deleting a material that geometry still references would break the model, so the fix
         // must refuse the used copy instead of removing it.
         Document document = _document!;
-        Material first = CreateMaterial(document, "LinterUsedDuplicateMaterialA");
-        Material second = CreateMaterial(document, "LinterUsedDuplicateMaterialB");
+        Material first = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterUsedDuplicateMaterialA");
+        Material second = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterUsedDuplicateMaterialB");
         Material duplicate = first.Id < second.Id ? second : first;
         Wall wall = CreateWall(document, 0, 3000);
         AssignSingleLayerMaterial(document, wall, duplicate.Id);
         var fix = new DeleteDuplicateMaterial(TestDocumentQueries.Create());
 
-        bool result;
-        using (Transaction transaction = new(document, "Try deleting used duplicate material"))
-        {
-            transaction.Start();
-            result = fix.Execute(duplicate);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, duplicate);
 
         await Assert.That(result).IsFalse();
         await Assert.That(document.GetElement(duplicate.Id)).IsNotNull();
-    }
-
-    private static Material CreateMaterial(Document document, string name)
-    {
-        using Transaction transaction = new(document, "Create test material");
-        transaction.Start();
-        ElementId materialId = Material.Create(document, name);
-        transaction.Commit();
-        return (Material)document.GetElement(materialId);
     }
 
     private static void SetTransparency(Document document, Material material, int transparency)

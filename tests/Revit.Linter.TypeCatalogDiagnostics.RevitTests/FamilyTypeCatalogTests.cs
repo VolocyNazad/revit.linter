@@ -18,7 +18,7 @@ public sealed class FamilyTypeCatalogTests : RevitApiTest
     private const string FamilyFileName = "LinterCatalogFamily";
 
     private Document? _familyDocument;
-    private string? _directory;
+    private TempDirectory? _directory;
     private string? _familyPath;
     private int _nextTypeIndex;
 
@@ -26,12 +26,10 @@ public sealed class FamilyTypeCatalogTests : RevitApiTest
     [HookExecutor<RevitThreadExecutor>]
     public void CreateDocument()
     {
-        _directory = Path.Combine(
-            Path.GetTempPath(), nameof(FamilyTypeCatalogTests), Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_directory);
+        _directory = new TempDirectory(nameof(FamilyTypeCatalogTests));
         _familyDocument = TestFamilyDocuments.OpenModelFamilyTemplate(Application);
         EnsureDefaultType(_familyDocument, FamilyFileName);
-        _familyPath = Path.Combine(_directory, FamilyFileName + ".rfa");
+        _familyPath = _directory.GetPath(FamilyFileName + ".rfa");
         _familyDocument.SaveAs(_familyPath);
     }
 
@@ -45,8 +43,7 @@ public sealed class FamilyTypeCatalogTests : RevitApiTest
         }
         finally
         {
-            if (_directory is not null && Directory.Exists(_directory))
-                Directory.Delete(_directory, recursive: true);
+            _directory?.Dispose();
         }
     }
 
@@ -849,7 +846,7 @@ public sealed class FamilyTypeCatalogTests : RevitApiTest
     public async Task Family_template_is_not_checked()
     {
         Document template = TestFamilyDocuments.OpenModelFamilyTemplate(Application);
-        string path = Path.Combine(_directory!, "LinterCatalogTemplate.rft");
+        string path = _directory!.GetPath("LinterCatalogTemplate.rft");
         try
         {
             AddTypes(template, ManyFamilyTypesDiagnostic.Threshold);

@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -10,7 +12,7 @@ namespace Revit.Linter.Architecture.Tests;
 /// </summary>
 public sealed class UiModuleCouplingTests
 {
-    private static readonly string RepositoryRoot = FindRepositoryRoot();
+    private static readonly string RepositoryRootPath = RepositoryRoot.Find();
 
     // UI modules whose cross-module dependencies are part of the documented composition points.
     private static readonly Dictionary<string, string[]> AllowedPresenterReferences = new(StringComparer.Ordinal)
@@ -109,7 +111,7 @@ public sealed class UiModuleCouplingTests
         var actual = new List<(string View, string Module)>();
         Regex composition = new(@"clr-namespace:(?<module>Revit\.Linter\.[A-Za-z.]+?)\.ViewModels;assembly=");
 
-        foreach (string file in Directory.EnumerateFiles(Path.Combine(RepositoryRoot, "src"), "*.xaml", SearchOption.AllDirectories))
+        foreach (string file in Directory.EnumerateFiles(Path.Combine(RepositoryRootPath, "src"), "*.xaml", SearchOption.AllDirectories))
         {
             if (IsBuildOutput(file)) continue;
 
@@ -129,7 +131,7 @@ public sealed class UiModuleCouplingTests
 
     private static IEnumerable<string> ProjectReferences(string project)
     {
-        string projectFile = Path.Combine(RepositoryRoot, "src", project, project + ".csproj");
+        string projectFile = Path.Combine(RepositoryRootPath, "src", project, project + ".csproj");
         XDocument document = XDocument.Load(projectFile);
         return document.Descendants("ProjectReference")
             .Select(element => element.Attribute("Include")?.Value)
@@ -139,7 +141,7 @@ public sealed class UiModuleCouplingTests
 
     private static IEnumerable<string> ProjectFiles(string project, string pattern)
     {
-        string projectDirectory = Path.Combine(RepositoryRoot, "src", project);
+        string projectDirectory = Path.Combine(RepositoryRootPath, "src", project);
         return Directory.EnumerateFiles(projectDirectory, pattern, SearchOption.AllDirectories)
             .Where(file => !IsBuildOutput(file));
     }
@@ -161,9 +163,9 @@ public sealed class UiModuleCouplingTests
     private static string RelativePath(string file)
     {
         string separator = Path.DirectorySeparatorChar.ToString();
-        string root = RepositoryRoot.EndsWith(separator, StringComparison.Ordinal)
-            ? RepositoryRoot
-            : RepositoryRoot + separator;
+        string root = RepositoryRootPath.EndsWith(separator, StringComparison.Ordinal)
+            ? RepositoryRootPath
+            : RepositoryRootPath + separator;
         string relative = file.StartsWith(root, StringComparison.OrdinalIgnoreCase)
             ? file.Substring(root.Length)
             : file;
@@ -178,18 +180,4 @@ public sealed class UiModuleCouplingTests
     private static string WithoutStringLiterals(string content) =>
         Regex.Replace(content, "\"(?:[^\"\\\\]|\\\\.)*\"", "\"\"", RegexOptions.CultureInvariant);
 
-    private static string FindRepositoryRoot()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "Revit.Linter.slnx")))
-                return directory.FullName;
-
-            directory = directory.Parent;
-        }
-
-        throw new InvalidOperationException(
-            "The repository root was not found above the test output directory.");
-    }
 }

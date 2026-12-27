@@ -24,13 +24,7 @@ public sealed class LevelAttachFixTests : ProjectDocumentTestBase
         }
         var fix = new AttachToNearestLevel(TestDocumentQueries.Create());
 
-        bool result;
-        using (Transaction transaction = new(document, "Attach test instance to nearest level"))
-        {
-            transaction.Start();
-            result = fix.Execute(instance);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, instance);
         ElementId levelId = ((FamilyInstance)document.GetElement(instance.Id))
             .get_Parameter(BuiltInParameter.FAMILY_LEVEL_PARAM).AsElementId();
 
@@ -50,13 +44,7 @@ public sealed class LevelAttachFixTests : ProjectDocumentTestBase
         FamilyInstance instance = PlaceInstance(Application, document, lower);
         var fix = new AttachToNearestLevel(TestDocumentQueries.Create());
 
-        bool result;
-        using (Transaction transaction = new(document, "Attach test instance to nearest level"))
-        {
-            transaction.Start();
-            result = fix.Execute(instance);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, instance);
         ElementId levelId = ((FamilyInstance)document.GetElement(instance.Id))
             .get_Parameter(BuiltInParameter.FAMILY_LEVEL_PARAM).AsElementId();
 

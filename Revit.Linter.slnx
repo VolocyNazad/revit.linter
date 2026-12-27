@@ -256,6 +256,7 @@
     <Project Path="tests/Revit.Linter.ParameterValues.RevitTests/Revit.Linter.ParameterValues.RevitTests.csproj">
       <Platform Project="x64" />
     </Project>
+
     <Project Path="tests/Revit.Linter.Presentation.Tests/Revit.Linter.Presentation.Tests.csproj">
       <Platform Project="x64" />
     </Project>
@@ -281,6 +282,9 @@
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.SizeTableDiagnostics.RevitTests/Revit.Linter.SizeTableDiagnostics.RevitTests.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="tests/Revit.Linter.SizeTableDiagnostics.Tests/Revit.Linter.SizeTableDiagnostics.Tests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.TypeCatalogDiagnostics.RevitTests/Revit.Linter.TypeCatalogDiagnostics.RevitTests.csproj">

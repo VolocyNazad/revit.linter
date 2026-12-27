@@ -9,7 +9,7 @@ public sealed class TitleBlockFixTests : ProjectDocumentTestBase
     public async Task Keep_first_title_block_deletes_extras()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         FamilyTestDocuments.PlaceTitleBlocks(document, sheet, 2);
         var fix = new KeepFirstTitleBlock();
 
@@ -22,13 +22,7 @@ public sealed class TitleBlockFixTests : ProjectDocumentTestBase
         await Assert.That(warning.Contains(keptName, StringComparison.Ordinal)).IsTrue();
         await Assert.That(warning.Contains(keptId.ToString(), StringComparison.Ordinal)).IsTrue();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete extra title blocks"))
-        {
-            transaction.Start();
-            result = fix.Execute(sheet);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, sheet);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0020");
         await Assert.That(result).IsTrue();
@@ -39,29 +33,14 @@ public sealed class TitleBlockFixTests : ProjectDocumentTestBase
     public async Task Single_title_block_is_kept()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         FamilyTestDocuments.PlaceTitleBlocks(document, sheet, 1);
         var fix = new KeepFirstTitleBlock();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete extra title blocks"))
-        {
-            transaction.Start();
-            result = fix.Execute(sheet);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, sheet);
 
         await Assert.That(result).IsFalse();
         await Assert.That(CountTitleBlocks(document)).IsEqualTo(1);
-    }
-
-    private static ViewSheet CreateSheet(Document document)
-    {
-        using Transaction transaction = new(document, "Create test sheet");
-        transaction.Start();
-        ViewSheet sheet = ViewSheet.Create(document, ElementId.InvalidElementId);
-        transaction.Commit();
-        return sheet;
     }
 
     private static int CountTitleBlocks(Document document) =>

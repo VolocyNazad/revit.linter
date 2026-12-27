@@ -12,31 +12,17 @@ public sealed class ReferenceLineFixTests : ModelFamilyDocumentTestBase
         using (Transaction transaction = new(document, "Create test reference line"))
         {
             transaction.Start();
-            line = CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
+            line = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
             transaction.Commit();
         }
         ElementId lineId = line.Id;
         var fix = new DeleteUnusedReferenceLine();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test reference line"))
-        {
-            transaction.Start();
-            result = fix.Execute(line);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, line);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0029");
         await Assert.That(result).IsTrue();
         await Assert.That(document.GetElement(lineId)).IsNull();
     }
 
-    private static ModelCurve CreateReferenceLine(Document document, XYZ start, XYZ end)
-    {
-        Plane plane = Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero);
-        SketchPlane sketchPlane = SketchPlane.Create(document, plane);
-        ModelCurve line = document.FamilyCreate.NewModelCurve(Line.CreateBound(start, end), sketchPlane);
-        line.ChangeToReferenceLine();
-        return line;
-    }
 }

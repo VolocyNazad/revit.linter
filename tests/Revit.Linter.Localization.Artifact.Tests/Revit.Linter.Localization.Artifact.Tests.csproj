@@ -1,4 +1,7 @@
 <Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
+  <ItemGroup>
+    <Compile Include="..\Shared\RepositoryRoot.cs" Link="RepositoryRoot.cs" />
+  </ItemGroup>
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>

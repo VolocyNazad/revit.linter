@@ -13,13 +13,7 @@ public sealed class ProfileSymbolFixTests : ProjectDocumentTestBase
         ElementId symbolId = symbol.Id;
         var fix = new DeleteUnusedProfileSymbol();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test profile symbol"))
-        {
-            transaction.Start();
-            result = fix.Execute(symbol);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, symbol);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0023");
         await Assert.That(result).IsTrue();

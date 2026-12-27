@@ -13,7 +13,7 @@ public sealed class ReferenceLineLocksTests : ModelFamilyDocumentTestBase
         using (Transaction transaction = new(document, "Create test reference line"))
         {
             transaction.Start();
-            line = CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
+            line = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
             transaction.Commit();
         }
         var diagnostic = new ReferenceLineUnusedDiagnostic(TestDocumentQueries.Create());
@@ -33,8 +33,8 @@ public sealed class ReferenceLineLocksTests : ModelFamilyDocumentTestBase
         using (Transaction transaction = new(document, "Create test locked dimension"))
         {
             transaction.Start();
-            first = CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
-            second = CreateReferenceLine(document, new XYZ(5, 0, 0), new XYZ(5, 10, 0));
+            first = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
+            second = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(5, 0, 0), new XYZ(5, 10, 0));
             // The lines must be regenerated before their geometric references resolve.
             document.Regenerate();
             var references = new ReferenceArray();
@@ -65,9 +65,9 @@ public sealed class ReferenceLineLocksTests : ModelFamilyDocumentTestBase
         using (Transaction transaction = new(document, "Create test equalized dimension"))
         {
             transaction.Start();
-            first = CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
-            middle = CreateReferenceLine(document, new XYZ(5, 0, 0), new XYZ(5, 10, 0));
-            last = CreateReferenceLine(document, new XYZ(10, 0, 0), new XYZ(10, 10, 0));
+            first = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
+            middle = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(5, 0, 0), new XYZ(5, 10, 0));
+            last = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(10, 0, 0), new XYZ(10, 10, 0));
             // The lines must be regenerated before their geometric references resolve.
             document.Regenerate();
             var references = new ReferenceArray();
@@ -99,7 +99,7 @@ public sealed class ReferenceLineLocksTests : ModelFamilyDocumentTestBase
         using (Transaction transaction = new(document, "Create test lines"))
         {
             transaction.Start();
-            reference = CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
+            reference = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(0, 0, 0), new XYZ(0, 10, 0));
             Plane plane = Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero);
             SketchPlane sketchPlane = SketchPlane.Create(document, plane);
             plain = document.FamilyCreate.NewModelCurve(
@@ -127,15 +127,6 @@ public sealed class ReferenceLineLocksTests : ModelFamilyDocumentTestBase
         {
             projectDocument.Close(false);
         }
-    }
-
-    private static ModelCurve CreateReferenceLine(Document document, XYZ start, XYZ end)
-    {
-        Plane plane = Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero);
-        SketchPlane sketchPlane = SketchPlane.Create(document, plane);
-        ModelCurve line = document.FamilyCreate.NewModelCurve(Line.CreateBound(start, end), sketchPlane);
-        line.ChangeToReferenceLine();
-        return line;
     }
 
     private static ViewPlan FindPlanView(Document document) =>

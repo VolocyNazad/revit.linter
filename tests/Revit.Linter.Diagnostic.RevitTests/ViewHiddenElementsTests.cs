@@ -186,13 +186,7 @@ public sealed class ViewHiddenElementsTests : ProjectDocumentTestBase
         await Assert.That(diagnostic.Execute(document, null, view)[0].Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
         var fix = new ShowAllHiddenViewElements(TestDocumentQueries.Create());
 
-        bool applied;
-        using (Transaction transaction = new(document, "Show hidden elements"))
-        {
-            transaction.Start();
-            applied = fix.Execute(view);
-            transaction.Commit();
-        }
+        bool applied = TestModelBuilder.ApplyFix(document, fix, view);
 
         await Assert.That(applied).IsTrue();
         foreach (ElementId wallId in wallIds)
@@ -214,13 +208,7 @@ public sealed class ViewHiddenElementsTests : ProjectDocumentTestBase
         CreateWall(document, level, 0);
         var fix = new ShowAllHiddenViewElements(TestDocumentQueries.Create());
 
-        bool applied;
-        using (Transaction transaction = new(document, "Show hidden elements"))
-        {
-            transaction.Start();
-            applied = fix.Execute(view);
-            transaction.Commit();
-        }
+        bool applied = TestModelBuilder.ApplyFix(document, fix, view);
 
         await Assert.That(applied).IsFalse();
     }

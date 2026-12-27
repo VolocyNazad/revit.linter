@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Xunit;
@@ -17,7 +19,7 @@ public sealed class LocalizationResourceIntegrityTests
     [Fact]
     public void Russian_resources_match_neutral_keys_and_placeholders()
     {
-        string sourceDirectory = Path.Combine(FindRepositoryRoot(), "src");
+        string sourceDirectory = Path.Combine(RepositoryRoot.Find(), "src");
         string[] neutralFiles = Directory.GetFiles(sourceDirectory, "*.resx", SearchOption.AllDirectories)
             .Where(path => !IsBuildOutput(path) && !Path.GetFileNameWithoutExtension(path).Contains('.'))
             .ToArray();
@@ -49,7 +51,7 @@ public sealed class LocalizationResourceIntegrityTests
     [Fact]
     public void Satellites_have_neutral_resources_and_supported_cultures()
     {
-        string root = FindRepositoryRoot();
+        string root = RepositoryRoot.Find();
         string[] resourceFiles = GetSourceResourceFiles(root);
 
         foreach (string path in resourceFiles)
@@ -70,7 +72,7 @@ public sealed class LocalizationResourceIntegrityTests
     [Fact]
     public void Source_resources_have_unique_keys_and_non_empty_values()
     {
-        string root = FindRepositoryRoot();
+        string root = RepositoryRoot.Find();
         string[] resourceFiles = GetSourceResourceFiles(root);
 
         Assert.NotEmpty(resourceFiles);
@@ -100,7 +102,7 @@ public sealed class LocalizationResourceIntegrityTests
     [Fact]
     public void Every_source_resource_has_a_unique_logical_name()
     {
-        string root = FindRepositoryRoot();
+        string root = RepositoryRoot.Find();
         string[] resourceFiles = GetSourceResourceFiles(root);
 
         Assert.NotEmpty(resourceFiles);
@@ -210,13 +212,4 @@ public sealed class LocalizationResourceIntegrityTests
         .Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.None)
         .Any(segment => segment is "bin" or "obj");
 
-    private static string FindRepositoryRoot()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Revit.Linter.slnx")))
-            directory = directory.Parent;
-
-        return directory?.FullName
-            ?? throw new DirectoryNotFoundException("Could not find the Revit.Linter repository root.");
-    }
 }

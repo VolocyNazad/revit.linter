@@ -41,7 +41,7 @@ public sealed class DiagnosticServiceFailureIsolationTests : DiagnosticTestBase
     public async Task Failing_element_diagnostic_stops_at_first_failure_and_does_not_stop_the_others()
     {
         Element first = CreateLevel();
-        Element second = CreateLevel(elevation: 10);
+        Element second = CreateLevel(elevationMillimeters: 3000);
         ElementDiagnosticId failingId = CreateElementId("ELM-FAIL");
         ElementDiagnosticId workingId = CreateElementId("ELM-OK");
         ThrowingElementDiagnostic failing = new(failingId, "Boom");

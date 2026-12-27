@@ -1,4 +1,5 @@
 #pragma warning disable S6966 // Asynchronous file APIs are unavailable in .NET Framework 4.8.
+using Revit.Linter.Testing;
 
 using Revit.Linter.TypeCatalogDiagnostics.Services;
 using static Revit.Linter.Testing.FileWatcherTest;
@@ -7,14 +8,15 @@ namespace Revit.Linter.TypeCatalogDiagnostics.Tests;
 
 public sealed class TypeCatalogFileWatcherTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), nameof(TypeCatalogFileWatcherTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _tempDirectory = new(nameof(TypeCatalogFileWatcherTests));
+
+    public void Dispose() => _tempDirectory.Dispose();
 
     [Fact]
     public async Task Creating_a_watched_catalog_notifies_subscriber()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        string catalogPath = GetPath("Door.txt");
+        Directory.CreateDirectory(_tempDirectory.Path);
+        string catalogPath = _tempDirectory.GetPath("Door.txt");
         using var watcher = new TypeCatalogFileWatcher();
         var notified = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         watcher.Changed += _ => notified.TrySetResult(true);
@@ -29,8 +31,8 @@ public sealed class TypeCatalogFileWatcherTests : IDisposable
     [Fact]
     public async Task Updating_a_watched_catalog_notifies_subscriber()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        string catalogPath = GetPath("Door.txt");
+        Directory.CreateDirectory(_tempDirectory.Path);
+        string catalogPath = _tempDirectory.GetPath("Door.txt");
         File.WriteAllText(catalogPath, "Door##Length##Length");
         using var watcher = new TypeCatalogFileWatcher();
         var notified = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -46,8 +48,8 @@ public sealed class TypeCatalogFileWatcherTests : IDisposable
     [Fact]
     public async Task Deleting_a_watched_catalog_notifies_subscriber()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        string catalogPath = GetPath("Door.txt");
+        Directory.CreateDirectory(_tempDirectory.Path);
+        string catalogPath = _tempDirectory.GetPath("Door.txt");
         File.WriteAllText(catalogPath, "Door##Length##Length");
         using var watcher = new TypeCatalogFileWatcher();
         var notified = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -63,9 +65,9 @@ public sealed class TypeCatalogFileWatcherTests : IDisposable
     [Fact]
     public async Task A_catalog_outside_the_watch_set_is_not_reported()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        string doorCatalogPath = GetPath("Door.txt");
-        string windowCatalogPath = GetPath("Window.txt");
+        Directory.CreateDirectory(_tempDirectory.Path);
+        string doorCatalogPath = _tempDirectory.GetPath("Door.txt");
+        string windowCatalogPath = _tempDirectory.GetPath("Window.txt");
         File.WriteAllText(windowCatalogPath, "Window##Width##Length");
         using var watcher = new TypeCatalogFileWatcher();
         int doorNotifications = 0;
@@ -85,9 +87,9 @@ public sealed class TypeCatalogFileWatcherTests : IDisposable
     [Fact]
     public async Task A_catalog_removed_from_the_set_is_not_reported()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        string doorCatalogPath = GetPath("Door.txt");
-        string windowCatalogPath = GetPath("Window.txt");
+        Directory.CreateDirectory(_tempDirectory.Path);
+        string doorCatalogPath = _tempDirectory.GetPath("Door.txt");
+        string windowCatalogPath = _tempDirectory.GetPath("Window.txt");
         File.WriteAllText(doorCatalogPath, "Door##Length##Length");
         File.WriteAllText(windowCatalogPath, "Window##Width##Length");
         using var watcher = new TypeCatalogFileWatcher();
@@ -116,17 +118,10 @@ public sealed class TypeCatalogFileWatcherTests : IDisposable
         using var watcher = new TypeCatalogFileWatcher();
 
         Exception? exception = Record.Exception(
-            () => watcher.ReplaceWatchSet([Path.Combine(_tempDirectory, "missing", "Door.txt")]));
+            () => watcher.ReplaceWatchSet([Path.Combine(_tempDirectory.Path, "missing", "Door.txt")]));
 
         Assert.Null(exception);
     }
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory)) Directory.Delete(_tempDirectory, recursive: true);
-    }
-
-    private string GetPath(params string[] parts) => parts.Aggregate(_tempDirectory, Path.Combine);
 
 }
 

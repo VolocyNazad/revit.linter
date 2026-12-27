@@ -10,40 +10,25 @@ namespace Revit.Linter.PracticalTourPresenter.Tests;
 
 public sealed class PracticalTourConfigurationInstallerTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(),
-        nameof(PracticalTourConfigurationInstallerTests),
-        Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _tempDirectory = new(nameof(PracticalTourConfigurationInstallerTests));
 
-    public PracticalTourConfigurationInstallerTests() => Directory.CreateDirectory(_tempDirectory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempDirectory)) Directory.Delete(_tempDirectory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _tempDirectory.Dispose();
 
     [Fact]
     public void Practical_tour_is_installed_and_removed_as_a_managed_file()
     {
         string staleExample = Path.Combine(
-            _tempDirectory, ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.PracticalTourFileName);
+            _tempDirectory.Path, ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.PracticalTourFileName);
         Directory.CreateDirectory(Path.GetDirectoryName(staleExample)!);
         File.WriteAllText(staleExample, "stale");
 
         string path = PracticalTourConfigurationInstaller.Install(
-            _tempDirectory,
+            _tempDirectory.Path,
             fileName => File.ReadAllText(Path.Combine(
                 RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName)));
 
         Assert.Equal(
-            Path.Combine(_tempDirectory, ConfigurationPathUtils.TourFolderName, ConfigurationPathUtils.PracticalTourFileName),
+            Path.Combine(_tempDirectory.Path, ConfigurationPathUtils.TourFolderName, ConfigurationPathUtils.PracticalTourFileName),
             path);
         Assert.False(File.Exists(staleExample));
         DiagnosticConfigurationFile file = Assert.IsType<DiagnosticConfigurationFile>(
@@ -56,9 +41,9 @@ public sealed class PracticalTourConfigurationInstallerTests : IDisposable
         Assert.False(rule.IsActive);
         Assert.Equal(3, rule.Visualizations.Length);
 
-        Assert.True(PracticalTourConfigurationInstaller.Remove(_tempDirectory));
+        Assert.True(PracticalTourConfigurationInstaller.Remove(_tempDirectory.Path));
         Assert.False(File.Exists(path));
-        Assert.False(PracticalTourConfigurationInstaller.Remove(_tempDirectory));
+        Assert.False(PracticalTourConfigurationInstaller.Remove(_tempDirectory.Path));
     }
 
     [Fact]
@@ -138,7 +123,7 @@ public sealed class PracticalTourConfigurationInstallerTests : IDisposable
         Assert.True(PracticalTourConfigurationInstaller.IsCurrent(paths.PracticalTourConfigPath));
     }
 
-    private ConfigurationPaths CreatePaths() => new(2025, _tempDirectory);
+    private ConfigurationPaths CreatePaths() => new(2025, _tempDirectory.Path);
 
     private static PracticalTourConfigurationInstaller CreateInstaller(ConfigurationPaths paths) =>
         new(NullLogger<PracticalTourConfigurationInstaller>.Instance, paths);

@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
@@ -155,7 +157,7 @@ public sealed class LocalizationArtifactTests
         string configuration = typeof(LocalizationArtifactTests).Assembly
             .GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration
             ?? throw new InvalidOperationException("The test assembly has no build configuration metadata.");
-        string root = FindRepositoryRoot();
+        string root = RepositoryRoot.Find();
         string configurationDirectory = Path.Combine(
             root,
             "src",
@@ -176,19 +178,9 @@ public sealed class LocalizationArtifactTests
         return candidates[0];
     }
 
-    private static string FindRepositoryRoot()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Revit.Linter.slnx")))
-            directory = directory.Parent;
-
-        return directory?.FullName
-            ?? throw new DirectoryNotFoundException("Could not find the Revit.Linter repository root.");
-    }
-
     private static string[] GetExpectedResourceNames()
     {
-        string root = FindRepositoryRoot();
+        string root = RepositoryRoot.Find();
         string sourceDirectory = Path.Combine(root, "src");
         return Directory.GetFiles(sourceDirectory, "*.resx", SearchOption.AllDirectories)
             .Where(path => !path

@@ -20,16 +20,15 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
 {
     private const string FamilyName = "LinterBatchFamily";
 
-    private string? _directory;
+    private TempDirectory? _directory;
     private string? _familyPath;
 
     [Before(Test)]
     [HookExecutor<RevitThreadExecutor>]
     public void CreateFamilyFile()
     {
-        _directory = Path.Combine(Path.GetTempPath(), nameof(BatchCheckRunnerTests), Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_directory);
-        _familyPath = Path.Combine(_directory, FamilyName + ".rfa");
+        _directory = new TempDirectory(nameof(BatchCheckRunnerTests));
+        _familyPath = _directory.GetPath(FamilyName + ".rfa");
 
         Document family = TestFamilyDocuments.OpenModelFamilyTemplate(Application);
         try
@@ -46,8 +45,7 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
     [HookExecutor<RevitThreadExecutor>]
     public void DeleteFamilyFile()
     {
-        if (_directory is not null && Directory.Exists(_directory))
-            Directory.Delete(_directory, recursive: true);
+        _directory?.Dispose();
     }
 
     [Test]
@@ -73,7 +71,7 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
     public async Task An_unreadable_file_becomes_a_failure_finding()
     {
         BatchCheckRunner runner = CreateRunner();
-        string missingPath = Path.Combine(_directory!, "Missing.rfa");
+        string missingPath = _directory!.GetPath("Missing.rfa");
 
         IReadOnlyList<BatchCheckFileResult> results = await runner.CheckAsync([missingPath]);
 
@@ -113,7 +111,7 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
     {
         BatchCheckRunner runner = CreateRunner();
         string familyPath = _familyPath!;
-        string copyDirectory = Path.Combine(_directory!, "Copy");
+        string copyDirectory = _directory!.GetPath("Copy");
         Directory.CreateDirectory(copyDirectory);
         string copyPath = Path.Combine(copyDirectory, Path.GetFileName(familyPath));
         File.Copy(familyPath, copyPath);
@@ -141,7 +139,7 @@ public sealed class BatchCheckRunnerTests : RevitApiTest
     public async Task A_file_that_is_not_a_family_is_refused_before_it_opens()
     {
         BatchCheckRunner runner = CreateRunner();
-        string projectPath = Path.Combine(_directory!, "Model.rvt");
+        string projectPath = _directory!.GetPath("Model.rvt");
 #pragma warning disable S6966 // The Revit tests target .NET Framework too, which has no asynchronous file write.
         File.WriteAllText(projectPath, "not a Revit model");
 #pragma warning restore S6966

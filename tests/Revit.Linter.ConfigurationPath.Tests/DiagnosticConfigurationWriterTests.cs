@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Revit.Linter.ConfigurationPath.Abstractions.Models;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.ConfigurationPath.Services;
@@ -7,22 +9,9 @@ namespace Revit.Linter.ConfigurationPath.Tests;
 
 public sealed class DiagnosticConfigurationWriterTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), nameof(DiagnosticConfigurationWriterTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _directory = new(nameof(DiagnosticConfigurationWriterTests));
 
-    public DiagnosticConfigurationWriterTests() => Directory.CreateDirectory(_directory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     [Fact]
     public void UpdateState_changes_fields_and_preserves_comments()
@@ -207,7 +196,7 @@ public sealed class DiagnosticConfigurationWriterTests : IDisposable
     [Fact]
     public void UpdateStates_with_an_empty_batch_does_not_create_the_file()
     {
-        string path = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string path = Path.Combine(_directory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         using DiagnosticConfigurationService service = CreateService(path, out _);
         var writer = new DiagnosticConfigurationWriter(service);
 
@@ -400,7 +389,7 @@ public sealed class DiagnosticConfigurationWriterTests : IDisposable
     [Fact]
     public void Writer_preserves_the_byte_order_mark()
     {
-        string path = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string path = Path.Combine(_directory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, "version: 2\nrules: []\n", new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
         using DiagnosticConfigurationService service = CreateService(path, out _);
         var writer = new DiagnosticConfigurationWriter(service);
@@ -425,14 +414,14 @@ public sealed class DiagnosticConfigurationWriterTests : IDisposable
 
     private string WriteConfiguration(string content)
     {
-        string path = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string path = Path.Combine(_directory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, content);
         return path;
     }
 
     private string Write(string relativePath, string content)
     {
-        string path = Path.Combine(_directory, relativePath);
+        string path = Path.Combine(_directory.Path, relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
         return path;
