@@ -57,6 +57,7 @@
   <data name="newBadge_description" xml:space="preserve"><value>Новая проверка: появилась после прошлого запуска.</value></data>
   <data name="newDiagnosticsAlert_title" xml:space="preserve"><value>Новые проверки: {0}</value></data>
   <data name="newDiagnosticsAlert_titleOne" xml:space="preserve"><value>Новая проверка</value></data>
+  <data name="newDiagnosticsAlert_item" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="newDiagnosticsAlert_message" xml:space="preserve"><value>Они выключены, пока вы их не включите.</value></data>
   <data name="newDiagnosticsAlert_messageOne" xml:space="preserve"><value>Она выключена, пока вы её не включите.</value></data>
   <data name="newDiagnosticsAlert_enable" xml:space="preserve"><value>Включить</value></data>
@@ -73,7 +74,7 @@
   <data name="previewAlert_decline" xml:space="preserve"><value>Не включать</value></data>
   <data name="previewAlert_later" xml:space="preserve"><value>Решить позже</value></data>
   <data name="previewWarning_title" xml:space="preserve"><value>Новые preview-проверки: {0}</value></data>
-  <data name="previewWarning_titleOne" xml:space="preserve"><value>Новая preview-проверка: {0}</value></data>
+  <data name="previewWarning_titleOne" xml:space="preserve"><value>Новая preview-проверка</value></data>
   <data name="previewWarning_message" xml:space="preserve"><value>Включены автоматически, потому что режим Preview активен. Поведение проверок может измениться до стабильного релиза.</value></data>
   <data name="previewWarning_messageOne" xml:space="preserve"><value>Включена автоматически, потому что режим Preview активен. Поведение проверки может измениться до стабильного релиза.</value></data>
   <data name="columns_title" xml:space="preserve"><value>Столбцы</value></data>

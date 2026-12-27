@@ -135,7 +135,7 @@ internal sealed class NewDiagnosticOffer(
 
             SetPendingCodes(remaining);
             if (remaining.Length == 0) alertService.Dismiss(AlertId);
-            else ShowAlert(remaining.Length);
+            else ShowAlert(remaining);
         }
 
         // A preview check is answered by the row change, not by the preview mode offer.
@@ -168,7 +168,7 @@ internal sealed class NewDiagnosticOffer(
         {
             SetPendingCodes(remaining);
             if (remaining.Length == 0) alertService.Dismiss(AlertId);
-            else ShowAlert(remaining.Length);
+            else ShowAlert(remaining);
         }
 
         string[] remainingPreview = PendingPreviewCodes
@@ -240,7 +240,7 @@ internal sealed class NewDiagnosticOffer(
         if (toDisable.Length > 0) catalog.Refresh();
         if (decision.ShowOffer)
         {
-            ShowAlert(decision.PendingCodes.Count);
+            ShowAlert(ToItems(builtIns, decision.PendingCodes));
             logger.LogInformation(
                 "Offered {DiagnosticCount} new built-in diagnostics and left them disabled",
                 decision.PendingCodes.Count);
@@ -255,14 +255,14 @@ internal sealed class NewDiagnosticOffer(
 
         if (decision.ShowPreviewOffer)
         {
-            ShowPreviewOffer(decision.PendingPreviewCodes.Count);
+            ShowPreviewOffer(ToItems(builtIns, decision.PendingPreviewCodes));
             logger.LogInformation(
                 "Offered to enable the preview mode for {DiagnosticCount} new preview diagnostics",
                 decision.PendingPreviewCodes.Count);
         }
         else if (decision.ShowPreviewWarning)
         {
-            ShowPreviewWarning(decision.NewPreviewCodes);
+            ShowPreviewWarning(ToItems(builtIns, decision.NewPreviewCodes));
             logger.LogInformation(
                 "New preview diagnostics are enabled by the preview mode: {DiagnosticCount}",
                 decision.NewPreviewCodes.Count);
@@ -321,7 +321,7 @@ internal sealed class NewDiagnosticOffer(
         catch (Exception exception)
         {
             logger.LogError(exception, "Failed to enable the new built-in diagnostics");
-            ShowAlert(pending.Length);
+            ShowAlert(pending);
         }
     }
 
@@ -352,7 +352,7 @@ internal sealed class NewDiagnosticOffer(
         catch (Exception exception)
         {
             logger.LogError(exception, "Failed to enable the preview mode");
-            ShowPreviewOffer(PendingPreviewCodes.Count);
+            ShowPreviewOffer(PendingPreviewCodes);
         }
     }
 
@@ -393,11 +393,13 @@ internal sealed class NewDiagnosticOffer(
         using IDiagnosticCatalogSnapshotLease lease = catalog.AcquireSnapshot();
         DiagnosticCatalogSnapshot snapshot = lease.Snapshot;
         Dictionary<string, BuiltInDiagnostic> diagnostics = new(StringComparer.Ordinal);
-        foreach ((string code, DiagnosticSeverity severity, string? path, bool isPreview, bool isEnabled) in
+        foreach ((string code, string description, DiagnosticSeverity severity, string? path, bool isPreview,
+                     bool isEnabled) in
                  snapshot.ElementDiagnostics
                      .Where(registration => registration.RuleType is null)
                      .Select(registration => (
                          registration.Identity.Code,
+                         registration.Identity.Description,
                          registration.State.Severity,
                          registration.ConfigurationPath,
                          IsPreview: registration.Identity.IsPreview,
@@ -406,6 +408,7 @@ internal sealed class NewDiagnosticOffer(
                          .Where(registration => registration.RuleType is null)
                          .Select(registration => (
                              registration.Identity.Code,
+                             registration.Identity.Description,
                              registration.State.Severity,
                              registration.ConfigurationPath,
                              IsPreview: registration.Identity.IsPreview,
@@ -416,6 +419,7 @@ internal sealed class NewDiagnosticOffer(
             {
                 diagnostics[code] = new BuiltInDiagnostic(
                     code,
+                    description,
                     severity,
                     path ?? builtInStateProvider.ConfigurationPath,
                     isPreview,
@@ -426,52 +430,68 @@ internal sealed class NewDiagnosticOffer(
         return diagnostics.Values.ToArray();
     }
 
-    private void ShowAlert(int count)
+    private static IReadOnlyList<NewDiagnosticCheckItem> ToItems(
+        IReadOnlyList<BuiltInDiagnostic> builtIns,
+        IReadOnlyCollection<string> codes)
     {
-        string title = count == 1
-            ? DiagnosticListViewModel.Strings.NewDiagnosticsAlertTitleOne
-            : DiagnosticListViewModel.Strings.FormatNewDiagnosticsAlertTitle(count);
-        string message = count == 1
-            ? DiagnosticListViewModel.Strings.NewDiagnosticsAlertMessageOne
-            : DiagnosticListViewModel.Strings.NewDiagnosticsAlertMessage;
+        Dictionary<string, BuiltInDiagnostic> byCode =
+            builtIns.ToDictionary(diagnostic => diagnostic.Code, StringComparer.Ordinal);
+        return codes
+            .Select(code => byCode.TryGetValue(code, out BuiltInDiagnostic? diagnostic)
+                ? new NewDiagnosticCheckItem(diagnostic.Code, diagnostic.Description)
+                : new NewDiagnosticCheckItem(code, string.Empty))
+            .ToArray();
+    }
+
+    private IReadOnlyList<NewDiagnosticCheckItem> ResolveItems(IReadOnlyCollection<string> codes)
+    {
+        try
+        {
+            return ToItems(ReadBuiltInDiagnostics(), codes);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to read the descriptions of the new built-in diagnostics");
+            return codes.Select(code => new NewDiagnosticCheckItem(code, string.Empty)).ToArray();
+        }
+    }
+
+    private void ShowAlert(IReadOnlyCollection<string> codes) =>
+        ShowAlert(ResolveItems(codes));
+
+    private void ShowAlert(IReadOnlyList<NewDiagnosticCheckItem> checks)
+    {
+        DiagnosticAlertContent content = NewDiagnosticAlertFormatter.FormatOffer(checks);
         // "Decide later" only hides the alert: the offer stays pending and returns on the next start.
-        alertService.Show(AlertRequest.Info(AlertId, AlertPlacement.Diagnostics, title, message)
+        alertService.Show(AlertRequest.Info(AlertId, AlertPlacement.Diagnostics, content.Title, content.Message)
             .WithActions(
                 new AlertAction(DiagnosticListViewModel.Strings.NewDiagnosticsAlertEnable, EnablePending),
                 new AlertAction(DiagnosticListViewModel.Strings.NewDiagnosticsAlertLater))
             .WithDismiss(DismissPending));
     }
 
-    private void ShowPreviewOffer(int count)
+    private void ShowPreviewOffer(IReadOnlyCollection<string> codes) =>
+        ShowPreviewOffer(ResolveItems(codes));
+
+    private void ShowPreviewOffer(IReadOnlyList<NewDiagnosticCheckItem> checks)
     {
-        string title = count == 1
-            ? DiagnosticListViewModel.Strings.PreviewAlertTitleOne
-            : DiagnosticListViewModel.Strings.FormatPreviewAlertTitle(count);
-        string message = count == 1
-            ? DiagnosticListViewModel.Strings.PreviewAlertMessageOne
-            : DiagnosticListViewModel.Strings.PreviewAlertMessage;
+        DiagnosticAlertContent content = NewDiagnosticAlertFormatter.FormatPreviewOffer(checks);
         // The close button only hides the alert: the preview offer stays pending for the next start.
-        alertService.Show(AlertRequest.Info(PreviewAlertId, AlertPlacement.Diagnostics, title, message)
+        alertService.Show(AlertRequest.Info(PreviewAlertId, AlertPlacement.Diagnostics, content.Title, content.Message)
             .WithActions(
                 new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertEnable, EnablePreview),
                 new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertDecline, DeclinePreview),
                 new AlertAction(DiagnosticListViewModel.Strings.PreviewAlertLater)));
     }
 
-    private void ShowPreviewWarning(IReadOnlyList<string> codes)
+    private void ShowPreviewWarning(IReadOnlyList<NewDiagnosticCheckItem> checks)
     {
-        string codeList = string.Join(", ", codes);
-        string title = codes.Count == 1
-            ? DiagnosticListViewModel.Strings.FormatPreviewWarningTitleOne(codeList)
-            : DiagnosticListViewModel.Strings.FormatPreviewWarningTitle(codeList);
-        string message = codes.Count == 1
-            ? DiagnosticListViewModel.Strings.PreviewWarningMessageOne
-            : DiagnosticListViewModel.Strings.PreviewWarningMessage;
+        DiagnosticAlertContent content = NewDiagnosticAlertFormatter.FormatPreviewWarning(checks);
         alertService.Show(AlertRequest.Info(
             PreviewWarningId,
             AlertPlacement.Diagnostics,
-            title,
-            message));
+            content.Title,
+            content.Message));
     }
 
     private void SetPendingCodes(IEnumerable<string> codes)
@@ -507,6 +527,7 @@ internal sealed class NewDiagnosticOffer(
 
     private sealed record BuiltInDiagnostic(
         string Code,
+        string Description,
         DiagnosticSeverity Severity,
         string ConfigurationPath,
         bool IsPreview,

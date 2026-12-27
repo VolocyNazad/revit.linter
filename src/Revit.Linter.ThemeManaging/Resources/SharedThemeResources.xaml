@@ -1630,6 +1630,15 @@
     </Style>
 
     <Style
+        x:Key="LinterAlertList"
+        BasedOn="{StaticResource LinterStatusText}"
+        TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="0,2,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource LinterForegroundBrush}" />
+    </Style>
+
+    <Style
         x:Key="LinterAlertCounter"
         BasedOn="{StaticResource LinterStatusText}"
         TargetType="{x:Type TextBlock}">
@@ -1675,10 +1684,15 @@
                     <TextBlock Style="{StaticResource LinterAlertTitle}" Text="{Binding Title}" />
                     <StackPanel Visibility="{Binding HasMessage, Converter={StaticResource LinterBooleanToVisibility}}">
                         <TextBlock
-                            x:Name="FoldedAlertMessage"
                             Style="{StaticResource LinterAlertMessage}"
-                            Text="{Binding VisibleMessage}"
+                            Text="{Binding LeadMessage}"
                             TextWrapping="Wrap" />
+                        <TextBlock
+                            x:Name="FoldedAlertList"
+                            Style="{StaticResource LinterAlertList}"
+                            Text="{Binding VisibleListMessage}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding HasListMessage, Converter={StaticResource LinterBooleanToVisibility}}" />
                         <TextBlock
                             Margin="0,1,0,0"
                             Visibility="{Binding HasHiddenLines, Converter={StaticResource LinterBooleanToVisibility}}">
@@ -1692,7 +1706,7 @@
                         <Popup
                             IsOpen="{Binding IsListExpanded, Mode=TwoWay}"
                             Placement="Bottom"
-                            PlacementTarget="{Binding ElementName=FoldedAlertMessage}"
+                            PlacementTarget="{Binding ElementName=FoldedAlertList}"
                             StaysOpen="False">
                             <i:Interaction.Behaviors>
                                 <behaviors:PopupClosedCommandBehavior ClosedCommand="{Binding CollapseListCommand}" />

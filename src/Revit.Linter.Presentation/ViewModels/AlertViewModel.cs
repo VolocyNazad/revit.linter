@@ -41,6 +41,11 @@ public sealed partial class AlertViewModel : ObservableObject
         VisibleMessage = lines.Count == 0
             ? alert.Message
             : string.Join(Environment.NewLine, lines.Take(visibleLineCount));
+        LeadMessage = lines.Count == 0 ? alert.Message : lines[0];
+        VisibleListMessage = string.Join(
+            Environment.NewLine,
+            lines.Skip(1).Take(MaxVisibleCauses));
+        HasListMessage = !string.IsNullOrWhiteSpace(VisibleListMessage);
         int hiddenLineCount = Math.Max(0, lines.Count - visibleLineCount);
         HasHiddenLines = hiddenLineCount > 0;
         ExpanderText = HasHiddenLines ? "+" + hiddenLineCount.ToString(CultureInfo.InvariantCulture) : string.Empty;
@@ -72,6 +77,15 @@ public sealed partial class AlertViewModel : ObservableObject
 
     /// <summary>Gets the visible part of the explanation, limited to the lead line and three causes.</summary>
     public string VisibleMessage { get; }
+
+    /// <summary>Gets the lead line that introduces the alert list.</summary>
+    public string LeadMessage { get; }
+
+    /// <summary>Gets the visible list lines shown in the body as the prominent part of the alert.</summary>
+    public string VisibleListMessage { get; }
+
+    /// <summary>Gets whether the alert shows a list under its lead line.</summary>
+    public bool HasListMessage { get; }
 
     /// <summary>Gets the complete cause list with a bullet marker on each line for the popup.</summary>
     public string ExpandedMessage { get; }
