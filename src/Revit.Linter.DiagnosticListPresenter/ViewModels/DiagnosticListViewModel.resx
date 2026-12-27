@@ -55,8 +55,9 @@
   <data name="deleteConfirm_message" xml:space="preserve"><value>Delete diagnostic {0} from the configuration file? You can bring it back only by editing the file by hand.</value></data>
   <data name="deleteFailed_message" xml:space="preserve"><value>The diagnostic could not be deleted.&#xA;&#xA;{0}</value></data>
   <data name="newBadge_description" xml:space="preserve"><value>New check: it appeared after your last start.</value></data>
-  <data name="newDiagnosticsAlert_title" xml:space="preserve"><value>New diagnostics: {0}</value></data>
-  <data name="newDiagnosticsAlert_titleOne" xml:space="preserve"><value>New diagnostic</value></data>
+  <data name="newDiagnosticsAlert_title" xml:space="preserve"><value>New checks: {0}</value></data>
+  <data name="newDiagnosticsAlert_titleOne" xml:space="preserve"><value>New check</value></data>
+  <data name="newDiagnosticsAlert_item" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="newDiagnosticsAlert_message" xml:space="preserve"><value>They are off until you enable them.</value></data>
   <data name="newDiagnosticsAlert_messageOne" xml:space="preserve"><value>It is off until you enable it.</value></data>
   <data name="newDiagnosticsAlert_enable" xml:space="preserve"><value>Enable</value></data>
@@ -73,7 +74,7 @@
   <data name="previewAlert_decline" xml:space="preserve"><value>Don't enable</value></data>
   <data name="previewAlert_later" xml:space="preserve"><value>Decide later</value></data>
   <data name="previewWarning_title" xml:space="preserve"><value>New preview checks: {0}</value></data>
-  <data name="previewWarning_titleOne" xml:space="preserve"><value>New preview check: {0}</value></data>
+  <data name="previewWarning_titleOne" xml:space="preserve"><value>New preview check</value></data>
   <data name="previewWarning_message" xml:space="preserve"><value>They are enabled automatically because the preview mode is on. Their behaviour may change before a stable release.</value></data>
   <data name="previewWarning_messageOne" xml:space="preserve"><value>It is enabled automatically because the preview mode is on. The check behaviour may change before a stable release.</value></data>
   <data name="columns_title" xml:space="preserve"><value>Columns</value></data>

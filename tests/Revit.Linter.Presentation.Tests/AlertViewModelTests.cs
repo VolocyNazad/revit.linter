@@ -59,6 +59,18 @@ public sealed class AlertViewModelTests
     }
 
     [Fact]
+    public void An_alert_with_one_line_shows_it_as_the_lead_without_a_list()
+    {
+        var viewModel = new AlertViewModel(
+            new Alert("offer", AlertSeverity.Info, "Title", "Message", [], IsDismissible: true),
+            () => { });
+
+        Assert.Equal("Message", viewModel.LeadMessage);
+        Assert.Empty(viewModel.VisibleListMessage);
+        Assert.False(viewModel.HasListMessage);
+    }
+
+    [Fact]
     public void The_queue_position_is_shown_when_other_alerts_wait()
     {
         var viewModel = new AlertViewModel(
@@ -92,6 +104,11 @@ public sealed class AlertViewModelTests
         Assert.Equal(
             string.Join(Environment.NewLine, "Lead sentence", "cause 1", "cause 2", "cause 3"),
             viewModel.VisibleMessage);
+        Assert.Equal("Lead sentence", viewModel.LeadMessage);
+        Assert.Equal(
+            string.Join(Environment.NewLine, "cause 1", "cause 2", "cause 3"),
+            viewModel.VisibleListMessage);
+        Assert.True(viewModel.HasListMessage);
         Assert.True(viewModel.HasHiddenLines);
         Assert.Equal("+2", viewModel.ExpanderText);
         Assert.Contains("\u2022 cause 1", viewModel.ExpandedMessage, StringComparison.Ordinal);
@@ -122,6 +139,11 @@ public sealed class AlertViewModelTests
         Assert.Equal(
             string.Join(Environment.NewLine, "Lead sentence", "cause 1", "cause 2", "cause 3"),
             viewModel.VisibleMessage);
+        Assert.Equal("Lead sentence", viewModel.LeadMessage);
+        Assert.Equal(
+            string.Join(Environment.NewLine, "cause 1", "cause 2", "cause 3"),
+            viewModel.VisibleListMessage);
+        Assert.True(viewModel.HasListMessage);
         Assert.False(viewModel.HasHiddenLines);
         Assert.Empty(viewModel.ExpanderText);
         Assert.Empty(viewModel.ExpandedMessage);

@@ -31,6 +31,15 @@ internal sealed class DiagnosticAlertDesignData(
     /// <summary>Gets the visible part of the explanation.</summary>
     public string VisibleMessage { get; } = message;
 
+    /// <summary>Gets the lead line that introduces the alert list.</summary>
+    public string LeadMessage { get; } = SplitMessage(message).Lead;
+
+    /// <summary>Gets the visible list lines shown in the body of the alert.</summary>
+    public string VisibleListMessage { get; } = SplitMessage(message).List;
+
+    /// <summary>Gets whether the alert shows a list under its lead line.</summary>
+    public bool HasListMessage => !string.IsNullOrWhiteSpace(VisibleListMessage);
+
     /// <summary>Gets the complete cause list shown in the popup.</summary>
     public string ExpandedMessage { get; } = message;
 
@@ -84,6 +93,18 @@ internal sealed class DiagnosticAlertDesignData(
 
     /// <summary>Gets the command that shows the next alert in the queue.</summary>
     public ICommand NextCommand { get; } = new RelayCommand(() => { });
+
+    private static (string Lead, string List) SplitMessage(string message)
+    {
+        string[] lines = message
+            .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(static line => line.TrimEnd())
+            .Where(static line => !string.IsNullOrWhiteSpace(line))
+            .ToArray();
+        return lines.Length == 0
+            ? (message, string.Empty)
+            : (lines[0], string.Join(Environment.NewLine, lines.Skip(1)));
+    }
 }
 
 /// <summary>Provides a representative action button of an inline alert.</summary>

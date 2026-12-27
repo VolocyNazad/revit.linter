@@ -9,6 +9,7 @@ using Revit.Linter.Presentation.Services;
 using Revit.Linter.ReportMessaging;
 using System.Windows.Data;
 using System.Windows.Input;
+using Revit.Linter.DiagnosticListPresenter.Services;
 using Revit.Linter.DiagnosticListPresenter.ViewModels;
 
 namespace Revit.Linter.DiagnosticListPresenter.DesignData;
@@ -122,16 +123,26 @@ internal sealed class DiagnosticListDesignData : PaneDesignDataBase
     public CollectionViewSource CollectionViewSource { get; } = new() { Source = Rows };
 
     /// <summary>Gets the inline alert shown above the table.</summary>
-    public DiagnosticAlertDesignData? CurrentAlert { get; } =
-        new DiagnosticAlertDesignData(
+    public DiagnosticAlertDesignData? CurrentAlert { get; } = CreateCurrentAlert();
+
+    private static DiagnosticAlertDesignData CreateCurrentAlert()
+    {
+        DiagnosticAlertContent content = NewDiagnosticAlertFormatter.FormatOffer(
+        [
+            new("SHRD003", "Checks for mirrored family instances."),
+            new("SHRD004", "Checks whether views are placed on sheets."),
+            new("SHRD005", "Checks whether walls have a top constraint."),
+        ]);
+        return new DiagnosticAlertDesignData(
             AlertSeverity.Info,
-            DiagnosticListViewModel.Strings.FormatNewDiagnosticsAlertTitle(3),
-            DiagnosticListViewModel.Strings.NewDiagnosticsAlertMessage,
+            content.Title,
+            content.Message,
             [
                 DiagnosticListViewModel.Strings.NewDiagnosticsAlertEnable,
                 DiagnosticListViewModel.Strings.NewDiagnosticsAlertLater,
             ],
             "1 / 3");
+    }
 
     /// <summary>Gets whether the pane has an inline alert to show.</summary>
     public bool HasAlerts => CurrentAlert is not null;

@@ -22,7 +22,7 @@ Actions:
 - Run a [[Experimental features|batch check of family files]] with the checklist button next to **Run diagnostics**; the button appears only while the experimental features are on
 - Reset the built-in checks to their defaults with the settings-reset button of the tool bar, after confirmation: they get the default severity and visibility. User checks are not affected
 - A check with `isHidden: true` is not shown in the list, does not run and does not appear in reports; remove the field or use reset to show it again
-- A built-in check added after your last start appears off and marked with a star after its code, and an alert above the table offers to enable the new checks; **Enable** turns them on, **Decide later** hides the offer until the next start, and the close button leaves them off. The first start of the app enables the checks it ships with
+- A built-in check added after your last start appears off and marked with a star after its code, and an alert above the table offers to enable the new checks; the alert names the check, and when several checks are offered it lists them, showing the first three and folding the rest behind the expander. **Enable** turns them on, **Decide later** hides the offer until the next start, and the close button leaves them off. The first start of the app enables the checks it ships with
 ---
 Features:
 - Search, sort, and filter the check list; the **Filters** button keeps only the checks of the selected object type: element or document
@@ -38,7 +38,7 @@ Features:
 
 Some built-in checks are still in preview. The gear button at the right edge of the tool bar opens the pane settings, where **Preview checks** shows them. While the mode is off, preview checks are hidden and do not run.
 
-When an update adds preview checks and the mode is off, an alert above the table offers **Enable**, **Don't enable** and **Decide later**. **Enable** turns the mode on and leaves the new checks off, marked with a flask after the code; **Don't enable** keeps the mode off and stops the offer; **Decide later** or the close button hides the alert until the next start. When the mode is already on, new preview checks run and the pane only warns that they are on. When you run the checks with the preview mode on, a dialog asks you to save or synchronize the model first; **Don't show again** in that dialog suppresses it permanently.
+When an update adds preview checks and the mode is off, an alert above the table names them the same way and offers **Enable**, **Don't enable** and **Decide later**. **Enable** turns the mode on and leaves the new checks off, marked with a flask after the code; **Don't enable** keeps the mode off and stops the offer; **Decide later** or the close button hides the alert until the next start. When the mode is already on, new preview checks run and the pane only warns that they are on, naming the new checks the same way. When you run the checks with the preview mode on, a dialog asks you to save or synchronize the model first; **Don't show again** in that dialog suppresses it permanently.
 
 Preview checks carry the flask icon and the `Preview` tag, so `#Preview` finds them. A check that is both new and preview carries the star and the flask.
 
