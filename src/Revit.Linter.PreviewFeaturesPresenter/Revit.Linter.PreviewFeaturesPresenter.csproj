@@ -19,7 +19,6 @@
 		<ProjectReference Include="..\Revit.Linter.BatchCheckPresenter.Interactions\Revit.Linter.BatchCheckPresenter.Interactions.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Behaviors\Revit.Linter.Behaviors.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Core\Revit.Linter.Core.csproj" />
-		<ProjectReference Include="..\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Presentation.State\Revit.Linter.Presentation.State.csproj" />
 		<ProjectReference Include="..\Revit.Linter.PreviewFeaturesPresenter.Interactions\Revit.Linter.PreviewFeaturesPresenter.Interactions.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ThemeManaging\Revit.Linter.ThemeManaging.csproj" />

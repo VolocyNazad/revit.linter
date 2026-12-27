@@ -1,4 +1,4 @@
-using Revit.Linter.Localization;
+using IDotUnderstand;
 
 namespace Revit.Linter.ElementDiagnostics;
 

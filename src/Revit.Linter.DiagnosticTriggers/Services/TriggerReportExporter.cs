@@ -1,10 +1,11 @@
+using Revit.Linter.Localization;
 using Autodesk.Revit.DB;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.Diagnostic.Abstractions.Models;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.ReportMessaging;
 
 namespace Revit.Linter.DiagnosticTriggers.Services;

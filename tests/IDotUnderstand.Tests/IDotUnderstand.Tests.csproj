@@ -3,8 +3,14 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <OutputType>Exe</OutputType>
+    <RootNamespace>IDotUnderstand.Tests</RootNamespace>
+    <!-- This project tests the runtime against its own TestResources resources, not the Revit.Linter scope. -->
+    <LocalizationScope></LocalizationScope>
+    <LocalizationNamespace></LocalizationNamespace>
+    <LocalizationRootNamespace></LocalizationRootNamespace>
+    <LocalizationAssemblyName></LocalizationAssemblyName>
+    <IsLocalizationResourceAssembly>false</IsLocalizationResourceAssembly>
   </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
@@ -14,10 +20,8 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Revit.Linter.Localization.Generator\Revit.Linter.Localization.Generator.csproj" />
-    <ProjectReference Include="..\..\src\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
+    <ProjectReference Include="..\..\src\IDotUnderstand.Generator\IDotUnderstand.Generator.csproj" />
+    <ProjectReference Include="..\..\src\IDotUnderstand\IDotUnderstand.csproj" />
   </ItemGroup>
-
 </Project>

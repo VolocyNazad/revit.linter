@@ -12,7 +12,7 @@ using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DiagnosticTriggerConfiguration.Models;
 using Revit.Linter.DiagnosticTriggers.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.Presentation.Abstractions.Services;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.ViewModels;

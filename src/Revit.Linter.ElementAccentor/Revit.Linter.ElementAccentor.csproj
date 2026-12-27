@@ -6,9 +6,6 @@
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" />
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" />
 	</ItemGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
-	</ItemGroup>
 
 </Project>
 

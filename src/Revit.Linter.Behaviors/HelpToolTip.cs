@@ -1,10 +1,11 @@
+using Revit.Linter.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Shapes;
 
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using VolocyNazad.Wpf.DependencyProperties;
 
 namespace Revit.Linter.Behaviors;

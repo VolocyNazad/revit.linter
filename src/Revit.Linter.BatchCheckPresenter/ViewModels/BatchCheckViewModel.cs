@@ -7,6 +7,7 @@ using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.BatchCheckPresenter.Abstractions.Models;
 using Revit.Linter.BatchCheckPresenter.Abstractions.Services;

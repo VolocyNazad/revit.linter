@@ -1,4 +1,5 @@
 using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.Presentation.ViewModels;
 
 namespace Revit.Linter.DiagnosticListPresenter.ViewModels;

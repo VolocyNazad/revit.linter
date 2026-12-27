@@ -1,4 +1,4 @@
-﻿<Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
+<Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
 	<PropertyGroup>
 		<UseWPF>true</UseWPF>
 	</PropertyGroup>
@@ -20,7 +20,6 @@
 	  <ProjectReference Include="..\Revit.Linter.DialogPresenter\Revit.Linter.DialogPresenter.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.ElementAccentor\Revit.Linter.ElementAccentor.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.ElementIgnoring\Revit.Linter.ElementIgnoring.csproj" />
-	  <ProjectReference Include="..\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.Presentation\Revit.Linter.Presentation.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.Presentation.State\Revit.Linter.Presentation.State.csproj" />
 	  <ProjectReference Include="..\Revit.Linter.RunDiagnosticPresenter\Revit.Linter.RunDiagnosticPresenter.csproj" />

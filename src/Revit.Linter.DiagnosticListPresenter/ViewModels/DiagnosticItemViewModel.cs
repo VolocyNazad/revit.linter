@@ -5,11 +5,9 @@ using Revit.Linter.ConfigurationPath.Abstractions.Models;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
-using Revit.Linter.Localization;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.Services;
 using Revit.Linter.ReportMessaging;
-using System.Globalization;
 using Revit.Linter.DiagnosticListPresenter.Interactions.Abstractions.Services;
 
 namespace Revit.Linter.DiagnosticListPresenter.ViewModels;

@@ -1,10 +1,10 @@
+using IDotUnderstand;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.DiagnosticTriggerConfiguration.Models;
 using Revit.Linter.DiagnosticTriggerConfiguration.Validation;
-using Revit.Linter.Localization;
 
 namespace Revit.Linter.DiagnosticTriggersPresenter.ViewModels;
 

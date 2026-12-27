@@ -1,29 +1,8 @@
-<Project Sdk="VolocyNazad.Revit.Sdk/1.3.0">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<NeutralLanguage>en</NeutralLanguage>
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<RootNamespace>Revit.Linter.Localization</RootNamespace>
+		<AssemblyName>Revit.Linter.Localization</AssemblyName>
+		<IsPackable>false</IsPackable>
 	</PropertyGroup>
-	<ItemGroup>
-		<!--
-			Every resource file in src is embedded here once, with a logical name derived from its path:
-			src/Revit.Linter.<Module>/<Folder>/<Name>.resx -> Revit.Linter.Localization.<Module>.<Folder>.<Name>.
-			The main project keeps shared resources under Resources, which is not part of the name.
-		-->
-		<EmbeddedResource Remove="**\*.resx" />
-		<EmbeddedResource Include="*.resx">
-			<LogicalName>$([System.Text.RegularExpressions.Regex]::Replace('%(Identity)', '^(.*?)(?:\.ru)?\.resx$', 'Revit.Linter.Localization.$1.resources').Replace('\', '.'))</LogicalName>
-		</EmbeddedResource>
-		<EmbeddedResource Include="..\Revit.Linter\Resources\*.resx">
-			<LogicalName>$([System.Text.RegularExpressions.Regex]::Replace('%(Identity)', '^\.\.\\Revit\.Linter\\Resources\\(.*?)(?:\.ru)?\.resx$', 'Revit.Linter.Localization.$1.resources'))</LogicalName>
-		</EmbeddedResource>
-		<EmbeddedResource Include="..\Revit.Linter.*\**\*.resx" Exclude="..\Revit.Linter.Localization\**\*.resx;..\Revit.Linter.*\**\bin\**;..\Revit.Linter.*\**\obj\**">
-			<LogicalName>$([System.Text.RegularExpressions.Regex]::Replace('%(Identity)', '^\.\.\\Revit\.Linter\.(.*?)(?:\.ru)?\.resx$', 'Revit.Linter.Localization.$1.resources').Replace('\', '.'))</LogicalName>
-		</EmbeddedResource>
-	</ItemGroup>
-	<ItemGroup>
-	  <!-- This project aggregates every localized resource; referencing the analyzer here avoids incomplete per-project resource groups. -->
-	  <PackageReference Include="VolocyNazad.ResxAnalyzer">
-	    <PrivateAssets>all</PrivateAssets>
-	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-	  </PackageReference>
-	</ItemGroup>
 </Project>

@@ -1,7 +1,8 @@
+using Revit.Linter.Localization;
 #pragma warning disable S2325 // The XAML designer binds to instance members only, so design properties stay non-static.
 
 using CommunityToolkit.Mvvm.Input;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.OpenedDocuments.Abstractions.Models;
 using Revit.Linter.Presentation.DesignData;
 using Revit.Linter.Presentation.Models;

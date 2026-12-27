@@ -8,7 +8,6 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.1" />
-    <PackageVersion Include="VolocyNazad.ResxAnalyzer" Version="1.2.0" />
     <PackageVersion Include="VolocyNazad.Wpf.DependencyPropertyGenerator" Version="1.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
     <!--

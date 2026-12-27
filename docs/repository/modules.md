@@ -61,15 +61,31 @@ scopes): the context menu adapter depends only on that contract, and the report 
 
 ## Supporting projects
 
-`Revit.Linter.Localization.Generator` is the in-repo Roslyn incremental generator and key analyzer.
-From `[GenerateLocalizedProperties]` it generates typed localized properties, a nested static
-`Strings` accessor, format methods for indexed placeholders and the members of static
-`*Localizations` helper classes from the neutral `.resx` files. It supports additional resource owner
-types passed to the attribute, keeps type parameters and constraints of generic partial types, and
-falls back through the resource list in order. `LocalizationKeyAnalyzer` reports unknown constant
-keys (`LOC001`) and resource base names (`LOC002`). Every source project references it as an
-analyzer, not as a runtime dependency; `[GenerateLocalizedProperties]` itself lives in
-`Revit.Linter.Localization`.
+`src/IDotUnderstand` is the localization framework runtime (`IDotUnderstand` namespace:
+`LocalizationResourceReader`, `[GenerateLocalizedProperties]`, missing-key event args).
+`src/IDotUnderstand.Generator` is the Roslyn incremental generator and key analyzer. The root
+`Directory.Build.props` and `Directory.Build.targets` wire both into every source project and drive
+the build through `LocalizationScope`, `LocalizationRootNamespace`, `LocalizationNamespace`,
+`LocalizationRuntimeNamespace`, `LocalizationAssemblyName`, `LocalizationSourceFolder` and
+`LocalizationRepositoryRoot` MSBuild properties. The generator produces typed localized properties,
+static `Strings` accessors, format methods and `*Localizations` helpers, supports additional resource
+types and generic types, and reports `LOC001`-`LOC006`; its tests live in
+`tests/IDotUnderstand.Tests`.
+
+`Revit.Linter.Localization` is the code-only library that declares the shared vocabulary accessor
+types (`DiagnosticSeverityLocalizations`, `DiagnosticTargetTypeLocalizations`,
+`DiagnosticReportExportLocalizations`, `DiagnosticReportFilterLocalizations` and
+`HelpToolTipLocalizations`). It has no `.resx` files of its own and is referenced by the projects
+that use those shared accessors (`Behaviors`, `DiagnosticListPresenter`,
+`DiagnosticReportPresenter`, `DiagnosticTriggers` and `BatchCheckPresenter`).
+
+There is no explicit resource project. The root build targets build the
+`Revit.Linter.Localization.Resources` assembly implicitly for the `Revit.Linter` scope: the shared
+vocabulary `.resx` files live in `src/Revit.Linter/Resources`, feature resources stay next to their
+owners, and the host and test projects copy the generated assembly and its `ru` satellite into their
+output. The host and tests rely on the reader's automatic assembly resolution; the other source
+projects get the resources assembly through the host. The root build targets keep the generated
+`Revit.Linter.Localization.Resources.dll` outside ILRepack through `RepackBinariesExcludes`.
 
 `Revit.Linter.ElementContextMenu.Generator` is the in-repo Roslyn incremental generator that emits the 192 fix
 and 192 ignore external command classes of the element context menu, each class in its own generated file.
@@ -337,13 +353,13 @@ between the family and the catalog, and the watch of the catalog file of every o
 change of that file becomes an element change of the family element, published through
 `IElementChangesSender`, so the report checks the family again. It registers through
 `AddTypeCatalogDiagnostics`, depends on `Revit.Linter.Core`, `Revit.Linter.ElementChangesProvider`,
-`Revit.Linter.ElementVisualization` and `Revit.Linter.Localization`, and uses the Revit API. Its
+`Revit.Linter.ElementVisualization` and `IDotUnderstand`, and uses the Revit API. Its
 Revit tests live in `tests/Revit.Linter.TypeCatalogDiagnostics.RevitTests`; the headless tests of the
 path rule and the file watch live in `tests/Revit.Linter.TypeCatalogDiagnostics.Tests`.
 
 `Revit.Linter.SizeTableDiagnostics` owns the family size lookup table checks (`DOC002`, `DOC005`,
 `DOC006`, `DOC007`), their filters, the unused-table fix and the formula reader. It registers through
-`AddSizeTableDiagnostics`, depends on `Revit.Linter.Core`, `Revit.Linter.Localization` and the Revit API,
+`AddSizeTableDiagnostics`, depends on `Revit.Linter.Core`, `IDotUnderstand` and the Revit API,
 and does not use `DocumentQueries`. Its Revit tests live in
 `tests/Revit.Linter.SizeTableDiagnostics.RevitTests`.
 
@@ -351,7 +367,7 @@ and does not use `DocumentQueries`. Its Revit tests live in
 its filters, its select-only visualization pipeline and the probing helpers that change and roll back the
 family. It registers through `AddFragileFamilyParametersDiagnostics`, depends on `Revit.Linter.Core`,
 `Revit.Linter.DocumentQueries`, `Revit.Linter.ElementAccentor`, `Revit.Linter.ElementVisualization` and
-`Revit.Linter.Localization`, and uses the Revit API. Its Revit tests live in
+`IDotUnderstand`, and uses the Revit API. Its Revit tests live in
 `tests/Revit.Linter.FragileFamilyParametersDiagnostics.RevitTests`.
 
 `Revit.Linter.DiagnosticReportExporting.Core` owns the Revit-free and WPF-free report export: the shared
@@ -409,7 +425,7 @@ elements that the visualization view displays, groups them by the fixed severity
 them through reversible per-element overrides, makes every other model element 99% transparent through its
 own reversible override, and hides the levels, scope boxes, grids and untargeted linked models while the map
 is applied. It registers through `AddElementHeatmap`, depends on `Revit.Linter.Core`,
-`Revit.Linter.ElementAccentor` and `Revit.Linter.Localization`, and its Revit tests live in
+`Revit.Linter.ElementAccentor` and `IDotUnderstand`, and its Revit tests live in
 `tests/Revit.Linter.ElementHeatmap.RevitTests`.
 
 The diagnostic report presenter obtains the persistent `Revit Linter — Visualization` isometric view
@@ -468,7 +484,7 @@ active document only.
 
 The project depends on `Revit.Linter.Diagnostic`, `Revit.Linter.DiagnosticReportExporting`,
 `Revit.Linter.DiagnosticReportProvider`, `Revit.Linter.ReportMessaging`, `Revit.Linter.DialogPresenter`,
-`Revit.Linter.Presentation.State`, `Revit.Linter.Localization`, `Revit.Linter.ThemeManaging`,
+`Revit.Linter.Presentation.State`, `IDotUnderstand`, `Revit.Linter.ThemeManaging`,
 `Revit.Linter.Behaviors`, the Core projects and the Revit API. Its headless tests are
 `tests/Revit.Linter.BatchCheckPresenter.Tests`; the Revit-side tests of opening, checking and closing a
 family are in `tests/Revit.Linter.BatchCheckPresenter.RevitTests`.

@@ -23,7 +23,9 @@ Revit.Linter is an extension for Autodesk Revit that lets users keep projects an
 - `changelog.d/` - pending changelog fragments, one per change, composed into `CHANGELOG.md` when a
   release is prepared; Git does not track empty directories, so the folder exists only while a
   fragment is pending
-- `output/` - artifacts after building
+- `output/` - artifacts after building; each project's generated XML documentation files (`*.xml`)
+  and the XML documentation files of its referenced projects are placed under the `resources`
+  folder of that project's output directory
 - `benchmark/` - benchmarking
 - `sandbox/` - a separate solution (`Revit.Linter.Sandbox.slnx`) for
   local experiments, not part of the main build/tests
@@ -46,14 +48,16 @@ needs no project-file change:
 }
 ```
 
-Project files do not list `.resx` files at all. The root `Directory.Build.targets` removes them from
-`EmbeddedResource` and adds them as `None` for every project except `Revit.Linter.Localization`, the
-only project that embeds them; its wildcard item groups derive each `LogicalName` from the resource
-path (`src/Revit.Linter.<Module>/.../<Name>.resx` becomes
-`Revit.Linter.Localization.<Module>....<Name>`). The same targets file references
-`Revit.Linter.Localization.Generator` as an analyzer for every source project and passes all neutral
-`src/**/*.resx` files as `AdditionalFiles`, excluding the `*.ru.resx` satellites. Adding a new resource
-file therefore needs no project-file or nesting change.
+Project files do not list `.resx` files at all, and there is no explicit resource project. The root
+`Directory.Build.targets` removes `.resx` from `EmbeddedResource` in the normal projects and builds
+`Revit.Linter.Localization.Resources.dll` implicitly for the `Revit.Linter` scope, deriving each
+`LogicalName` from the resource path (`src/Revit.Linter.<Module>/.../<Name>.resx` becomes
+`Revit.Linter.Localization.<Module>....<Name>`). Adding a new resource file therefore needs no
+project-file or nesting change. `Directory.Build.props` defines `LocalizationScope=Revit.Linter` and
+`LocalizationNamespace=Revit.Linter.Localization`; the root localization build properties derive the
+root namespace, runtime namespace (`IDotUnderstand`), resource assembly name, source folder and
+repository root. The localization framework runtime and generator live in this repository under
+`src/IDotUnderstand` and `src/IDotUnderstand.Generator`.
 
 File nesting is a Visual Studio display setting, not a build rule: enable **File Nesting** (the
 **Default** preset is enough) in **Solution Explorer**. Use `<DependentUpon>` only when a file's parent
@@ -82,13 +86,18 @@ The projects, their responsibilities and the updater and installer mechanics are
 - Microsoft.Extensions.* (DependencyInjection, Logging, Localization, Options, Hosting) and System.Text.Json
 - English is the declared neutral resource language; Russian UI resources use parent-culture `ru`
   satellite assemblies. Global, view-model and feature-owned user-facing strings are resolved by
-  `LocalizationResourceReader` from the localization assembly excluded from ILRepack
-- Microsoft.CodeAnalysis.CSharp (Roslyn) — the analyzer API of the in-repo source generators
-  `Revit.Linter.Localization.Generator`, which generates typed localized properties, static
-  `Strings` accessors, format methods and the `*Localizations` helpers (including multiple resource
-  sources and generic types), validates constant keys and resource base names (`LOC001`-`LOC002`),
-  and `Revit.Linter.ElementContextMenu.Generator`, which generates the element context menu slot
-  commands
+  `IDotUnderstand.LocalizationResourceReader` from the resource assembly
+  `Revit.Linter.Localization.Resources`, discovered automatically by convention from the resource
+  base name; the resource assembly stays outside ILRepack while the framework runtime assembly is
+  merged into the add-in
+- The in-repo localization framework projects `src/IDotUnderstand` and
+  `src/IDotUnderstand.Generator` supply the runtime, Roslyn generator/analyzer and MSBuild
+  integration wired by the root `Directory.Build.props` and `Directory.Build.targets`; they build the
+  resource assembly implicitly for the `Revit.Linter` scope, while `Revit.Linter.Localization` holds
+  the shared vocabulary accessor types
+- Microsoft.CodeAnalysis.CSharp (Roslyn) — the analyzer API of the source generators
+  `IDotUnderstand.Generator` and `Revit.Linter.ElementContextMenu.Generator`, which
+  generates the element context menu slot commands
 - `VolocyNazad.Wpf.DependencyPropertyGenerator` — the source generator behind the dependency
   properties of the behaviors, the controls, the binding proxy and the report message view. From
   `[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]` it generates the
@@ -107,10 +116,9 @@ The projects, their responsibilities and the updater and installer mechanics are
   from every source `.resx` path, and load every derived resource from the excluded localization
   assembly plus its Russian satellite in each final ILRepack output before MSI creation (rules in the
   [localization policy](policies/localization.md))
-- `VolocyNazad.ResxAnalyzer` runs during regular builds of `Revit.Linter.Localization` and reports
-  missing, extra or duplicate keys, mismatched composite-format placeholders, empty translations,
-  missing culture files, and satellites without a neutral resource (`RESX001`-`RESX007`) — see the
-  [localization policy](policies/localization.md)
+- The localization integrity tests report missing, extra or duplicate keys, mismatched
+  composite-format placeholders, empty translations, missing culture files, and satellites without
+  a neutral resource
 - Central package management via `Directory.Packages.props` (`installer/`, `build/`, `benchmark/`,
   `sandbox/` and `updater/` have their own); PolySharp and SonarAnalyzer.CSharp are
   wired in globally via `GlobalPackageReference`. The projects compile with C# 15 and PolySharp
@@ -204,14 +212,16 @@ in the [documentation policy](policies/documentation.md).
 
 ## Localization validation
 
-`Revit.Linter.Localization` is the assembly and build-time validation boundary for localized
-resources: its wildcard item groups embed the neutral and `ru` resources owned by presenter and
-feature projects, so the RESX analyzer is referenced only by this aggregating project. The assembly
-layout, resource file conventions and validation rules are in the
+The root localization build targets build `Revit.Linter.Localization.Resources` implicitly for the
+`Revit.Linter` scope, embedding the neutral and `ru` resources owned by presenter and feature
+projects; the host and test projects copy that assembly and its satellite into their output. The
+runtime and generator are the in-repo projects `src/IDotUnderstand` and
+`src/IDotUnderstand.Generator`, with their generator tests in `tests/IDotUnderstand.Tests`. The
+assembly layout, resource file conventions and validation rules are in the
 [localization policy](policies/localization.md).
 
-> **Note:** `RESX008` is intentionally disabled. Existing resource keys use both `PascalCase` and
-> `snake_case`; enable a naming convention only as a separately planned migration that updates existing keys and their consumers together.
+> **Note:** Existing resource keys use both `PascalCase` and `snake_case`; enable a naming convention
+> only as a separately planned migration that updates existing keys and their consumers together.
 
 The root `global.json` selects stable .NET SDK 11.0 (minimum `11.0.101`, `rollForward: latestFeature`).
 CI and publishing install the SDK from this file. The SDK selection rules are in the [build and

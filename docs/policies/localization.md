@@ -22,34 +22,54 @@ supported cultures in the same change that introduces it.
 
 - A user-facing string lives in a resource file of the project that owns the feature, next to the
   type that reads it. Do not keep strings for another module.
-- `Revit.Linter.Localization` aggregates the resources: it embeds every source `.resx` owned by
-  feature and presenter projects, and it owns the shared vocabulary resources (severity, target
-  type, report filter, help tooltips).
-- `Revit.Linter.Localization` also owns `LocalizationResourceReader` and the `*Localizations`
-  helpers. Consumers resolve strings through those types, not by opening a resource file or
+- The localization framework lives in this repository as `src/IDotUnderstand` (runtime types and
+  `[GenerateLocalizedProperties]` attribute in the `IDotUnderstand` namespace) and
+  `src/IDotUnderstand.Generator` (the Roslyn generator and analyzer).
+- The resource assembly `Revit.Linter.Localization.Resources` is built implicitly by the root
+  localization build targets for the `Revit.Linter` scope: every source `.resx` owned by feature and
+  presenter projects plus the shared vocabulary resources (severity, target type, report filter,
+  help tooltips) are embedded into it. No explicit resource project is stored in the repository; the
+  targets generate the resource-pack project and outputs under `obj` and copy the resource assembly
+  and its `ru` satellite to the output of the scope builder projects.
+- `Revit.Linter.Localization` is the code-only project for the shared vocabulary `*Localizations`
+  helpers. It holds no `.resx` files, uses the generated accessors from `IDotUnderstand`, and is
+  referenced by the modules that use the shared vocabulary. The helpers and their resources stay
+  aligned by namespace and type name, even though they live in separate projects.
+- Consumers resolve strings through the runtime types, not by opening a resource file or
   constructing a `ResourceManager`.
 
 ## Resource files and build
 
 - Name the neutral resource `Type.resx` and the Russian one `Type.ru.resx`, and place both next to
-  `Type.cs`. Nesting (`Type.resx` under `Type.cs`, `Type.ru.resx` under `Type.resx`) is configured
-  once in the solution-root `.filenesting.json`; a new resource file or language needs no nesting
-  change.
-- No project lists individual `.resx` files. The root `Directory.Build.targets` removes them from
-  `EmbeddedResource` and adds them as `None` for every project except `Revit.Linter.Localization`.
-  `Revit.Linter.Localization` is the only project that embeds them, using wildcard item groups whose
-  metadata derives the `LogicalName` from the path:
-  - `src/Revit.Linter.<Module>/<Folder>/<Name>.resx` (and `Revit.Linter.Localization`'s own files) ->
-    `Revit.Linter.Localization.<Module>.<Folder>.<Name>`
-  - `src/Revit.Linter/Resources/<Name>.resx` -> `Revit.Linter.Localization.<Name>`
+  `Type.cs` for feature-owned resources. Shared vocabulary resources live in
+  `src/Revit.Linter/Resources` (the host project's `Resources` folder, which maps to the
+  `Revit.Linter.Localization.<Name>` base name) while their `*Localizations` helpers live in the
+  code-only `Revit.Linter.Localization` project; keep the type namespace and name aligned with the
+  resource base name. Nesting (`Type.resx` under `Type.cs`, `Type.ru.resx` under `Type.resx`) is
+  configured once in the solution-root `.filenesting.json`; a new resource file or language needs no
+  nesting change.
+- No project lists individual `.resx` files and no explicit resource project exists. The root
+  `Directory.Build.targets` remove `.resx` from `EmbeddedResource` in the normal projects and
+  generate the implicit resource assembly for the `Revit.Linter` scope, deriving `LogicalName` from
+  the path:
+  - `<LocalizationSourceFolder>/<LocalizationRootNamespace>.<Module>/<Folder>/<Name>.resx` ->
+    `<LocalizationNamespace>.<Module>.<Folder>.<Name>`
+  - `<LocalizationSourceFolder>/<LocalizationRootNamespace>/Resources/<Name>.resx` ->
+    `<LocalizationNamespace>.<Name>`
   - A satellite with the same path and `.ru.resx` keeps the neutral logical name. Adding a resource
     file therefore needs no project-file change; keep its path and class namespace in step, and
     change the path rule only together with both name helpers in the tests.
-- The root `Directory.Build.targets` references `Revit.Linter.Localization.Generator` as an analyzer
-  for every source project except the generator project itself. It passes all neutral `*.resx` files
-  under `src` as `AdditionalFiles` and excludes `*.ru.resx`; do not add satellites or other translated
-  files to the generator. The aggregation project already receives its `EmbeddedResource` items as
-  `AdditionalFiles` through the `VolocyNazad.ResxAnalyzer` package target.
+- The root `Directory.Build.props` defines
+  `LocalizationScope=Revit.Linter` and `LocalizationNamespace=Revit.Linter.Localization` and derives
+  `LocalizationRootNamespace=Revit.Linter`, `LocalizationRuntimeNamespace=IDotUnderstand`,
+  `LocalizationAssemblyName=Revit.Linter.Localization.Resources`, `LocalizationSourceFolder=src`
+  and the repository root. The host project `Revit.Linter` matches the scope and builds the
+  implicit resource assembly; test projects also build it into their output because they are test
+  projects. The root `Directory.Build.targets` reference the in-repo `src/IDotUnderstand` runtime
+  and `src/IDotUnderstand.Generator` analyzer for the source and test projects.
+- The framework generator recognizes satellites by their `CultureInfo` culture segment and reads
+  only neutral resources. The implicit resource pack writes `[assembly: NeutralResourcesLanguage("en")]`
+  into the generated resource assembly.
 
 ## Resolving strings at runtime
 
@@ -57,7 +77,7 @@ supported cultures in the same change that introduces it.
   base name, for example `Revit.Linter.Localization.<Module>.<Type>`. Use `GetString` for a required
   string, `TryGetString` when absence is meaningful and `GetAllStrings` for enumeration.
 - Prefer the generated accessors over raw reader calls. Apply `[GenerateLocalizedProperties]` from
-  `Revit.Linter.Localization` to the partial type whose resource file is named after the type and
+  `IDotUnderstand` to the partial type whose resource file is named after the type and
   whose namespace matches the resource base name. The generator builds the base name from the class
   namespace and name, so a renamed type or resource file changes the runtime lookup.
   - On an instance type it generates one instance property per key and a nested static `Strings`
@@ -84,6 +104,12 @@ supported cultures in the same change that introduces it.
   subscribes to it in `InitExternalApplication` and logs a warning for keys that cannot be checked on
   the build, mainly keys computed at runtime. Lookup still returns the key, so the event must not be
   used to change the fallback contract.
+- The runtime library and the resource assembly are separate, but the host and tests use automatic
+  resolution: without an explicit selection the reader checks its own assembly, loaded assemblies and
+  convention candidates derived from the resource base name (for example `<Prefix>.Resources`).
+  `LocalizationResourceReader.UseResourcesFrom(...)` remains available for a non-standard assembly
+  name or an explicit selection. The reader caches resources per base name and culture and clears
+  those caches when the selection changes.
 - `GlobalStringLocalizer` is the `IStringLocalizer<GlobalLocalizations>` implementation and delegates
   to the reader for the global resource. Do not add a parallel lookup path with its own
   `ResourceManager` or culture handling.
@@ -108,35 +134,43 @@ supported cultures in the same change that introduces it.
 
 ## Validation
 
-- `VolocyNazad.ResxAnalyzer` runs during regular builds of `Revit.Linter.Localization` and reports
-  `RESX001`-`RESX007`: missing, extra and duplicate keys, mismatched composite-format placeholders,
-  empty translations, missing culture files, and satellites without a neutral resource. Keep the
-  analyzer referenced by the aggregation project only.
-- `Revit.Linter.Localization.Generator` also contains `LocalizationKeyAnalyzer`. It reports `LOC001`
-  for a constant key that is missing from an existing resource set and `LOC002` for a constant
-  resource base name that does not exist, in `LocalizationResourceReader.GetString`/`TryGetString`/
-  `GetAllStrings`, generated `GetString` accessors, and generated `GetLocalizedString` calls. For an
-  annotated type every resource named by the attribute is accepted as a key source. Both are build
-  errors; fix the key, base name or resource file rather than suppressing them. Keys computed at
-  runtime are not checked and are reported by `LocalizationResourceReader.MissingKey` when missing.
+- The localization integrity tests report missing, extra or duplicate keys, mismatched
+  composite-format placeholders, empty values and translations, missing culture files, unsupported
+  cultures, and satellites without a neutral resource for every source resource pair.
+- `src/IDotUnderstand.Generator` contains `LocalizationKeyAnalyzer` and the generator validation.
+  The analyzer reports `LOC001` for a constant key that is missing from an existing resource set and
+  `LOC002` for a constant resource base name that does not exist. The generator reports `LOC003` for a
+  key that does not produce a valid property name, `LOC004` for keys that collide on the same
+  generated property name, `LOC005` for an unsupported annotated type shape and the `LOC006` warning
+  for a skipped property whose generated name collides with an existing member, a generated member
+  or a referenced type name. `LOC001`-`LOC005` are build errors; `LOC006` is a warning that still
+  generates the property in the nested `Strings` accessor. Fix the key, base name, manual member or
+  resource file rather than suppressing a diagnostic. The analyzer covers
+  `LocalizationResourceReader.GetString`/`TryGetString`/`GetAllStrings`, generated `GetString`
+  accessors and generated `GetLocalizedString` calls. For an annotated type every resource named by
+  the attribute is accepted as a key source. Keys computed at runtime are not checked and are
+  reported by `LocalizationResourceReader.MissingKey` when missing.
 - The tests verify key and placeholder parity for every source `.resx`, derive a unique logical name
   for every source resource from its path, and load every derived neutral resource plus the `ru`
   satellite from the final published artifacts.
-- `RESX008` is intentionally disabled: existing keys use both `PascalCase` and `snake_case`. Enable a
-  key naming convention only as a separately planned migration that updates the existing keys and
-  their consumers together.
-- A localization build warning or a failing localization test is fixed in the resource files or the
-  aggregation declaration; do not suppress it.
+- Existing keys use both `PascalCase` and `snake_case`; a key naming convention is a separately
+  planned migration that updates the existing keys and their consumers together.
+- A localization build warning or a failing localization test is fixed in the resource files, the
+  generated accessor annotation or the localization build targets; do not suppress it.
 
 ## Satellites and publishing
 
-- Localization satellites stay outside ILRepack. `Revit.Linter.Localization.dll` is listed in
-  `RepackBinariesExcludes` and its `ru/Revit.Linter.Localization.resources.dll` satellite ships next
-  to it; do not fold the resources into the merged add-in or move them to another project.
-- Every final ILRepack output is verified to load all declared neutral resources and the Russian
-  satellite before MSI creation. A missing, misnamed or merged satellite fails the release build.
-- The artifact test asserts that the published localization assembly carries `en` as its neutral
-  resource language; keep `<NeutralLanguage>en</NeutralLanguage>` in the localization project.
+- Localization resources stay outside ILRepack. The root localization build targets append the
+  implicitly generated `Revit.Linter.Localization.Resources.dll` to `RepackBinariesExcludes`, and
+  the `ru/Revit.Linter.Localization.Resources.resources.dll` satellite ships next to it; do not fold
+  the resources into the merged add-in or move them to another project. The framework runtime
+  assembly `IDotUnderstand.dll` contains no resources or satellite and is merged into the add-in by
+  ILRepack.
+- Every final ILRepack output is verified to resolve the reader from the merged add-in and every
+  declared neutral resource plus the Russian satellite from the resource assembly before MSI
+  creation. A missing, misnamed or merged satellite fails the release build.
+- The artifact test asserts that the published resources assembly carries `en` as its neutral
+  resource language; the implicit resource build sets it on the resource assembly.
 
 ## Adding strings
 

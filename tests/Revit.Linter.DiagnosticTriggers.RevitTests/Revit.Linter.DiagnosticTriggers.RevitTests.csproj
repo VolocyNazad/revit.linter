@@ -16,6 +16,5 @@
     <ProjectReference Include="..\..\src\Revit.Linter.DiagnosticReportProvider\Revit.Linter.DiagnosticReportProvider.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.DiagnosticTriggers\Revit.Linter.DiagnosticTriggers.csproj" />
     <ProjectReference Include="..\..\src\Revit.Linter.Languages\Revit.Linter.Languages.csproj" />
-    <ProjectReference Include="..\..\src\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
   </ItemGroup>
 </Project>

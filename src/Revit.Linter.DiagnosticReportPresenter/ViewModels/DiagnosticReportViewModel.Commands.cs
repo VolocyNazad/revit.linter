@@ -1,9 +1,10 @@
+using Revit.Linter.Localization;
+using IDotUnderstand;
 // Clipboard, tag filtering and report export commands.
 
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
 using Revit.Linter.Presentation.ViewModels;
-using Revit.Linter.Localization;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;
 

@@ -127,10 +127,13 @@
     <Project Path="src/Revit.Linter.ElementContextMenu.Generator/Revit.Linter.ElementContextMenu.Generator.csproj">
       <Platform Project="x64" />
     </Project>
-    <Project Path="src/Revit.Linter.Localization.Generator/Revit.Linter.Localization.Generator.csproj">
+    <Project Path="src/Revit.Linter.Localization/Revit.Linter.Localization.csproj">
       <Platform Project="x64" />
     </Project>
-    <Project Path="src/Revit.Linter.Localization/Revit.Linter.Localization.csproj">
+    <Project Path="src/IDotUnderstand/IDotUnderstand.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/IDotUnderstand.Generator/IDotUnderstand.Generator.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="src/Revit.Linter.OnboardingState/Revit.Linter.OnboardingState.csproj">
@@ -244,10 +247,10 @@
     <Project Path="tests/Revit.Linter.ElementContextMenu.Generator.Tests/Revit.Linter.ElementContextMenu.Generator.Tests.csproj">
       <Platform Project="x64" />
     </Project>
-    <Project Path="tests/Revit.Linter.Localization.Generator.Tests/Revit.Linter.Localization.Generator.Tests.csproj">
+    <Project Path="tests/Revit.Linter.Localization.Artifact.Tests/Revit.Linter.Localization.Artifact.Tests.csproj">
       <Platform Project="x64" />
     </Project>
-    <Project Path="tests/Revit.Linter.Localization.Artifact.Tests/Revit.Linter.Localization.Artifact.Tests.csproj">
+    <Project Path="tests/IDotUnderstand.Tests/IDotUnderstand.Tests.csproj">
       <Platform Project="x64" />
     </Project>
     <Project Path="tests/Revit.Linter.ParameterValues.RevitTests/Revit.Linter.ParameterValues.RevitTests.csproj">

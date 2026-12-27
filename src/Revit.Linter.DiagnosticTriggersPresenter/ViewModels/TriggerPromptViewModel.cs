@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.DiagnosticTriggers.Abstractions.Models;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using System.Windows.Threading;
 
 namespace Revit.Linter.DiagnosticTriggersPresenter.ViewModels;

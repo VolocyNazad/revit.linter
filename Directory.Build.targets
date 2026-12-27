@@ -1,30 +1,187 @@
 <Project>
-  <PropertyGroup Condition="'$(IsTestProject)' != 'true' and '$(MSBuildProjectName)' != 'Revit.Linter.Localization.Generator' and Exists('$(MSBuildProjectDirectory)\..\Revit.Linter.Localization.Generator\Revit.Linter.Localization.Generator.csproj')">
-    <UsesLocalizationGenerator>true</UsesLocalizationGenerator>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <!-- Microsoft.Extensions 11.0.1 ships netstandard2.0 assets and warns about net8.0-windows. -->
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  <PropertyGroup>
+    <LocalizationSourceRoot>$([System.IO.Path]::Combine('$(LocalizationRepositoryRoot)', '$(LocalizationSourceFolder)'))</LocalizationSourceRoot>
+    <LocalizationProjectPrefix Condition="'$(LocalizationProjectPrefix)' == '' and '$(LocalizationScope)' != ''">$(LocalizationScope)</LocalizationProjectPrefix>
+    <LocalizationProjectPrefix Condition="'$(LocalizationProjectPrefix)' == '' and '$(LocalizationRootNamespace)' != ''">$(LocalizationRootNamespace)</LocalizationProjectPrefix>
+    <LocalizationProjectPrefixRegex>$([System.Text.RegularExpressions.Regex]::Escape('$(LocalizationProjectPrefix)'))</LocalizationProjectPrefixRegex>
+    <LocalizationCultureSuffix>(?:\.[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*)?</LocalizationCultureSuffix>
   </PropertyGroup>
-  <!--
-    Localization resources are embedded once by Revit.Linter.Localization. Every other project only
-    references them: keep the files visible in Solution Explorer and out of its own EmbeddedResource.
-    The nesting of the files under their class is configured in .filenesting.json.
-  -->
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Revit.Linter.Localization'">
+  <PropertyGroup>
+    <IsLocalizationResourceAssembly Condition="'$(IsLocalizationResourceAssembly)' == '' and '$(LocalizationScope)' != '' and ('$(MSBuildProjectName)' == '$(LocalizationScope)' or '$(IsTestProject)' == 'true')">true</IsLocalizationResourceAssembly>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(LocalizationNamespace)' != '' and '$(LocalizationAssemblyName)' != '' and '$(LocalizationScope)' != ''">
+    <_LocalizationImplicitRoot>$([System.IO.Path]::GetFullPath('$(LocalizationRepositoryRoot)'))\obj\IDotUnderstand\$(MSBuildProjectName)\</_LocalizationImplicitRoot>
+    <_LocalizationImplicitStageDirectory>$(_LocalizationImplicitRoot)s\</_LocalizationImplicitStageDirectory>
+    <_LocalizationImplicitIntermediateDirectory>$(_LocalizationImplicitRoot)o\</_LocalizationImplicitIntermediateDirectory>
+    <_LocalizationImplicitProject>$(_LocalizationImplicitRoot)p.csproj</_LocalizationImplicitProject>
+    <_LocalizationImplicitResourcesProps>$(_LocalizationImplicitRoot)r.props</_LocalizationImplicitResourcesProps>
+    <_LocalizationImplicitAssemblyInfo>$(_LocalizationImplicitRoot)a.cs</_LocalizationImplicitAssemblyInfo>
+    <_LocalizationImplicitTargetDirectory>$([System.IO.Path]::GetFullPath('$(TargetDir)'))</_LocalizationImplicitTargetDirectory>
+    <_LocalizationImplicitProjectProperties>Configuration=$(Configuration);TargetFramework=netstandard2.0;NoBuild=false;BaseIntermediateOutputPath=$(_LocalizationImplicitIntermediateDirectory);MSBuildProjectExtensionsPath=$(_LocalizationImplicitIntermediateDirectory);IntermediateOutputPath=$(_LocalizationImplicitIntermediateDirectory)</_LocalizationImplicitProjectProperties>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(LocalizationScope)' != '' and '$(MSBuildProjectName)' != 'IDotUnderstand' and '$(MSBuildProjectName)' != 'IDotUnderstand.Generator'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src\IDotUnderstand\IDotUnderstand.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src\IDotUnderstand.Generator\IDotUnderstand.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(LocalizationAssemblyName)' != '' and '$(LocalizationScope)' != '' and '$(MSBuildProjectName)' == '$(LocalizationScope)'">
+    <RepackBinariesExcludes Condition="'$(RepackBinariesExcludes)' == ''">$(LocalizationAssemblyName).dll</RepackBinariesExcludes>
+    <RepackBinariesExcludes Condition="'$(RepackBinariesExcludes)' != '' and !$(RepackBinariesExcludes.Contains('$(LocalizationAssemblyName).dll'))">$(RepackBinariesExcludes);$(LocalizationAssemblyName).dll</RepackBinariesExcludes>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(LocalizationNamespace)' != ''">
+    <AdditionalFiles Remove="$(LocalizationSourceRoot)\**\*.resx" />
+    <AdditionalFiles Include="$(MSBuildProjectDirectory)\**\*.resx" Exclude="$(MSBuildProjectDirectory)\**\bin\**;$(MSBuildProjectDirectory)\**\obj\**" />
+    <AdditionalFiles Condition="'$(LocalizationRootNamespace)' != '' and '$(MSBuildProjectName)' == '$(LocalizationRootNamespace).Localization'" Include="$(LocalizationSourceRoot)\$(LocalizationRootNamespace)\Resources\**\*.resx" Exclude="$(LocalizationSourceRoot)\$(LocalizationRootNamespace)\Resources\**\bin\**;$(LocalizationSourceRoot)\$(LocalizationRootNamespace)\Resources\**\obj\**">
+      <Visible>false</Visible>
+    </AdditionalFiles>
+  </ItemGroup>
+  <ItemGroup Condition="'$(LocalizationAssemblyName)' != '' and '$(MSBuildProjectName)' != '$(LocalizationAssemblyName)'">
     <EmbeddedResource Remove="**\*.resx" />
-    <None Include="**\*.resx" Exclude="**\obj\**;**\bin\**" />
+    <None Include="**\*.resx" Exclude="**\bin\**;**\obj\**">
+      <Visible>true</Visible>
+    </None>
   </ItemGroup>
-  <!--
-    The localization generator and key analyzer run for every source project. Outside the
-    aggregation project all neutral resources are passed as AdditionalFiles, so a type resolves by
-    its fully qualified resource base name and the analyzer knows every key regardless of the
-    project that owns it. The aggregation project already gets its EmbeddedResource items as
-    AdditionalFiles from the ResxAnalyzer package target.
-  -->
-  <ItemGroup Condition="'$(UsesLocalizationGenerator)' == 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)src\Revit.Linter.Localization.Generator\Revit.Linter.Localization.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(UsesLocalizationGenerator)' == 'true' and '$(MSBuildProjectName)' != 'Revit.Linter.Localization'">
-    <AdditionalFiles Include="$(MSBuildThisFileDirectory)src\**\*.resx" Exclude="$(MSBuildThisFileDirectory)src\**\*.ru.resx;$(MSBuildThisFileDirectory)src\**\bin\**;$(MSBuildThisFileDirectory)src\**\obj\**" />
-  </ItemGroup>
+  <Target Name="LocalizationGeneratorValidateProperties" BeforeTargets="CoreCompile">
+    <Warning Condition="'$(LocalizationScope)' != '' and '$(LocalizationNamespace)' == ''"
+             Text="Localization requires LocalizationNamespace, LocalizationRootNamespace or LocalizationScope to be set." />
+  </Target>
+  <Target Name="IDotUnderstandBuildImplicitResourceAssembly"
+          AfterTargets="Build"
+          BeforeTargets="$(LocalizationBeforeBuildTargets);ComputeResolvedFilesToPublishList;Publish"
+          Condition="'$(LocalizationNamespace)' != '' and '$(LocalizationAssemblyName)' != '' and '$(LocalizationScope)' != '' and '$(IsLocalizationResourceAssembly)' == 'true'">
+    <ItemGroup>
+      <_LocalizationResource Include="$(LocalizationSourceRoot)\$(LocalizationProjectPrefix)\Resources\**\*.resx" Exclude="$(LocalizationSourceRoot)\$(LocalizationProjectPrefix)\Resources\**\bin\**;$(LocalizationSourceRoot)\$(LocalizationProjectPrefix)\Resources\**\obj\**">
+        <LogicalNamePattern>^.*?[\\/]$(LocalizationProjectPrefixRegex)[\\/]Resources[\\/](.*?)$(LocalizationCultureSuffix)\.resx$</LogicalNamePattern>
+        <LogicalNameReplacement>$(LocalizationNamespace).$1.resources</LogicalNameReplacement>
+        <ManifestResourceNamePattern>^.*?[\\/]$(LocalizationProjectPrefixRegex)[\\/]Resources[\\/](.*?)\.resx$</ManifestResourceNamePattern>
+        <ManifestResourceNameReplacement>$(LocalizationNamespace).$1</ManifestResourceNameReplacement>
+      </_LocalizationResource>
+      <_LocalizationResource Include="$(LocalizationSourceRoot)\$(LocalizationProjectPrefix)\**\*.resx" Exclude="$(LocalizationSourceRoot)\$(LocalizationProjectPrefix)\Resources\**;$(LocalizationSourceRoot)\$(LocalizationProjectPrefix)\**\bin\**;$(LocalizationSourceRoot)\$(LocalizationProjectPrefix)\**\obj\**">
+        <LogicalNamePattern>^.*?[\\/]$(LocalizationProjectPrefixRegex)[\\/](.*?)$(LocalizationCultureSuffix)\.resx$</LogicalNamePattern>
+        <LogicalNameReplacement>$(LocalizationNamespace).$1.resources</LogicalNameReplacement>
+        <ManifestResourceNamePattern>^.*?[\\/]$(LocalizationProjectPrefixRegex)[\\/](.*?)\.resx$</ManifestResourceNamePattern>
+        <ManifestResourceNameReplacement>$(LocalizationNamespace).$1</ManifestResourceNameReplacement>
+      </_LocalizationResource>
+      <_LocalizationResource Include="$(LocalizationSourceRoot)\$(LocalizationProjectPrefix).*\**\*.resx" Exclude="$(LocalizationSourceRoot)\$(LocalizationAssemblyName)\**\*.resx;$(LocalizationSourceRoot)\$(LocalizationProjectPrefix).*\**\bin\**;$(LocalizationSourceRoot)\$(LocalizationProjectPrefix).*\**\obj\**">
+        <LogicalNamePattern>^.*?[\\/]$(LocalizationProjectPrefixRegex)\.(.*?)$(LocalizationCultureSuffix)\.resx$</LogicalNamePattern>
+        <LogicalNameReplacement>$(LocalizationNamespace).$1.resources</LogicalNameReplacement>
+        <ManifestResourceNamePattern>^.*?[\\/]$(LocalizationProjectPrefixRegex)\.(.*?)\.resx$</ManifestResourceNamePattern>
+        <ManifestResourceNameReplacement>$(LocalizationNamespace).$1</ManifestResourceNameReplacement>
+      </_LocalizationResource>
+      <_LocalizationNamed Include="@(_LocalizationResource)">
+        <LogicalName>$([System.Text.RegularExpressions.Regex]::Replace('%(FullPath)', '%(LogicalNamePattern)', '%(LogicalNameReplacement)').Replace('\', '.').Replace('/', '.'))</LogicalName>
+        <ManifestResourceName>$([System.Text.RegularExpressions.Regex]::Replace('%(FullPath)', '%(ManifestResourceNamePattern)', '%(ManifestResourceNameReplacement)').Replace('\', '.').Replace('/', '.'))</ManifestResourceName>
+      </_LocalizationNamed>
+    </ItemGroup>
+    <ItemGroup>
+      <_LocalizationImplicitPropsLine Include="&lt;Project&gt;" />
+      <_LocalizationImplicitPropsLine Include="  &lt;ItemGroup&gt;" />
+      <_LocalizationImplicitPropsLine Include="@(_LocalizationNamed->'    &lt;EmbeddedResource Include=&quot;%(FullPath)&quot;&gt;&lt;LogicalName&gt;%(LogicalName)&lt;/LogicalName&gt;&lt;ManifestResourceName&gt;%(ManifestResourceName)&lt;/ManifestResourceName&gt;&lt;/EmbeddedResource&gt;')" />
+      <_LocalizationImplicitPropsLine Include="  &lt;/ItemGroup&gt;" />
+      <_LocalizationImplicitPropsLine Include="&lt;/Project&gt;" />
+      <_LocalizationImplicitProjectLine Include="&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;" />
+      <_LocalizationImplicitProjectLine Include="  &lt;PropertyGroup&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;TargetFramework&gt;netstandard2.0&lt;/TargetFramework&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;AssemblyName&gt;$(LocalizationAssemblyName)&lt;/AssemblyName&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;RootNamespace&gt;$(LocalizationNamespace)&lt;/RootNamespace&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;EnableDefaultItems&gt;false&lt;/EnableDefaultItems&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;ImportDirectoryBuildProps&gt;false&lt;/ImportDirectoryBuildProps&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;ImportDirectoryBuildTargets&gt;false&lt;/ImportDirectoryBuildTargets&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;ImportDirectoryPackagesProps&gt;false&lt;/ImportDirectoryPackagesProps&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;GenerateDocumentationFile&gt;false&lt;/GenerateDocumentationFile&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;TreatWarningsAsErrors&gt;false&lt;/TreatWarningsAsErrors&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;Nullable&gt;enable&lt;/Nullable&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;LangVersion&gt;latest&lt;/LangVersion&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;DebugType&gt;none&lt;/DebugType&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;GenerateDepsFile&gt;false&lt;/GenerateDepsFile&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;GenerateRuntimeConfigurationFiles&gt;false&lt;/GenerateRuntimeConfigurationFiles&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;ProduceReferenceAssembly&gt;false&lt;/ProduceReferenceAssembly&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;AppendTargetFrameworkToOutputPath&gt;false&lt;/AppendTargetFrameworkToOutputPath&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;AppendRuntimeIdentifierToOutputPath&gt;false&lt;/AppendRuntimeIdentifierToOutputPath&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;OutputPath&gt;$(_LocalizationImplicitStageDirectory)&lt;/OutputPath&gt;" />
+      <_LocalizationImplicitProjectLine Include="  &lt;/PropertyGroup&gt;" />
+      <_LocalizationImplicitProjectLine Include="  &lt;ItemGroup&gt;" />
+      <_LocalizationImplicitProjectLine Include="    &lt;Compile Include=&quot;$(_LocalizationImplicitAssemblyInfo)&quot; /&gt;" />
+      <_LocalizationImplicitProjectLine Include="  &lt;/ItemGroup&gt;" />
+      <_LocalizationImplicitProjectLine Include="  &lt;Import Project=&quot;$(_LocalizationImplicitResourcesProps)&quot; /&gt;" />
+      <_LocalizationImplicitProjectLine Include="&lt;/Project&gt;" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(_LocalizationImplicitResourcesProps)" Lines="@(_LocalizationImplicitPropsLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(_LocalizationImplicitProject)" Lines="@(_LocalizationImplicitProjectLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <WriteLinesToFile File="$(_LocalizationImplicitAssemblyInfo)" Lines="[assembly: System.Resources.NeutralResourcesLanguage(&quot;$(LocalizationNeutralLanguage)&quot;)]" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <CallTarget Targets="_IDotUnderstandRestoreImplicitResourceAssembly" />
+    <MSBuild Projects="$(_LocalizationImplicitProject)" Targets="Build" BuildInParallel="false" Properties="$(_LocalizationImplicitProjectProperties);IDotUnderstandBuild=true" />
+    <ItemGroup>
+      <_LocalizationImplicitOutput Include="$(_LocalizationImplicitStageDirectory)$(LocalizationAssemblyName).dll" />
+      <_LocalizationImplicitOutput Include="$(_LocalizationImplicitStageDirectory)**\$(LocalizationAssemblyName).resources.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_LocalizationImplicitOutput)" DestinationFiles="@(_LocalizationImplicitOutput->'$(_LocalizationImplicitTargetDirectory)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="@(_LocalizationImplicitOutput->'$(_LocalizationImplicitTargetDirectory)%(RecursiveDir)%(Filename)%(Extension)')" />
+      <ResolvedFileToPublish Include="@(_LocalizationImplicitOutput)">
+        <SourcePath>$(_LocalizationImplicitTargetDirectory)%(_LocalizationImplicitOutput.RecursiveDir)%(_LocalizationImplicitOutput.Filename)%(_LocalizationImplicitOutput.Extension)</SourcePath>
+        <RelativePath>%(_LocalizationImplicitOutput.RecursiveDir)%(_LocalizationImplicitOutput.Filename)%(_LocalizationImplicitOutput.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+  <Target Name="MoveDocumentationXmlToResources" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(GenerateDocumentationFile)' == 'true' and '$(LocalizationRepositoryRoot)' != '' and '$(TargetDir)' != ''">
+    <ItemGroup>
+      <_DocumentationXml Include="$(TargetDir)*.xml" />
+      <_DocumentationProjectReference Include="@(ProjectReference)" Exclude="@(ProjectReference->WithMetadataValue('ReferenceOutputAssembly', 'false'))" />
+    </ItemGroup>
+    <MakeDir Directories="$(TargetDir)resources" Condition="'@(_DocumentationXml)' != ''" />
+    <Move SourceFiles="@(_DocumentationXml)" DestinationFolder="$(TargetDir)resources" Condition="'@(_DocumentationXml)' != ''" />
+    <MSBuild Projects="@(_DocumentationProjectReference)" Targets="_GetDocumentationXml"
+             BuildInParallel="false" Condition="'@(_DocumentationProjectReference)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_ReferencedDocumentationXml" />
+    </MSBuild>
+    <RemoveDuplicates Inputs="@(_ReferencedDocumentationXml)">
+      <Output TaskParameter="Filtered" ItemName="_ReferencedDocumentationXmlUnique" />
+    </RemoveDuplicates>
+    <Copy SourceFiles="@(_ReferencedDocumentationXmlUnique)"
+          DestinationFiles="@(_ReferencedDocumentationXmlUnique->'$(TargetDir)resources\%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" Condition="'@(_ReferencedDocumentationXmlUnique)' != ''" />
+    <ItemGroup>
+      <FileWrites Include="@(_DocumentationXml->'$(TargetDir)resources\%(Filename)%(Extension)')" />
+      <FileWrites Include="@(_ReferencedDocumentationXmlUnique->'$(TargetDir)resources\%(Filename)%(Extension)')" Condition="'@(_ReferencedDocumentationXmlUnique)' != ''" />
+      <ResolvedFileToPublish Include="@(_DocumentationXml->'$(TargetDir)resources\%(Filename)%(Extension)')" Condition="'@(_DocumentationXml)' != ''">
+        <RelativePath>resources\%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Include="@(_ReferencedDocumentationXmlUnique->'$(TargetDir)resources\%(Filename)%(Extension)')" Condition="'@(_ReferencedDocumentationXmlUnique)' != ''">
+        <RelativePath>resources\%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+  <Target Name="_GetDocumentationXml" Returns="@(_DocumentationXmlOutput)">
+    <ItemGroup>
+      <_DocumentationXmlOutput Include="$(TargetDir)resources\*.xml" Condition="Exists('$(TargetDir)resources')">
+        <TargetPath>%(Filename)%(Extension)</TargetPath>
+      </_DocumentationXmlOutput>
+      <_DocumentationProjectReference Include="@(ProjectReference)" Exclude="@(ProjectReference->WithMetadataValue('ReferenceOutputAssembly', 'false'))" />
+    </ItemGroup>
+    <MSBuild Projects="@(_DocumentationProjectReference)" Targets="_GetDocumentationXml"
+             BuildInParallel="false" Condition="'@(_DocumentationProjectReference)' != ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_ReferencedDocumentationXmlFromChild" />
+    </MSBuild>
+    <ItemGroup>
+      <_DocumentationXmlOutput Include="@(_ReferencedDocumentationXmlFromChild)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="_IDotUnderstandRestoreImplicitResourceAssembly"
+          Condition="'$(LocalizationNamespace)' != '' and '$(LocalizationAssemblyName)' != '' and '$(LocalizationScope)' != ''"
+          Inputs="$(_LocalizationImplicitProject);$(_LocalizationImplicitResourcesProps)"
+          Outputs="$(_LocalizationImplicitIntermediateDirectory)project.assets.json">
+    <MSBuild Projects="$(_LocalizationImplicitProject)" Targets="Restore" BuildInParallel="false" Properties="$(_LocalizationImplicitProjectProperties)" />
+  </Target>
+  <Target Name="IDotUnderstandCleanImplicitResourceAssembly" AfterTargets="Clean"
+          Condition="'$(LocalizationNamespace)' != '' and '$(LocalizationAssemblyName)' != '' and '$(LocalizationScope)' != '' and '$(IsLocalizationResourceAssembly)' == 'true'">
+    <RemoveDir Directories="$(_LocalizationImplicitRoot)" Condition="Exists('$(_LocalizationImplicitRoot)')" />
+  </Target>
 </Project>

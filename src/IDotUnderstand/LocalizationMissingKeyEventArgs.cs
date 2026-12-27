@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Revit.Linter.Localization;
+namespace IDotUnderstand;
 
 /// <summary>
 /// Provides data for <see cref="LocalizationResourceReader.MissingKey"/> when a resource key is not found

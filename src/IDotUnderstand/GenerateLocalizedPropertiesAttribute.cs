@@ -1,4 +1,4 @@
-namespace Revit.Linter.Localization;
+namespace IDotUnderstand;
 
 /// <summary>
 /// Generates strongly typed localization members for the annotated class from the neutral resource file

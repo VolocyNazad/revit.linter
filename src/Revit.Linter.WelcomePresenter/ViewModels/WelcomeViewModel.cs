@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.OnboardingState.Models;
 using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions;
 using Revit.Linter.WelcomePresenter.Abstractions;

@@ -1,3 +1,4 @@
+using Revit.Linter.Localization;
 using Autodesk.Revit.DB.Events;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,7 +22,7 @@ using Revit.Linter.ElementChangesProvider.Abstractions.Services;
 using Revit.Linter.ElementIgnoring.Abstractions.Models;
 using Revit.Linter.ElementIgnoring.Abstractions.Services;
 using Revit.Linter.FixReportProvider.Abstractions.Services;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Data;

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<RootNamespace>IDotUnderstand.Generator</RootNamespace>
+		<AssemblyName>IDotUnderstand.Generator</AssemblyName>
+		<IsPackable>false</IsPackable>
+		<EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+		<LocalizationScope></LocalizationScope>
+		<LocalizationNamespace></LocalizationNamespace>
+		<LocalizationRootNamespace></LocalizationRootNamespace>
+		<LocalizationAssemblyName></LocalizationAssemblyName>
+		<IsLocalizationResourceAssembly>false</IsLocalizationResourceAssembly>
+	</PropertyGroup>
+	<ItemGroup>
+		<AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+	</ItemGroup>
+</Project>

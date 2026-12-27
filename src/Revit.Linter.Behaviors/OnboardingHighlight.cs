@@ -5,7 +5,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using VolocyNazad.Wpf.DependencyProperties;
 
 namespace Revit.Linter.Behaviors;
