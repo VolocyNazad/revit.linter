@@ -40,7 +40,7 @@
     <PackageVersion Include="VolocyNazad.Revit.Sugar" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="VolocyNazad.Revit.Context" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="VolocyNazad.Revit.Events" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
-    <PackageVersion Include="VolocyNazad.ValueStore" Version="1.0.1" />
+    <PackageVersion Include="VolocyNazad.ValueStore" Version="1.0.2" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Nice3point.TUnit.Revit" Version="$(MajorRevitVersion).*" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
