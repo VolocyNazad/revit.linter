@@ -11,7 +11,7 @@ namespace Revit.Linter.PreviewFeaturesPresenter.Infrastructure.Services;
 /// Window creation stays on the module composition boundary, so no view model references a concrete view.
 /// The shared <see cref="WindowOwner"/> mechanic keeps a window above the window the user works in.
 /// </remarks>
-internal sealed class PreviewFeaturesWindowFactory(IThemeService themeService, IRevitContext revitContext)
+internal sealed class PreviewFeaturesWindowFactory(IThemeService themeService, IRevitUiContext revitContext)
 {
     /// <summary>Creates the settings window for the given view model.</summary>
     public Window CreateSettings(object dataContext)

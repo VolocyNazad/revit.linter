@@ -223,7 +223,7 @@ internal sealed partial class InitExternalApplication : ExternalApplication
     {
         try
         {
-            UIApplication? application = GetService<IRevitContext>().UIApplication;
+            UIApplication? application = GetService<IRevitUiContext>().UIApplication;
             if (application is null || !DockablePane.PaneExists(TriggerListPaneUtils.PaneId)) return;
             DockablePane pane = application.GetDockablePane(TriggerListPaneUtils.PaneId);
             if (!pane.IsShown()) pane.Show();
@@ -238,7 +238,7 @@ internal sealed partial class InitExternalApplication : ExternalApplication
     {
         try
         {
-            UIApplication? application = GetService<IRevitContext>().UIApplication;
+            UIApplication? application = GetService<IRevitUiContext>().UIApplication;
             if (application is null || !DockablePane.PaneExists(TriggerListPaneUtils.PaneId)) return;
             DockablePane pane = application.GetDockablePane(TriggerListPaneUtils.PaneId);
             if (pane.IsShown()) pane.Hide();

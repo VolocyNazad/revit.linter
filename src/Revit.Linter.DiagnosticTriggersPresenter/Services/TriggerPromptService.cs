@@ -16,7 +16,7 @@ namespace Revit.Linter.DiagnosticTriggersPresenter.Services;
 /// <summary>Shows the modeless and modal prompts that confirm a triggered diagnostic run.</summary>
 internal sealed class TriggerPromptService(
     IThemeService themeService,
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     ILogger<TriggerPromptService> logger) : ITriggerPromptService
 {
     public Task<TriggerPromptChoice> AskAsync(

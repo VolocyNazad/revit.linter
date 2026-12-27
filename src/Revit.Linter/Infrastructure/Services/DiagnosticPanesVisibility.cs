@@ -14,7 +14,7 @@ namespace Revit.Linter.Infrastructure.Services;
 /// The practical-tour pane is not part of this set: its visibility follows the tour session.
 /// </remarks>
 internal sealed class DiagnosticPanesVisibility(
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     ILogger<DiagnosticPanesVisibility> logger)
 {
     private static readonly DockablePaneId[] Panes =

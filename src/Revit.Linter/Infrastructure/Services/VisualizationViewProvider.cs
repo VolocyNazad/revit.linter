@@ -9,7 +9,7 @@ namespace Revit.Linter.Infrastructure.Services;
 /// document-bound creation and preparation of the view live in the element visualization module.
 /// </summary>
 internal sealed class VisualizationViewProvider(
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     IVisualizationViewService visualizationViewService,
     ILogger<VisualizationViewProvider> logger) : IVisualizationViewProvider
 {

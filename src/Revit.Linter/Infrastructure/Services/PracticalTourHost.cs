@@ -17,7 +17,7 @@ namespace Revit.Linter.Infrastructure.Services;
 /// Gives the practical tour the pane, notification and diagnostics-filter actions that only the add-in host owns.
 /// </summary>
 internal sealed class PracticalTourHost(
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     ILogger<PracticalTourHost> logger,
     IRevitIdlingScheduler idlingScheduler,
     IDialog dialog,

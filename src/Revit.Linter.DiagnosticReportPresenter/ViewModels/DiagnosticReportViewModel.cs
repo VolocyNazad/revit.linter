@@ -145,7 +145,7 @@ internal sealed partial class DiagnosticReportViewModel : IDiagnosticReportPrese
 [GenerateLocalizedProperties]
 internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<DiagnosticReportItemViewModel>, IDisposable
 {
-    private readonly IRevitContext _revitContext;
+    private readonly IRevitUiContext _revitContext;
     private readonly IRevitEventSource _revitEventSource;
     private readonly IRevitDocumentChangeSource _revitDocumentChangeSource;
     private readonly IFixReportSender _fixReportSender;
@@ -203,7 +203,7 @@ internal sealed partial class DiagnosticReportViewModel : ReportPaneViewModel<Di
     private bool _documentChangesRefreshEnabled = true;
 
     public DiagnosticReportViewModel(
-            IRevitContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
+            IRevitUiContext revitContext, IRevitIdlingScheduler idlingScheduler, IRevitEventSource revitEventSource,
             IRevitDocumentChangeSource revitDocumentChangeSource,
             IEnumerable<IAccentElementsService> accentElementsServices,
             IFixReportSender fixReportSender,

@@ -6,7 +6,7 @@ using Revit.Linter.RunDiagnosticPresenter.Abstractions;
 namespace Revit.Linter.Infrastructure.Services;
 
 internal sealed class DiagnosticReportPaneActivator(
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     ILogger<DiagnosticReportPaneActivator> logger) : IDiagnosticReportPaneActivator
 {
     public void Activate()

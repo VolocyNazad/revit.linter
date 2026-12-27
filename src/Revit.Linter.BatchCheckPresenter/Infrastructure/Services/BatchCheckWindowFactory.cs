@@ -11,7 +11,7 @@ namespace Revit.Linter.BatchCheckPresenter.Infrastructure.Services;
 /// Window creation stays on the module composition boundary, so no view model references a concrete view.
 /// The shared <see cref="WindowOwner"/> mechanic keeps a window above the window the user works in.
 /// </remarks>
-internal sealed class BatchCheckWindowFactory(IThemeService themeService, IRevitContext revitContext)
+internal sealed class BatchCheckWindowFactory(IThemeService themeService, IRevitUiContext revitContext)
 {
     /// <summary>Creates the batch-check window for the given view model.</summary>
     public Window CreateBatchCheck(object dataContext)

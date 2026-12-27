@@ -17,7 +17,7 @@ namespace Revit.Linter.Infrastructure.Services;
 /// shown to the user, and the method returns <see langword="false"/> instead of throwing.
 /// </remarks>
 internal sealed class ShellLauncher(
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     IDialog dialog,
     IStringLocalizer<GlobalLocalizations> localizer,
     ILogger<ShellLauncher> logger) : IShellLauncher
