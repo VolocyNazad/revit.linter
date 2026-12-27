@@ -19,18 +19,19 @@ public sealed class PublishGithubModule(
         CancellationToken cancellationToken)
     {
         var versioning = (await context.GetModule<ResolveVersioningModule>()).ValueOrDefault!;
-        string.Equals(versioning.Version, versioning.ProductVersion, StringComparison.Ordinal)
-            .ShouldBeTrue($"GitHub releases require a stable version, but GitVersion produced '{versioning.Version}'");
 
         string outputDirectory = Path.GetFullPath(buildOptions.Value.OutputDirectory, BuildPaths.Root);
-        string installer = Path.Combine(outputDirectory, $"RevitLinter-{versioning.ProductVersion}.msi");
+        string installer = Path.Combine(outputDirectory, $"RevitLinter-{versioning.Version}.msi");
         File.Exists(installer).ShouldBeTrue($"MSI installer was not found: {installer}");
 
+        string notes = versioning.IsPreview
+            ? ReleaseNotes.CreatePreview(
+                BuildPaths.Root,
+                versioning.ProductVersion,
+                GetRepositoryUrl())
+            : ReleaseNotes.Create(BuildPaths.Changelog, versioning.Version, GetRepositoryUrl());
         string notesPath = Path.Combine(outputDirectory, $"release-notes-{versioning.Version}.md");
-        await File.WriteAllTextAsync(
-            notesPath,
-            ReleaseNotes.Create(BuildPaths.Changelog, versioning.Version, GetRepositoryUrl()),
-            cancellationToken);
+        await File.WriteAllTextAsync(notesPath, notes, cancellationToken);
 
         var arguments = new List<string>
         {
@@ -40,6 +41,8 @@ public sealed class PublishGithubModule(
             "--title", $"Revit.Linter {versioning.Version}"
         };
 
+        if (versioning.IsPreview)
+            arguments.Add("--prerelease");
         if (publishOptions.Value.Draft)
             arguments.Add("--draft");
 

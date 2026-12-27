@@ -24,28 +24,33 @@ dotnet run --project build/Revit.Linter.Build.csproj -c Release -- pack
 
 Installers are written to the configured `Build:OutputDirectory` (`output` by
 default). The product version is calculated by GitVersion from Git tags. Create and
-checkout an exact stable tag before producing release installers:
+checkout an exact release tag before producing release installers:
 
 ```powershell
-git tag v1.4.0
-git switch --detach v1.4.0
+git tag v3.6.0
+git switch --detach v3.6.0
 dotnet run --project build/Revit.Linter.Build.csproj -c Release -- pack
 ```
 
-> **Note:** Local prerelease builds keep the full GitVersion semantic version in
-> add-in and updater assemblies, but MSI requires a numeric `major.minor.patch`
-> product version. For example, build version `1.8.1-1` produces
-> `RevitLinter-1.8.1.msi`. GitHub publication still requires an exact stable tag.
+> **Note:** A preview version keeps its full semantic version in the add-in and updater
+> assemblies and in the installer asset name, while Windows Installer requires a numeric
+> `major.minor.patch` product version. For example, build version `3.6.0-preview.1`
+> produces `RevitLinter-3.6.0-preview.1.msi` with Windows Installer product version
+> `3.6.0`. A version that is neither stable nor `<version>-preview.<number>` is rejected.
 
-GitHub releases are created manually by the `Publish release` workflow. Tag the
-current commit (for example, `v1.4.0`), push the commit and tag, and run the
-workflow for that branch. GitVersion resolves the version from the tag; the
-pipeline creates all MSI files and publishes them as release assets.
+Stable GitHub releases are created manually by the `Publish release` workflow. Tag the
+merge commit on `main` (for example, `v3.6.0`), push the commit and tag, and run the
+workflow for that branch. GitVersion resolves the version from the tag; the pipeline
+creates all MSI files and publishes them as release assets. Previews are published by
+the `Publish preview` workflow from a `v3.6.0-preview.1` tag on a merge commit of
+`preview`, with the pre-release flag set.
 
-The release description is the `## [version]` section of `CHANGELOG.md`, followed in
-GitHub Actions by a link to that section at the release tag. Publishing fails when the
-section is missing or empty; the extracted text is also written to
-`output/release-notes-<version>.md`.
+The stable release description is the `## [version]` section of `CHANGELOG.md`, followed
+in GitHub Actions by a link to that section at the release tag. Publishing fails when
+the section is missing or empty; the extracted text is also written to
+`output/release-notes-<version>.md`. A preview description lists the pending fragments of
+`changelog.d/` and leaves `CHANGELOG.md` untouched; its text is written to
+`output/release-notes-<version>.md` as well.
 
 The workflow delegates the complete release to ModularPipelines. The equivalent
 local command (requires authenticated GitHub CLI) is:

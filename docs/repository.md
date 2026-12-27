@@ -289,7 +289,7 @@ What must be tested, on which Revit versions and how the suites are run is defin
 
 The CI workflow resolves its build matrix from the `Release_*` configurations of the root
 `Directory.Build.props` through `scripts/Get-RevitConfigurations.ps1` and builds every configuration
-on push to `main` and `dev` and on pull requests, with `-p:TreatWarningsAsErrors=true` on
+on push to `main`, `dev` and `preview` and on pull requests, with `-p:TreatWarningsAsErrors=true` on
 `windows-2025`. It runs projects ending in .Tests under `tests/` through
 `scripts/Invoke-HeadlessTests.ps1`, which writes a TRX report per project and fails when a run
 discovers no tests.
@@ -304,13 +304,13 @@ ending in .RevitTests are compiled with the solution but require a local Revit p
 The `repository-policy` workflow runs `./scripts/Validate-Repository.ps1`, which also enforces the
 action pins and the Revit version-matrix consistency, `./scripts/Update-Changelog.ps1 -Verify` for the
 pending changelog fragments, and `./scripts/Verify-Release.ps1`, which checks
-the `CHANGELOG.md` structure on every push and pull request. Both workflows cancel a superseded run
+the `CHANGELOG.md` structure on every push (including `preview`) and pull request. Both workflows cancel a superseded run
 for pull requests, set job timeouts and cache the NuGet packages keyed by the central package files;
 every action reference in `.github/workflows/` is pinned to a full release tag such as
 `actions/checkout@v7.0.1`.
 
 Security automation lives in `.github/workflows/codeql.yml` (CodeQL for C# in build-mode none on push
-to `main` and `dev`, and weekly), `.github/workflows/dependency-review.yml` (dependency review on every
+to `main`, `dev` and `preview`, and weekly), `.github/workflows/dependency-review.yml` (dependency review on every
 pull request) and `.github/dependabot.yml` (weekly grouped updates for GitHub Actions and NuGet, opened
 against `dev`). Those workflows report findings; they are not required checks.
 
@@ -319,8 +319,12 @@ release tag is defined by the [testing policy](policies/testing.md).
 
 ## Versioning and release tags
 
-Versioning follows GitVersion in Continuous Delivery mode with patch increments: a release carries
-exactly one stable `vMAJOR.MINOR.PATCH` tag, binaries and the MSI use the version without the `v`, and
-the repository publishes an installer release rather than a NuGet package. The release channels, tag
-immutability and metadata rules are in the [release policy](policies/releases.md); the release section
-of `CHANGELOG.md` and its composition are in the [changelog policy](policies/changelog.md).
+Versioning follows GitVersion in Continuous Delivery mode with patch increments: a stable release
+carries exactly one `vMAJOR.MINOR.PATCH` tag on a merge commit of `main`, a preview release carries
+one `vMAJOR.MINOR.PATCH-preview.<number>` tag on a merge commit of `preview`, binaries and the MSI use
+the version without the `v`, and the repository publishes an installer release rather than a NuGet
+package. The permanent `preview` branch mirrors `dev` and receives preview releases through
+`.github/workflows/publish-preview.yml`; `.github/workflows/publish-release.yml` publishes stable
+releases. The release channels, tag immutability and metadata rules are in the
+[release policy](policies/releases.md); the release section of `CHANGELOG.md`, its composition and
+the preview rule are in the [changelog policy](policies/changelog.md).

@@ -34,6 +34,11 @@ One fragment per change: write for the consumer of the release, keep what a cons
 and leave out fixes for behaviour that was never released. `CHANGELOG.md` and `## [Unreleased]`
 stay untouched during regular development.
 
+A preview release does not compose or finalize the changelog and does not delete fragments: the
+`preview` branch is a mirror of `dev`, the fragments stay in `changelog.d/` until the stable release,
+and the preview release notes are generated from the pending fragments. `CHANGELOG.md` receives a
+version section only for a stable release.
+
 ## Tool
 
 `./scripts/Update-Changelog.ps1` keeps the fragments valid and turns them into a release section.
@@ -85,13 +90,16 @@ created on `dev` after the release branch was cut is not in the release branch a
 merge: it belongs to the next release.
 
 `./scripts/Verify-Release.ps1` enforces the structure: `repository-policy` runs its structural
-checks on every push and pull request, and the publish workflow runs its tag checks before building.
-Both refuse to continue when a release heading has no valid date, when versions are duplicated or
-out of order, or when the changelog has no section for the tagged version; the tag check also
-refuses a non-empty `## [Unreleased]`. The structural check accepts composed entries only on a
-`release/` or `hotfix/` branch, through `-AllowUnreleased`; `main` and `dev` always carry an empty
-`Unreleased`. When the publish workflow also creates a GitHub release, the version section is
-used verbatim as the release description.
+checks on every push and pull request, and the publish workflows run their tag checks before
+building. Both refuse to continue when a release heading has no valid date, when versions are
+duplicated or out of order, or when the changelog has no section for the tagged stable version; the
+tag check also refuses a non-empty `## [Unreleased]`. The structural check accepts composed entries
+only on a `release/` or `hotfix/` branch, through `-AllowUnreleased`; `main`, `dev` and `preview`
+always carry an empty `Unreleased`. With `-Preview`, the tag check requires exactly one
+`vMAJOR.MINOR.PATCH-preview.<number>` tag on `preview` and no changelog section for it, while
+`-FromHeadTag` without `-Preview` requires exactly one stable tag and its section. When the stable
+publish workflow creates a GitHub release, the version section is used verbatim as the release
+description.
 
 The same script checks the release history window: every release section belongs to the current
 major line, the archive holds only older releases in newest-first order, and the two files do not
