@@ -28,7 +28,7 @@
     <PackageVersion Include="VolocyNazad.Revit.Async" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="Nice3point.Revit.Api.RevitAPI" Version="$(MajorRevitVersion).*" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(MajorRevitVersion).*" Condition="'$(MajorRevitVersion)' != ''" />
-    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="StringToExpression" Version="2.2.0" />
     <PackageVersion Include="Humanizer.Core" Version="3.0.10" />
     <PackageVersion Include="Humanizer.Core.ru" Version="3.0.10" />
