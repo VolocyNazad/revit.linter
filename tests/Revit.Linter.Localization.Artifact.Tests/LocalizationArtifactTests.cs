@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
+#if NET
+using System.Runtime.Loader;
+#endif
 using Xunit;
 
 namespace Revit.Linter.Localization.Artifact.Tests;
@@ -23,37 +26,65 @@ public sealed class LocalizationArtifactTests
     public void Repacked_output_resolves_neutral_russian_and_fallback_resources()
     {
         string artifactDirectory = FindArtifactDirectory();
-        string localizationAssemblyPath = Path.Combine(artifactDirectory, "Revit.Linter.Localization.dll");
+        string applicationAssemblyPath = Path.Combine(artifactDirectory, "Revit.Linter.dll");
+        string resourcesAssemblyPath = Path.Combine(artifactDirectory, "Revit.Linter.Localization.Resources.dll");
         string russianSatellitePath = Path.Combine(
             artifactDirectory,
             "ru",
-            "Revit.Linter.Localization.resources.dll");
+            "Revit.Linter.Localization.Resources.resources.dll");
 
-        Assert.True(File.Exists(localizationAssemblyPath), $"Localization assembly was not found: {localizationAssemblyPath}");
+        Assert.True(File.Exists(applicationAssemblyPath), $"Application assembly was not found: {applicationAssemblyPath}");
+        Assert.True(File.Exists(resourcesAssemblyPath), $"Localization resources assembly was not found: {resourcesAssemblyPath}");
         Assert.True(File.Exists(russianSatellitePath), $"Russian satellite assembly was not found: {russianSatellitePath}");
 
-        // This artifact test must inspect the assemblies at the exact deployment paths above,
-        // rather than resolve assemblies with the same identities from the test load context.
+        // Inspect the exact deployment assemblies in an isolated load context so identities already
+        // loaded by the test host cannot satisfy or block the checks.
+#if NET
+        ArtifactLoadContext loadContext = new(artifactDirectory);
+        try
+        {
+            Assembly applicationAssembly = loadContext.LoadFromAssemblyPath(applicationAssemblyPath);
+            Assembly resourcesAssembly = loadContext.LoadFromAssemblyPath(resourcesAssemblyPath);
+            Assembly russianSatelliteAssembly = loadContext.LoadFromAssemblyPath(russianSatellitePath);
+            AssertArtifactAssemblies(applicationAssembly, resourcesAssembly, russianSatelliteAssembly);
+        }
+        finally
+        {
+            loadContext.Unload();
+        }
+#else
 #pragma warning disable S3885
-        Assembly localizationAssembly = Assembly.LoadFrom(localizationAssemblyPath);
+        Assembly applicationAssembly = Assembly.LoadFrom(applicationAssemblyPath);
+        Assembly resourcesAssembly = Assembly.LoadFrom(resourcesAssemblyPath);
         Assembly russianSatelliteAssembly = Assembly.LoadFrom(russianSatellitePath);
 #pragma warning restore S3885
+        AssertArtifactAssemblies(applicationAssembly, resourcesAssembly, russianSatelliteAssembly);
+#endif
+    }
+
+    private static void AssertArtifactAssemblies(
+        Assembly applicationAssembly,
+        Assembly resourcesAssembly,
+        Assembly russianSatelliteAssembly)
+    {
         NeutralResourcesLanguageAttribute? neutralLanguage =
-            localizationAssembly.GetCustomAttribute<NeutralResourcesLanguageAttribute>();
+            resourcesAssembly.GetCustomAttribute<NeutralResourcesLanguageAttribute>();
         Assert.NotNull(neutralLanguage);
         Assert.Equal("en", neutralLanguage.CultureName);
 
         string[] expectedResourceNames = GetExpectedResourceNames();
         Assert.Equal(
             expectedResourceNames,
-            localizationAssembly.GetManifestResourceNames().OrderBy(name => name, StringComparer.Ordinal));
+            resourcesAssembly.GetManifestResourceNames().OrderBy(name => name, StringComparer.Ordinal));
         Assert.Equal(
             expectedResourceNames,
             russianSatelliteAssembly.GetManifestResourceNames().OrderBy(name => name, StringComparer.Ordinal));
 
-        Type readerType = localizationAssembly.GetType(
-            "Revit.Linter.Localization.LocalizationResourceReader",
+        Type readerType = applicationAssembly.GetType(
+            "IDotUnderstand.LocalizationResourceReader",
             throwOnError: true)!;
+        readerType.GetMethod("UseResourcesFrom", [typeof(Assembly)])!
+            .Invoke(null, [resourcesAssembly]);
         MethodInfo getString = readerType.GetMethod(
             "GetString",
             BindingFlags.Public | BindingFlags.Static)!;
@@ -78,6 +109,32 @@ public sealed class LocalizationArtifactTests
         Assert.Equal("Document", ReadString(getString, DiagnosticTargetTypeResourceBaseName, "Document", "en-US"));
         Assert.Equal("Документ", ReadString(getString, DiagnosticTargetTypeResourceBaseName, "Document", "ru-RU"));
     }
+
+#if NET
+    private sealed class ArtifactLoadContext(string directory) : AssemblyLoadContext(isCollectible: true)
+    {
+        protected override Assembly? Load(AssemblyName assemblyName)
+        {
+            foreach (Assembly loaded in Assemblies)
+            {
+                AssemblyName loadedName = loaded.GetName();
+                if (string.Equals(loadedName.Name, assemblyName.Name, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(loadedName.CultureName, assemblyName.CultureName, StringComparison.OrdinalIgnoreCase))
+                    return loaded;
+            }
+
+            if (!string.IsNullOrEmpty(assemblyName.CultureName))
+            {
+                string satellitePath = Path.Combine(directory, assemblyName.CultureName, $"{assemblyName.Name}.dll");
+                if (File.Exists(satellitePath))
+                    return LoadFromAssemblyPath(satellitePath);
+            }
+
+            string path = Path.Combine(directory, $"{assemblyName.Name}.dll");
+            return File.Exists(path) ? LoadFromAssemblyPath(path) : null;
+        }
+    }
+#endif
 
     private static string ReadString(MethodInfo getString, string baseName, string key, string cultureName)
     {
@@ -162,7 +219,7 @@ public sealed class LocalizationArtifactTests
 
         IEnumerable<string> directories = segments.Skip(1).Take(segments.Length - 2);
         List<string> parts = [];
-        if (project == "Revit.Linter.Localization")
+        if (project == "Revit.Linter.Localization.Resources")
         {
             parts.Add("Revit.Linter.Localization");
             parts.AddRange(directories);

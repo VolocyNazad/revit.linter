@@ -1,5 +1,4 @@
 using Autodesk.Revit.Attributes;
-using Autodesk.Revit.UI;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
@@ -14,10 +13,9 @@ using Revit.Linter.ElementContextMenu;
 using Revit.Linter.ElementDependencyDefiners.Infrastructure;
 using Revit.Linter.Infrastructure.ExternalApplications;
 using Revit.Linter.Infrastructure.Services;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.Infrastructure.Utils;
 using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
-using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions;
 using Revit.Linter.TypeCatalogDiagnostics.Abstractions.Services;
 using Revit.Linter.WelcomePresenter.Abstractions.Services;
 using Revit.Linter.ConfigurationPath.Abstractions.Services;
@@ -71,10 +69,9 @@ internal sealed partial class InitExternalApplication : ExternalApplication
     private void StartApplication()
     {
         LocalizationResourceReader.MissingKey += LocalizationResourceReader_MissingKey;
+        AssemblyLoadService.LoadAssemblies();
         RevitTask.Initialize(Application);
         GetService<RevitIdlingScheduler>().Initialize(Application);
-
-        AssemblyLoadService.LoadAssemblies();
 
         InitializeRevitContext();
         InitializeRevitTransactionCache();

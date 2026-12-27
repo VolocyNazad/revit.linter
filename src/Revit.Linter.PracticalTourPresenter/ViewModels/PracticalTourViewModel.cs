@@ -1,8 +1,8 @@
+using IDotUnderstand;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions.Models;
 using Revit.Linter.PracticalTourPresenter.Infrastructure.Services;
-using Revit.Linter.Localization;
 
 namespace Revit.Linter.PracticalTourPresenter.ViewModels;
 

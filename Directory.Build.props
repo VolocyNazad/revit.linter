@@ -1,6 +1,18 @@
 <Project>
   <PropertyGroup>
     <Nullable>enable</Nullable>
+    <!-- One scope and namespace configure the localization build; the properties below derive the rest. -->
+    <LocalizationScope>Revit.Linter</LocalizationScope>
+    <LocalizationNamespace>Revit.Linter.Localization</LocalizationNamespace>
+    <LocalizationNamespaceSuffix>.Localization</LocalizationNamespaceSuffix>
+    <LocalizationRootNamespace Condition="'$(LocalizationRootNamespace)' == '' and '$(LocalizationScope)' != ''">$(LocalizationScope)</LocalizationRootNamespace>
+    <LocalizationRootNamespace Condition="'$(LocalizationRootNamespace)' == '' and '$(LocalizationNamespace)' != '' and $(LocalizationNamespace.EndsWith('$(LocalizationNamespaceSuffix)'))">$(LocalizationNamespace.Substring(0, $([MSBuild]::Subtract($(LocalizationNamespace.Length), $(LocalizationNamespaceSuffix.Length)))))</LocalizationRootNamespace>
+    <LocalizationRuntimeNamespace Condition="'$(LocalizationRuntimeNamespace)' == ''">IDotUnderstand</LocalizationRuntimeNamespace>
+    <LocalizationAssemblyName Condition="'$(LocalizationAssemblyName)' == '' and '$(LocalizationNamespace)' != ''">$(LocalizationNamespace).Resources</LocalizationAssemblyName>
+    <LocalizationSourceFolder Condition="'$(LocalizationSourceFolder)' == ''">src</LocalizationSourceFolder>
+    <LocalizationRepositoryRoot Condition="'$(LocalizationRepositoryRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</LocalizationRepositoryRoot>
+    <LocalizationNeutralLanguage Condition="'$(LocalizationNeutralLanguage)' == ''">en</LocalizationNeutralLanguage>
+    <LocalizationBeforeBuildTargets Condition="'$(LocalizationBeforeBuildTargets)' == ''">RepackAddinFiles;GenerateAddinManifest;SignAddinAssembly</LocalizationBeforeBuildTargets>
     <ImplicitUsings>true</ImplicitUsings>
     <LangVersion>15.0</LangVersion>
     <Platforms>x64;Any CPU</Platforms>
@@ -12,8 +24,16 @@
     <PolySharpExcludeGeneratedTypes>System.Index;System.Range</PolySharpExcludeGeneratedTypes>
     <WarningsAsErrors Condition="'$(EnforcePublicApiDocumentation)' == 'true'">$(WarningsAsErrors);CS1591</WarningsAsErrors>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'IDotUnderstand' and '$(MSBuildProjectName)' != 'IDotUnderstand.Generator' and '$(MSBuildProjectName)' != 'IDotUnderstand.Tests'">
     <!-- See the file: one lock type name for every target framework of the root solution. -->
     <Compile Include="$(MSBuildThisFileDirectory)src\Shared\GlobalUsings.Lock.cs" Link="GlobalUsings.Lock.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="LocalizationScope" />
+    <CompilerVisibleProperty Include="LocalizationRootNamespace" />
+    <CompilerVisibleProperty Include="LocalizationNamespace" />
+    <CompilerVisibleProperty Include="LocalizationRuntimeNamespace" />
+    <CompilerVisibleProperty Include="LocalizationAssemblyName" />
+    <CompilerVisibleProperty Include="LocalizationSourceFolder" />
   </ItemGroup>
 </Project>

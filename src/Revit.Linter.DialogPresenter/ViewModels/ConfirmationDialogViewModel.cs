@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.DialogPresenter.Infrastructure;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using System.Windows;
 using Revit.Linter.Presentation.Abstractions.Services;
 

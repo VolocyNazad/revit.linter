@@ -8,7 +8,7 @@ using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.FixReportProvider.Abstractions.Models;
 using Revit.Linter.FixReportProvider.Abstractions.Services;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.Core.Abstractions.Services;
 using Revit.Linter.OpenedDocuments.Abstractions.Services;
 using System.Collections.ObjectModel;

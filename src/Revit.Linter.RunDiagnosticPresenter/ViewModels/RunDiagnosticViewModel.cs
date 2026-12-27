@@ -11,7 +11,7 @@ using Revit.Linter.DiagnosticReportPresenter.Interactions.Abstractions.Services;
 using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.ElementChangesProvider.Abstractions.Models;
 using Revit.Linter.ElementChangesProvider.Abstractions.Services;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.Presentation.ViewModels;
 using Revit.Linter.PreviewFeaturesPresenter.Interactions.Abstractions;
 using Revit.Linter.RunDiagnosticPresenter.Abstractions;

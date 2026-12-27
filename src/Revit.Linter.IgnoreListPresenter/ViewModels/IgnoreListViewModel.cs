@@ -10,7 +10,7 @@ using Revit.Linter.DialogPresenter.Abstractions;
 using Revit.Linter.ElementAccentor.Abstractions.Services;
 using Revit.Linter.ElementIgnoring.Abstractions.Models;
 using Revit.Linter.ElementIgnoring.Abstractions.Services;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.Presentation.Abstractions.Services;
 using Revit.Linter.Presentation.Models;
 using Revit.Linter.Presentation.ViewModels;

@@ -2,10 +2,10 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 using Microsoft.CodeAnalysis.Text;
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
-using System.Xml.Linq;
 
-namespace Revit.Linter.Localization.Generator;
+namespace IDotUnderstand.Generator;
 
 /// <summary>
 /// Validates constant resource keys and resource base names used through the localization reader or generated accessors.
@@ -13,10 +13,6 @@ namespace Revit.Linter.Localization.Generator;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
 {
-    private const string LocalizationReaderType = "Revit.Linter.Localization.LocalizationResourceReader";
-    private const string LocalizationPrefix = "Revit.Linter.Localization.";
-    private const string AttributeName = "Revit.Linter.Localization.GenerateLocalizedPropertiesAttribute";
-
     /// <summary>The diagnostic reported when a constant key does not exist in the resource set.</summary>
     public static readonly DiagnosticDescriptor UnknownKeyRule = new(
         "LOC001",
@@ -46,48 +42,50 @@ public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(compilationContext =>
         {
+            if (!LocalizationOptions.TryFrom(
+                    compilationContext.Options.AnalyzerConfigOptionsProvider,
+                    out LocalizationOptions options))
+                return;
             ImmutableDictionary<string, ImmutableHashSet<string>> resources = ReadResources(
-                compilationContext.Options.AdditionalFiles);
+                compilationContext.Options.AdditionalFiles,
+                options,
+                compilationContext.CancellationToken);
             if (resources.IsEmpty) return;
 
+            ConcurrentDictionary<INamedTypeSymbol, ImmutableArray<string>> baseNameCache =
+                new(SymbolEqualityComparer.Default);
             compilationContext.RegisterOperationAction(
-                operationContext => AnalyzeInvocation(operationContext, resources),
+                operationContext => AnalyzeInvocation(operationContext, resources, options, baseNameCache),
                 OperationKind.Invocation);
         });
     }
 
     private static ImmutableDictionary<string, ImmutableHashSet<string>> ReadResources(
-        ImmutableArray<AdditionalText> additionalFiles)
+        ImmutableArray<AdditionalText> additionalFiles,
+        LocalizationOptions options,
+        CancellationToken cancellationToken)
     {
         ImmutableDictionary<string, ImmutableHashSet<string>>.Builder resources =
             ImmutableDictionary.CreateBuilder<string, ImmutableHashSet<string>>(StringComparer.Ordinal);
         foreach (AdditionalText file in additionalFiles)
         {
-            if (!ResourceNaming.TryGetBaseName(file.Path, out string baseName)) continue;
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!ResourceNaming.TryGetBaseName(file.Path, options, out string baseName)) continue;
 
-            SourceText? text = file.GetText();
+            SourceText? text = file.GetText(cancellationToken);
             if (text is null) continue;
+            if (!ResourceFileParser.TryParse(text.ToString(), out ImmutableArray<RawResourceEntry> entries))
+                continue;
 
             ImmutableHashSet<string>.Builder keys =
                 ImmutableHashSet.CreateBuilder<string>(StringComparer.Ordinal);
-            try
-            {
-                XDocument document = XDocument.Parse(text.ToString());
-                if (document.Root is not null)
-                {
-                    foreach (XElement element in document.Root.Elements("data"))
-                    {
-                        string? key = element.Attribute("name")?.Value;
-                        if (!string.IsNullOrWhiteSpace(key)) keys.Add(key!);
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                continue;
-            }
+            foreach (RawResourceEntry entry in entries)
+                keys.Add(entry.Key);
 
-            resources[baseName] = keys.ToImmutable();
+            if (resources.TryGetValue(baseName, out ImmutableHashSet<string>? existing))
+                resources[baseName] = existing.Union(keys);
+            else
+                resources[baseName] = keys.ToImmutable();
         }
 
         return resources.ToImmutable();
@@ -95,17 +93,19 @@ public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeInvocation(
         OperationAnalysisContext context,
-        ImmutableDictionary<string, ImmutableHashSet<string>> resources)
+        ImmutableDictionary<string, ImmutableHashSet<string>> resources,
+        LocalizationOptions options,
+        ConcurrentDictionary<INamedTypeSymbol, ImmutableArray<string>> baseNameCache)
     {
         IInvocationOperation invocation = (IInvocationOperation)context.Operation;
         IMethodSymbol method = invocation.TargetMethod;
         INamedTypeSymbol? containingType = method.ContainingType;
         if (containingType is null) return;
 
-        string containingTypeName = containingType.ToDisplayString();
-        if (string.Equals(containingTypeName, LocalizationReaderType, StringComparison.Ordinal))
+        if (containingType.Name == "LocalizationResourceReader"
+            && string.Equals(containingType.ToDisplayString(), options.ReaderType, StringComparison.Ordinal))
         {
-            AnalyzeReaderInvocation(context, invocation, method.Name, resources);
+            AnalyzeReaderInvocation(context, invocation, method.Name, resources, options);
             return;
         }
 
@@ -114,27 +114,37 @@ public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
             : containingType;
         if (owner.ContainingType is not null) return;
 
+        bool isLocalizedOwner = LocalizedTypeMetadata.TryGetResourceTypes(owner, options, out _);
         if (method.IsStatic
             && string.Equals(method.Name, "GetString", StringComparison.Ordinal)
-            && (containingType.Name == "Strings" || owner.Name.EndsWith("Localizations", StringComparison.Ordinal)))
+            && (containingType.Name == "Strings" || isLocalizedOwner))
         {
-            AnalyzeKey(context, invocation, 0, InferBaseNames(owner), resources);
+            AnalyzeKey(context, invocation, 0, GetBaseNames(owner, options, baseNameCache), resources);
             return;
         }
 
-        if (method.IsStatic && string.Equals(method.Name, "GetLocalizedString", StringComparison.Ordinal))
-            AnalyzeKey(context, invocation, 0, InferBaseNames(owner), resources);
+        if (method.IsStatic
+            && isLocalizedOwner
+            && string.Equals(method.Name, "GetLocalizedString", StringComparison.Ordinal))
+            AnalyzeKey(context, invocation, 0, GetBaseNames(owner, options, baseNameCache), resources);
     }
+
+    private static ImmutableArray<string> GetBaseNames(
+        INamedTypeSymbol owner,
+        LocalizationOptions options,
+        ConcurrentDictionary<INamedTypeSymbol, ImmutableArray<string>> baseNameCache) =>
+        baseNameCache.GetOrAdd(owner, type => InferBaseNames(type, options));
 
     private static void AnalyzeReaderInvocation(
         OperationAnalysisContext context,
         IInvocationOperation invocation,
         string methodName,
-        ImmutableDictionary<string, ImmutableHashSet<string>> resources)
+        ImmutableDictionary<string, ImmutableHashSet<string>> resources,
+        LocalizationOptions options)
     {
         if (string.Equals(methodName, "GetAllStrings", StringComparison.Ordinal))
         {
-            AnalyzeResourceBase(context, invocation, 0, resources, out _);
+            AnalyzeResourceBase(context, invocation, 0, resources, options, out _);
             return;
         }
 
@@ -142,7 +152,7 @@ public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
             && !string.Equals(methodName, "TryGetString", StringComparison.Ordinal))
             return;
 
-        if (!AnalyzeResourceBase(context, invocation, 0, resources, out string baseName)) return;
+        if (!AnalyzeResourceBase(context, invocation, 0, resources, options, out string baseName)) return;
         AnalyzeKey(context, invocation, 1, ImmutableArray.Create(baseName), resources);
     }
 
@@ -151,11 +161,12 @@ public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
         IInvocationOperation invocation,
         int argumentIndex,
         ImmutableDictionary<string, ImmutableHashSet<string>> resources,
+        LocalizationOptions options,
         out string baseName)
     {
         baseName = string.Empty;
         if (!TryGetConstantString(invocation, argumentIndex, out string constantBaseName)) return false;
-        if (!constantBaseName.StartsWith(LocalizationPrefix, StringComparison.Ordinal)) return false;
+        if (!constantBaseName.StartsWith(options.ResourcePrefix, StringComparison.Ordinal)) return false;
 
         if (!resources.ContainsKey(constantBaseName))
         {
@@ -179,54 +190,50 @@ public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
     {
         if (!TryGetConstantString(invocation, argumentIndex, out string key)) return;
 
-        string[] knownBaseNames = baseNames.Where(resources.ContainsKey).ToArray();
-        if (knownBaseNames.Length == 0) return;
-        if (knownBaseNames.Any(baseName => resources[baseName].Contains(key))) return;
+        bool hasKnownBaseName = false;
+        foreach (string baseName in baseNames)
+        {
+            if (!resources.TryGetValue(baseName, out ImmutableHashSet<string>? keys)) continue;
+            hasKnownBaseName = true;
+            if (keys.Contains(key)) return;
+        }
+
+        if (!hasKnownBaseName) return;
+
+        System.Text.StringBuilder knownBaseNames = new();
+        foreach (string baseName in baseNames)
+        {
+            if (!resources.ContainsKey(baseName)) continue;
+            if (knownBaseNames.Length > 0) knownBaseNames.Append(", ");
+            knownBaseNames.Append(baseName);
+        }
 
         context.ReportDiagnostic(Diagnostic.Create(
             UnknownKeyRule,
             GetArgumentLocation(invocation, argumentIndex),
             key,
-            string.Join(", ", knownBaseNames)));
+            knownBaseNames.ToString()));
     }
 
-    private static ImmutableArray<string> InferBaseNames(INamedTypeSymbol owner)
+    private static ImmutableArray<string> InferBaseNames(INamedTypeSymbol owner, LocalizationOptions options)
     {
         ImmutableArray<string>.Builder names = ImmutableArray.CreateBuilder<string>();
         HashSet<string> seen = new(StringComparer.Ordinal);
         AddBaseName(owner);
 
-        foreach (AttributeData attribute in owner.GetAttributes())
+        LocalizedTypeMetadata.TryGetResourceTypes(owner, options, out ImmutableArray<ITypeSymbol> resourceTypes);
+        foreach (ITypeSymbol resourceType in resourceTypes)
         {
-            if (!string.Equals(
-                    attribute.AttributeClass?.ToDisplayString(),
-                    AttributeName,
-                    StringComparison.Ordinal))
-                continue;
-
-            foreach (TypedConstant argument in attribute.ConstructorArguments)
-            {
-                if (argument.Kind == TypedConstantKind.Array)
-                {
-                    foreach (TypedConstant item in argument.Values)
-                    {
-                        if (item.Value is INamedTypeSymbol resourceType)
-                            AddBaseName(resourceType);
-                    }
-                }
-                else if (argument.Value is INamedTypeSymbol resourceType)
-                {
-                    AddBaseName(resourceType);
-                }
-            }
+            if (resourceType is INamedTypeSymbol namedType)
+                AddBaseName(namedType);
         }
 
         return names.ToImmutable();
 
         void AddBaseName(INamedTypeSymbol type)
         {
-            string resourceBaseName = $"{type.ContainingNamespace.ToDisplayString()}.{type.Name}";
-            string lookupBaseName = ResourceNaming.ToLookupBaseName(resourceBaseName);
+            string resourceBaseName = ResourceNaming.GetResourceBaseName(type);
+            string lookupBaseName = ResourceNaming.ToLookupBaseName(resourceBaseName, options);
             if (seen.Add(lookupBaseName)) names.Add(lookupBaseName);
         }
     }
@@ -237,9 +244,7 @@ public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
         out string value)
     {
         value = string.Empty;
-        if (argumentIndex >= invocation.Arguments.Length) return false;
-
-        IArgumentOperation argument = invocation.Arguments[argumentIndex];
+        if (!TryGetArgument(invocation, argumentIndex, out IArgumentOperation argument)) return false;
         if (!argument.Value.ConstantValue.HasValue) return false;
         if (argument.Value.ConstantValue.Value is not string constant) return false;
 
@@ -249,8 +254,26 @@ public sealed class LocalizationKeyAnalyzer : DiagnosticAnalyzer
 
     private static Location GetArgumentLocation(IInvocationOperation invocation, int argumentIndex)
     {
-        if (argumentIndex < invocation.Arguments.Length)
-            return invocation.Arguments[argumentIndex].Syntax.GetLocation();
+        if (TryGetArgument(invocation, argumentIndex, out IArgumentOperation argument))
+            return argument.Syntax.GetLocation();
         return invocation.Syntax.GetLocation();
+    }
+
+    private static bool TryGetArgument(
+        IInvocationOperation invocation,
+        int parameterIndex,
+        out IArgumentOperation argument)
+    {
+        foreach (IArgumentOperation candidate in invocation.Arguments)
+        {
+            if (candidate.Parameter?.Ordinal == parameterIndex)
+            {
+                argument = candidate;
+                return true;
+            }
+        }
+
+        argument = null!;
+        return false;
     }
 }

@@ -1,9 +1,10 @@
+using Revit.Linter.Localization;
 // Check settings actions shown in the finding menu: enable/disable, severity, open rule and reset.
 
 using Microsoft.Extensions.Logging;
 using Revit.Linter.DiagnosticReportProvider.Abstractions.Models;
 using Revit.Linter.DialogPresenter.Abstractions;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.ThemeManaging.Controls;
 
 namespace Revit.Linter.DiagnosticReportPresenter.ViewModels;

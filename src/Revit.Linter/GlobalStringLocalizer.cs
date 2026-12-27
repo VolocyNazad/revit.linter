@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Localization;
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using System.Globalization;
 
 namespace Revit.Linter;

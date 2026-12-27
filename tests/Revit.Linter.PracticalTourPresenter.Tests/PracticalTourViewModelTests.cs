@@ -1,4 +1,4 @@
-using Revit.Linter.Localization;
+using IDotUnderstand;
 using Revit.Linter.PracticalTourPresenter.Infrastructure.Services;
 using Revit.Linter.PracticalTourPresenter.Interactions.Abstractions.Models;
 using Revit.Linter.PracticalTourPresenter.ViewModels;

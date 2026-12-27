@@ -11,7 +11,7 @@
 		<SignAddinAssembly>true</SignAddinAssembly>
 		<AddinOutputDirectory>$(AppData)\Autodesk\Revit</AddinOutputDirectory>
 		<IsRepackable>true</IsRepackable>
-		<RepackBinariesExcludes>Microsoft.Xaml.Behaviors.dll;Revit.Linter.Localization.dll</RepackBinariesExcludes>
+		<RepackBinariesExcludes>Microsoft.Xaml.Behaviors.dll</RepackBinariesExcludes>
 		<StartArguments>/language RUS</StartArguments>
 	</PropertyGroup>
 	<ItemGroup>
@@ -95,7 +95,6 @@
 		<ProjectReference Include="..\Revit.Linter.FixReportPresenter\Revit.Linter.FixReportPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.IgnoreListPresenter\Revit.Linter.IgnoreListPresenter.csproj" />
 		<ProjectReference Include="..\Revit.Linter.FixReportProvider\Revit.Linter.FixReportProvider.csproj" />
-		<ProjectReference Include="..\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
 		<ProjectReference Include="..\Revit.Linter.OpenedDocuments\Revit.Linter.OpenedDocuments.csproj" />
 		<ProjectReference Include="..\Revit.Linter.OnboardingState\Revit.Linter.OnboardingState.csproj" />
 		<ProjectReference Include="..\Revit.Linter.ParameterElementDiagnostics\Revit.Linter.ParameterElementDiagnostics.csproj" />

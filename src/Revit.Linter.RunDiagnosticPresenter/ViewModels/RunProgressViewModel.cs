@@ -1,7 +1,7 @@
+using IDotUnderstand;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Revit.Linter.Diagnostic.Abstractions.Models;
-using Revit.Linter.Localization;
 
 namespace Revit.Linter.RunDiagnosticPresenter.ViewModels;
 
