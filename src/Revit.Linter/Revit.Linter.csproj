@@ -11,7 +11,8 @@
 		<SignAddinAssembly>true</SignAddinAssembly>
 		<AddinOutputDirectory>$(AppData)\Autodesk\Revit</AddinOutputDirectory>
 		<IsRepackable>true</IsRepackable>
-		<RepackBinariesExcludes>Microsoft.Xaml.Behaviors.dll</RepackBinariesExcludes>
+		<!-- Humanizer stays outside ILRepack: its .NET 10 build exports a nested type forwarder that 2.0.49 corrupts. -->
+		<RepackBinariesExcludes>Microsoft.Xaml.Behaviors.dll;Humanizer.dll</RepackBinariesExcludes>
 		<StartArguments>/language RUS</StartArguments>
 	</PropertyGroup>
 	<ItemGroup>

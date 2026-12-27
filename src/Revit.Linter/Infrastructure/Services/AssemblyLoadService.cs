@@ -9,6 +9,7 @@ internal static class AssemblyLoadService
     private const string LocalizationResourcesAssemblyName = "Revit.Linter.Localization.Resources";
     private static readonly IEnumerable<string> Troubled = [
             "Microsoft.Xaml.Behaviors",
+            "Humanizer",
             LocalizationResourcesAssemblyName,
         ];
     public static void LoadAssemblies()
