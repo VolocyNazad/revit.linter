@@ -105,7 +105,7 @@ The projects, their responsibilities and the updater and installer mechanics are
   callback wiring, and it fails the build on an unusable declaration (`VDP0001`-`VDP0008`). It is an
   external package (`toolkit.wpf.dependency-properties`), not an in-repo project; the
   [presentation policy](policies/presentation.md) defines when a declaration is generated
-- YamlDotNet, StringToExpression, Humanizer.Core(.ru)
+- YamlDotNet, StringToExpression
 - Serilog + Serilog.Sinks.* (Console and Debug in development, File in all builds); logs are stored
   under `%LOCALAPPDATA%\Volocy\Revit.Linter\logs\`, roll daily and at 20 MB, retain the newest 14
   files, record startup and shutdown lifecycle events, capture fatal failures, and are flushed when

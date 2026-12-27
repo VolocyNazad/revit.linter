@@ -1,5 +1,4 @@
-﻿using Humanizer;
-using StringToExpression.GrammerDefinitions;
+﻿using StringToExpression.GrammerDefinitions;
 using System.Globalization;
 using System.Linq.Expressions;
 
@@ -154,32 +153,16 @@ internal static class StringFunctionCallDefinitions
                 name:  NameDictionary["TOTITLE"],
                 regex: RegexDictionary["TOTITLE"],
                 argumentTypes: [typeof(string)],
-                expressionBuilder: args =>
-                {
-                    Expression culturedStringTransformer = Expression.Call(
-                        method:(typeof(To).GetProperty(nameof(To.TitleCase)) ?? throw new MissingMethodException()).GetGetMethod() ?? throw new MissingMethodException());
-
-                    return Expression.Call(
-                        method:typeof(To).GetMethod(nameof(To.Transform), [typeof(string), typeof(ICulturedStringTransformer[])])!,
-                        args[0],
-                        Expression.NewArrayInit(typeof(ICulturedStringTransformer), culturedStringTransformer)
-                    );
-                }),
+                expressionBuilder: args => Expression.Call(
+                    method: typeof(StringFormulaText).GetMethod(nameof(StringFormulaText.ToTitleCase), [typeof(string)])!,
+                    args[0])),
 
             new(
                 name:  NameDictionary["TOSENTENCE"],
                 regex: RegexDictionary["TOSENTENCE"],
                 argumentTypes: [typeof(string)],
-                expressionBuilder: args =>
-                {
-                    Expression culturedStringTransformer = Expression.Call(
-                        method:(typeof(To).GetProperty(nameof(To.SentenceCase)) ?? throw new MissingMethodException()).GetGetMethod() ?? throw new MissingMethodException());
-
-                    return Expression.Call(
-                        method:typeof(To).GetMethod(nameof(To.Transform), [typeof(string), typeof(ICulturedStringTransformer[])])!,
-                        args[0],
-                        Expression.NewArrayInit(typeof(ICulturedStringTransformer), culturedStringTransformer)
-                    );
-                }),
+                expressionBuilder: args => Expression.Call(
+                    method: typeof(StringFormulaText).GetMethod(nameof(StringFormulaText.ToSentenceCase), [typeof(string)])!,
+                    args[0])),
         ];
 }
