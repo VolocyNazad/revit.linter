@@ -8,7 +8,7 @@ namespace Revit.Linter.ElementContextMenu;
 
 /// <summary>Registers the Revit Linter element context menu with the running Revit application.</summary>
 internal sealed class ElementContextMenuRegistration(
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     IElementContextMenuActions actions,
     ILogger<ElementContextMenuRegistration> logger)
 {

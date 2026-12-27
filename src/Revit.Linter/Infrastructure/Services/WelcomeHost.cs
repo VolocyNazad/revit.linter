@@ -16,7 +16,7 @@ namespace Revit.Linter.Infrastructure.Services;
 /// Gives the welcome wizard the ribbon, pane and link actions that only the add-in host owns.
 /// </summary>
 internal sealed class WelcomeHost(
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     IStringLocalizer<GlobalLocalizations> localizer,
     ILogger<WelcomeHost> logger,
     TutorialSampleOpenRequest tutorialSampleOpenRequest,

@@ -21,7 +21,7 @@ namespace Revit.Linter.Infrastructure.Services;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The service takes the Revit objects from <see cref="IRevitContext"/>, so no other type subscribes to
+/// The service takes the Revit objects from <see cref="IRevitUiContext"/>, so no other type subscribes to
 /// a Revit application event: <see cref="Start"/> adds every handler and <see cref="Dispose"/> removes
 /// it in reverse order. A document change sends its elements through
 /// <see cref="IElementChangesSender"/> after the rollback and probe filter, then raises the event for
@@ -34,7 +34,7 @@ namespace Revit.Linter.Infrastructure.Services;
 /// </para>
 /// </remarks>
 internal sealed class RevitApplicationEvents(
-    IRevitContext revitContext,
+    IRevitUiContext revitContext,
     RevitEventSource eventSource,
     IElementChangesSender elementChangesSender,
     IDocumentEventSuppression documentEventSuppression,

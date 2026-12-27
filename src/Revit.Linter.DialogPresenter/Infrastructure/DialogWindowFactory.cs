@@ -15,7 +15,7 @@ namespace Revit.Linter.DialogPresenter.Infrastructure;
 /// <see cref="WindowOwner"/> mechanic keeps a new dialog above the window the user works in, so stacked
 /// dialogs keep a working Z-order instead of stranding an older dialog on top of a blocking modal loop.
 /// </remarks>
-internal sealed class DialogWindowFactory(IThemeService themeService, IRevitContext revitContext)
+internal sealed class DialogWindowFactory(IThemeService themeService, IRevitUiContext revitContext)
 {
     /// <summary>Creates the informational dialog window for the given view model.</summary>
     public Window CreateDialog(object dataContext) => Create(new DialogView(), dataContext);
