@@ -3,8 +3,6 @@
 		<UseWPF>true</UseWPF>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Humanizer.Core" />
-		<PackageReference Include="Humanizer.Core.ru" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
 		<PackageReference Include="Microsoft.Extensions.Localization" />
 		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" />

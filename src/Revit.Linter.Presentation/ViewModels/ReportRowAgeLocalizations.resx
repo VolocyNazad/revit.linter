@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="now" xml:space="preserve"><value>now</value></data>
+  <data name="yesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="tomorrow" xml:space="preserve"><value>tomorrow</value></data>
+  <data name="ago" xml:space="preserve"><value>{0} {1} ago</value></data>
+  <data name="fromNow" xml:space="preserve"><value>{0} {1} from now</value></data>
+  <data name="secondsAgoOne" xml:space="preserve"><value>one second ago</value></data>
+  <data name="minutesAgoOne" xml:space="preserve"><value>a minute ago</value></data>
+  <data name="hoursAgoOne" xml:space="preserve"><value>an hour ago</value></data>
+  <data name="monthsAgoOne" xml:space="preserve"><value>one month ago</value></data>
+  <data name="yearsAgoOne" xml:space="preserve"><value>one year ago</value></data>
+  <data name="secondsFromNowOne" xml:space="preserve"><value>one second from now</value></data>
+  <data name="minutesFromNowOne" xml:space="preserve"><value>a minute from now</value></data>
+  <data name="hoursFromNowOne" xml:space="preserve"><value>an hour from now</value></data>
+  <data name="monthsFromNowOne" xml:space="preserve"><value>one month from now</value></data>
+  <data name="yearsFromNowOne" xml:space="preserve"><value>one year from now</value></data>
+  <data name="seconds_one" xml:space="preserve"><value>second</value></data>
+  <data name="seconds_few" xml:space="preserve"><value>seconds</value></data>
+  <data name="seconds_many" xml:space="preserve"><value>seconds</value></data>
+  <data name="minutes_one" xml:space="preserve"><value>minute</value></data>
+  <data name="minutes_few" xml:space="preserve"><value>minutes</value></data>
+  <data name="minutes_many" xml:space="preserve"><value>minutes</value></data>
+  <data name="hours_one" xml:space="preserve"><value>hour</value></data>
+  <data name="hours_few" xml:space="preserve"><value>hours</value></data>
+  <data name="hours_many" xml:space="preserve"><value>hours</value></data>
+  <data name="days_one" xml:space="preserve"><value>day</value></data>
+  <data name="days_few" xml:space="preserve"><value>days</value></data>
+  <data name="days_many" xml:space="preserve"><value>days</value></data>
+  <data name="months_one" xml:space="preserve"><value>month</value></data>
+  <data name="months_few" xml:space="preserve"><value>months</value></data>
+  <data name="months_many" xml:space="preserve"><value>months</value></data>
+  <data name="years_one" xml:space="preserve"><value>year</value></data>
+  <data name="years_few" xml:space="preserve"><value>years</value></data>
+  <data name="years_many" xml:space="preserve"><value>years</value></data>
+</root>

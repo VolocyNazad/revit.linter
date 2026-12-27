@@ -6,8 +6,6 @@
 		<InternalsVisibleTo Include="Revit.Linter.DiagnosticReportPresenter.Tests" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Humanizer.Core" />
-		<PackageReference Include="Humanizer.Core.ru" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
 		<PackageReference Include="Microsoft.Extensions.Localization" />
 		<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" />
