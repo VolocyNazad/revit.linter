@@ -8,9 +8,11 @@
 ## Branch
 
 - [ ] The source branch follows the [branching policy](../docs/policies/branching.md):
-  `feature/<ticket>-<slug>`, `fix/<ticket>-<slug>` or `chore/<slug>`, cut from `dev`.
-- [ ] The pull request targets `dev`. A `release/<version>` or `hotfix/<version>` pull request is
-  opened with its own template instead of this one.
+  `feature/<ticket>-<slug>`, `fix/<ticket>-<slug>` or `chore/<slug>`, cut from `dev`; a
+  repository-wide process change that must land on `main` first is a `chore/<slug>` branch cut from
+  `main`.
+- [ ] The pull request targets `dev`. A `release/<version>`, `hotfix/<version>`, `dev → preview` or
+  `main → dev` pull request is opened with its own template instead of this one.
 - [ ] `main` and `dev` are not changed by a direct push.
 
 ## Checklist

@@ -16,17 +16,23 @@ workflow.
 | --- | --- | --- |
 | `feature/<ticket>-<slug>` | `dev` | `dev` |
 | `fix/<ticket>-<slug>` | `dev` | `dev` |
-| `chore/<slug>` | `dev` | `dev` |
+| `chore/<slug>` | `dev` (or `main` for a repository-wide process change) | `dev` (or `main` first) |
 | `release/<version>` | `dev` | `main` |
 | `hotfix/<version>` | `main` | `main` |
+| `dev` (preview synchronization) | `dev` | `preview` |
+| `main` (back-merge) | `main` | `dev` |
 
 - A documentation-only change is a `chore/<slug>` branch that targets `dev`, as the
   [branching policy](branching.md#branches) defines; there is no separate `docs/` branch kind.
+- A repository-wide process change based on `main` is merged into `main` and then back-merged into
+  `dev` with a `main → dev` pull request.
 - Branch names, base branches and lifetimes are defined in the [branching policy](branching.md); the
   table is the pull request view of that contract.
 - A hotfix is also merged back into `dev`, or into the open release branch when one exists.
-- Never push directly to `main` or `dev`. Every change, including a release or hotfix preparation,
-  arrives through a pull request that passes review and CI.
+- A preview release synchronizes `preview` from `dev` with a `dev → preview` pull request;
+  `preview` carries no commits of its own and is never merged into `dev`.
+- Never push directly to `main`, `dev` or `preview`. Every change, including a release, preview or
+  hotfix preparation, arrives through a pull request that passes review and CI.
 
 ## Title
 
@@ -49,17 +55,18 @@ Write the title as a Conventional Commits subject that names the outcome, not th
 - Merge only after both required workflows pass and the pull request has the required approval.
 - The security workflows (`CodeQL` and `Dependency review`) report findings but are not required
   checks.
-- Release and hotfix pull requests keep the same required checks; only the reviewer count may differ,
-  as described under [Review](#review).
+- Release, preview and hotfix pull requests keep the same required checks; only the reviewer count
+  may differ, as described under [Review](#review).
 
 ## Review
 
 - A pull request needs at least one approval.
-- Only maintainers merge into `main`; a release or hotfix pull request may use a single reviewer.
+- Only maintainers merge into `main`; a release, preview or hotfix pull request may use a single
+  reviewer.
 - Merge with a merge commit (`--no-ff`, **Create a merge commit**), not with squash or rebase;
   `git revert -m 1 <merge>` reverts the whole change.
 - Update a branch by merging its target branch into it; do not rebase a branch that has been pushed
-  and reviewed, and never force-push `main` or `dev`.
+  and reviewed, and never force-push `main`, `dev` or `preview`.
 
 ## Author checklist
 
@@ -89,8 +96,12 @@ Before opening a pull request, check every item that applies to the change:
   in the release branch before the tag, as the [changelog policy](changelog.md) requires.
 - A `hotfix/<version>` pull request targets `main`. Merge the same branch back into `dev`, or into
   the open release branch when there is one.
-- The tag is created on the merge commit on `main` after the pull request is merged; the branch and
-  tag steps are in the [branching policy](branching.md) and the publishing steps in the [release
+- A `dev → preview` pull request carries no commits of its own and changes neither `CHANGELOG.md`
+  nor `changelog.d/`. After it is merged with a merge commit, the merge commit is tagged
+  `v<X.Y.Z>-preview.<N>` and the `Publish preview` workflow is started manually on `preview`.
+- The stable tag is created on the merge commit on `main` after the release or hotfix pull request
+  is merged, and the preview tag on the merge commit on `preview`; the branch and tag steps are in
+  the [branching policy](branching.md) and the publishing steps in the [release
   policy](releases.md).
 - Before publishing, confirm CI succeeds and inspect the release build, the installer and the
   published artifacts when the release pipeline completes.
@@ -98,16 +109,18 @@ Before opening a pull request, check every item that applies to the change:
 ## Template
 
 Every pull request starts from a template under `.github/`. GitHub fills the body from the default
-file `.github/pull_request_template.md`; the four files in `.github/PULL_REQUEST_TEMPLATE/` cover the
-release and hotfix pull requests:
+file `.github/pull_request_template.md`; the files in `.github/PULL_REQUEST_TEMPLATE/` cover the
+release, preview, hotfix and back-merge pull requests:
 
 | Pull request | Template file |
 | --- | --- |
-| `feature/`, `fix/` or `chore/` into `dev` | `pull_request_template.md`, applied automatically |
+| `feature/`, `fix/` or `chore/` into `dev`, or a `chore/` process change into `main` | `pull_request_template.md`, applied automatically |
 | `release/<version>` into `main` | `PULL_REQUEST_TEMPLATE/release-to-main.md` |
 | `release/<version>` back into `dev` | `PULL_REQUEST_TEMPLATE/release-to-dev.md` |
 | `hotfix/<version>` into `main` | `PULL_REQUEST_TEMPLATE/hotfix-to-main.md` |
 | `hotfix/<version>` back into `dev` | `PULL_REQUEST_TEMPLATE/hotfix-to-dev.md` |
+| `dev` into `preview` for a preview release | `PULL_REQUEST_TEMPLATE/dev-to-preview.md` |
+| `main` back into `dev` after a release, hotfix or process change | `PULL_REQUEST_TEMPLATE/main-to-dev.md` |
 
 GitHub offers no picker for the others: select one with the `template` query parameter on the
 comparison URL, which replaces the body GitHub filled in.
@@ -122,16 +135,18 @@ fills the body from the template that exists on the branch the pull request targ
 files once the template set is merged, `main` after the next release or hotfix merge. Until `main`
 has them, paste the matching template into the body by hand.
 
-Every template keeps the same three sections; a release or hotfix template adds one section of its
-own before the checklist:
+Every template keeps the same three sections; a release, preview or hotfix template adds one
+section of its own before the checklist:
 
 - **Summary** — what changed and why; link the issue when there is one.
-- **Branch** — the source branch, its base and target, and confirmation that `main` and `dev` are
-  not changed by a direct push.
-- **Release** or **Merge** — the one extra section of a release or hotfix template. `Release`, in
-  the template into `main`, carries the changelog composition and finalize, the test matrix before
-  the tag, the tag on the merge commit and the follow-up merges. `Merge`, in the template back into
-  `dev`, carries what that merge takes over.
+- **Branch** — the source branch, its base and target, and confirmation that the permanent branches
+  are not changed by a direct push.
+- **Release** or **Merge** — the one extra section of a release, preview or hotfix template.
+  `Release`, in the template into `main` or `preview`, carries the changelog composition and
+  finalize, the test matrix before the stable tag, the tag on the merge commit and the follow-up
+  merges; the preview template carries the preview version number, the tag on the preview merge
+  commit, the manual `Publish preview` run and the rule that `CHANGELOG.md` stays untouched. `Merge`,
+  in the template back into `dev`, carries what that merge takes over.
 - **Checklist** — the build and test result for the affected projects,
   `./scripts/Validate-Repository.ps1`, and the changelog fragment for a change that carries one. A
   merge back into `dev` carries the deleted fragments instead and has none of its own.

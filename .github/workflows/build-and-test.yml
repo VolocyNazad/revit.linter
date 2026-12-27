@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - dev
+      - preview
   pull_request:
 
 concurrency:

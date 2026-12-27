@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - dev
+      - preview
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:

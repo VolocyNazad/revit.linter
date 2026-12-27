@@ -51,15 +51,14 @@ internal static class InstallerProduct
         return Path.Combine(directoryPath, $"{AddInName}.addin");
     }
 
-    /// <summary>Gets the MSI asset file name for a product version.</summary>
-    /// <param name="version">The product version.</param>
+    /// <summary>Gets the MSI asset file name for a release version.</summary>
+    /// <param name="version">The release version, for example <c>2.0.0</c> or <c>2.1.0-preview.1</c>.</param>
     /// <returns>The exact MSI file name.</returns>
-    internal static string GetMsiFileName(Version version) =>
-        $"{ProductIdentity.MsiAssetPrefix}{version.Major}.{version.Minor}.{version.Build}{ProductIdentity.MsiAssetExtension}";
+    internal static string GetMsiFileName(string version) => ProductIdentity.GetMsiAssetName(version);
 
-    /// <summary>Gets the MSI output file name without extension for a product version.</summary>
-    /// <param name="version">The product version.</param>
+    /// <summary>Gets the MSI output file name without extension for a release version.</summary>
+    /// <param name="version">The release version, for example <c>2.0.0</c> or <c>2.1.0-preview.1</c>.</param>
     /// <returns>The output file name consumed by WixSharp.</returns>
-    internal static string GetMsiOutFileName(Version version) =>
-        $"{ProductIdentity.MsiAssetPrefix}{version.Major}.{version.Minor}.{version.Build}";
+    internal static string GetMsiOutFileName(string version) =>
+        $"{ProductIdentity.MsiAssetPrefix}{version}";
 }

@@ -40,6 +40,71 @@ internal static class ReleaseNotes
         return $"{body}\n\n**Full changelog:** {repositoryUrl}/blob/v{version}/CHANGELOG.md#{anchor}\n";
     }
 
+    /// <summary>Builds the GitHub release description for a preview from the pending changelog fragments.</summary>
+    /// <param name="repositoryRoot">The repository root that contains <c>changelog.d/</c>.</param>
+    /// <param name="stableVersion">The target stable version without the <c>v</c> prefix.</param>
+    /// <param name="repositoryUrl">
+    /// The repository web URL used for the link to the releases page, or <see langword="null"/> to omit the link.
+    /// </param>
+    /// <returns>The preview description as Markdown.</returns>
+    public static string CreatePreview(string repositoryRoot, string stableVersion, string? repositoryUrl)
+    {
+        (string Directory, string Heading)[] categories =
+        [
+            ("added", "Added"),
+            ("changed", "Changed"),
+            ("deprecated", "Deprecated"),
+            ("removed", "Removed"),
+            ("fixed", "Fixed"),
+            ("security", "Security")
+        ];
+
+        var body = new StringBuilder();
+        body.AppendLine($"Preview build of the upcoming {stableVersion} release.");
+        body.AppendLine();
+        body.AppendLine("This pre-release is for testing and is not offered by the updater.");
+
+        bool hasEntries = false;
+        string fragmentsRoot = Path.Combine(repositoryRoot, "changelog.d");
+        foreach ((string directory, string heading) in categories)
+        {
+            string categoryPath = Path.Combine(fragmentsRoot, directory);
+            if (!Directory.Exists(categoryPath))
+                continue;
+
+            string[] files = Directory.GetFiles(categoryPath, "*.md");
+            Array.Sort(files, StringComparer.Ordinal);
+            var entries = files
+                .Select(File.ReadAllText)
+                .Select(text => text.Trim())
+                .Where(text => text.Length > 0)
+                .ToList();
+            if (entries.Count == 0)
+                continue;
+
+            hasEntries = true;
+            body.AppendLine();
+            body.AppendLine($"### {heading}");
+            body.AppendLine();
+            foreach (string entry in entries)
+                body.AppendLine($"- {entry.ReplaceLineEndings(" ")}");
+        }
+
+        if (!hasEntries)
+        {
+            body.AppendLine();
+            body.AppendLine("No changelog fragments are pending for this preview.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(repositoryUrl))
+        {
+            body.AppendLine();
+            body.AppendLine($"**Releases:** {repositoryUrl}/releases");
+        }
+
+        return body.ToString();
+    }
+
     // Mirrors GitHub's heading anchors: lower-case, punctuation removed, each space replaced by a hyphen.
     private static string CreateHeadingAnchor(string heading)
     {
