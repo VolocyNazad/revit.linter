@@ -13,7 +13,7 @@ public sealed class ViewSheetDiagnosticsTests : ProjectDocumentTestBase
     public async Task Empty_sheet_is_reported()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         var diagnostic = new SheetEmptyDiagnostic();
 
         DiagnosticFeedback feedback = diagnostic.Execute(document, null, sheet).Single();
@@ -46,7 +46,7 @@ public sealed class ViewSheetDiagnosticsTests : ProjectDocumentTestBase
     public async Task Sheet_without_title_block_is_reported()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         var diagnostic = new SheetWithoutTitleBlockDiagnostic();
 
         DiagnosticFeedback feedback = diagnostic.Execute(document, null, sheet).Single();
@@ -58,7 +58,7 @@ public sealed class ViewSheetDiagnosticsTests : ProjectDocumentTestBase
     public async Task Sheet_with_two_title_blocks_is_reported()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         FamilyTestDocuments.PlaceTitleBlocks(document, sheet, 2);
         var diagnostic = new SheetWithMultipleTitleBlocksDiagnostic();
 
@@ -71,7 +71,7 @@ public sealed class ViewSheetDiagnosticsTests : ProjectDocumentTestBase
     public async Task Sheet_with_single_title_block_is_valid()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         FamilyTestDocuments.PlaceTitleBlocks(document, sheet, 1);
         var diagnostic = new SheetWithMultipleTitleBlocksDiagnostic();
 
@@ -84,7 +84,7 @@ public sealed class ViewSheetDiagnosticsTests : ProjectDocumentTestBase
     public async Task Only_sheets_are_checked_by_sheet_filters()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         ViewSchedule schedule = CreateSchedule(document);
         var emptyFilter = new SheetEmptyDiagnosticFilter();
         var missingFilter = new SheetWithoutTitleBlockDiagnosticFilter();
@@ -102,7 +102,7 @@ public sealed class ViewSheetDiagnosticsTests : ProjectDocumentTestBase
     public async Task Only_views_are_checked_by_view_filters()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         ViewSchedule schedule = CreateSchedule(document);
         var unplacedFilter = new ViewUnplacedDiagnosticFilter();
         var templateFilter = new ViewOnSheetWithoutTemplateDiagnosticFilter();
@@ -120,7 +120,7 @@ public sealed class ViewSheetDiagnosticsTests : ProjectDocumentTestBase
     public async Task Placed_view_is_checked_by_template_filter()
     {
         Document document = _document!;
-        ViewSheet sheet = CreateSheet(document);
+        ViewSheet sheet = DiagnosticTestModelBuilder.CreateSheet(document);
         ViewSchedule schedule = CreateSchedule(document);
         using (Transaction transaction = new(document, "Place test schedule"))
         {
@@ -196,15 +196,6 @@ public sealed class ViewSheetDiagnosticsTests : ProjectDocumentTestBase
         DiagnosticFeedback feedback = diagnostic.Execute(document, null, schedule).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
-    }
-
-    private static ViewSheet CreateSheet(Document document)
-    {
-        using Transaction transaction = new(document, "Create test sheet");
-        transaction.Start();
-        ViewSheet sheet = ViewSheet.Create(document, ElementId.InvalidElementId);
-        transaction.Commit();
-        return sheet;
     }
 
     private static ViewSchedule CreateSchedule(Document document)

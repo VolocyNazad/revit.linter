@@ -81,13 +81,7 @@ public sealed class ArrayDiagnosticsTests : ProjectDocumentTestBase
         ElementId arrayId = array.Id;
         var fix = new DeleteAssociatedArray();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test array"))
-        {
-            transaction.Start();
-            result = fix.Execute(array);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, array);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0031");
         await Assert.That(result).IsTrue();
@@ -164,13 +158,7 @@ public sealed class ArrayDiagnosticsTests : ProjectDocumentTestBase
         ElementId arrayId = array.Id;
         var fix = new DeleteLargeArray();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test array"))
-        {
-            transaction.Start();
-            result = fix.Execute(array);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, array);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0032");
         await Assert.That(result).IsTrue();
@@ -266,13 +254,7 @@ public sealed class ArrayDiagnosticsTests : ProjectDocumentTestBase
             BaseArray target = (BaseArray)familyDocument.GetElement(arrayId)
                 ?? throw new InvalidOperationException("The test array was not found.");
 
-            bool result;
-            using (Transaction transaction = new(familyDocument, "Unbind test array"))
-            {
-                transaction.Start();
-                result = fix.Execute(target);
-                transaction.Commit();
-            }
+            bool result = TestModelBuilder.ApplyFix(familyDocument, fix, target);
 
             await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0033");
             await Assert.That(result).IsTrue();
@@ -294,13 +276,7 @@ public sealed class ArrayDiagnosticsTests : ProjectDocumentTestBase
         ElementId arrayId = array.Id;
         var fix = new DeleteArrayWithFormula();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test array"))
-        {
-            transaction.Start();
-            result = fix.Execute(array);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, array);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0033");
         await Assert.That(result).IsTrue();
@@ -404,13 +380,7 @@ public sealed class ArrayDiagnosticsTests : ProjectDocumentTestBase
         ElementId arrayId = array.Id;
         var fix = new DeleteLargeRadialArray();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test array"))
-        {
-            transaction.Start();
-            result = fix.Execute(array);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, array);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0034");
         await Assert.That(result).IsTrue();

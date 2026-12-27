@@ -24,13 +24,7 @@ public sealed class ReferencePlaneFixTests : TemplateFamilyDocumentTestBase
         ElementId planeId = plane.Id;
         var fix = new DeleteUnusedReferencePlane();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test reference plane"))
-        {
-            transaction.Start();
-            result = fix.Execute(plane);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, plane);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0024");
         await Assert.That(result).IsTrue();

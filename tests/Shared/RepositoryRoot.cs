@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace Revit.Linter.Testing;
 
 /// <summary>Locates the repository checkout a test assembly was built from.</summary>

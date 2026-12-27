@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using System.Text.RegularExpressions;
 
 namespace Revit.Linter.Architecture.Tests;
@@ -13,7 +15,7 @@ namespace Revit.Linter.Architecture.Tests;
 /// </remarks>
 public sealed class RevitEventSubscriptionTests
 {
-    private static readonly string RepositoryRoot = FindRepositoryRoot();
+    private static readonly string RepositoryRootPath = RepositoryRoot.Find();
 
     // Revit event names that no add-in type shares with the source contracts, so a match is unambiguous.
     private static readonly Regex RevitEventSubscription = new(
@@ -84,7 +86,7 @@ public sealed class RevitEventSubscriptionTests
 
     private static IEnumerable<string> SourceFiles()
     {
-        string sourceRoot = Path.Combine(RepositoryRoot, "src");
+        string sourceRoot = Path.Combine(RepositoryRootPath, "src");
         return Directory.EnumerateFiles(sourceRoot, "*.cs", SearchOption.AllDirectories)
             .Where(file => !IsBuildOutput(file));
     }
@@ -96,27 +98,13 @@ public sealed class RevitEventSubscriptionTests
     private static string RelativePath(string file)
     {
         string separator = Path.DirectorySeparatorChar.ToString();
-        string root = RepositoryRoot.EndsWith(separator, StringComparison.Ordinal)
-            ? RepositoryRoot
-            : RepositoryRoot + separator;
+        string root = RepositoryRootPath.EndsWith(separator, StringComparison.Ordinal)
+            ? RepositoryRootPath
+            : RepositoryRootPath + separator;
         string relative = file.StartsWith(root, StringComparison.OrdinalIgnoreCase)
             ? file.Substring(root.Length)
             : file;
         return relative.Replace('\\', '/');
     }
 
-    private static string FindRepositoryRoot()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "Revit.Linter.slnx")))
-                return directory.FullName;
-
-            directory = directory.Parent;
-        }
-
-        throw new InvalidOperationException(
-            "The repository root was not found above the test output directory.");
-    }
 }

@@ -235,15 +235,7 @@ public sealed class DuplicateParameterNamesTests : ProjectDocumentTestBase
         transaction.Commit();
     }
 
-    private Level CreateLevel()
-    {
-        Document document = _document!;
-        using Transaction transaction = new(document, "Create test level");
-        transaction.Start();
-        Level level = Level.Create(document, 0);
-        transaction.Commit();
-        return level;
-    }
+    private Level CreateLevel() => TestModelBuilder.CreateLevel(_document!);
 
     private static IEnumerable<FamilySymbol> SymbolsOf(Family family) =>
         new FilteredElementCollector(family.Document)

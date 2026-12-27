@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Revit.Linter.DiagnosticReportExporting.Abstractions.Models;
@@ -10,27 +12,14 @@ namespace Revit.Linter.DiagnosticTriggers.Tests;
 
 public sealed class TriggerReportDestinationWriterTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), nameof(TriggerReportDestinationWriterTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _directory = new(nameof(TriggerReportDestinationWriterTests));
 
-    public TriggerReportDestinationWriterTests() => Directory.CreateDirectory(_directory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     [Fact]
     public void Writes_to_every_local_destination_and_adds_a_suffix_on_collision()
     {
-        string path = Path.Combine(_directory, "nested", "report.html");
+        string path = Path.Combine(_directory.Path, "nested", "report.html");
         FakeWriter writer = new();
         TriggerReportDestinationWriter destinationWriter = CreateWriter(writer);
         CompiledTriggerReportDestination destination = new("local", null, path);
@@ -46,15 +35,15 @@ public sealed class TriggerReportDestinationWriterTests : IDisposable
     [Fact]
     public void Unsupported_destination_is_skipped_and_a_failing_destination_does_not_stop_the_next()
     {
-        string failing = Path.Combine(_directory, "failing.html");
-        string working = Path.Combine(_directory, "working.html");
+        string failing = Path.Combine(_directory.Path, "failing.html");
+        string working = Path.Combine(_directory.Path, "working.html");
         FakeWriter writer = new(path => path == failing ? throw new IOException("disk full") : null);
         TriggerReportDestinationWriter destinationWriter = CreateWriter(writer);
 
         destinationWriter.Write(
             "trigger",
             [
-                new CompiledTriggerReportDestination("remote", null, Path.Combine(_directory, "remote.html")),
+                new CompiledTriggerReportDestination("remote", null, Path.Combine(_directory.Path, "remote.html")),
                 new CompiledTriggerReportDestination("local", null, failing),
                 new CompiledTriggerReportDestination("local", null, working),
             ],
@@ -73,7 +62,7 @@ public sealed class TriggerReportDestinationWriterTests : IDisposable
 
         destinationWriter.Write(
             "trigger",
-            [new CompiledTriggerReportDestination("local", null, Path.Combine(_directory, "report.html"))],
+            [new CompiledTriggerReportDestination("local", null, Path.Combine(_directory.Path, "report.html"))],
             CreateRequest(),
             "Document",
             DateTimeOffset.Now);

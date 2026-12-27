@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.Core.Abstractions.Models;
 
@@ -5,22 +7,9 @@ namespace Revit.Linter.ConfigurationPath.Tests;
 
 public sealed class ConfigurationPathUtilsTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), nameof(ConfigurationPathUtilsTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _directory = new(nameof(ConfigurationPathUtilsTests));
 
-    public ConfigurationPathUtilsTests() => Directory.CreateDirectory(_directory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     [Fact]
     public void RevitVersion_matches_the_year_of_the_build_configuration()
@@ -31,7 +20,7 @@ public sealed class ConfigurationPathUtilsTests : IDisposable
     [Fact]
     public void EnsureConfigurationFile_creates_a_version_two_header()
     {
-        string path = Path.Combine(_directory, "nested", ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string path = Path.Combine(_directory.Path, "nested", ConfigurationPathUtils.DiagnosticsConfigFileName);
 
         ConfigurationPathUtils.EnsureConfigurationFile(path);
 
@@ -44,7 +33,7 @@ public sealed class ConfigurationPathUtilsTests : IDisposable
     [Fact]
     public void EnsureConfigurationFile_does_not_overwrite_an_existing_file()
     {
-        string path = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string path = Path.Combine(_directory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, "version: 2\nrules: []\n");
 
         ConfigurationPathUtils.EnsureConfigurationFile(path);
@@ -55,7 +44,7 @@ public sealed class ConfigurationPathUtilsTests : IDisposable
     [Fact]
     public void GetDiagnosticConfiguration_reads_the_envelope_and_rules()
     {
-        string path = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string path = Path.Combine(_directory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, """
             version: 2
             rules:
@@ -78,7 +67,7 @@ public sealed class ConfigurationPathUtilsTests : IDisposable
     [Fact]
     public void GetDiagnosticConfiguration_returns_null_for_a_missing_file()
     {
-        string path = Path.Combine(_directory, "missing.yaml");
+        string path = Path.Combine(_directory.Path, "missing.yaml");
 
         Assert.Null(ConfigurationPathUtils.GetDiagnosticConfiguration(path));
     }
@@ -86,7 +75,7 @@ public sealed class ConfigurationPathUtilsTests : IDisposable
     [Fact]
     public void TryGetDiagnosticConfiguration_reports_invalid_yaml()
     {
-        string path = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string path = Path.Combine(_directory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, "version: 2\nrules: [\n");
 
         bool loaded = ConfigurationPathUtils.TryGetDiagnosticConfiguration(path, out _, out Exception? error);

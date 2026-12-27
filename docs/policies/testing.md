@@ -102,8 +102,9 @@ Revit session hook runs, so the injector fails every test with `Attempted to wri
 Pass a string in the attribute and parse it into the Revit type inside the test body.
 
 A fixture used by one project stays in that project. A helper used by several projects goes to
-`tests/Revit.Linter.Testing`. A source file compiled into several projects without a project
-reference goes to `tests/Shared`; list it with an explicit `<Compile Include>`.
+`tests/Revit.Linter.Testing` when it needs the Revit API or to `tests/Shared` when it is pure; a
+source file compiled into several projects without a project reference is listed with an explicit
+`<Compile Include>`.
 
 Test projects built for Revit 2021 target `net48`. Do not use .NET Core-only APIs such as
 `Path.GetRelativePath` there; use an existing helper. When a production check becomes project-only,

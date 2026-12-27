@@ -16,12 +16,6 @@ public abstract class DiagnosticTestBase : DiagnosticTestFixture
     [HookExecutor<RevitThreadExecutor>]
     public void CloseDocument() => _document?.Close(false);
 
-    private protected Element CreateLevel(double elevation = 0)
-    {
-        using Transaction transaction = new(_document!, "Create level");
-        transaction.Start();
-        Level level = Level.Create(_document!, elevation);
-        transaction.Commit();
-        return level;
-    }
+    private protected Level CreateLevel(double elevationMillimeters = 0) =>
+        TestModelBuilder.CreateLevel(_document!, elevationMillimeters);
 }

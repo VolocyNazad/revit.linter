@@ -1,9 +1,5 @@
-using Revit.Linter.ConfigurationPath;
-using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ParameterElementDiagnostics.Infrastructure.Utils;
-using Revit.Linter.Testing;
-using DiagnosticRule = Revit.Linter.Core.Abstractions.Models.DiagnosticRule;
 
 namespace Revit.Linter.ProjectParameterManaging.RevitTests;
 
@@ -127,46 +123,4 @@ public sealed class ExampleConfigurationParsingTests
         }
         await Assert.That(count).IsGreaterThan(0);
     }
-
-    [Test]
-#if !AFTER2024
-    [Skip("Example configurations use Revit 2024+ parameter groups; Revit 2021-2023 installs converted copies.")]
-#endif
-    public async Task Parameter_identifiers_in_example_configuration_are_convertible()
-    {
-        DiagnosticConfigurationFile? file =
-            ConfigurationPathUtils.GetDiagnosticConfiguration(
-                Path.Combine(RepositoryRoot.Find(), "wiki", "examples", "configuration", "diagnostics.config.yaml"));
-
-        await Assert.That(file?.Rules).IsNotNull();
-        foreach (DiagnosticRule rule in file!.Rules.Where(rule => rule.Type == "parameter"))
-        {
-            if (rule.Severity is null || !Enum.IsDefined(typeof(DiagnosticSeverity), rule.Severity.Value))
-                throw new InvalidOperationException(
-                    $"Unknown severity '{rule.Severity}' in rule '{rule.Code}'.");
-
-            foreach (DiagnosticParameter parameter in rule.Parameters ?? [])
-            {
-                try
-                {
-                    _ = ParseGroup(parameter.Group!);
-                    foreach (string category in parameter.Categories ?? [])
-                        _ = ParameterIdentifierParser.ParseCategory(category);
-                }
-                catch (Exception exception)
-                {
-                    throw new InvalidOperationException(
-                        $"Could not parse parameter identifiers for rule '{rule.Code}', " +
-                        $"parameter '{parameter.Name}'. Group: '{parameter.Group}'.", exception);
-                }
-            }
-        }
-    }
-
-    private static object ParseGroup(string value) =>
-#if !AFTER2024
-        ParameterIdentifierParser.ParseGroup(value);
-#else
-        ParameterIdentifierParser.ParseGroupTypeId(value);
-#endif
 }

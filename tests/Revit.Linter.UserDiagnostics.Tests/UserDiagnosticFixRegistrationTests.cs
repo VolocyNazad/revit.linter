@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Revit.Linter.ConfigurationPath;
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.Core.Abstractions.Models;
@@ -6,14 +8,15 @@ namespace Revit.Linter.UserDiagnostics.Tests;
 
 public sealed class UserDiagnosticFixRegistrationTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(), nameof(UserDiagnosticFixRegistrationTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _tempDirectory = new(nameof(UserDiagnosticFixRegistrationTests));
+
+    public void Dispose() => _tempDirectory.Dispose();
 
     [Fact]
     public void Configured_yaml_fix_is_deserialized_from_the_shared_file()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        string path = Path.Combine(_tempDirectory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        Directory.CreateDirectory(_tempDirectory.Path);
+        string path = Path.Combine(_tempDirectory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, """
             version: 2
             rules:
@@ -44,8 +47,8 @@ public sealed class UserDiagnosticFixRegistrationTests : IDisposable
     [Fact]
     public void Configured_yaml_parameter_fix_step_keeps_parameter_and_value()
     {
-        Directory.CreateDirectory(_tempDirectory);
-        string path = Path.Combine(_tempDirectory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        Directory.CreateDirectory(_tempDirectory.Path);
+        string path = Path.Combine(_tempDirectory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, """
             version: 2
             rules:
@@ -73,15 +76,4 @@ public sealed class UserDiagnosticFixRegistrationTests : IDisposable
         Assert.Equal("'checked'", step.Value);
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempDirectory)) Directory.Delete(_tempDirectory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
 }

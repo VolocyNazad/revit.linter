@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.ConfigurationPath.Services;
 using Revit.Linter.Core.Abstractions.Models;
@@ -6,22 +8,9 @@ namespace Revit.Linter.ConfigurationPath.Tests;
 
 public sealed class VersionedConfigurationFileTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), nameof(VersionedConfigurationFileTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _directory = new(nameof(VersionedConfigurationFileTests));
 
-    public VersionedConfigurationFileTests() => Directory.CreateDirectory(_directory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     [Fact]
     public void Service_reads_version_two_rules_in_source_order()
@@ -160,14 +149,14 @@ public sealed class VersionedConfigurationFileTests : IDisposable
         using var service = CreateService(user);
 
         Assert.Empty(service.GetRules());
-        Assert.False(File.Exists(Path.Combine(_directory, ConfigurationPathUtils.DebugFolderName,
+        Assert.False(File.Exists(Path.Combine(_directory.Path, ConfigurationPathUtils.DebugFolderName,
             ConfigurationPathUtils.DiagnosticsConfigFileName)));
     }
 
     [Fact]
     public void Service_creates_the_top_level_file_when_it_is_missing()
     {
-        string user = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string user = Path.Combine(_directory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         using var service = CreateService(user);
 
         Assert.Empty(service.GetRules());
@@ -242,7 +231,7 @@ public sealed class VersionedConfigurationFileTests : IDisposable
 
     private string WriteFile(string name, string content)
     {
-        string path = Path.Combine(_directory, name);
+        string path = Path.Combine(_directory.Path, name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
         return path;

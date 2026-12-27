@@ -1,3 +1,8 @@
+using Revit.Linter.Testing;
+
+using Revit.Linter.Core.Abstractions.Models;
+using Revit.Linter.DiagnosticConfiguration.Models;
+using Revit.Linter.DiagnosticConfiguration.Parsing;
 using Revit.Linter.WelcomePresenter.Infrastructure.Services;
 
 namespace Revit.Linter.WelcomePresenter.Tests;
@@ -84,6 +89,24 @@ public sealed class ExampleConfigurationComposerTests
         string[] lines = Compose(Template, ["mep"]);
 
         Assert.Contains("  group: \"autodesk.parameter.group:data-1.0.0\"", lines);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("ru")]
+    public void Shipped_examples_convert_parameter_groups_for_revit_before_2024(string languageFolder)
+    {
+        string path = Path.Combine(
+            RepositoryRoot.Find(), "wiki", "examples", "configuration", languageFolder, "diagnostics.config.yaml");
+        string composed = ExampleConfigurationComposer.Compose(
+            File.ReadAllText(path), [], useLegacyParameterGroups: true);
+
+        DiagnosticConfigurationFile file = Assert.IsType<DiagnosticConfigurationFile>(
+            DiagnosticConfigurationReader.Read(composed));
+        foreach (DiagnosticRule rule in file.Rules.Where(rule => rule.Type == "parameter"))
+        {
+            Assert.All(rule.Parameters ?? [], parameter => Assert.StartsWith("PG_", parameter.Group));
+        }
     }
 
     private static string[] Compose(string template, string[] sections, bool useLegacyParameterGroups = false) =>

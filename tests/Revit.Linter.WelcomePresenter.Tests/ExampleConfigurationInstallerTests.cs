@@ -8,10 +8,9 @@ namespace Revit.Linter.WelcomePresenter.Tests;
 
 public sealed class ExampleConfigurationInstallerTests : IDisposable
 {
-    private readonly string _tempDirectory = Path.Combine(
-        Path.GetTempPath(),
-        nameof(ExampleConfigurationInstallerTests),
-        Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _tempDirectory = new(nameof(ExampleConfigurationInstallerTests));
+
+    public void Dispose() => _tempDirectory.Dispose();
 
     public static TheoryData<string, ExampleDiscipline[], int, int, int> RealExampleCases => new()
     {
@@ -24,26 +23,12 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
         { "ru", [ExampleDiscipline.Mep, ExampleDiscipline.Architecture, ExampleDiscipline.Structure], 6, 7, 3 },
     };
 
-    public ExampleConfigurationInstallerTests() => Directory.CreateDirectory(_tempDirectory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempDirectory)) Directory.Delete(_tempDirectory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
-
     [Theory]
     [MemberData(nameof(RealExampleCases))]
     public void Real_examples_compose_the_expected_rules(
         string language, ExampleDiscipline[] disciplines, int custom, int collision, int parameter)
     {
-        string directory = Path.Combine(_tempDirectory, "real", string.IsNullOrEmpty(language) ? "en" : language);
+        string directory = Path.Combine(_tempDirectory.Path, "real", string.IsNullOrEmpty(language) ? "en" : language);
 
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
             directory,
@@ -79,7 +64,7 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
         foreach (ExampleDiscipline[] disciplines in selections)
         {
             string directory = Path.Combine(
-                _tempDirectory,
+                _tempDirectory.Path,
                 "structural",
                 string.IsNullOrEmpty(language) ? "en" : language,
                 string.Join("-", disciplines.Select(discipline => discipline.ToString())));
@@ -104,13 +89,13 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     [Fact]
     public void Install_keeps_a_backup_of_an_existing_example_file()
     {
-        string examplesDirectory = Path.Combine(_tempDirectory, ConfigurationPathUtils.ExamplesFolderName);
+        string examplesDirectory = Path.Combine(_tempDirectory.Path, ConfigurationPathUtils.ExamplesFolderName);
         Directory.CreateDirectory(examplesDirectory);
         string path = Path.Combine(examplesDirectory, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, "# my own copy\nversion: 2\nrules: []\n");
 
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
-            _tempDirectory,
+            _tempDirectory.Path,
             [ExampleDiscipline.Mep],
             fileName => File.ReadAllText(Path.Combine(
                 RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName)),
@@ -130,13 +115,13 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
         Func<string, string> readTemplate = fileName => File.ReadAllText(Path.Combine(
             RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName));
         ExampleConfigurationInstaller.Install(
-            _tempDirectory, [ExampleDiscipline.Mep], readTemplate, useLegacyParameterGroups: false);
-        string examplesDirectory = Path.Combine(_tempDirectory, ConfigurationPathUtils.ExamplesFolderName);
+            _tempDirectory.Path, [ExampleDiscipline.Mep], readTemplate, useLegacyParameterGroups: false);
+        string examplesDirectory = Path.Combine(_tempDirectory.Path, ConfigurationPathUtils.ExamplesFolderName);
         string path = Path.Combine(examplesDirectory, ConfigurationPathUtils.DiagnosticsConfigFileName);
         string installed = File.ReadAllText(path);
 
         ExampleInstallationResult second = ExampleConfigurationInstaller.Install(
-            _tempDirectory, [ExampleDiscipline.Mep], readTemplate, useLegacyParameterGroups: false);
+            _tempDirectory.Path, [ExampleDiscipline.Mep], readTemplate, useLegacyParameterGroups: false);
 
         Assert.Equal(installed, File.ReadAllText(path));
         Assert.Empty(Directory.GetFiles(examplesDirectory, "*.bak-*"));
@@ -148,13 +133,13 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     [Fact]
     public void Install_replaces_an_empty_example_file_without_a_backup()
     {
-        string examplesDirectory = Path.Combine(_tempDirectory, ConfigurationPathUtils.ExamplesFolderName);
+        string examplesDirectory = Path.Combine(_tempDirectory.Path, ConfigurationPathUtils.ExamplesFolderName);
         Directory.CreateDirectory(examplesDirectory);
         string path = Path.Combine(examplesDirectory, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, "  " + Environment.NewLine);
 
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
-            _tempDirectory,
+            _tempDirectory.Path,
             [ExampleDiscipline.Mep],
             fileName => File.ReadAllText(Path.Combine(
                 RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName)),
@@ -170,11 +155,11 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     [Fact]
     public void Install_never_touches_the_user_configuration_file()
     {
-        string userPath = Path.Combine(_tempDirectory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string userPath = Path.Combine(_tempDirectory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(userPath, "version: 2\nrules: []\n# user file\n");
 
         ExampleConfigurationInstaller.Install(
-            _tempDirectory,
+            _tempDirectory.Path,
             [ExampleDiscipline.Mep],
             fileName => File.ReadAllText(Path.Combine(
                 RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName)),
@@ -187,7 +172,7 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     public void Install_writes_utf8_without_a_byte_order_mark()
     {
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
-            _tempDirectory,
+            _tempDirectory.Path,
             [ExampleDiscipline.Mep],
             fileName => File.ReadAllText(Path.Combine(
                 RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName)),
@@ -201,7 +186,7 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     public void Install_converts_parameter_groups_for_revit_before_2024()
     {
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
-            _tempDirectory,
+            _tempDirectory.Path,
             [ExampleDiscipline.Mep],
             fileName => File.ReadAllText(Path.Combine(
                 RepositoryRoot.Find(), "wiki", "examples", "configuration", fileName)),
@@ -216,7 +201,7 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     public void Install_installs_the_trigger_example_into_the_examples_folder()
     {
         ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
-            _tempDirectory,
+            _tempDirectory.Path,
             [],
             [],
             fileName => File.ReadAllText(fileName == ConfigurationPathUtils.TriggersConfigFileName
@@ -229,7 +214,7 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
         InstalledExampleFile installed = Assert.Single(result.Files);
         Assert.Equal(ConfigurationPathUtils.TriggersConfigFileName, installed.FileName);
         Assert.Equal(
-            Path.Combine(_tempDirectory, ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.TriggersConfigFileName),
+            Path.Combine(_tempDirectory.Path, ConfigurationPathUtils.ExamplesFolderName, ConfigurationPathUtils.TriggersConfigFileName),
             installed.Path);
         Assert.Contains("version: 1", File.ReadAllText(installed.Path), StringComparison.Ordinal);
         Assert.Contains("After synchronize", File.ReadAllText(installed.Path), StringComparison.Ordinal);
@@ -239,7 +224,7 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     public void Install_rejects_an_empty_discipline_selection()
     {
         Assert.Throws<ArgumentException>(() => ExampleConfigurationInstaller.Install(
-            _tempDirectory, [], _ => string.Empty, useLegacyParameterGroups: false));
+            _tempDirectory.Path, [], _ => string.Empty, useLegacyParameterGroups: false));
     }
 
     [Fact]

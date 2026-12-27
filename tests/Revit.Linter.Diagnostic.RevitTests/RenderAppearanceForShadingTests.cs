@@ -21,7 +21,7 @@ public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
     {
         Document document = _document!;
         AppearanceAssetElement appearanceAsset = CreateBitmapAppearanceAsset(document, "LinterBitmapAppearance");
-        Material material = CreateMaterial(document, "LinterShadedBitmapMaterial", appearanceAsset.Id, true);
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterShadedBitmapMaterial", appearanceAsset.Id, true);
         // The test query cache never invalidates: the diagnostic is created after every
         // document change so the asset classification is built over the final state.
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
@@ -39,7 +39,7 @@ public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
         Document document = _document!;
         AppearanceAssetElement appearanceAsset =
             CreateLibraryAppearanceAsset(document, "LinterProceduralAppearance", hasConnectedTexture: true);
-        Material material = CreateMaterial(document, "LinterShadedProceduralMaterial", appearanceAsset.Id, true);
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterShadedProceduralMaterial", appearanceAsset.Id, true);
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
         DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
@@ -52,7 +52,7 @@ public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
     {
         Document document = _document!;
         AppearanceAssetElement appearanceAsset = CreateBitmapAppearanceAsset(document, "LinterTextureNotShadedAppearance");
-        Material material = CreateMaterial(document, "LinterTextureNotShadedMaterial", appearanceAsset.Id, false);
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterTextureNotShadedMaterial", appearanceAsset.Id, false);
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
         DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
@@ -64,7 +64,7 @@ public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
     public async Task Shading_flag_without_appearance_asset_is_valid()
     {
         Document document = _document!;
-        Material material = CreateMaterial(
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(
             document, "LinterShadingWithoutAssetMaterial", ElementId.InvalidElementId, true);
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
@@ -79,7 +79,7 @@ public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
         Document document = _document!;
         AppearanceAssetElement appearanceAsset =
             CreateLibraryAppearanceAsset(document, "LinterUntexturedAppearance", hasConnectedTexture: false);
-        Material material = CreateMaterial(document, "LinterUntexturedShadingMaterial", appearanceAsset.Id, true);
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterUntexturedShadingMaterial", appearanceAsset.Id, true);
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
 
         DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
@@ -92,16 +92,10 @@ public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
     {
         Document document = _document!;
         AppearanceAssetElement appearanceAsset = CreateBitmapAppearanceAsset(document, "LinterFixedAppearance");
-        Material material = CreateMaterial(document, "LinterFixedShadingMaterial", appearanceAsset.Id, true);
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterFixedShadingMaterial", appearanceAsset.Id, true);
         var fix = new DisableRenderAppearanceForShading();
 
-        bool result;
-        using (Transaction transaction = new(document, "Disable render appearance for shading"))
-        {
-            transaction.Start();
-            result = fix.Execute(material);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, material);
 
         var diagnostic = new RenderAppearanceForShadingDiagnostic(TestDocumentQueries.Create());
         await Assert.That(result).IsTrue();
@@ -152,20 +146,4 @@ public sealed class RenderAppearanceForShadingTests : ProjectDocumentTestBase
     private static bool HasConnectedChannel(Asset asset)
         => Channels.Any(channel => asset.FindByName(channel) is { NumberOfConnectedProperties: > 0 });
 
-    private static Material CreateMaterial(
-        Document document,
-        string name,
-        ElementId appearanceAssetId,
-        bool useRenderAppearanceForShading)
-    {
-        using Transaction transaction = new(document, "Create test material");
-        transaction.Start();
-        ElementId materialId = Material.Create(document, name);
-        var material = (Material)document.GetElement(materialId);
-        if (appearanceAssetId != ElementId.InvalidElementId)
-            material.AppearanceAssetId = appearanceAssetId;
-        material.UseRenderAppearanceForShading = useRenderAppearanceForShading;
-        transaction.Commit();
-        return material;
-    }
 }

@@ -1,30 +1,19 @@
+using Revit.Linter.Testing;
+
 using Revit.Linter.DiagnosticTriggerConfiguration.Validation;
 
 namespace Revit.Linter.DiagnosticTriggers.Tests;
 
 public sealed class TriggerConfigurationFileStateTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), nameof(TriggerConfigurationFileStateTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _directory = new(nameof(TriggerConfigurationFileStateTests));
 
-    public TriggerConfigurationFileStateTests() => Directory.CreateDirectory(_directory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     [Fact]
     public void Broken_file_keeps_the_previous_valid_triggers_and_clears_the_error_after_fixing()
     {
-        string path = Path.Combine(_directory, "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "triggers.config.yaml");
         File.WriteAllText(path, ValidConfig("Valid"));
         TriggerConfigurationFileState state = new(path);
 
@@ -51,7 +40,7 @@ public sealed class TriggerConfigurationFileStateTests : IDisposable
     [Fact]
     public void Refresh_exposes_active_and_inactive_triggers_and_keeps_both_after_a_file_error()
     {
-        string path = Path.Combine(_directory, "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "triggers.config.yaml");
         File.WriteAllText(path, """
             version: 1
             triggers:
@@ -90,7 +79,7 @@ public sealed class TriggerConfigurationFileStateTests : IDisposable
     [Fact]
     public void Reloading_the_same_error_reports_no_error_change()
     {
-        string path = Path.Combine(_directory, "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "triggers.config.yaml");
         File.WriteAllText(path, "version: 1\ntriggers: [\n");
         TriggerConfigurationFileState state = new(path);
 
@@ -105,7 +94,7 @@ public sealed class TriggerConfigurationFileStateTests : IDisposable
     [Fact]
     public void Deleting_the_file_clears_the_triggers_without_an_error()
     {
-        string path = Path.Combine(_directory, "triggers.config.yaml");
+        string path = Path.Combine(_directory.Path, "triggers.config.yaml");
         File.WriteAllText(path, ValidConfig("Valid"));
         TriggerConfigurationFileState state = new(path);
         state.Reload();

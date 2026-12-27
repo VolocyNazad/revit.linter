@@ -10,7 +10,7 @@ public sealed class MaterialUnusedTests : ProjectDocumentTestBase
     public async Task Unused_material_is_reported()
     {
         Document document = _document!;
-        Material material = CreateMaterial(document, "LinterUnusedMaterial");
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterUnusedMaterial");
         // The test query cache never invalidates: the diagnostic is created after every
         // document change so the used-material set is built over the final state.
         var diagnostic = new MaterialUnusedDiagnostic(TestDocumentQueries.Create());
@@ -24,7 +24,7 @@ public sealed class MaterialUnusedTests : ProjectDocumentTestBase
     public async Task Geometry_used_material_is_valid()
     {
         Document document = _document!;
-        Material material = CreateMaterial(document, "LinterGeometryMaterial");
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterGeometryMaterial");
         Wall wall = CreateWall(document, 0, 3000);
         AssignSingleLayerMaterial(document, wall, material.Id);
         var diagnostic = new MaterialUnusedDiagnostic(TestDocumentQueries.Create());
@@ -40,7 +40,7 @@ public sealed class MaterialUnusedTests : ProjectDocumentTestBase
         // GetMaterialIds(false) sees geometry and compound materials while GetMaterialIds(true)
         // sees painted faces: the sets are disjoint, so a paint-only material must also count as used.
         Document document = _document!;
-        Material material = CreateMaterial(document, "LinterPaintMaterial");
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterPaintMaterial");
         Wall wall = CreateWall(document, 0, 3000);
         PaintFirstSolidFace(document, wall, material.Id);
         var diagnostic = new MaterialUnusedDiagnostic(TestDocumentQueries.Create());
@@ -48,15 +48,6 @@ public sealed class MaterialUnusedTests : ProjectDocumentTestBase
         DiagnosticFeedback feedback = diagnostic.Execute(document, null, material).Single();
 
         await Assert.That(feedback.Verdict).IsEqualTo(DiagnosticVerdict.Valid);
-    }
-
-    private static Material CreateMaterial(Document document, string name)
-    {
-        using Transaction transaction = new(document, "Create test material");
-        transaction.Start();
-        ElementId materialId = Material.Create(document, name);
-        transaction.Commit();
-        return (Material)document.GetElement(materialId);
     }
 
     private static void PaintFirstSolidFace(Document document, Wall wall, ElementId materialId)

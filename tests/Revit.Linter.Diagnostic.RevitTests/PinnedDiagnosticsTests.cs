@@ -36,7 +36,7 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
     public async Task Unpinned_grid_is_reported()
     {
         Document document = _document!;
-        Grid grid = CreateGrid(document);
+        Grid grid = DiagnosticTestModelBuilder.CreateGrid(document);
         var diagnostic = new GridNotPinnedDiagnostic();
 
         DiagnosticFeedback feedback = diagnostic.Execute(document, null, grid).Single();
@@ -48,7 +48,7 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
     public async Task Pinned_grid_is_valid()
     {
         Document document = _document!;
-        Grid grid = CreateGrid(document);
+        Grid grid = DiagnosticTestModelBuilder.CreateGrid(document);
         Pin(document, grid);
         var diagnostic = new GridNotPinnedDiagnostic();
 
@@ -61,7 +61,7 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
     public async Task Grids_of_a_pinned_multi_segment_grid_are_not_reported()
     {
         Document document = _document!;
-        MultiSegmentGrid chain = CreateMultiSegmentGrid(document);
+        MultiSegmentGrid chain = DiagnosticTestModelBuilder.CreateMultiSegmentGrid(document);
         ElementId[] gridIds = [.. chain.GetGridIds()];
         await Assert.That(gridIds.Length).IsGreaterThan(0);
         Pin(document, chain);
@@ -86,7 +86,7 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
     public async Task Unpinned_multi_segment_grid_is_reported_once()
     {
         Document document = _document!;
-        MultiSegmentGrid chain = CreateMultiSegmentGrid(document);
+        MultiSegmentGrid chain = DiagnosticTestModelBuilder.CreateMultiSegmentGrid(document);
         ElementId[] gridIds = [.. chain.GetGridIds()];
         await Assert.That(gridIds.Length).IsGreaterThan(0);
         var diagnostic = new GridNotPinnedDiagnostic();
@@ -109,7 +109,7 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
     {
         Document document = _document!;
         Level level = CreateLevel(document);
-        Grid grid = CreateGrid(document);
+        Grid grid = DiagnosticTestModelBuilder.CreateGrid(document);
         var filter = new LevelNotPinnedDiagnosticFilter();
 
         await Assert.That(filter.IsRelevantFor(document, level)).IsTrue();
@@ -121,8 +121,8 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
     {
         Document document = _document!;
         Level level = CreateLevel(document);
-        Grid grid = CreateGrid(document);
-        MultiSegmentGrid chain = CreateMultiSegmentGrid(document);
+        Grid grid = DiagnosticTestModelBuilder.CreateGrid(document);
+        MultiSegmentGrid chain = DiagnosticTestModelBuilder.CreateMultiSegmentGrid(document);
         var filter = new GridNotPinnedDiagnosticFilter();
 
         await Assert.That(filter.IsRelevantFor(document, grid)).IsTrue();
@@ -171,7 +171,7 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
     public async Task Pin_grid_fix_pins_the_grid()
     {
         Document document = _document!;
-        Grid grid = CreateGrid(document);
+        Grid grid = DiagnosticTestModelBuilder.CreateGrid(document);
         var fix = new PinGrid();
 
         bool result = ApplyFix(document, fix, grid);
@@ -187,7 +187,7 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
     public async Task Pin_grid_fix_pins_a_multi_segment_grid()
     {
         Document document = _document!;
-        MultiSegmentGrid chain = CreateMultiSegmentGrid(document);
+        MultiSegmentGrid chain = DiagnosticTestModelBuilder.CreateMultiSegmentGrid(document);
         var fix = new PinGrid();
 
         bool result = ApplyFix(document, fix, chain);
@@ -196,35 +196,6 @@ public sealed class PinnedDiagnosticsTests : ProjectDocumentTestBase
             ?? throw new InvalidOperationException("The test multi-segment grid was not found after the fix.");
         await Assert.That(result).IsTrue();
         await Assert.That(pinnedChain.Pinned).IsTrue();
-    }
-
-    private static Grid CreateGrid(Document document)
-    {
-        using Transaction transaction = new(document, "Create test grid");
-        transaction.Start();
-        Grid grid = Grid.Create(document, Line.CreateBound(new XYZ(0, 0, 0), new XYZ(0, 10000, 0)));
-        transaction.Commit();
-        return grid;
-    }
-
-    private static MultiSegmentGrid CreateMultiSegmentGrid(Document document)
-    {
-        using Transaction transaction = new(document, "Create test multi-segment grid");
-        transaction.Start();
-        SketchPlane sketchPlane = SketchPlane.Create(
-            document, Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero));
-        GridType gridType = new FilteredElementCollector(document)
-            .OfClass(typeof(GridType))
-            .Cast<GridType>()
-            .First();
-        CurveLoop curveLoop = new();
-        curveLoop.Append(Line.CreateBound(new XYZ(0, 0, 0), new XYZ(10000, 0, 0)));
-        curveLoop.Append(Line.CreateBound(new XYZ(10000, 0, 0), new XYZ(10000, 10000, 0)));
-        curveLoop.Append(Line.CreateBound(new XYZ(10000, 10000, 0), new XYZ(0, 10000, 0)));
-        ElementId chainId = MultiSegmentGrid.Create(document, gridType.Id, curveLoop, sketchPlane.Id);
-        transaction.Commit();
-        return (MultiSegmentGrid)document.GetElement(chainId)
-            ?? throw new InvalidOperationException("The created multi-segment grid was not found.");
     }
 
 }

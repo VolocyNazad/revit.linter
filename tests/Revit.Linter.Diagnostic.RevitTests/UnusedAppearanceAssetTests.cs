@@ -25,7 +25,7 @@ public sealed class UnusedAppearanceAssetTests : ProjectDocumentTestBase
     {
         Document document = _document!;
         AppearanceAssetElement appearanceAsset = CreateAppearanceAsset(document, "LinterUsedAppearanceAsset");
-        Material material = CreateMaterial(document, "LinterAppearanceMaterial");
+        Material material = DiagnosticTestModelBuilder.CreateMaterial(document, "LinterAppearanceMaterial");
         AssignAppearanceAsset(document, material, appearanceAsset.Id);
         var diagnostic = new UnusedAppearanceAssetDiagnostic(TestDocumentQueries.Create());
 
@@ -42,13 +42,7 @@ public sealed class UnusedAppearanceAssetTests : ProjectDocumentTestBase
         ElementId appearanceAssetId = appearanceAsset.Id;
         var fix = new DeleteUnusedAppearanceAsset();
 
-        bool result;
-        using (Transaction transaction = new(document, "Delete test appearance asset"))
-        {
-            transaction.Start();
-            result = fix.Execute(appearanceAsset);
-            transaction.Commit();
-        }
+        bool result = TestModelBuilder.ApplyFix(document, fix, appearanceAsset);
 
         await Assert.That(fix.Identity.Code).IsEqualTo("SHRD0039");
         await Assert.That(result).IsTrue();
@@ -77,15 +71,6 @@ public sealed class UnusedAppearanceAssetTests : ProjectDocumentTestBase
         AppearanceAssetElement appearanceAsset = AppearanceAssetElement.Create(document, name, presetAssets[0]);
         transaction.Commit();
         return appearanceAsset;
-    }
-
-    private static Material CreateMaterial(Document document, string name)
-    {
-        using Transaction transaction = new(document, "Create test material");
-        transaction.Start();
-        ElementId materialId = Material.Create(document, name);
-        transaction.Commit();
-        return (Material)document.GetElement(materialId);
     }
 
     private static void AssignAppearanceAsset(Document document, Material material, ElementId appearanceAssetId)

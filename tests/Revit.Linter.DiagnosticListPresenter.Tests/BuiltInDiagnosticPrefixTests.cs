@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using System.Text.RegularExpressions;
 using Revit.Linter.Core.Abstractions.Models;
 
@@ -43,7 +45,7 @@ public sealed class BuiltInDiagnosticPrefixTests
 
     private static string[] ReadBuiltInCodes()
     {
-        string root = FindRepositoryRoot();
+        string root = RepositoryRoot.Find();
         Regex codePattern = new(@"Create\(""(?<code>[A-Z]+\d+)""");
         List<string> codes = [];
         foreach (string relativePath in _collectorFiles)
@@ -63,12 +65,4 @@ public sealed class BuiltInDiagnosticPrefixTests
         return code.Substring(0, length);
     }
 
-    private static string FindRepositoryRoot()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Revit.Linter.slnx")))
-            directory = directory.Parent;
-
-        return directory?.FullName ?? throw new DirectoryNotFoundException("Repository root was not found.");
-    }
 }

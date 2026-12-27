@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using Revit.Linter.DiagnosticConfiguration.Models;
 using Revit.Linter.ConfigurationPath.Services;
 using Revit.Linter.Core.Abstractions.Models;
@@ -6,27 +8,14 @@ namespace Revit.Linter.ConfigurationPath.Tests;
 
 public sealed class BuiltInDiagnosticStateProviderTests : IDisposable
 {
-    private readonly string _directory = Path.Combine(
-        Path.GetTempPath(), nameof(BuiltInDiagnosticStateProviderTests), Guid.NewGuid().ToString("N"));
+    private readonly TempDirectory _directory = new(nameof(BuiltInDiagnosticStateProviderTests));
 
-    public BuiltInDiagnosticStateProviderTests() => Directory.CreateDirectory(_directory);
-
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
-    }
+    public void Dispose() => _directory.Dispose();
 
     [Fact]
     public void Provider_applies_a_built_in_entry_and_falls_back_to_defaults()
     {
-        string path = Path.Combine(_directory, ConfigurationPathUtils.DiagnosticsConfigFileName);
+        string path = Path.Combine(_directory.Path, ConfigurationPathUtils.DiagnosticsConfigFileName);
         File.WriteAllText(path, """
             version: 2
             rules:
@@ -87,7 +76,7 @@ public sealed class BuiltInDiagnosticStateProviderTests : IDisposable
 
     private string Write(string name, string content)
     {
-        string path = Path.Combine(_directory, name);
+        string path = Path.Combine(_directory.Path, name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
         return path;

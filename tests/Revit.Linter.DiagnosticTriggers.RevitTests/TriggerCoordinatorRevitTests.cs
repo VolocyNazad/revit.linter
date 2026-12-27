@@ -1,3 +1,5 @@
+using Revit.Linter.Testing;
+
 using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -23,16 +25,14 @@ namespace Revit.Linter.DiagnosticTriggers.RevitTests;
 public sealed class TriggerCoordinatorRevitTests : RevitApiTest
 {
     private Document _document = null!;
-    private string _directory = null!;
+    private TempDirectory _directory = null!;
 
     [Before(Test)]
     [HookExecutor<RevitThreadExecutor>]
     public void CreateDocument()
     {
         _document = Application.NewProjectDocument(UnitSystem.Metric);
-        _directory = Path.Combine(
-            Path.GetTempPath(), nameof(TriggerCoordinatorRevitTests), Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_directory);
+        _directory = new TempDirectory(nameof(TriggerCoordinatorRevitTests));
     }
 
     [After(Test)]
@@ -40,14 +40,7 @@ public sealed class TriggerCoordinatorRevitTests : RevitApiTest
     public void CloseDocument()
     {
         _document?.Close(false);
-        try
-        {
-            if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
-        }
-        catch (IOException)
-        {
-            // Best effort cleanup of a test directory.
-        }
+        _directory?.Dispose();
     }
 
     [Test]
@@ -102,8 +95,8 @@ public sealed class TriggerCoordinatorRevitTests : RevitApiTest
                 new FakeReportTransport(),
                 NullLogger<TriggerReportDestinationWriter>.Instance),
             new FakeApplicationEnvironment());
-        string htmlPath = Path.Combine(_directory, "report.html");
-        string jsonPath = Path.Combine(_directory, "report.json");
+        string htmlPath = _directory.GetPath("report.html");
+        string jsonPath = _directory.GetPath("report.json");
         CompiledTrigger trigger = new(
             "key",
             "Export",
@@ -542,7 +535,7 @@ public sealed class TriggerCoordinatorRevitTests : RevitApiTest
     public async Task Saved_event_after_save_as_resolves_the_document_by_the_new_title()
     {
         string oldTitle = _document.Title;
-        string newPath = Path.Combine(_directory, "RenamedProject.rvt");
+        string newPath = _directory.GetPath("RenamedProject.rvt");
         _document.SaveAs(newPath);
         string newTitle = _document.Title;
         await Assert.That(newTitle).IsNotEqualTo(oldTitle);
@@ -583,7 +576,7 @@ public sealed class TriggerCoordinatorRevitTests : RevitApiTest
 
     private string WriteConfiguration(string content)
     {
-        string path = Path.Combine(_directory, "triggers.config.yaml");
+        string path = _directory.GetPath("triggers.config.yaml");
         File.WriteAllText(path, content);
         return path;
     }

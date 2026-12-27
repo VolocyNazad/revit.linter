@@ -31,8 +31,8 @@ public sealed class SharedDocumentQueriesTests : ModelFamilyDocumentTestBase
                 new XYZ(0, 0, 0), new XYZ(0, 10, 0), XYZ.BasisZ, view);
             secondPlane = document.FamilyCreate.NewReferencePlane(
                 new XYZ(5, 0, 0), new XYZ(5, 10, 0), XYZ.BasisZ, view);
-            firstLine = CreateReferenceLine(document, new XYZ(10, 0, 0), new XYZ(10, 10, 0));
-            secondLine = CreateReferenceLine(document, new XYZ(15, 0, 0), new XYZ(15, 10, 0));
+            firstLine = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(10, 0, 0), new XYZ(10, 10, 0));
+            secondLine = DiagnosticTestModelBuilder.CreateReferenceLine(document, new XYZ(15, 0, 0), new XYZ(15, 10, 0));
             // The references must be regenerated before they resolve in dimensions.
             document.Regenerate();
             var planeReferences = new ReferenceArray();
@@ -68,12 +68,4 @@ public sealed class SharedDocumentQueriesTests : ModelFamilyDocumentTestBase
         await Assert.That(mapStatistics.Hits).IsEqualTo(3);
     }
 
-    private static ModelCurve CreateReferenceLine(Document document, XYZ start, XYZ end)
-    {
-        Plane plane = Plane.CreateByNormalAndOrigin(XYZ.BasisZ, XYZ.Zero);
-        SketchPlane sketchPlane = SketchPlane.Create(document, plane);
-        ModelCurve line = document.FamilyCreate.NewModelCurve(Line.CreateBound(start, end), sketchPlane);
-        line.ChangeToReferenceLine();
-        return line;
-    }
 }

@@ -12,14 +12,11 @@ namespace Revit.Linter.DiagnosticReportExporting.Tests;
 /// </summary>
 public sealed class DiagnosticReportExporterTests : IDisposable
 {
+    private readonly TempDirectory _outputDirectory = new(nameof(DiagnosticReportExporterTests));
+
+    public void Dispose() => _outputDirectory.Dispose();
+
     private const string SnapshotDirectory = "tests/Revit.Linter.DiagnosticReportExporting.Tests/Snapshots";
-
-    private readonly string _outputDirectory = Path.Combine(
-        Path.GetTempPath(), nameof(DiagnosticReportExporterTests), Guid.NewGuid().ToString("N"));
-
-    public DiagnosticReportExporterTests() => Directory.CreateDirectory(_outputDirectory);
-
-    public void Dispose() => Directory.Delete(_outputDirectory, recursive: true);
 
     [Fact]
     public void Csv_export_escapes_delimiters_quotes_and_line_breaks()
@@ -113,7 +110,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
             new YamlDiagnosticReportExporter(),
             new HtmlDiagnosticReportExporter()
         ]);
-        string path = Path.Combine(_outputDirectory, "report.json");
+        string path = Path.Combine(_outputDirectory.Path, "report.json");
 
         DiagnosticReportExportResult result = writer.Write(CreateExportRequest(), path);
 
@@ -152,7 +149,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
             Assert.Equal(format, rendered.Format);
             Assert.Equal(contentType, rendered.ContentType);
 
-            string path = Path.Combine(_outputDirectory, "render" + extension);
+            string path = Path.Combine(_outputDirectory.Path, "render" + extension);
             DiagnosticReportExportResult result = writer.Write(request, path);
             Assert.True(result.Completed);
             Assert.Equal(File.ReadAllBytes(path), rendered.Content);
@@ -172,7 +169,7 @@ public sealed class DiagnosticReportExporterTests : IDisposable
         DiagnosticReportExportLabels labels,
         DiagnosticReportExportDocument document)
     {
-        string path = Path.Combine(_outputDirectory, "report" + exporter.Extension);
+        string path = Path.Combine(_outputDirectory.Path, "report" + exporter.Extension);
         exporter.Export(path, labels, document);
         return path;
     }
