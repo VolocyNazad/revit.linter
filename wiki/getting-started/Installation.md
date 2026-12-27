@@ -31,6 +31,8 @@ At Revit startup, Revit Linter asks the separate updater whether a newer stable 
 
 Downloading and installing remain explicit user actions. The startup prompt follows the same check settings and is not shown when checks are disabled.
 
+The updater offers stable releases only. Preview builds are published as pre-releases on the [Revit Linter releases](https://github.com/VolocyNazad/revit.linter/releases) page for testing and are never offered by the updater. Installing a preview replaces the installed build of the same target version on the machine; installing the stable release of that version later replaces the preview.
+
 ## Troubleshooting
 
 - If the **Diagnostics** tab is missing, close every Revit process and run the installer again.

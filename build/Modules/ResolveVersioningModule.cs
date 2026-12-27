@@ -30,7 +30,8 @@ public sealed class ResolveVersioningModule(IOptions<PublishOptions> options)
         var result = new ResolveVersioningResult
         {
             Version = version,
-            ProductVersion = productVersion
+            ProductVersion = productVersion,
+            IsPreview = IsPreviewVersion(version, productVersion)
         };
 
         context.Summary.KeyValue("Build", "Version", result.Version);
@@ -51,6 +52,21 @@ public sealed class ResolveVersioningModule(IOptions<PublishOptions> options)
 
         return $"{version.Major}.{version.Minor}.{version.Build}";
     }
+
+    private static bool IsPreviewVersion(string version, string productVersion)
+    {
+        if (string.Equals(version, productVersion, StringComparison.Ordinal))
+            return false;
+        if (!version.StartsWith($"{productVersion}-preview.", StringComparison.Ordinal))
+            throw new InvalidOperationException(
+                $"Version '{version}' is not a supported release version; expected '{productVersion}' " +
+                $"or '{productVersion}-preview.<number>'.");
+        string number = version[($"{productVersion}-preview.".Length)..];
+        if (number.Length == 0 || number[0] == '0' || !number.All(char.IsAsciiDigit))
+            throw new InvalidOperationException(
+                $"Preview version '{version}' must use a positive preview number without leading zeros.");
+        return true;
+    }
 }
 
 public sealed record ResolveVersioningResult
@@ -58,4 +74,6 @@ public sealed record ResolveVersioningResult
     public required string Version { get; init; }
 
     public required string ProductVersion { get; init; }
+
+    public bool IsPreview { get; init; }
 }

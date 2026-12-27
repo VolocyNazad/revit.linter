@@ -6,18 +6,19 @@ Read when: creating a branch, choosing its base branch or merging.
 
 The repository follows [Git Flow](https://nvie.com/posts/a-successful-git-branching-model/).
 `main` always reflects a released state, `dev` integrates the changes for the next
-release, and every other branch is short-lived. Branch names, base branches and merge
-targets are a contract.
+release, `preview` mirrors `dev` for preview releases, and every other branch is short-lived.
+Branch names, base branches and merge targets are a contract.
 
 ## Branches
 
 | Branch | Created from | Merged into | Lifetime | Purpose |
 | --- | --- | --- | --- | --- |
-| `main` | - | - | permanent | Released state; every commit is a release and carries a version tag. |
+| `main` | - | - | permanent | Released state; every commit is a release and carries a stable version tag. |
 | `dev` | `main` | - | permanent | Integration branch: the state of the next release. |
+| `preview` | `dev` | - | permanent | Mirror of `dev` for preview releases; every preview release is tagged on a merge commit here. |
 | `feature/<ticket>-<slug>` | `dev` | `dev` | days | New behaviour. |
 | `fix/<ticket>-<slug>` | `dev` | `dev` | days | Defect that is not urgent in production. |
-| `chore/<slug>` | `dev` | `dev` | days | Repository maintenance: ignore files, tooling, scripts and configuration. |
+| `chore/<slug>` | `dev` (or `main` for a repository-wide process change) | `dev` (or `main`, then back into `dev`) | days | Repository maintenance: ignore files, tooling, scripts, configuration and process rules. |
 | `release/<version>` | `dev` | `main` and `dev` | hours | Release preparation: changelog, final fixes. |
 | `hotfix/<version>` | `main` | `main` and `dev` | hours | Urgent production defect. |
 
@@ -32,12 +33,18 @@ A documentation-only change — `README.md`, a policy or guide under `docs/`, or
 commits use the `docs` type ([commit message policy](commits.md)). There is no separate `docs/`
 branch prefix.
 
-`main` and `dev` are permanent; every other branch is deleted after it is merged,
+A repository-wide process or automation change that must apply to `main` before the next release
+— for example a change to the branch contract, the release workflows or the pull request templates
+— is a `chore/<slug>` branch cut from `main`. It is merged into `main` and then back-merged into
+`dev` with a pull request from `main`, so both permanent branches carry the new rules; newer `dev`
+documentation is not rolled back by that back-merge.
+
+`main`, `dev` and `preview` are permanent; every other branch is deleted after it is merged,
 locally and on the remote.
 
 ## Rules
 
-- Never commit to `main` or `dev` directly. Both branches are protected: a change
+- Never commit to `main`, `dev` or `preview` directly. The permanent branches are protected: a change
   arrives only through a pull request that passes review and CI.
 - Merge with a merge commit (`--no-ff`), not with squash or rebase. The merge commit
   keeps the branch as one unit, so `git revert -m 1 <merge>` reverts the whole change.
@@ -87,7 +94,7 @@ same flow for repository maintenance; the commit type is `chore`, as the
 
 ## Accidental commit on dev
 
-`dev` and `main` reject force-pushes. When a commit reaches `dev` directly, repair it with a revert,
+`main`, `dev` and `preview` reject force-pushes. When a commit reaches a permanent branch directly, repair it with a revert,
 not with a reset.
 
 1. Create a branch from the pushed `dev` tip, revert the commits that should not be there and open a
@@ -98,11 +105,36 @@ not with a reset.
    the branch has new commits again.
 4. Force-push only the work branch, then open its pull request.
 
+## Preview branch and preview releases
+
+`preview` is a permanent mirror of `dev`. It has no commits of its own: its content is always the
+content of `dev` plus the merge commits that carry preview tags. A preview release:
+
+1. Synchronizes `preview` with `dev` through a pull request `dev → preview` merged with a merge
+   commit (`--no-ff`). The pull request carries no changelog or version changes of its own; the
+   fragments in `changelog.d/` and `CHANGELOG.md` stay exactly as they are on `dev`.
+2. Tags the merge commit on `preview` with `v<X.Y.Z>-preview.<N>`, where `X.Y.Z` is the target
+   stable version and `N` starts at 1 for that target version and increases for every further
+   preview of it. The tag is never placed on `dev` or `main`.
+3. Publishes the preview from the `Publish preview` workflow started manually for the `preview`
+   branch, as the [release policy](releases.md) describes.
+4. Never creates a `CHANGELOG.md` release section. The fragments stay in `changelog.d/` until the
+   stable release.
+
+Because the preview tag sits on a merge commit that is only in `preview`, preview tags do not
+enter the history of `dev` or `main`. Do not merge `preview` into `dev`: it carries no content that
+`dev` does not already have. Keep `preview` synchronized after every stable release or hotfix by
+merging `dev → preview` once `dev` has received the back-merge.
+
 ## Release branches
 
-A release branch is cut when `dev` contains everything that should ship.
+A release branch is cut when `dev` contains everything that should ship. When only part of `dev`
+has been tested in preview, the release can instead be cut from the `dev` commit that was merged
+into the last preview; that commit is the second parent of the preview merge commit, and the later
+`dev` changes stay in `dev` for the next release. Anything in `dev` that must never ship is reverted
+on `dev` by its own pull request before the release branch is cut.
 
-1. Create `release/<version>` from `dev`.
+1. Create `release/<version>` from `dev` (or from the last previewed `dev` commit as above).
 2. Prepare the release in it: compose the changelog section with
    `./scripts/Update-Changelog.ps1 -Compose`, edit the collected entries and close the section
    with `-Finalize <version>`, as described in the [changelog policy](changelog.md). Only fixes are
@@ -113,6 +145,8 @@ A release branch is cut when `dev` contains everything that should ship.
    without it.
 5. Merge `release/<version>` back into `dev`, which also carries the deleted fragments, then
    delete the branch.
+6. Synchronize `preview` from `dev` with a pull request `dev → preview`, so the mirror follows the
+   released `dev`.
 
 ## Hotfix branches
 
@@ -123,20 +157,21 @@ A hotfix is the only way to change `main` outside a release.
    [changelog policy](changelog.md) requires.
 3. Open a pull request into `main`, merge it, tag the merge commit, publish.
 4. Merge the branch into `dev` as well.
-5. Delete the branch.
+5. Synchronize `preview` from `dev` with a pull request `dev → preview`.
+6. Delete the branch.
 
 If a release branch is still open, merge the hotfix into it instead of `dev`; the fix
 reaches `dev` when the release is finished.
 
 ## Protected branches
 
-`main` and `dev` are protected in the repository settings:
+`main`, `dev` and `preview` are protected in the repository settings:
 
 - no direct pushes, no force-push, no deletion;
 - a pull request with at least one approval is required;
 - the `CI gate` check from `build-and-test` and the `repository-policy` workflow must pass;
 - only maintainers merge into `main`.
 
-Release and hotfix pull requests keep the same checks but may use a single reviewer.
+Release, preview and hotfix pull requests keep the same checks but may use a single reviewer.
 
 The rest of the contributor workflow is defined by the [development policy](development.md).

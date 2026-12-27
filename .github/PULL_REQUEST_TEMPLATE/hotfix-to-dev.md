@@ -16,6 +16,7 @@
 - [ ] The fragments deleted on the hotfix branch are deleted on `dev` too, as the
   [changelog policy](../../docs/policies/changelog.md) requires.
 - [ ] `dev` stays buildable after the merge.
+- [ ] `preview` is synchronized from `dev` after the merge, so it stays a mirror of `dev`.
 - [ ] The branch is deleted after the merge.
 
 ## Checklist
