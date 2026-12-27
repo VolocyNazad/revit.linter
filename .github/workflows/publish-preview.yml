@@ -1,0 +1,66 @@
+name: Publish preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create a draft release
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: publish-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  ContinuousIntegrationBuild: true
+
+jobs:
+  publish:
+    name: Build and publish preview
+    runs-on: windows-2025
+    timeout-minutes: 120
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5.4.0
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            global.json
+            **/Directory.Packages.props
+            **/nuget.config
+
+      - name: Setup WiX
+        shell: pwsh
+        run: dotnet tool install --global wix --version 6.0.2
+
+      - name: Verify the preview tag and the branch
+        shell: pwsh
+        run: ./scripts/Verify-Release.ps1 -FromHeadTag -Preview -AncestorOf preview
+
+      - name: Build and publish preview
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dotnet run `
+            --project build/Revit.Linter.Build.csproj `
+            -c Release `
+            --no-launch-profile `
+            -- publish --Publish:Draft=${{ inputs.draft }}

@@ -17,19 +17,28 @@ format, and the two files do not repeat a version.
 
 With `-FromHeadTag` the script additionally requires exactly one stable `vMAJOR.MINOR.PATCH` tag on
 `HEAD`, requires the changelog to contain the section for that tag directly below `Unreleased`, and
-optionally requires `HEAD` to be an ancestor of the given remote branch.
+optionally requires `HEAD` to be an ancestor of the given remote branch. With `-Preview` it instead
+requires exactly one `vMAJOR.MINOR.PATCH-preview.<number>` tag and no stable tag on `HEAD`, keeps the
+changelog structurally valid with an empty `Unreleased`, and does not require a changelog section for
+the preview tag.
 
 The repository policy workflow runs the structural checks on every push and pull request, so a broken
-changelog is reported before the immutable release tag is created. The publish workflow runs the tag
+changelog is reported before the immutable release tag is created. The publish workflows run the tag
 checks before building the release:
 
     ./scripts/Verify-Release.ps1 -FromHeadTag -AncestorOf main
+    ./scripts/Verify-Release.ps1 -FromHeadTag -Preview -AncestorOf preview
 
 .PARAMETER RepositoryRoot
 Repository root. Defaults to the current directory.
 
 .PARAMETER FromHeadTag
-Derive the version from the single stable tag on `HEAD` and verify the tag and the matching section.
+Derive the version from the single stable tag on `HEAD` and verify the tag and the matching section,
+or from the single preview tag when `-Preview` is given.
+
+.PARAMETER Preview
+With -FromHeadTag, require a single preview tag `vMAJOR.MINOR.PATCH-preview.<number>` on `HEAD`
+instead of a stable tag, and do not require a changelog section for it.
 
 .PARAMETER AllowUnreleased
 Accept entries under `## [Unreleased]`. Use it on a release or hotfix branch, where the composed
@@ -43,6 +52,8 @@ param(
     [string]$RepositoryRoot = (Get-Location).Path,
 
     [switch]$FromHeadTag,
+
+    [switch]$Preview,
 
     [switch]$AllowUnreleased,
 
@@ -214,21 +225,41 @@ if (Test-Path -LiteralPath $archivePath -PathType Leaf) {
 
 $tag = $null
 $version = $null
+if ($Preview -and -not $FromHeadTag) {
+    $problems.Add("'-Preview' is only valid together with '-FromHeadTag'.")
+}
 if ($FromHeadTag) {
-    $tags = @(& git -C $root tag --points-at HEAD 2>$null | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })
+    $allTags = @(& git -C $root tag --points-at HEAD 2>$null)
     if ($LASTEXITCODE -ne 0) {
         throw 'git tag failed; the release tag cannot be verified.'
     }
-    if ($tags.Count -ne 1) {
-        $problems.Add("The selected commit must carry exactly one stable tag such as 'v1.4.0'; found $($tags.Count).")
+    $stableTags = @($allTags | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' })
+    $previewTags = @($allTags | Where-Object { $_ -match '^v\d+\.\d+\.\d+-preview\.\d+$' })
+    if ($Preview) {
+        if ($previewTags.Count -ne 1) {
+            $problems.Add("The selected commit must carry exactly one preview tag such as 'v1.4.0-preview.1'; found $($previewTags.Count).")
+        } else {
+            $tag = $previewTags[0]
+            $version = $tag.Substring(1)
+        }
+        if ($stableTags.Count -gt 0) {
+            $problems.Add("A preview commit must not carry a stable tag; found $($stableTags -join ', ').")
+        }
     } else {
-        $tag = $tags[0]
-        $version = $tag.Substring(1)
-        $matching = @($releases | Where-Object Label -eq $version)
-        if ($matching.Count -ne 1) {
-            $problems.Add("CHANGELOG.md must contain exactly one '## [$version] - YYYY-MM-DD' section for the tag $tag; found $($matching.Count).")
-        } elseif ($releases.Count -gt 0 -and $matching[0] -ne $releases[0]) {
-            $problems.Add("The '## [$version]' section must be the first release section, directly below '## [Unreleased]'.")
+        if ($stableTags.Count -ne 1) {
+            $problems.Add("The selected commit must carry exactly one stable tag such as 'v1.4.0'; found $($stableTags.Count).")
+        } else {
+            $tag = $stableTags[0]
+            $version = $tag.Substring(1)
+            $matching = @($releases | Where-Object Label -eq $version)
+            if ($matching.Count -ne 1) {
+                $problems.Add("CHANGELOG.md must contain exactly one '## [$version] - YYYY-MM-DD' section for the tag $tag; found $($matching.Count).")
+            } elseif ($releases.Count -gt 0 -and $matching[0] -ne $releases[0]) {
+                $problems.Add("The '## [$version]' section must be the first release section, directly below '## [Unreleased]'.")
+            }
+        }
+        if ($previewTags.Count -gt 0) {
+            $problems.Add("A stable release commit must not carry a preview tag; found $($previewTags -join ', ').")
         }
     }
 
@@ -250,7 +281,9 @@ if ($problems.Count -gt 0) {
     throw "Release verification failed:`n - $($problems -join "`n - ")"
 }
 
-if ($FromHeadTag) {
+if ($FromHeadTag -and $Preview) {
+    Write-Host "Preview verification passed for tag $tag (version $version)."
+} elseif ($FromHeadTag) {
     Write-Host "Release verification passed for tag $tag (version $version)."
 } else {
     $unreleasedState = if ($AllowUnreleased) { "'Unreleased' may carry composed entries on a release or hotfix branch" } else { "'Unreleased' is empty" }

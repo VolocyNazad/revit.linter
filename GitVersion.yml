@@ -3,3 +3,6 @@ increment: Patch
 branches:
   develop:
     label: preview
+  preview:
+    regex: ^preview$
+    label: preview

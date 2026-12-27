@@ -28,7 +28,8 @@
 - [ ] The tag is created on the merge commit after this pull request is merged and the release is
   published, as the [release policy](../../docs/policies/releases.md) requires.
 - [ ] The fix reaches `dev` through its own pull request (from this branch or `main → dev`), or
-  the open release branch when there is one; the branch is deleted after the merges.
+  the open release branch when there is one; `preview` is synchronized from `dev` afterwards; the
+  branch is deleted after the merges.
 
 ## Checklist
 

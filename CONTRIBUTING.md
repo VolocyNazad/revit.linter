@@ -5,11 +5,12 @@ Before making a change, read the [development policy](docs/policies/development.
 The [repository guide](docs/repository.md) is a reference: read the section for that area, not the whole file.
 
 Branches follow the [branching policy](docs/policies/branching.md): `main` holds
-the released state, `dev` integrates the next release, and every change arrives
-through a short-lived `feature/`, `fix/`, `chore/`, `release/` or `hotfix/` branch and a
-pull request. The [pull request policy](docs/policies/pull-requests.md) defines what a pull
-request must contain and which of the [templates](docs/policies/pull-requests.md#template)
-matches the branch.
+the released state, `dev` integrates the next release, `preview` mirrors `dev` for preview
+releases, and every change arrives through a short-lived `feature/`, `fix/`, `chore/`, `release/`
+or `hotfix/` branch and a pull request; a preview release synchronizes `preview` from `dev` through
+a pull request, and a process change based on `main` is back-merged into `dev`. The
+[pull request policy](docs/policies/pull-requests.md) defines what a pull request must contain and
+which of the [templates](docs/policies/pull-requests.md#template) matches the branch.
 
 Commit messages follow the [commit message policy](docs/policies/commits.md).
 
@@ -47,6 +48,9 @@ Before submitting a pull request, check the items that apply to the change:
 ## Before publishing a release
 
 The [release policy](docs/policies/releases.md) defines the release channels, tags and metadata.
+A preview release is tagged `v<X.Y.Z>-preview.<N>` on a merge commit of `preview` and published
+with the `Publish preview` workflow; it does not compose or finalize `CHANGELOG.md` and its release
+notes come from the pending fragments. A stable release follows the steps below.
 
 - Verify the release tag and version against the release commit.
 - Compose the new `MAJOR.MINOR.PATCH` section from the changes since the previous

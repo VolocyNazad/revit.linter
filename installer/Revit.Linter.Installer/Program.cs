@@ -19,14 +19,34 @@ string[] legacyUpgradeCodes =
 if (args.Length < 4)
 {
     Console.Error.WriteLine(
-        "Usage: Revit.Linter.Installer <product-version> <updater-directory> <output-directory> <revit-version=source-directory> [...]");
+        "Usage: Revit.Linter.Installer <version> <updater-directory> <output-directory> <revit-version=source-directory> [...]");
     return 1;
 }
 
-if (!Version.TryParse(args[0], out Version? version))
+string versionText = args[0];
+int suffixIndex = versionText.IndexOfAny(['-', '+']);
+string numericVersionText = suffixIndex < 0 ? versionText : versionText[..suffixIndex];
+if (!Version.TryParse(numericVersionText, out Version? version) ||
+    version.Build < 0 ||
+    version.Revision >= 0)
 {
-    Console.Error.WriteLine($"Invalid product version: '{args[0]}'. Expected format: major.minor.patch.");
+    Console.Error.WriteLine(
+        $"Invalid product version: '{versionText}'. Expected format: major.minor.patch or major.minor.patch-preview.<number>.");
     return 1;
+}
+if (suffixIndex >= 0)
+{
+    string suffix = versionText[suffixIndex..];
+    const string previewPrefix = "-preview.";
+    if (!suffix.StartsWith(previewPrefix, StringComparison.Ordinal) ||
+        suffix.Length == previewPrefix.Length ||
+        suffix[previewPrefix.Length] == '0' ||
+        !suffix[previewPrefix.Length..].All(char.IsAsciiDigit))
+    {
+        Console.Error.WriteLine(
+            $"Invalid product version: '{versionText}'. Expected format: major.minor.patch or major.minor.patch-preview.<number>.");
+        return 1;
+    }
 }
 
 string updaterDirectory = Path.GetFullPath(args[1]);
@@ -108,7 +128,7 @@ Project project = new()
     Version = version,
     Name = InstallerProduct.AddInName,
     OutDir = outputDirectory,
-    OutFileName = InstallerProduct.GetMsiOutFileName(version),
+    OutFileName = InstallerProduct.GetMsiOutFileName(versionText),
     ControlPanelInfo =
     {
         Name = InstallerProduct.AddInName,

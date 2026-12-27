@@ -574,7 +574,9 @@ registry adapter is read-only; neither the updater nor the per-user installer pr
 The release pipeline publishes the updater and Windows App SDK notification runtime for `win-x64` as a
 self-contained unpackaged application before MSI creation. The publish directory is an explicit
 build-module result; installer generation must consume that result instead of relying on
-configuration-specific paths under `bin`.
+configuration-specific paths under `bin`. Stable and preview releases use the same pipeline; the
+preview workflow publishes the result with the pre-release flag and release notes built from the
+pending changelog fragments instead of a changelog section.
 
 Update discovery runs through GitHub's `/releases/latest` endpoint (`ProductIdentity.DefaultReleaseApiUrl`),
 which returns only the latest published release that is neither a draft nor a pre-release; the client
@@ -595,8 +597,11 @@ Release packaging produces one per-user MSI containing every supported Revit bui
 updater. It installs under `%LOCALAPPDATA%\Programs\VolocyNazad\Revit.Linter\`, creates version-specific
 manifests under `%APPDATA%\Autodesk\Revit\Addins\<year>\`, and registers the updater under the current
 user's `Run` key. The MSI has one stable `UpgradeCode`; its product code changes deterministically with
-the stable product version. The feature-tree installer UI keeps the per-user installation directory
-fixed.
+the stable product version. A preview MSI keeps its full version in the asset name (for example
+`RevitLinter-3.6.0-preview.1.msi`) while using the numeric target version (`3.6.0`) as the Windows
+Installer product version, so it shares the product code and installation identity of that stable
+target and replaces the installed stable or preview build of the same target on the tester's machine.
+The feature-tree installer UI keeps the per-user installation directory fixed.
 
 Manifest assembly paths still use the effective MSI `INSTALLDIR`. The first unified installation also
 detects and removes older per-Revit-version products by their legacy upgrade codes.
@@ -621,4 +626,6 @@ Path composition stays with the owning module: `IConfigurationPaths` for user co
 logs (`...\logs\`) and the ValueStore settings directory (`%LOCALAPPDATA%\Volocy\Revit.Linter\settings\`).
 
 Renaming the vendor, product or repository requires editing `ProductIdentity` only; the `build/` asset
-name `RevitLinter-<version>.msi` mirrors `ProductIdentity.GetMsiAssetName`.
+name `RevitLinter-<version>.msi` mirrors `ProductIdentity.GetMsiAssetName`. The `version` is the
+stable version for a stable release and the full preview version for a preview release; the updater
+matches only the stable name and URL, so preview assets are never accepted as updates.

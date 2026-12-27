@@ -22,7 +22,8 @@
 - [ ] The tag is created on the merge commit after this pull request is merged and the release is
   published, as the [release policy](../../docs/policies/releases.md) requires.
 - [ ] The release branch is merged back into `dev` (from the branch or via `main → dev`) and
-  deleted after the merge.
+  deleted after the merge; `preview` is synchronized from `dev` afterwards so it stays a mirror of
+  `dev`.
 
 ## Checklist
 
