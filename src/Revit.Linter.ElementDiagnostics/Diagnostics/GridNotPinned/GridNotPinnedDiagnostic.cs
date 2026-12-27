@@ -7,7 +7,7 @@ internal sealed class GridNotPinnedDiagnostic : IElementDiagnostic
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
         return DiagnosticFeedbacks.Of(IsPinned(targetElement)
-            ? new(DiagnosticVerdict.Valid) : new(DiagnosticVerdict.NotValid));
+            ? DiagnosticVerdict.Valid : DiagnosticVerdict.NotValid);
     }
 
     private static bool IsPinned(Element element)

@@ -10,6 +10,6 @@ internal sealed class ReferenceLineUnusedDiagnostic(IDocumentQueryService docume
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
         bool constrained = ReferencingDimensions.IsConstrained(documentQueries, document, targetElement.Id);
-        return DiagnosticFeedbacks.Of(constrained ? new(DiagnosticVerdict.Valid) : new(DiagnosticVerdict.NotValid));
+        return DiagnosticFeedbacks.Of(constrained ? DiagnosticVerdict.Valid : DiagnosticVerdict.NotValid);
     }
 }

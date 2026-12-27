@@ -1,6 +1,6 @@
 using Revit.Linter.Core.Abstractions.Models;
 using Revit.Linter.ElementDiagnostics.Diagnostics.ViewHasHiddenElements;
-using Revit.Linter.ElementDiagnostics.Infrastructure.Extensions;
+using Revit.Sugar;
 using Revit.Linter.Testing;
 using static Revit.Linter.Testing.TestModelBuilder;
 

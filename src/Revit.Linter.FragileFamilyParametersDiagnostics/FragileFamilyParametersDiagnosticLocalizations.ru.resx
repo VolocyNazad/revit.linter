@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="select_visualization" xml:space="preserve"><value>Выбрать</value></data>
+  <data name="open_view_visualization" xml:space="preserve"><value>Открыть вид</value></data>
+  <data name="show_and_select_visualization" xml:space="preserve"><value>Показать и выбрать</value></data>
+  <data name="SHRD0043_description" xml:space="preserve"><value>Проверяет, при каких значениях параметр с меткой размера или массива ломает семейство. Перебирает каждый такой параметр в каждом типоразмере и откатывает каждое изменение: длину от 0 до 10 м, угол от -360° до 360°, количество в массиве целыми от 0 до 100. Точка ровно в 0 не отчитывается для длины и угла. Типоразмеры с одинаковыми проверяемыми значениями проверяются один раз, результат кэшируется до изменения документа. Проверка в разработке (preview). Параметры она меняет по одному, поэтому семейство, которое ломается только при смене двух параметров сразу, не находится, а диапазон уже шага между пробами можно пропустить. Запускается только по кнопке запуска: каждая проба пересчитывает геометрию.</value></data>
+  <data name="SHRD0043_message" xml:space="preserve"><value>Типоразмер «{typeName}», параметр «{parameterName}»: недопустимые значения {ranges}: {error}.</value></data>
+  <data name="SHRD0043_regionAt" xml:space="preserve"><value>при {value}</value></data>
+  <data name="SHRD0043_regionBelow" xml:space="preserve"><value>ниже {value}</value></data>
+  <data name="SHRD0043_regionAbove" xml:space="preserve"><value>выше {value}</value></data>
+  <data name="SHRD0043_regionBetween" xml:space="preserve"><value>в диапазоне от {low} до {high}</value></data>
+  <data name="SHRD0043_listSeparator" xml:space="preserve"><value>, </value></data>
+</root>

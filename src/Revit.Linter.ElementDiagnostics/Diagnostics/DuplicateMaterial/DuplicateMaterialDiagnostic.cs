@@ -30,14 +30,15 @@ internal sealed class DuplicateMaterialDiagnostic(IDocumentQueryService document
             return DiagnosticFeedbacks.Valid;
         if (document.GetElement(canonicalId) is not Material canonical)
             return DiagnosticFeedbacks.Valid;
-        return DiagnosticFeedbacks.Of(new(DiagnosticVerdict.NotValid,
+        return DiagnosticFeedbacks.Of(new DiagnosticFeedback(DiagnosticVerdict.NotValid,
             new Dictionary<string, object> { ["duplicateName"] = canonical.Name }));
     }
 
     private MaterialSignatures GetSignatures(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<MaterialSignatures, (DuplicateMaterialDiagnostic Self, Document Document)>(
             DocumentQueryKey.Create(document, MaterialSignaturesQuery),
-            () => BuildSignatures(document));
+            (this, document),
+            static state => state.Self.BuildSignatures(state.Document));
 
     private MaterialSignatures BuildSignatures(Document document)
     {

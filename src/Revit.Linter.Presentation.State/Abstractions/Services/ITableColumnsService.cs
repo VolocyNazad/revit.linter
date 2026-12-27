@@ -43,6 +43,11 @@ public interface ITableColumnsService
     /// <param name="tableId">The table identifier, one of <see cref="TableColumnIds"/>.</param>
     void ShowAll(string tableId);
 
+    /// <summary>Shows every column of a table and restores the widths the table declares.</summary>
+    /// <param name="tableId">The table identifier, one of <see cref="TableColumnIds"/>.</param>
+    /// <remarks>Both the hidden columns and the dragged widths of the table are forgotten; other tables keep theirs.</remarks>
+    void ResetView(string tableId);
+
     /// <summary>Shows a column for the duration of a guided action and restores its previous visibility.</summary>
     /// <param name="tableId">The table identifier, one of <see cref="TableColumnIds"/>.</param>
     /// <param name="columnKey">The column key, one of <see cref="TableColumnKeys"/>.</param>

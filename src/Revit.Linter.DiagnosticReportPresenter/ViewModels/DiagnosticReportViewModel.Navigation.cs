@@ -60,17 +60,31 @@ internal sealed partial class DiagnosticReportViewModel
         NavigationPositionText = $"{positionText} / {view.Count.ToString(CultureInfo.CurrentCulture)}";
     }
 
+    #region [ShowNextVisualization] Command - Show next visualization
+
     [RelayCommand]
     private Task ShowNextVisualization() => ShowNeighbourVisualizationAsync(1);
 
+    #endregion
+
+    #region [ShowPreviousVisualization] Command - Show previous visualization
+
     [RelayCommand]
     private Task ShowPreviousVisualization() => ShowNeighbourVisualizationAsync(-1);
+
+    #endregion
+
+    #region [ShowCurrentVisualization] Command - Show current visualization
 
     [RelayCommand]
     private Task ShowCurrentVisualization()
         => CollectionViewSource?.View.CurrentItem is DiagnosticReportItemViewModel item
             ? ShowPreferredVisualizationAsync(item)
             : Task.CompletedTask;
+
+    #endregion
+
+    #region [SelectAndShowPrimaryVisualization] Command - Select and show primary visualization
 
     /// <summary>
     /// Selects the finding the user acted on and shows its visualization when it offers exactly one.
@@ -89,6 +103,8 @@ internal sealed partial class DiagnosticReportViewModel
             ? ShowPreferredVisualizationAsync(item)
             : Task.CompletedTask;
     }
+
+    #endregion
 
     // Moves from the current row in the order the table shows, skipping rows that cannot be visualized,
     // and stops at either end of the list. Without a current row it starts from the matching end.

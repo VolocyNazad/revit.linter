@@ -61,12 +61,24 @@ internal sealed partial class WelcomeIntroStepViewModel(IWelcomeHost host) : Wel
         });
     }
 
+    #region [OpenQuickStart] Command - Open quick start
+
     [RelayCommand]
     private void OpenQuickStart() => host.OpenQuickStart();
+
+    #endregion
+
+    #region [OpenDocumentation] Command - Open documentation
 
     [RelayCommand]
     private void OpenDocumentation() => host.OpenDocumentation();
 
+    #endregion
+
+    #region [OpenSupport] Command - Open support
+
     [RelayCommand]
     private void OpenSupport() => host.OpenSupport();
+
+    #endregion
 }

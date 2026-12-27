@@ -26,14 +26,15 @@ internal sealed class RenderAppearanceForShadingDiagnostic(IDocumentQueryService
         ElementId appearanceAssetId = material.AppearanceAssetId;
         if (appearanceAssetId == ElementId.InvalidElementId) return DiagnosticFeedbacks.Valid;
         return DiagnosticFeedbacks.Of(GetTextureClassification(document).TryGetValue(appearanceAssetId, out bool hasTexture) && hasTexture
-            ? new(DiagnosticVerdict.NotValid)
-            : new(DiagnosticVerdict.Valid));
+            ? DiagnosticVerdict.NotValid
+            : DiagnosticVerdict.Valid);
     }
 
     private Dictionary<ElementId, bool> GetTextureClassification(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<Dictionary<ElementId, bool>, (RenderAppearanceForShadingDiagnostic Self, Document Document)>(
             DocumentQueryKey.Create(document, AppearanceAssetTextureQuery),
-            () => BuildTextureClassification(document));
+            (this, document),
+            static state => state.Self.BuildTextureClassification(state.Document));
 
     private Dictionary<ElementId, bool> BuildTextureClassification(Document document)
     {

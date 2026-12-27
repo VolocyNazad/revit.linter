@@ -72,9 +72,13 @@ public sealed partial class TableColumnsViewModel : ObservableObject, IDisposabl
     /// <param name="pixels">The column width in device-independent pixels.</param>
     public void SetWidth(string columnKey, double pixels) => _service.SetWidth(TableId, columnKey, pixels);
 
+    #region [ShowAll] Command - Show all
+
     /// <summary>Shows every column of the table.</summary>
     [RelayCommand]
     private void ShowAll() => _service.ShowAll(TableId);
+
+    #endregion
 
     /// <inheritdoc />
     public void Dispose()

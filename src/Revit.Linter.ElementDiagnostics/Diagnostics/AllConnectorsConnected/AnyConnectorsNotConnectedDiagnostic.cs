@@ -17,7 +17,7 @@ internal sealed class AnyConnectorsNotConnectedDiagnostic : IElementDiagnostic
         foreach (Connector connector in connectorManager.Connectors)
         {
             if (!IsCheckableConnector(connector.ConnectorType)) continue;
-            if (!connector.IsConnected) return DiagnosticFeedbacks.Of(new(DiagnosticVerdict.NotValid));
+            if (!connector.IsConnected) return DiagnosticFeedbacks.Of(DiagnosticVerdict.NotValid);
         }
 
         return DiagnosticFeedbacks.Valid;

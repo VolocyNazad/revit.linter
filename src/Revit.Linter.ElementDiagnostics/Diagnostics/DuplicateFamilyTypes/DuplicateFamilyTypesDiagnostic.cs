@@ -25,8 +25,9 @@ internal sealed class DuplicateFamilyTypesDiagnostic : IElementDiagnostic
                 if (signed[first].Signature == signed[second].Signature)
                     pairs.Add($"{signed[first].Type.Name} = {signed[second].Type.Name}");
         return DiagnosticFeedbacks.Of(pairs.Count == 0
-            ? new(DiagnosticVerdict.Valid)
-            : new(DiagnosticVerdict.NotValid,
+            ? DiagnosticFeedback.Valid
+            : new DiagnosticFeedback(
+                DiagnosticVerdict.NotValid,
                 new Dictionary<string, object> { ["duplicateNames"] = string.Join("; ", pairs) }));
     }
 

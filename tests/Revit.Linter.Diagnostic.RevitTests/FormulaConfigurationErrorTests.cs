@@ -407,6 +407,9 @@ public sealed class FormulaConfigurationErrorTests
         public TItem GetOrCreate<TItem>(DocumentQueryKey key, Func<TItem> factory) =>
             throw new NotSupportedException();
 
+        public TItem GetOrCreate<TItem, TState>(DocumentQueryKey key, TState state, Func<TState, TItem> factory) =>
+            throw new NotSupportedException();
+
         public IReadOnlyList<DocumentQueryStatistics> TakeStatistics() =>
             throw new NotSupportedException();
     }

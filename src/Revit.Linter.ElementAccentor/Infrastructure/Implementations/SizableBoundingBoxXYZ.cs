@@ -199,8 +199,8 @@ internal sealed class SizableBoundingBoxXYZ : BoundingBoxXYZ
             _ => throw new NotImplementedException()
         };
 
-        var minCoordinates = new[] { Min[0], Min[1], Min[2] };
-        var maxCoordinates = new[] { Max[0], Max[1], Max[2] };
+        double[] minCoordinates = [Min[0], Min[1], Min[2]];
+        double[] maxCoordinates = [Max[0], Max[1], Max[2]];
 
         minCoordinates[(int)dimension] = minValue;
         maxCoordinates[(int)dimension] = minValue + value;

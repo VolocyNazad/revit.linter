@@ -72,7 +72,7 @@ internal sealed class CutViewByElementsService(ILogger<CutViewByElementsService>
         }
 
         ICollection<Element> elements = [.. elementIds
-            .Select(document.GetElement).Where(i => i != null)];
+            .Select(document.GetElement).Where(i => i is not null)];
 
         if (elements.Count < elementIds.Count)
         {

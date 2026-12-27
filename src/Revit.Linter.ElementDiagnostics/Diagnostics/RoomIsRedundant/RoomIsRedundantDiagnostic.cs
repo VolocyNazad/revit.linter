@@ -14,8 +14,8 @@ internal sealed class RoomIsRedundantDiagnostic : IElementDiagnostic
             SpatialElementBoundaryLocation = SpatialElementBoundaryLocation.Finish
         };
         var segments = room.GetBoundarySegments(options);
-        return DiagnosticFeedbacks.Of(room.Area <= 0 && (segments != null && segments.Count != 0)
-            ? new(DiagnosticVerdict.NotValid)
-            : new(DiagnosticVerdict.Valid));
+        return DiagnosticFeedbacks.Of(room.Area <= 0 && segments is { Count: > 0 }
+            ? DiagnosticVerdict.NotValid
+            : DiagnosticVerdict.Valid);
     }
 }

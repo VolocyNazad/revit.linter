@@ -1,18 +1,23 @@
 #if AFTER2022
+using Revit.Linter.DocumentQueries.Abstractions.Services;
+
 namespace Revit.Linter.ElementDiagnostics.Diagnostics.FloorWithTolerantSketchCoordinates;
 
-internal sealed class FloorWithTolerantSketchCoordinatesDiagnostic : IElementDiagnostic
+internal sealed class FloorWithTolerantSketchCoordinatesDiagnostic(
+    IDocumentQueryService? documentQueries = null) : IElementDiagnostic
 {
     public ElementDiagnosticId Identity => ElementDiagnosticIdCollector.FloorWithTolerantSketchCoordinates;
+
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
         var floor = (Floor)targetElement;
 
-        XYZ basePoint = BasePoint.GetProjectBasePoint(document).Position;
+        XYZ basePoint = DocumentGeometryQueries.GetProjectBasePoint(document, documentQueries);
+        ForgeTypeId unitTypeId = DocumentGeometryQueries.GetLengthUnitTypeId(document, documentQueries);
 
         Sketch floorSketch = (Sketch)document.GetElement(floor.SketchId);
 
-        List<double> lengthCollection = [];
+        var tolerant = true;
         foreach (CurveArray curveArray in floorSketch.Profile)
         {
             foreach (var curve in curveArray)
@@ -21,14 +26,24 @@ internal sealed class FloorWithTolerantSketchCoordinatesDiagnostic : IElementDia
                 XYZ firstEnd = line.GetEndPoint(1);
                 XYZ secondEnd = line.GetEndPoint(0);
 
-                lengthCollection.AddRange([
-                    firstEnd.X  - basePoint.X, firstEnd.Y  - basePoint.Y, firstEnd.Z  - basePoint.Z,
-                    secondEnd.X - basePoint.X, secondEnd.Y - basePoint.Y, secondEnd.Z - basePoint.Z,
-                ]);
+                if (TolerantLengthCheck.IsTolerant(firstEnd.X - basePoint.X, unitTypeId) &&
+                    TolerantLengthCheck.IsTolerant(firstEnd.Y - basePoint.Y, unitTypeId) &&
+                    TolerantLengthCheck.IsTolerant(firstEnd.Z - basePoint.Z, unitTypeId) &&
+                    TolerantLengthCheck.IsTolerant(secondEnd.X - basePoint.X, unitTypeId) &&
+                    TolerantLengthCheck.IsTolerant(secondEnd.Y - basePoint.Y, unitTypeId) &&
+                    TolerantLengthCheck.IsTolerant(secondEnd.Z - basePoint.Z, unitTypeId))
+                {
+                    continue;
+                }
+
+                tolerant = false;
+                break;
             }
+
+            if (!tolerant) break;
         }
 
-        return DiagnosticFeedbacks.Of(TolerantLengthCheck.Check(document, lengthCollection));
+        return DiagnosticFeedbacks.Of(tolerant ? DiagnosticVerdict.Valid : DiagnosticVerdict.NotValid);
     }
 }
 #endif

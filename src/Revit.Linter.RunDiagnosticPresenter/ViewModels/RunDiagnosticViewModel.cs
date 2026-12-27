@@ -317,20 +317,20 @@ public sealed partial class RunDiagnosticViewModel : RevitInteractionViewModel, 
 
     #endregion
 
-    #region [BatchCheck] Command - Batch check of family files
-
     /// <summary>Gets whether the batch-check button is offered.</summary>
     /// <remarks>The batch check is a preview feature, so its button appears only while its mode is on.</remarks>
     public bool IsBatchCheckAvailable => _previewFeaturesMode.IsEnabled;
+
+    #region [OpenBatchCheck] Command - Batch check of family files
 
     /// <summary>Opens the window that checks the selected family files.</summary>
     [RelayCommand]
     private void OpenBatchCheck() => _previewFeatures.ShowBatchCheck();
 
+    #endregion
+
     private void PreviewFeaturesMode_Changed(object? sender, EventArgs args)
         => OnPropertyChanged(nameof(IsBatchCheckAvailable));
-
-    #endregion
 
     /// <inheritdoc />
     protected async override Task OnInitializing(CancellationToken cancellationToken = default)

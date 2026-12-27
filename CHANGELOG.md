@@ -8,6 +8,38 @@ Older releases are in the [changelog archive](docs/changelog/archive.md).
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-19
+
+### Added
+
+- The architecture example now checks walls, floors, columns and foundations against each other, and the structure example rule `CLSN301` also checks stairs and beams.
+- Show the fixes and per-check ignores available for the selected elements in the **Diagnostics** submenu of the Revit context menu on Revit 2025–2027; each entry offers the **All**, **In active view** and **Selected** scopes.
+- Each of the four table panes has a **Reset table settings** button on its toolbar that clears the search text and switches, re-enables the filters, restores the default sort order, shows every column and returns the default column widths; the reset is saved for the next start, while the selected document and the recent searches stay as they are.
+- The search box in every table now remembers the last 10 applied searches per table and offers them below the box, filtered by the typed text under the **Aa** and **ab|** switches; pick one with the mouse, the arrow keys and **Enter**.
+
+### Changed
+
+- Collision checks cache the identifiers of each placed family tree, so models with many nested family instances and connected elements are checked faster.
+
+### Fixed
+
+- Dialogs and windows opened over Revit are centered on the monitor that shows Revit instead of using the window's restored bounds.
+
+## [3.4.0] - 2026-12-16
+
+### Added
+
+- Change the check that produced a finding from its menu: enable or disable it, set its severity, open its YAML rule and reset a built-in check to its defaults. The change is saved in the configuration file for every document, and a severity change appears at once on the findings already in the report.
+- Apply a fix or ignore to findings in a chosen scope from the finding menu: visible rows, selected rows, selected elements in the active document, in the active view, or all elements of the check in the document. A scope with no matching findings reports it and changes nothing.
+
+### Changed
+
+- Collision diagnostics run faster and use much less memory on large models: elements without solids are skipped, and redundant geometry and pair-cache work is avoided.
+
+### Fixed
+
+- The installer shows the Apache 2.0 license text instead of a placeholder agreement.
+
 ## [3.3.0] - 2026-12-13
 
 ### Changed

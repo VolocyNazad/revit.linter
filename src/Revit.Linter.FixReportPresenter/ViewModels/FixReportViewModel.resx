@@ -18,4 +18,6 @@
   <data name="columns_title" xml:space="preserve"><value>Columns</value></data>
   <data name="columns_description" xml:space="preserve"><value>Choose which columns the table shows. The action buttons always stay visible.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Restore all columns</value></data>
+  <data name="resetView_text" xml:space="preserve"><value>Reset table settings</value></data>
+  <data name="resetView_description" xml:space="preserve"><value>Resets the search, filters, sort and columns of the table to their defaults.</value></data>
 </root>

@@ -11,6 +11,6 @@ internal sealed class RevitLinkNotPinnedDiagnostic : IElementDiagnostic
         // the pin state again.
         return DiagnosticFeedbacks.Of(targetElement is RevitLinkInstance { Pinned: false } link
                && link.GetLinkDocument() is not null
-            ? new(DiagnosticVerdict.NotValid) : new(DiagnosticVerdict.Valid));
+            ? DiagnosticVerdict.NotValid : DiagnosticVerdict.Valid);
     }
 }

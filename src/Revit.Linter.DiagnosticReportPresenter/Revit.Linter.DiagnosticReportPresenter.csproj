@@ -4,6 +4,9 @@
 		<UseWPF>true</UseWPF>
 	</PropertyGroup>
 	<ItemGroup>
+		<InternalsVisibleTo Include="Revit.Linter.DiagnosticReportPresenter.Tests" />
+	</ItemGroup>
+	<ItemGroup>
 		<PackageReference Include="Humanizer.Core" />
 		<PackageReference Include="Humanizer.Core.ru" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
@@ -26,6 +29,7 @@
 		<ProjectReference Include="..\Revit.Linter.Localization\Revit.Linter.Localization.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DiagnosticReportExporting\Revit.Linter.DiagnosticReportExporting.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DiagnosticReportPresenter.Interactions\Revit.Linter.DiagnosticReportPresenter.Interactions.csproj" />
+		<ProjectReference Include="..\Revit.Linter.ElementContextMenu.Interactions\Revit.Linter.ElementContextMenu.Interactions.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DiagnosticReportProvider\Revit.Linter.DiagnosticReportProvider.csproj" />
 		<ProjectReference Include="..\Revit.Linter.Diagnostic\Revit.Linter.Diagnostic.csproj" />
 		<ProjectReference Include="..\Revit.Linter.DialogPresenter\Revit.Linter.DialogPresenter.csproj" />

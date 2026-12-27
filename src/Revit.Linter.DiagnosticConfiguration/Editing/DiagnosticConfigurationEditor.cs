@@ -483,7 +483,7 @@ public sealed class DiagnosticConfigurationEditor
     {
         string prefix = new string(' ', indent);
         var builder = new StringBuilder();
-        foreach (string line in block.Split(new[] { newLine }, StringSplitOptions.None))
+        foreach (string line in block.Split([newLine], StringSplitOptions.None))
         {
             if (line.Length == 0) continue;
             builder.Append(prefix).Append(line).Append(newLine);

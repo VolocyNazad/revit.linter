@@ -26,6 +26,7 @@ foreach ($file in $markdownFiles) {
 }
 
 $wikiLinkPattern = '\[\[([^\]|]+?)(?:\\?\|([^\]]+))?\]\]'
+$imagePattern = '!\[([^\]]*)\]\((assets/[^)]+)\)'
 foreach ($file in $markdownFiles) {
     $content = Get-Content -LiteralPath $file.FullName -Raw
     $contentWithoutLinks = [regex]::Replace($content, $wikiLinkPattern, '')
@@ -60,9 +61,32 @@ foreach ($file in $markdownFiles) {
             }
         }
     }
+
+    foreach ($match in [regex]::Matches($content, $imagePattern)) {
+        $image = $match.Groups[2].Value
+        $imagePath = Join-Path $sourceRoot ($image.Replace('/', [IO.Path]::DirectorySeparatorChar))
+        if (-not (Test-Path -LiteralPath $imagePath -PathType Leaf)) {
+            $relativeFile = [IO.Path]::GetRelativePath($sourceRoot, $file.FullName)
+            throw "Broken image link in '$relativeFile': $image"
+        }
+    }
 }
 
 Copy-Item -LiteralPath $sourceRoot -Destination $destinationRoot -Recurse
+
+$repository = if ($env:GITHUB_REPOSITORY) {
+    $env:GITHUB_REPOSITORY
+} else {
+    $remote = & git -C $sourceRoot remote get-url origin 2>$null
+    if (-not $remote) {
+        throw "Cannot resolve the GitHub repository. Set GITHUB_REPOSITORY or add an origin remote."
+    }
+    if ($remote -notmatch 'github\.com[:/](?<slug>[^/]+/[^/]+?)(?:\.git)?$') {
+        throw "Cannot resolve the GitHub repository from origin '$remote'. Set GITHUB_REPOSITORY."
+    }
+    $Matches.slug
+}
+$rawImageBase = "https://raw.githubusercontent.com/$repository/main/wiki/"
 
 Get-ChildItem -LiteralPath $destinationRoot -Recurse -File -Filter '*.md' | ForEach-Object {
     $content = Get-Content -LiteralPath $_.FullName -Raw
@@ -82,6 +106,7 @@ Get-ChildItem -LiteralPath $destinationRoot -Recurse -File -Filter '*.md' | ForE
         $label = $match.Groups[2].Value
         return "[[$label|$pageName]]"
     })
+    $content = [regex]::Replace($content, $imagePattern, '![$1](' + $rawImageBase + '$2)')
     Set-Content -LiteralPath $_.FullName -Value $content -NoNewline -Encoding utf8
 }
 

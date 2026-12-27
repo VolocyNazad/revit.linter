@@ -46,6 +46,9 @@ public static class ServiceCollectionExtensions
             .AddSingleton<DiagnosticConfigurationWriter>()
             .AddSingleton<IDiagnosticConfigurationWriter>(provider =>
                 provider.GetRequiredService<DiagnosticConfigurationWriter>())
+            .AddSingleton<DiagnosticStateEditor>()
+            .AddSingleton<IDiagnosticStateEditor>(provider =>
+                provider.GetRequiredService<DiagnosticStateEditor>())
         ;
     }
 }

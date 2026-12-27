@@ -79,6 +79,8 @@
   <data name="columns_title" xml:space="preserve"><value>Столбцы</value></data>
   <data name="columns_description" xml:space="preserve"><value>Выберите, какие столбцы показывает таблица. Кнопки действий остаются видимыми всегда.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Вернуть все столбцы</value></data>
+  <data name="resetView_text" xml:space="preserve"><value>Сбросить настройки таблиц</value></data>
+  <data name="resetView_description" xml:space="preserve"><value>Сбрасывает поиск, фильтры, сортировку и столбцы таблицы к значениям по умолчанию.</value></data>
   <data name="lastRun_header" xml:space="preserve"><value>Последний запуск</value></data>
   <data name="lastRun_description" xml:space="preserve"><value>Сколько шёл полный прогон проверки в последний раз в активном документе. Прочерк значит, что в этом документе проверка ещё не запускалась в этом сеансе; значение обновляет только полный прогон.</value></data>
   <data name="lastRunMilliseconds_text" xml:space="preserve"><value>{0:0} мс</value></data>

@@ -102,11 +102,15 @@ public static partial class TableColumns
 
         state.CaptureStretchColumn(grid);
         state.AllowFill();
+        state.CaptureDeclaredWidths(keyed);
 
         foreach (DataGridColumn column in keyed)
         {
-            if (state.Source.GetWidth(GetKey(column)!) is { } pixels)
+            string key = GetKey(column)!;
+            if (state.Source.GetWidth(key) is { } pixels)
                 column.Width = new DataGridLength(pixels);
+            else if (state.DeclaredWidth(column) is { } declared)
+                column.Width = declared;
         }
 
         foreach (DataGridColumn column in keyed)
@@ -138,6 +142,7 @@ public static partial class TableColumns
 
     private sealed class TableState
     {
+        private readonly Dictionary<DataGridColumn, DataGridLength> _declaredWidths = new();
         private EventHandler? _changed;
         private DragStartedEventHandler? _resizeStarted;
         private DragCompletedEventHandler? _resizeCompleted;
@@ -222,6 +227,23 @@ public static partial class TableColumns
         }
 
         public void AllowFill() => _freezeFill = false;
+
+        /// <summary>Remembers the width each column declares before a saved width replaces it.</summary>
+        public void CaptureDeclaredWidths(DataGridColumn[] columns)
+        {
+            if (_declaredWidths.Count == columns.Length) return;
+
+            for (int index = 0; index < columns.Length; index++)
+            {
+                DataGridColumn column = columns[index];
+                if (_declaredWidths.ContainsKey(column)) continue;
+                _declaredWidths[column] = column.Width;
+            }
+        }
+
+        /// <summary>Gets the width a column declared, or <see langword="null"/> for an unknown column.</summary>
+        public DataGridLength? DeclaredWidth(DataGridColumn column) =>
+            _declaredWidths.TryGetValue(column, out DataGridLength width) ? width : null;
 
         public void CaptureStretchColumn(DataGrid grid)
         {

@@ -13,6 +13,6 @@ internal sealed class FamilySymbolUnusedDiagnostic : IElementDiagnostic
         var familySymbol = (FamilySymbol)targetElement;
         var hasInstances = familySymbol.GetDependentElements(_filter)
             .Any(id => document.GetElement(id).GetTypeId() == familySymbol.Id);
-        return DiagnosticFeedbacks.Of(hasInstances ? new(DiagnosticVerdict.Valid) : new(DiagnosticVerdict.NotValid));
+        return DiagnosticFeedbacks.Of(hasInstances ? DiagnosticVerdict.Valid : DiagnosticVerdict.NotValid);
     }
 }

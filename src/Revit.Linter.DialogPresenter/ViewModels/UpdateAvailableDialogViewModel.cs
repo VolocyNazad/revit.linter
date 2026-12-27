@@ -30,17 +30,29 @@ internal sealed partial class UpdateAvailableDialogViewModel : ObservableObject,
     /// <summary>Gets the action chosen by the user; it stays <see cref="UpdateAvailableDialogChoice.Close"/> otherwise.</summary>
     public UpdateAvailableDialogChoice Choice { get; private set; }
 
+    #region [Close] Command - Close
+
     /// <summary>Closes the dialog without remembering the release.</summary>
     [RelayCommand]
     private void Close() => CloseWith(UpdateAvailableDialogChoice.Close);
+
+    #endregion
+
+    #region [SkipVersion] Command - Skip version
 
     /// <summary>Closes the dialog and asks not to offer this release again.</summary>
     [RelayCommand]
     private void SkipVersion() => CloseWith(UpdateAvailableDialogChoice.SkipVersion);
 
+    #endregion
+
+    #region [OpenRelease] Command - Open release
+
     /// <summary>Closes the dialog and opens the GitHub release page.</summary>
     [RelayCommand]
     private void OpenRelease() => CloseWith(UpdateAvailableDialogChoice.OpenRelease);
+
+    #endregion
 
     public Task<UpdateAvailableDialogChoice> Show(
         UpdateAvailableDialogRequest request,

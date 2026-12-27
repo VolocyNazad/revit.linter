@@ -99,6 +99,22 @@ public sealed class DiagnosticRunTests : DiagnosticTestBase
     }
 
     [Test]
+    public async Task Every_finding_of_an_element_is_published()
+    {
+        Element target = CreateLevel();
+        ElementDiagnosticId id = CreateElementId("ELM-MULTI");
+        var diagnostic = new MultipleFindingElementDiagnostic(id, target.Id);
+        using ServiceProvider services = CreateServices(elementDiagnostics:
+            [CreateElementRegistration(id, diagnostic)]);
+        IDiagnosticService service = services.GetRequiredService<IDiagnosticService>();
+
+        DiagnosticCollection collection = service.Collect(_document!);
+
+        await Assert.That(collection.Reports.Count).IsEqualTo(2);
+        await Assert.That(collection.Reports.All(report => report.Code == id.Code)).IsTrue();
+    }
+
+    [Test]
     public async Task Cancelled_element_diagnostic_stops_the_run()
     {
         CreateLevel();
@@ -182,6 +198,19 @@ public sealed class DiagnosticRunTests : DiagnosticTestBase
         : IProgress<DiagnosticRunProgress>
     {
         public void Report(DiagnosticRunProgress value) => report(value);
+    }
+
+    private sealed class MultipleFindingElementDiagnostic(
+        ElementDiagnosticId identity, ElementId targetId) : IElementDiagnostic
+    {
+        public ElementDiagnosticId Identity { get; } = identity;
+
+        public IReadOnlyList<DiagnosticFeedback> Execute(
+            Document document, View? view, Element targetElement) =>
+            targetElement.Id == targetId
+                ? [new DiagnosticFeedback(DiagnosticVerdict.NotValid),
+                   new DiagnosticFeedback(DiagnosticVerdict.NotValid)]
+                : DiagnosticFeedbacks.Valid;
     }
 
     private sealed class CancellingElementDiagnostic(

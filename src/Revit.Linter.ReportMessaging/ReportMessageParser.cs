@@ -69,42 +69,10 @@ public static class ReportMessageParser
         ReportDisplayBudget? budget)
     {
         List<ReportTextPart> parts = [];
-        StringBuilder literal = new();
-
-        void FlushLiteral()
-        {
-            if (literal.Length > 0)
-            {
-                parts.Add(new(ReportInlineType.Text, literal.ToString()));
-                literal.Clear();
-            }
-        }
-
-        int ParsePlaceholder(int startIndex)
-        {
-            int endIndex = text.IndexOf(CloseBrace, startIndex + 1);
-            if (endIndex == -1)
-            {
-                literal.Append(text.Substring(startIndex));
-                return text.Length;
-            }
-
-            string key = text.Substring(startIndex + 1, endIndex - startIndex - 1);
-
-            if (key.Length > 0 && args.TryGetValue(key, out object? value))
-            {
-                FlushLiteral();
-                parts.AddRange(CreateTextPartsFromValue(value, linkProvider, budget));
-            }
-            else
-            {
-                literal.Append(text.Substring(startIndex, endIndex - startIndex + 1));
-            }
-
-            return endIndex + 1;
-        }
-
+        StringBuilder? literal = null;
+        int literalStart = 0;
         int index = 0;
+
         while (index < text.Length)
         {
             char current = text[index];
@@ -113,28 +81,88 @@ public static class ReportMessageParser
             {
                 if (IsEscapedAt(text, index, OpenBrace))
                 {
-                    literal.Append(OpenBrace);
+                    AppendEscapedBrace(text, index, OpenBrace, ref literalStart, ref literal);
                     index += 2;
                     continue;
                 }
 
-                index = ParsePlaceholder(index);
+                int endIndex = text.IndexOf(CloseBrace, index + 1);
+                if (endIndex == -1)
+                {
+                    // An unclosed brace keeps the rest of the text verbatim; the final flush copies it.
+                    break;
+                }
+
+                string key = text.Substring(index + 1, endIndex - index - 1);
+                if (key.Length > 0 && args.TryGetValue(key, out object? value))
+                {
+                    FlushLiteral(parts, text, index, ref literalStart, ref literal);
+                    AppendValueParts(parts, value, linkProvider, budget);
+                    index = endIndex + 1;
+                    literalStart = index;
+                    continue;
+                }
+
+                // A missing or empty placeholder stays verbatim; skipping it lets the final flush
+                // copy one contiguous range instead of allocating a temporary substring.
+                index = endIndex + 1;
+                continue;
             }
-            else if (IsEscapedAt(text, index, CloseBrace))
+
+            if (IsEscapedAt(text, index, CloseBrace))
             {
-                literal.Append(CloseBrace);
+                AppendEscapedBrace(text, index, CloseBrace, ref literalStart, ref literal);
                 index += 2;
+                continue;
             }
-            else
-            {
-                literal.Append(current);
-                index++;
-            }
+
+            index++;
         }
 
-        FlushLiteral();
-
+        FlushLiteral(parts, text, text.Length, ref literalStart, ref literal);
         return parts;
+    }
+
+    private static void AppendEscapedBrace(
+        string text,
+        int index,
+        char brace,
+        ref int literalStart,
+        ref StringBuilder? literal)
+    {
+        literal ??= new StringBuilder();
+        if (index > literalStart)
+            literal.Append(text, literalStart, index - literalStart);
+        literal.Append(brace);
+        literalStart = index + 2;
+    }
+
+    private static void FlushLiteral(
+        List<ReportTextPart> parts,
+        string text,
+        int endIndex,
+        ref int literalStart,
+        ref StringBuilder? literal)
+    {
+        if (literal is null)
+        {
+            if (endIndex > literalStart)
+            {
+                parts.Add(new ReportTextPart(
+                    ReportInlineType.Text,
+                    text.Substring(literalStart, endIndex - literalStart)));
+            }
+        }
+        else
+        {
+            if (endIndex > literalStart)
+                literal.Append(text, literalStart, endIndex - literalStart);
+            if (literal.Length > 0)
+                parts.Add(new ReportTextPart(ReportInlineType.Text, literal.ToString()));
+            literal = null;
+        }
+
+        literalStart = endIndex;
     }
 
     /// <summary>
@@ -155,32 +183,45 @@ public static class ReportMessageParser
         return new(parts, BuildPlainText(parts));
     }
 
-    private static IEnumerable<ReportTextPart> CreateTextPartsFromValue(
+    private static void AppendValueParts(
+        List<ReportTextPart> parts,
         object? value,
         Func<object?, IReadOnlyList<ReportLink>?>? linkProvider,
         ReportDisplayBudget? budget)
     {
         if (linkProvider?.Invoke(value) is { } links)
-            return CreateListParts(
+        {
+            AppendListParts(
+                parts,
                 links,
                 static link => new(ReportInlineType.Hyperlink, link.Text, link.Data),
                 budget,
                 namesAreQuoted: false);
+            return;
+        }
 
         if (value is string text)
-            return [new(ReportInlineType.Text, text)];
+        {
+            parts.Add(new(ReportInlineType.Text, text));
+            return;
+        }
 
         if (value is IEnumerable<string> items)
-            return CreateListParts(
+        {
+            AppendListParts(
+                parts,
                 items as IReadOnlyList<string> ?? items.ToArray(),
                 static item => new(ReportInlineType.Text, item),
                 budget,
                 namesAreQuoted: true);
+            return;
+        }
 
-        return [new(ReportInlineType.Text, value?.ToString() ?? string.Empty)];
+        parts.Add(new(ReportInlineType.Text, value?.ToString() ?? string.Empty));
     }
 
-    private static IReadOnlyList<ReportTextPart> CreateListParts<T>(
+    private static void AppendListParts<T>(
+        List<ReportTextPart> parts,
         IReadOnlyList<T> items,
         Func<T, ReportTextPart> createPart,
         ReportDisplayBudget? budget,
@@ -189,30 +230,32 @@ public static class ReportMessageParser
         ReportDisplayBudget? quotes = namesAreQuoted ? budget : null;
 
         if (budget is null)
-            return BuildInlineListParts(items, createPart, items.Count, quotes);
+        {
+            AppendInlineListParts(parts, items, createPart, items.Count, quotes);
+            return;
+        }
 
         int visibleCount = Math.Min(items.Count, Math.Max(0, budget.MaxInlineListItems));
+        AppendInlineListParts(parts, items, createPart, visibleCount, quotes);
         if (visibleCount == items.Count)
-            return BuildInlineListParts(items, createPart, items.Count, quotes);
+            return;
 
-        List<ReportTextPart> parts = [.. BuildInlineListParts(items, createPart, visibleCount, quotes)];
         if (visibleCount > 0) parts.Add(new(ReportInlineType.Text, ItemSeparator));
         parts.Add(new(
             ReportInlineType.Expander,
             FoldedListPrefix + (items.Count - visibleCount),
             BuildExpandedListParts(items, createPart)));
-        return parts;
     }
 
     // Inline form: the items share one line, so a comma separates them. A name is quoted because it is
     // free text and may itself contain a comma, while an identifier is a digit run and needs no quote.
-    private static List<ReportTextPart> BuildInlineListParts<T>(
+    private static void AppendInlineListParts<T>(
+        List<ReportTextPart> parts,
         IReadOnlyList<T> items,
         Func<T, ReportTextPart> createPart,
         int count,
         ReportDisplayBudget? quotes)
     {
-        List<ReportTextPart> parts = new(count == 0 ? 0 : count * 5 - 1);
         for (int index = 0; index < count; index++)
         {
             if (index > 0) parts.Add(new(ReportInlineType.Text, ItemSeparator));
@@ -226,7 +269,6 @@ public static class ReportMessageParser
             parts.Add(createPart(items[index]));
             parts.Add(new(ReportInlineType.Text, quotes.ItemCloseQuote));
         }
-        return parts;
     }
 
     // Expanded form: the revealed list lives in its own popup, so every item gets its own line and a

@@ -33,21 +33,21 @@ internal static class PurgeableElementIds
             PerformanceAdviserRuleId? ruleId = adviser.GetAllRuleIds()
                 .FirstOrDefault(candidate => candidate == UnusedFamiliesAndTypesRuleId);
             if (ruleId is null)
-                return new HashSet<ElementId>();
+                return [];
 
             IList<FailureMessage> messages = adviser.ExecuteRules(
                 document, new List<PerformanceAdviserRuleId> { ruleId });
             return messages.Count == 0
-                ? new HashSet<ElementId>()
+                ? []
                 : new HashSet<ElementId>(messages[0].GetFailingElements());
         }
         catch (Autodesk.Revit.Exceptions.InternalException)
         {
-            return new HashSet<ElementId>();
+            return [];
         }
         catch (Autodesk.Revit.Exceptions.InvalidOperationException)
         {
-            return new HashSet<ElementId>();
+            return [];
         }
     }
 #endif

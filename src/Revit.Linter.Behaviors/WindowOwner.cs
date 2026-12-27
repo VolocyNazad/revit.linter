@@ -8,9 +8,11 @@ namespace Revit.Linter.Behaviors;
 /// </summary>
 /// <remarks>
 /// A dialog or wizard shown from a Revit add-in has no owner of its own. Without one it can appear behind
-/// Revit or lose its Z-order against a second linter window. The active linter window wins; otherwise the
-/// Revit main window is used, and when Revit exposes no window the window is centered on the screen so it
-/// is at least visible.
+/// Revit or lose its Z-order against a second linter window. The active linter window wins and owns the
+/// window, so <c>CenterOwner</c> centers it over that window. Otherwise the Revit main window is used as
+/// a native owner, and the window is centered on its monitor: WPF <c>CenterOwner</c> would center it over
+/// the restored bounds of the non-WPF owner instead of its current maximized bounds. When Revit exposes no
+/// window the window is centered on the screen so it is at least visible.
 /// </remarks>
 public static class WindowOwner
 {
@@ -34,10 +36,7 @@ public static class WindowOwner
         }
 
         if (fallbackOwnerHandle != IntPtr.Zero)
-        {
             _ = new WindowInteropHelper(window) { Owner = fallbackOwnerHandle };
-            return;
-        }
 
         window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
     }

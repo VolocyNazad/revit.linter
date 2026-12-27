@@ -15,9 +15,10 @@ internal static class UsedMaterialIds
     private const string UsedMaterialIdsQuery = "element-diagnostics:used-material-ids";
 
     public static IReadOnlyCollection<ElementId> Get(IDocumentQueryService documentQueries, Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<IReadOnlyCollection<ElementId>, (IDocumentQueryService Queries, Document Document)>(
             DocumentQueryKey.Create(document, UsedMaterialIdsQuery),
-            () => Build(documentQueries, document));
+            (documentQueries, document),
+            static state => Build(state.Queries, state.Document));
 
     private static HashSet<ElementId> Build(IDocumentQueryService documentQueries, Document document)
     {

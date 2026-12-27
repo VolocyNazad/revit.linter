@@ -117,6 +117,8 @@ internal sealed partial class WelcomePracticalStepViewModel(
         }
     }
 
+    #region [ResetPracticalTour] Command - Reset practical tour
+
     [RelayCommand]
     private void ResetPracticalTour()
     {
@@ -136,4 +138,6 @@ internal sealed partial class WelcomePracticalStepViewModel(
             Note = PracticalTourResetFailedText;
         }
     }
+
+    #endregion
 }

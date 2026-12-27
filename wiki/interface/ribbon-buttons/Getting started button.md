@@ -8,6 +8,8 @@ lang: en
 
 The **Getting started** button opens the welcome window. The same window appears by itself the first time Revit starts after Revit Linter is installed.
 
+![The Welcome page of the Getting started window](assets/welcome-en.png)
+
 The window has three steps:
 
 1. **Welcome** — the main page: what the add-in does, a table of contents, and rows that open the quick start, the documentation and the support page in the browser. Each row names an item and says in one line what it offers; a step row opens that step.

@@ -684,13 +684,10 @@ rules:
         - type: "Select"
           elementSets: ["Target"]
 
-# <<< section: architecture
-
-# >>> section: structure — Конструкции (КР)
 - type: "collision"
-  code: "CLSN301"
+  code: "CLSN205"
   description: "Стены+перекрытия+колонны+фундаменты;Стены+перекрытия+колонны+фундаменты"
-  tags: ["Конструкции", "Project"]
+  tags: ["Архитектура", "Project"]
   severity: "Error"
   takeDocument: "!property('IsFamilyDocument')"
   take: "instance and (builtincategory('OST_Walls') or builtincategory('OST_Floors') or builtincategory('OST_Columns') or builtincategory('OST_StructuralColumns') or builtincategory('OST_StructuralFoundation'))"
@@ -738,6 +735,93 @@ rules:
           displayStyle: "Shading"
         - type: "SetCategoryVisibility"
           categories: ["OST_Walls", "OST_Floors", "OST_Columns", "OST_StructuralColumns", "OST_StructuralFoundation", "OST_SectionBox"]
+        - type: "Cut"
+          elementSets: ["Target", "Dependencies"]
+        - type: "OverrideElements"
+          elementSets: ["Target"]
+          style:
+            halftone: false
+            transparency: 15
+            projectionLines: { color: "#A63D40", pattern: "Solid", weight: 6 }
+            cutLines: { color: "#7C2D30", pattern: "Solid", weight: 8 }
+            surfaceForeground: { color: "#A63D40", pattern: "SolidFill", isVisible: true }
+            surfaceBackground: { color: "#E3BFB9", pattern: "SolidFill", isVisible: true }
+            cutForeground: { color: "#7C2D30", pattern: "SolidFill", isVisible: true }
+            cutBackground: { color: "#EFD5D1", pattern: "SolidFill", isVisible: true }
+        - type: "OverrideElements"
+          elementSets: ["Dependencies"]
+          style:
+            halftone: false
+            transparency: 35
+            projectionLines: { color: "#5E8261", pattern: "Solid", weight: 6 }
+            cutLines: { color: "#425C43", pattern: "Solid", weight: 8 }
+            surfaceForeground: { color: "#5E8261", pattern: "SolidFill", isVisible: true }
+            surfaceBackground: { color: "#C6D6C6", pattern: "SolidFill", isVisible: true }
+            cutForeground: { color: "#425C43", pattern: "SolidFill", isVisible: true }
+            cutBackground: { color: "#DCE6DC", pattern: "SolidFill", isVisible: true }
+        - type: "Select"
+          elementSets: ["Target"]
+        - type: "Show"
+          elementSets: ["Target", "Dependencies"]
+    - name: "Выбрать"
+      steps:
+        - type: "Select"
+          elementSets: ["Target"]
+
+# <<< section: architecture
+
+# >>> section: structure — Конструкции (КР)
+- type: "collision"
+  code: "CLSN301"
+  description: "Стены+перекрытия+колонны+фундаменты+лестницы+балки;Стены+перекрытия+колонны+фундаменты+лестницы+балки"
+  tags: ["Конструкции", "Project"]
+  severity: "Error"
+  takeDocument: "!property('IsFamilyDocument')"
+  take: "instance and (builtincategory('OST_Walls') or builtincategory('OST_Floors') or builtincategory('OST_Columns') or builtincategory('OST_StructuralColumns') or builtincategory('OST_StructuralFoundation') or builtincategory('OST_Stairs') or builtincategory('OST_StructuralFraming'))"
+  andTake: "instance and (builtincategory('OST_Walls') or builtincategory('OST_Floors') or builtincategory('OST_Columns') or builtincategory('OST_StructuralColumns') or builtincategory('OST_StructuralFoundation') or builtincategory('OST_Stairs') or builtincategory('OST_StructuralFraming'))"
+  groupBy: "'all'"
+  ignoreNestedFamilies: true
+  visualizations:
+    - name: "Изолировать и осмотреть"
+      steps:
+        - type: "DetailLevel"
+          detailLevel: "Fine"
+        - type: "DisplayStyle"
+          displayStyle: "Shading"
+        - type: "Isolate"
+          elementSets: ["Target", "Dependencies"]
+        - type: "OverrideElements"
+          elementSets: ["Target"]
+          style:
+            halftone: false
+            transparency: 15
+            projectionLines: { color: "#A63D40", pattern: "Solid", weight: 6 }
+            cutLines: { color: "#7C2D30", pattern: "Solid", weight: 8 }
+            surfaceForeground: { color: "#A63D40", pattern: "SolidFill", isVisible: true }
+            surfaceBackground: { color: "#E3BFB9", pattern: "SolidFill", isVisible: true }
+            cutForeground: { color: "#7C2D30", pattern: "SolidFill", isVisible: true }
+            cutBackground: { color: "#EFD5D1", pattern: "SolidFill", isVisible: true }
+        - type: "OverrideElements"
+          elementSets: ["Dependencies"]
+          style:
+            halftone: false
+            transparency: 35
+            projectionLines: { color: "#5E8261", pattern: "Solid", weight: 6 }
+            cutLines: { color: "#425C43", pattern: "Solid", weight: 8 }
+            surfaceForeground: { color: "#5E8261", pattern: "SolidFill", isVisible: true }
+            surfaceBackground: { color: "#C6D6C6", pattern: "SolidFill", isVisible: true }
+            cutForeground: { color: "#425C43", pattern: "SolidFill", isVisible: true }
+            cutBackground: { color: "#DCE6DC", pattern: "SolidFill", isVisible: true }
+        - type: "Show"
+          elementSets: ["Target", "Dependencies"]
+    - name: "Подрезать и осмотреть"
+      steps:
+        - type: "DetailLevel"
+          detailLevel: "Fine"
+        - type: "DisplayStyle"
+          displayStyle: "Shading"
+        - type: "SetCategoryVisibility"
+          categories: ["OST_Walls", "OST_Floors", "OST_Columns", "OST_StructuralColumns", "OST_StructuralFoundation", "OST_Stairs", "OST_StructuralFraming", "OST_SectionBox"]
         - type: "Cut"
           elementSets: ["Target", "Dependencies"]
         - type: "OverrideElements"

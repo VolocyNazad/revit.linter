@@ -13,7 +13,7 @@ internal sealed class LargeRadialArrayDiagnostic : IElementDiagnostic
         try
         {
             int threshold = document.IsFamilyDocument ? FamilyThreshold : ProjectThreshold;
-            return DiagnosticFeedbacks.Of(array.NumMembers >= threshold ? new(DiagnosticVerdict.NotValid) : new(DiagnosticVerdict.Valid));
+            return DiagnosticFeedbacks.Of(array.NumMembers >= threshold ? DiagnosticVerdict.NotValid : DiagnosticVerdict.Valid);
         }
         catch (Autodesk.Revit.Exceptions.InvalidOperationException)
         {

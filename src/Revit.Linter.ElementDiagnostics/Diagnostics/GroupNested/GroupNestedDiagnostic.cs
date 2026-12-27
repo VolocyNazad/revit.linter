@@ -6,6 +6,6 @@ internal sealed class GroupNestedDiagnostic : IElementDiagnostic
 
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
         => DiagnosticFeedbacks.Of(targetElement.GroupId == ElementId.InvalidElementId
-            ? new(DiagnosticVerdict.Valid)
-            : new(DiagnosticVerdict.NotValid));
+            ? DiagnosticVerdict.Valid
+            : DiagnosticVerdict.NotValid);
 }

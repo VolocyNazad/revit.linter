@@ -12,7 +12,7 @@ internal sealed class MaterialUnusedDiagnostic(IDocumentQueryService documentQue
         var material = (Material)targetElement;
         IReadOnlyCollection<ElementId> usedMaterialIds = UsedMaterialIds.Get(documentQueries, document);
         return DiagnosticFeedbacks.Of(usedMaterialIds.Contains(material.Id)
-            ? new(DiagnosticVerdict.Valid)
-            : new(DiagnosticVerdict.NotValid));
+            ? DiagnosticVerdict.Valid
+            : DiagnosticVerdict.NotValid);
     }
 }

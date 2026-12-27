@@ -13,6 +13,9 @@ the stable module boundaries and the decisions behind them belong to
 - Keep views to layout and view-only display. State and commands belong to view models; application
   and diagnostic behavior to services.
 - Do not hold application state or business logic in WPF code-behind.
+- Wrap every WPF command method, together with its attributes and XML documentation, in a
+  `#region [CommandName] Command - <description>` region closed by `#endregion`; keep helpers and state
+  outside the region.
 - Prefer bindings, commands, converters, behaviors and `DynamicResource` over event handlers.
 - Reserve code-behind for view mechanics with no practical declarative equivalent.
 - Put reusable mechanics in `Microsoft.Xaml.Behaviors.Wpf` behaviors; mechanics intimate to one view
@@ -25,11 +28,11 @@ the stable module boundaries and the decisions behind them belong to
   registration, the CLR property or the `Get`/`Set` accessors and the callback wiring. Name a change
   callback `On<Name>Changed` with the WPF signature
   `(DependencyObject, DependencyPropertyChangedEventArgs)`, or implement the generated `On<Name>Changed`
-  partial hook; a method under that name with no supported signature fails the build. Keep hand-written
-  what the generator cannot express: `AddOwner`, `OverrideMetadata`, private properties that only hold
-  state for another property, an `OnPropertyChanged` override, and a type that XAML in the same project
-  references, because WPF markup compilation recompiles such a type in a temporary project that carries
-  no analyzers.
+  partial hook; a method under that name with no supported signature fails the build. The source
+  generator runs during markup compilation too, so a control referenced by XAML in the same project
+  declares its dependency properties through it as well. Keep hand-written only what the generator
+  cannot express: `AddOwner`, `OverrideMetadata`, private properties that only hold state for another
+  property and an `OnPropertyChanged` override.
 
 ## Fix confirmation
 
@@ -65,10 +68,12 @@ the stable module boundaries and the decisions behind them belong to
 - Keep the shared view-model bases and binding helper in `Revit.Linter.Presentation`; do not copy
   them into a presenter module: `InitializableObservableObject` provides the initialize and
   deinitialize commands, `RevitInteractionViewModel` observes host-published `IRevitEventSource`
-  events and reports them as `RevitEventType`, and `BindingProxy` carries a data context into WPF
-  objects outside the visual tree.
+  events and reports them as `RevitEventType`, `SearchPaneViewModel` exposes the shared search text,
+  switches and history of a table pane, and `BindingProxy` carries a data context into WPF objects
+  outside the visual tree.
 - Do not duplicate the row and collection plumbing shared by the report and list panes:
-  `ReportRowViewModel` owns the row state of the diagnostic and fix reports, and
+  `ReportRowViewModel` owns the row state of the diagnostic and fix reports,
+  `ReportPaneViewModel<TRow>` owns their document filter, row age clock and saved-document rename, and
   `FilteredRowCollection` owns the collection-view, sort and filter plumbing of the list panes.
 - Show a status message inside a pane through `IAlertService` and `LinterAlertTemplate`; do not add a one-off
   banner or message panel. The service owns the placement and the actions and close behavior, and the template
@@ -116,7 +121,18 @@ the stable module boundaries and the decisions behind them belong to
 - Let `IThemeService` call `SharedThemeResources.ApplyTheme` for registered element trees when the
   Revit theme changes; do not switch palettes anywhere else.
 - Keep in `Controls` only what the styles need beyond WPF: `PathIcon` with its `IconKind` outlines,
-  and the `Hint.Text` attached property for the text shown in an empty text box.
+  `Hint.Text` for the text shown in an empty text box, `SearchTextBox` for the search box whose style
+  owns the recent-search popup and the two search switches, `ColumnsMenu` for the column chooser
+  whose style owns the button and the popup, `DocumentSelector` for the open-document radio list
+  whose style supplies its display member and selected value path, and `FindingCodeText` for the
+  finding code cell whose obsolete and severity cues read the control's own properties. Give a control
+  in `Controls` the data and texts it shows through dependency properties and bind its template with
+  `RelativeSource TemplatedParent`; do not read pane view-model properties by name from the shared
+  resource dictionary. The search history itself stays in the view model and reaches the control
+  through its `History` property, the switches reach it through
+  `MatchCase` and `MatchWholeWord`, and their tooltip texts through `MatchCaseText`,
+  `MatchCaseDescription`, `MatchWholeWordText` and `MatchWholeWordDescription`, so the suggestions use
+  the same matching rule as the table.
 - Reference the dictionaries as XAML-compiled classes by type rather than by pack URI.
 - Declare a style specific to one view in that view, based on a shared style; do not add a separate
   control library.

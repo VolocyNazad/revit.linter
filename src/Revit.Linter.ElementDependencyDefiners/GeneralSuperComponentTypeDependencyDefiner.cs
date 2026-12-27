@@ -18,7 +18,7 @@ public IElementsDependencyDefiner Inversed => DefinerInstance<InstanceSubCompone
 		if (element is not FamilyInstance familyInstance) return [];
 
 		Element? superComponent = familyInstance.GetSuperPuperComponent()?.FindElementType();
-		return superComponent != null
+		return superComponent is not null
 			? [superComponent]
 			: [];
 	}

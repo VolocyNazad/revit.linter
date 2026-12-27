@@ -56,6 +56,19 @@ public interface IDocumentQueryService
     TItem GetOrCreate<TItem>(DocumentQueryKey key, Func<TItem> factory);
 
     /// <summary>
+    /// Gets the value cached under <paramref name="key"/>, creating it with <paramref name="factory"/>
+    /// and <paramref name="state"/> on a miss.
+    /// </summary>
+    /// <typeparam name="TItem">The cached value type. One key must always be used with one type.</typeparam>
+    /// <typeparam name="TState">The call-site state passed to the factory.</typeparam>
+    /// <param name="key">The query key.</param>
+    /// <param name="state">The state passed to <paramref name="factory"/> when the cache has none.</param>
+    /// <param name="factory">Creates the value when the cache has none.</param>
+    /// <returns>The cached or newly created value.</returns>
+    /// <exception cref="T:System.InvalidOperationException">The cache produced no value.</exception>
+    TItem GetOrCreate<TItem, TState>(DocumentQueryKey key, TState state, Func<TState, TItem> factory);
+
+    /// <summary>
     /// Returns the cache statistics gathered since the previous call and starts a new measurement.
     /// </summary>
     /// <returns>One entry per query name that was requested, slowest misses first.</returns>

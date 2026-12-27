@@ -40,15 +40,17 @@ internal sealed class DuplicateFamilySymbolsDiagnostic(IDocumentQueryService doc
             }
         }
         return DiagnosticFeedbacks.Of(duplicateName is null
-            ? new(DiagnosticVerdict.Valid)
-            : new(DiagnosticVerdict.NotValid,
+            ? DiagnosticFeedback.Valid
+            : new DiagnosticFeedback(
+                DiagnosticVerdict.NotValid,
                 new Dictionary<string, object> { ["duplicateNames"] = duplicateName }));
     }
 
     private Dictionary<ElementId, string> GetSignatures(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<Dictionary<ElementId, string>, (DuplicateFamilySymbolsDiagnostic Self, Document Document)>(
             DocumentQueryKey.Create(document, SymbolSignaturesQuery),
-            () => BuildSignatures(document));
+            (this, document),
+            static state => state.Self.BuildSignatures(state.Document));
 
     private Dictionary<ElementId, string> BuildSignatures(Document document)
     {

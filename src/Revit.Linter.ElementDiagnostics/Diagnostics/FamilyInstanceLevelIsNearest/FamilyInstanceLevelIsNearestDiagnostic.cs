@@ -36,14 +36,15 @@ internal sealed class FamilyInstanceLevelIsNearestDiagnostic(
         }
 
         return DiagnosticFeedbacks.Of(nearestLevelId != levelId
-            ? new(DiagnosticVerdict.NotValid)
-            : new(DiagnosticVerdict.Valid));
+            ? DiagnosticVerdict.NotValid
+            : DiagnosticVerdict.Valid);
     }
 
     private (ElementId id, double elevation)[] GetLevelElevations(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<(ElementId id, double elevation)[], (FamilyInstanceLevelIsNearestDiagnostic Self, Document Document)>(
             DocumentQueryKey.Create(document, LevelElevationsQuery),
-            () => BuildLevelElevations(document));
+            (this, document),
+            static state => state.Self.BuildLevelElevations(state.Document));
 
     private (ElementId id, double elevation)[] BuildLevelElevations(Document document)
     {

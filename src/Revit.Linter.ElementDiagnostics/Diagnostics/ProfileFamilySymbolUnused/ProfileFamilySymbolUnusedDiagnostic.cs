@@ -15,14 +15,15 @@ internal sealed class ProfileFamilySymbolUnusedDiagnostic(
     {
         IReadOnlyCollection<ElementId> usedProfileSymbolIds = GetUsedProfileSymbolIds(document);
         return DiagnosticFeedbacks.Of(usedProfileSymbolIds.Contains(targetElement.Id)
-            ? new(DiagnosticVerdict.Valid)
-            : new(DiagnosticVerdict.NotValid));
+            ? DiagnosticVerdict.Valid
+            : DiagnosticVerdict.NotValid);
     }
 
     private IReadOnlyCollection<ElementId> GetUsedProfileSymbolIds(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<IReadOnlyCollection<ElementId>, (ProfileFamilySymbolUnusedDiagnostic Self, Document Document)>(
             DocumentQueryKey.Create(document, UsedProfileSymbolIdsQuery),
-            () => BuildUsedProfileSymbolIds(document));
+            (this, document),
+            static state => state.Self.BuildUsedProfileSymbolIds(state.Document));
 
     private HashSet<ElementId> BuildUsedProfileSymbolIds(Document document)
     {
@@ -30,7 +31,7 @@ internal sealed class ProfileFamilySymbolUnusedDiagnostic(
             .Where(IsProfileSymbol)
             .Select(symbol => symbol.Id)
             .ToHashSet();
-        var usedProfileSymbolIds = new HashSet<ElementId>();
+        HashSet<ElementId> usedProfileSymbolIds = [];
 
         foreach (Element elementType in documentQueries.GetElementTypes(document))
         {

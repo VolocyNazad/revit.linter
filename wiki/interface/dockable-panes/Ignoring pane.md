@@ -6,6 +6,8 @@ lang: en
 
 # Ignore list pane
 
+![The Ignore list pane with ignored elements](assets/ignoring-pane-en.png)
+
 The **Ignore list** pane shows which checks are ignored in the active document and lets you cancel an ignore. Ignoring is set for each element separately. You can also ignore a check in the whole document. Revit opens it as a tab beside the Warnings pane. The list is stored inside the model, so it travels with the file and needs no configuration.
 
 The pane follows the active document: switching documents shows the ignore list of the other document.

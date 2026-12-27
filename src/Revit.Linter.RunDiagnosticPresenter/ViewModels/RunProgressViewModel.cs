@@ -75,6 +75,8 @@ internal sealed partial class RunProgressViewModel : ObservableObject
         };
     }
 
+    #region [Cancel] Command - Cancel
+
     /// <summary>Stops the run after the check that is running now.</summary>
     [RelayCommand(CanExecute = nameof(CanCancel))]
     private void Cancel()
@@ -85,4 +87,6 @@ internal sealed partial class RunProgressViewModel : ObservableObject
         CurrentCheckText = string.Empty;
         _cancel();
     }
+
+    #endregion
 }

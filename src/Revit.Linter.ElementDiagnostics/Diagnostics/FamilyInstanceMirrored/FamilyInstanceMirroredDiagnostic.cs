@@ -7,6 +7,6 @@ internal sealed class FamilyInstanceMirroredDiagnostic : IElementDiagnostic
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
         var familyInstance = (FamilyInstance)targetElement;
-        return DiagnosticFeedbacks.Of(familyInstance.Mirrored ? new(DiagnosticVerdict.NotValid) : new(DiagnosticVerdict.Valid));
+        return DiagnosticFeedbacks.Of(familyInstance.Mirrored ? DiagnosticVerdict.NotValid : DiagnosticVerdict.Valid);
     }
 }

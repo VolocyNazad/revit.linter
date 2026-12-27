@@ -10,9 +10,11 @@ namespace Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 internal sealed class GetElementGeometryService(IDocumentQueryService documentQueries)
     : IGetElementGeometryService
 {
-    public IReadOnlyCollection<Solid> Execute(Element element, View? view)
-        => documentQueries.GetOrCreate(
+    public IReadOnlyCollection<Solid> Execute(Element element, View? view) =>
+        documentQueries.GetOrCreate<IReadOnlyCollection<Solid>, (IDocumentQueryService Queries, Element Element, View? View)>(
             DocumentQueryKey.Create(
                 element.Document, CollisionQuery.ElementSolids.CacheName(), view, element.Id),
-            () => documentQueries.GetGeometry(element, view)?.GetSolids() ?? (IReadOnlyCollection<Solid>)[]);
+            (documentQueries, element, view),
+            static state => state.Queries.GetGeometry(state.Element, state.View)?.GetSolids()
+                ?? (IReadOnlyCollection<Solid>)[]);
 }

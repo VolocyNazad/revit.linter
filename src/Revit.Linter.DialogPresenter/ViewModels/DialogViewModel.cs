@@ -61,6 +61,8 @@ internal sealed partial class DialogViewModel : ObservableObject, IDialog
     public Task Show(object content, CancellationToken cancellationToken = default) =>
         Show(new DialogRequest(content), cancellationToken);
 
+    #region [ApplySuppression] Command - Apply suppression
+
     /// <summary>Remembers the "Don't show again" choice when the dialog closes.</summary>
     [RelayCommand]
     private void ApplySuppression()
@@ -69,4 +71,6 @@ internal sealed partial class DialogViewModel : ObservableObject, IDialog
         if (!IsDontShowAgain || id is null || id.Length == 0) return;
         _suppressedNotices.Suppress(id);
     }
+
+    #endregion
 }

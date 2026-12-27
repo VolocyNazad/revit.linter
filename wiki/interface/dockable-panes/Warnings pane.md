@@ -6,6 +6,8 @@ lang: en
 
 The panel shows check findings for the selected document.
 
+![The Warnings pane with findings](assets/warnings-pane-en.png)
+
 You can work with the findings:
 
 - choose the open document in the **Document** list;
@@ -44,15 +46,46 @@ The button belongs to the shared check controls, so every pane shows it, but it 
 
 ## Row actions
 
-- Click the light-bulb button to open the menu of the finding: its fixes and its ignore actions.
-- The **Previous finding** and **Next finding** arrows on the tool bar step through the rows. In the table, the Up and Down keys select a row and Enter shows it.
-- In that menu, **Ignore** hides the finding only for its element, and **Ignore (all)** hides every finding of the same check in the current report. For a finding of a document check, **Ignore** hides that check in the whole document.
+- Click the light-bulb button to open the menu of the finding: its fixes, ignore actions and check settings.
+- The **Previous finding** and **Next finding** arrows on the tool bar step through the rows. In the table, click a row to select it, hold Ctrl or Shift to select several rows, and use the Up and Down keys to step or Enter to show the current row.
+- In that menu, **Ignore** hides the finding only for its element. For a finding of a document check, **Ignore** hides that check in the whole document.
+- Each fix has an **in scope** submenu that applies it to findings of the same check in the document of the selected finding:
+  - **Visible rows** — findings that pass the current search, filters and document selection;
+  - **Selected rows** — findings whose rows are selected in the table;
+  - **Selected elements in model** — findings whose target element is selected in the active document;
+  - **In active view** — findings whose target element belongs to the active view of the active document;
+  - **All elements** — every finding of the check in that document.
+- **Ignore** offers two submenus that apply to findings of the same check in the document of the selected finding:
+  - **Ignore only**:
+    - **Visible rows** — findings that pass the current search, filters and document selection;
+    - **Selected rows** — findings whose rows are selected in the table.
+  - **Ignore for**:
+    - **Selected elements** — findings whose target element is selected in the active document;
+    - **Elements in active view** — findings whose target element belongs to the active view of the active document;
+    - **All elements** — every finding of the check in that document.
+  The selected-elements and active-view scopes read the selection and active view of the active document, so they find nothing while another document is active. A scope with no findings shows a message and changes nothing. A fix that requires confirmation asks once for the whole run.
+- **Check settings** opens a submenu that changes the check that produced the finding. It can enable or disable the check, set its severity with a checkmark on the current level, open the YAML rule configuration and, for a built-in check, reset the check to its defaults. The change is saved in the configuration file for every document. A changed severity updates the findings of that check in the report at once; when the check is disabled, the existing rows stay until the next run.
 - Click the eye button to run the only available visualization. If several pipelines are available, the same click opens their menu.
 - Click the question-mark button to open the documentation of the finding's check in the default browser: the page of built-in element or document checks, or the page of the module whose configuration file defines the rule.
 - Click an element link inside the message to locate that element in the active Revit document.
 - A list of element names or identifiers is folded in the message: only its first items are shown, followed by a `+N` counter. Every name in the folded list is quoted, so a name that itself contains a comma stays readable. Click the counter to open the complete list in a popup, which shows one element per line. Only a list value is folded: a long scalar text such as a Revit warning description is never shortened. The search, the sort and the exported report use the complete message.
 - Click a tag in the **Tags** column to put `#tag` in the search box and narrow the list to the checks that carry it; see [[Check tags]] for the matching rules. The exported report includes the tags of every finding.
 - Select text in the code, message, document, or time columns and copy it normally. The grid is read-only, but text selection and copying remain available.
+
+## Revit context menu
+
+On Revit 2025 and newer, right-click the selected elements in the model to reach the same fixes and ignores without the Warnings pane. The end of the Revit context menu gets the **Diagnostics** submenu, which contains two groups:
+
+- **Fix** lists every unique fix offered by the findings that the Warnings pane currently shows for the selected elements of the active document. A fix is unique by its check code and title, so two checks that offer a fix with the same name keep separate entries.
+- **Ignore** lists one entry per check code that has a finding on the selected elements.
+
+Every fix and ignore entry opens the same three scopes:
+
+- **All** — all findings of that check in the active document;
+- **In active view** — findings of that check whose target element belongs to the active view;
+- **Selected** — findings of that check on the selected elements.
+
+A chosen action goes through the same confirmation, transaction, Fix list row and report update as the finding menu. The menu never runs checks: it adds nothing while the current report has no finding for the selected elements. Revit 2021–2024 have no context menu API for add-ins, so the submenu appears only on Revit 2025–2027.
 
 ## Findings heat map
 

@@ -107,6 +107,9 @@ public enum IconKind
     /// <summary>Two opposite arrows: invert.</summary>
     SwapHorizontal,
 
+    /// <summary>A table with a circular arrow: reset the table view to its defaults.</summary>
+    TableRefresh,
+
     /// <summary>A circular arrow with a clock face: check for updates.</summary>
     Update,
 

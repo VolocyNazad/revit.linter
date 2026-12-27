@@ -21,8 +21,8 @@ function Require-Link([string]$Document, [string]$Target) {
 
 # --- Required files --------------------------------------------------------------------------
 $policies = @(
-    'development', 'branching', 'commits', 'changelog', 'testing', 'benchmarks', 'wiki',
-    'releases', 'logging', 'localization', 'presentation', 'migrations', 'build',
+    'development', 'modern-syntax', 'branching', 'commits', 'changelog', 'testing', 'benchmarks',
+    'wiki', 'releases', 'logging', 'localization', 'presentation', 'migrations', 'build',
     'repository-maintenance', 'documentation', 'pull-requests')
 @('README.md', 'AGENTS.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'global.json',
   'docs/policies/README.md', 'docs/repository.md', 'docs/architecture.md', 'docs/FEATURES.md',

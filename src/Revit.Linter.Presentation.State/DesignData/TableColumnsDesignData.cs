@@ -8,10 +8,14 @@ public sealed partial class TableColumnsDesignData(IEnumerable<TableColumnDesign
     /// <summary>Gets the sample data columns in display order.</summary>
     public IReadOnlyList<TableColumnDesignData> Columns { get; } = [.. columns];
 
+    #region [ShowAll] Command - Show all
+
     /// <summary>Gets the command that shows every column.</summary>
     [RelayCommand]
     private void ShowAll()
     {
         foreach (TableColumnDesignData column in Columns) column.IsVisible = true;
     }
+
+    #endregion
 }

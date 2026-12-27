@@ -1,7 +1,7 @@
 using System.Globalization;
 using Revit.Linter.DocumentQueries.Abstractions.Models;
 using Revit.Linter.DocumentQueries.Abstractions.Services;
-using Revit.Linter.ElementDiagnostics.Infrastructure.Extensions;
+using Revit.Sugar;
 
 namespace Revit.Linter.ElementDiagnostics.Diagnostics.LinkOnSharedWorkset;
 
@@ -24,12 +24,13 @@ internal static class LinkWorksetOccupants
 
     internal static IReadOnlyList<Element> Get(
         IDocumentQueryService documentQueries, Document document, WorksetId worksetId)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<IReadOnlyList<Element>, (Document Document, WorksetId WorksetId)>(
             DocumentQueryKey.Create(
                 document,
                 OccupantsQuery,
                 argument: worksetId.IntegerValue.ToString(CultureInfo.InvariantCulture)),
-            () => Collect(document, worksetId));
+            (document, worksetId),
+            static state => Collect(state.Document, state.WorksetId));
 
     private static Element[] Collect(Document document, WorksetId worksetId) =>
         new FilteredElementCollector(document)

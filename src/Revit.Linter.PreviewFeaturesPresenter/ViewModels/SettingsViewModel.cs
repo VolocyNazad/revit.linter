@@ -50,6 +50,8 @@ internal sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _reportExportSettings.Update(settings => settings.OpenAfterExport = value);
     }
 
+    #region [Reset] Command - Reset
+
     /// <summary>Restores every setting on this page to its default value.</summary>
     [RelayCommand]
     private void Reset()
@@ -58,9 +60,15 @@ internal sealed partial class SettingsViewModel : ObservableObject, IDisposable
         OpenAfterExport = true;
     }
 
+    #endregion
+
+    #region [Close] Command - Close
+
     /// <summary>Closes the window.</summary>
     [RelayCommand]
     private void Close() => CloseRequested?.Invoke(this, EventArgs.Empty);
+
+    #endregion
 
     private void Mode_Changed(object? sender, EventArgs args) => IsEnabled = _mode.IsEnabled;
 

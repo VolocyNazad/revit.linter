@@ -25,7 +25,7 @@
       (Revit.Linter.Core.Abstractions, Revit.Linter.DiagnosticConfiguration) are evaluated
       without that property, and an empty version would make NuGet fail the whole restore.
     -->
-    <PackageVersion Include="VolocyNazad.Revit.Async" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
+    <PackageVersion Include="VolocyNazad.Revit.Async" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="Nice3point.Revit.Api.RevitAPI" Version="$(MajorRevitVersion).*" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(MajorRevitVersion).*" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="YamlDotNet" Version="18.1.1" />
@@ -36,10 +36,10 @@
     <PackageVersion Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
     <PackageVersion Include="VolocyNazad.MVVM.DependencyInjection" Version="1.1.0" />
     <PackageVersion Include="VolocyNazad.AssemblyResolver" Version="1.0.1" />
-    <PackageVersion Include="VolocyNazad.Revit.TransactionMemoryCache" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
-    <PackageVersion Include="VolocyNazad.Revit.Sugar" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
-    <PackageVersion Include="VolocyNazad.Revit.Context" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
-    <PackageVersion Include="VolocyNazad.Revit.Events" Version="$(MajorRevitVersion).0.10" Condition="'$(MajorRevitVersion)' != ''" />
+    <PackageVersion Include="VolocyNazad.Revit.TransactionMemoryCache" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
+    <PackageVersion Include="VolocyNazad.Revit.Sugar" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
+    <PackageVersion Include="VolocyNazad.Revit.Context" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
+    <PackageVersion Include="VolocyNazad.Revit.Events" Version="$(MajorRevitVersion).0.11" Condition="'$(MajorRevitVersion)' != ''" />
     <PackageVersion Include="VolocyNazad.ValueStore" Version="1.0.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Nice3point.TUnit.Revit" Version="$(MajorRevitVersion).*" Condition="'$(MajorRevitVersion)' != ''" />

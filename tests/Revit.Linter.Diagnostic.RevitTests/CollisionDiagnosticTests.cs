@@ -98,6 +98,26 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
     }
 
     [Test]
+    public async Task Pair_intersection_is_cached_for_both_target_directions()
+    {
+        var calls = 0;
+        CollisionElementDiagnostic diagnostic = CreateDiagnostic(intersectionVolume: (_, _) =>
+        {
+            calls++;
+            return 1.0;
+        });
+
+        DiagnosticFeedback centerFeedback = diagnostic.Execute(_document!, null, _center!).Single();
+        int callsAfterCenter = calls;
+        DiagnosticFeedback firstFeedback = diagnostic.Execute(_document!, null, _first!).Single();
+
+        await Assert.That(centerFeedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+        await Assert.That(firstFeedback.Verdict).IsEqualTo(DiagnosticVerdict.NotValid);
+        await Assert.That(callsAfterCenter).IsEqualTo(2);
+        await Assert.That(calls).IsEqualTo(callsAfterCenter);
+    }
+
+    [Test]
     public async Task Each_element_of_a_pair_reports_the_other_one()
     {
         CollisionElementDiagnostic diagnostic = CreateDiagnostic();
@@ -164,6 +184,30 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
         await Assert.That(nearCenter).Contains(firstId);
         await Assert.That(nearCenter).Contains(secondId);
         await Assert.That(containsDistant).IsFalse();
+    }
+
+    [Test]
+    public async Task Spatial_index_reusable_buffer_is_cleared_and_reused_across_queries()
+    {
+        BoundingBoxGridIndex index = BuildIndex();
+        BoundingBoxXYZ centerBox = _center!.get_BoundingBox(null)!;
+        BoundingBoxXYZ distantBox = _distant!.get_BoundingBox(null)!;
+        ElementId[] expectedCenter = [.. index.Query(centerBox).Select(element => element.Id)];
+
+        List<Element> results = [_distant];
+        index.Query(centerBox, results);
+        ElementId[] firstCenter = [.. results.Select(element => element.Id)];
+
+        index.Query(distantBox, results);
+        ElementId[] distant = [.. results.Select(element => element.Id)];
+
+        index.Query(centerBox, results);
+        ElementId[] secondCenter = [.. results.Select(element => element.Id)];
+
+        await Assert.That(firstCenter).IsEquivalentTo(expectedCenter);
+        await Assert.That(secondCenter).IsEquivalentTo(expectedCenter);
+        await Assert.That(distant).Contains(_distant.Id);
+        await Assert.That(distant).DoesNotContain(_center.Id);
     }
 
     [Test]
@@ -350,10 +394,13 @@ public sealed class CollisionDiagnosticTests : RevitApiTest
         element => element.get_BoundingBox(null));
 
     private static CollisionElementDiagnostic CreateDiagnostic(
-        bool includeLinks = false, bool ignoreNestedFamilies = false) =>
+        bool includeLinks = false,
+        bool ignoreNestedFamilies = false,
+        Func<Solid, Solid, double?>? intersectionVolume = null) =>
         CollisionDiagnosticFactory.Create(
             "builtincategory('OST_GenericModel')",
             "property('ViewSpecific')",
             includeLinks: includeLinks,
-            ignoreNestedFamilies: ignoreNestedFamilies);
+            ignoreNestedFamilies: ignoreNestedFamilies,
+            intersectionVolume: intersectionVolume);
 }

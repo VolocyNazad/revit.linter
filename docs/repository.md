@@ -81,10 +81,11 @@ The projects, their responsibilities and the updater and installer mechanics are
 - English is the declared neutral resource language; Russian UI resources use parent-culture `ru`
   satellite assemblies. Global, view-model and feature-owned user-facing strings are resolved by
   `LocalizationResourceReader` from the localization assembly excluded from ILRepack
-- Microsoft.CodeAnalysis.CSharp (Roslyn) — the analyzer API of the in-repo source generator
-  `Revit.Linter.Localization.Generator`, which generates the typed localized properties of view models
+- Microsoft.CodeAnalysis.CSharp (Roslyn) — the analyzer API of the in-repo source generators
+  `Revit.Linter.Localization.Generator`, which generates the typed localized properties of view models,
+  and `Revit.Linter.ElementContextMenu.Generator`, which generates the element context menu slot commands
 - `VolocyNazad.Wpf.DependencyPropertyGenerator` — the source generator behind the dependency
-  properties of the behaviors, the binding proxy and the report message view. From
+  properties of the behaviors, the controls, the binding proxy and the report message view. From
   `[GenerateDependencyProperty<T>]` and `[GenerateAttachedDependencyProperty<T>]` it generates the
   registration, the CLR property or the `Get`/`Set` accessors, the XML documentation and the change
   callback wiring, and it fails the build on an unusable declaration (`VDP0001`-`VDP0008`). It is an
@@ -174,7 +175,7 @@ this repository keeps no copy.
 - `wiki/reference/` contains diagnostic and formula reference material.
 - `wiki/interface/` contains the UI, panes, and ribbon-button documentation.
 - `wiki/examples/` contains configuration files users can copy and edit; the welcome wizard installs the same single `diagnostics.config.yaml`. Keep the discipline `section` comment markers in pairs, and keep the English file and its `ru/` counterpart in step.
-- `wiki/assets/` contains static images shared by Obsidian and GitHub Wiki.
+- `wiki/assets/` contains the wiki screenshots, with an English and a Russian file when the interface is localized. Pages link them as `assets/<file>`, and `Prepare-Wiki.ps1` writes the absolute URL into the published page; the [wiki policy](policies/wiki.md) defines the names and the rule to retake them when the interface changes.
 - The repository front page and the published wiki reflect `main`: GitHub renders `README.md` from
   the default branch, and the wiki is published only from `main` (see the
   [wiki policy](policies/wiki.md)); a documentation change merged to `dev` becomes publicly visible

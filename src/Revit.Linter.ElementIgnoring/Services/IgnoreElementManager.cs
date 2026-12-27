@@ -140,7 +140,7 @@ internal sealed class IgnoreElementManager(
             _logger.LogInformation(
                 "Removed the ignore entry of element {ElementId} for diagnostic {DiagnosticCode} in {DocumentTitle}",
                 idValue, code, document.Title);
-            EntriesRemoved?.Invoke(this, new(document, new[] { element.Id }));
+            EntriesRemoved?.Invoke(this, new(document, [element.Id]));
             return true;
         }
         catch (Exception exception)
@@ -312,9 +312,13 @@ internal sealed class IgnoreElementManager(
         => IgnoreElementFeedback.Failed(ElementIgnoringLocalizations.GetString(messageKey));
 
     private IgnoreState GetState(Document document)
-        => documentQueries.GetOrCreate(
+        => documentQueries.GetOrCreate<IgnoreState, (IgnoreElementManager Self, Document Document)>(
             DocumentQueryKey.Create(document, IgnoreStateQuery),
-            () => new IgnoreState(document, LoadSnapshot(document), LoadSnapshot));
+            (this, document),
+            static state => state.Self.CreateIgnoreState(state.Document));
+
+    private IgnoreState CreateIgnoreState(Document document) =>
+        new(document, LoadSnapshot(document), LoadSnapshot);
 
     // A corrupt payload cannot be parsed back, so it is reported once and treated as empty. Anything
     // else (no Revit context, a closed document) is not a data problem and must surface to the caller:

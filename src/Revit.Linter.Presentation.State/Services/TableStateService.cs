@@ -15,6 +15,9 @@ namespace Revit.Linter.Presentation.Services;
 /// </remarks>
 public sealed class TableStateService : ITableStateService
 {
+    /// <summary>The number of recent search texts one table remembers.</summary>
+    public const int SearchHistoryLimit = 10;
+
     private readonly IValueStore<TableStateSettings> _store;
 
     /// <summary>Initializes the service from the saved table settings.</summary>
@@ -47,19 +50,72 @@ public sealed class TableStateService : ITableStateService
 
     /// <inheritdoc />
     public void SetSearch(string tableId, string text, bool matchCase, bool matchWholeWord) =>
+        _store.Update(settings => UpdateSearch(settings, tableId, text, matchCase, matchWholeWord));
+
+    /// <inheritdoc />
+    public void ApplySearch(string tableId, string text, bool matchCase, bool matchWholeWord) =>
         _store.Update(settings =>
         {
-            settings.Searches.RemoveAll(search => string.Equals(search.Table, tableId, StringComparison.Ordinal));
-            if (string.IsNullOrEmpty(text) && !matchCase && !matchWholeWord) return;
-
-            settings.Searches.Add(new TableSearchPreference
-            {
-                Table = tableId,
-                Text = text,
-                MatchCase = matchCase,
-                MatchWholeWord = matchWholeWord,
-            });
+            UpdateSearch(settings, tableId, text, matchCase, matchWholeWord);
+            UpdateSearchHistory(settings, tableId, text);
         });
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> GetSearchHistory(string tableId) =>
+        _store.CurrentValue.SearchHistories
+            .FirstOrDefault(history => string.Equals(history.Table, tableId, StringComparison.Ordinal))
+            ?.Texts ?? [];
+
+    /// <inheritdoc />
+    public void RememberSearch(string tableId, string text)
+    {
+        string entry = text.Trim();
+        if (entry.Length == 0) return;
+
+        TableSearchHistory? current = _store.CurrentValue.SearchHistories
+            .FirstOrDefault(history => string.Equals(history.Table, tableId, StringComparison.Ordinal));
+        if (current is { Texts.Count: > 0 }
+            && string.Equals(current.Texts[0], entry, StringComparison.Ordinal)) return;
+
+        _store.Update(settings => UpdateSearchHistory(settings, tableId, entry));
+    }
+
+    private static void UpdateSearch(
+        TableStateSettings settings, string tableId, string text, bool matchCase, bool matchWholeWord)
+    {
+        settings.Searches.RemoveAll(search => string.Equals(search.Table, tableId, StringComparison.Ordinal));
+        if (string.IsNullOrEmpty(text) && !matchCase && !matchWholeWord) return;
+
+        settings.Searches.Add(new TableSearchPreference
+        {
+            Table = tableId,
+            Text = text,
+            MatchCase = matchCase,
+            MatchWholeWord = matchWholeWord,
+        });
+    }
+
+    private static void UpdateSearchHistory(TableStateSettings settings, string tableId, string text)
+    {
+        string entry = text.Trim();
+        if (entry.Length == 0) return;
+
+        TableSearchHistory? history = settings.SearchHistories
+            .FirstOrDefault(item => string.Equals(item.Table, tableId, StringComparison.Ordinal));
+        if (history is null)
+        {
+            history = new TableSearchHistory { Table = tableId };
+            settings.SearchHistories.Add(history);
+        }
+        else if (history.Texts.Count > 0
+            && string.Equals(history.Texts[0], entry, StringComparison.Ordinal)) return;
+
+        history.Texts.RemoveAll(
+            existing => string.Equals(existing, entry, StringComparison.OrdinalIgnoreCase));
+        history.Texts.Insert(0, entry);
+        if (history.Texts.Count > SearchHistoryLimit)
+            history.Texts.RemoveRange(SearchHistoryLimit, history.Texts.Count - SearchHistoryLimit);
+    }
 
     /// <inheritdoc />
     public bool IsFilterActive(string tableId, string filterGroup, string filterKey) =>
@@ -80,6 +136,24 @@ public sealed class TableStateService : ITableStateService
             if (!settings.InactiveFilters.Contains(key, StringComparer.Ordinal))
                 settings.InactiveFilters.Add(key);
         });
+
+    /// <inheritdoc />
+    public void ResetView(string tableId)
+    {
+        string filterPrefix = tableId + "/";
+        TableStateSettings current = _store.CurrentValue;
+        bool hasSavedView = current.Sorts.Any(sort => string.Equals(sort.Table, tableId, StringComparison.Ordinal))
+            || current.Searches.Any(search => string.Equals(search.Table, tableId, StringComparison.Ordinal))
+            || current.InactiveFilters.Any(key => key.StartsWith(filterPrefix, StringComparison.Ordinal));
+        if (!hasSavedView) return;
+
+        _store.Update(settings =>
+        {
+            settings.Sorts.RemoveAll(sort => string.Equals(sort.Table, tableId, StringComparison.Ordinal));
+            settings.Searches.RemoveAll(search => string.Equals(search.Table, tableId, StringComparison.Ordinal));
+            settings.InactiveFilters.RemoveAll(key => key.StartsWith(filterPrefix, StringComparison.Ordinal));
+        });
+    }
 
     private static string GetFilterKey(string tableId, string filterGroup, string filterKey) =>
         $"{tableId}/{filterGroup}/{filterKey}";

@@ -53,6 +53,41 @@ public sealed class TableColumnsServiceTests
     }
 
     [Fact]
+    public void ResetView_shows_every_column_and_forgets_the_widths_of_its_own_table()
+    {
+        TestValueStore<TableColumnsSettings> store = new();
+        using TableColumnsService service = new(store);
+        service.SetVisibility(TableColumnIds.Diagnostics, TableColumnKeys.Code, isVisible: false);
+        service.SetWidth(TableColumnIds.Diagnostics, TableColumnKeys.Description, 320);
+        service.SetVisibility(TableColumnIds.FixReport, TableColumnKeys.Created, isVisible: false);
+        service.SetWidth(TableColumnIds.FixReport, TableColumnKeys.Message, 280);
+        List<string?> reported = [];
+        service.Changed += (_, args) => reported.Add(args.TableId);
+
+        service.ResetView(TableColumnIds.Diagnostics);
+
+        Assert.True(service.IsVisible(TableColumnIds.Diagnostics, TableColumnKeys.Code));
+        Assert.Null(service.GetWidth(TableColumnIds.Diagnostics, TableColumnKeys.Description));
+        Assert.False(service.IsVisible(TableColumnIds.FixReport, TableColumnKeys.Created));
+        Assert.Equal(280d, service.GetWidth(TableColumnIds.FixReport, TableColumnKeys.Message));
+        Assert.Equal(new[] { TableColumnIds.Diagnostics }, reported);
+    }
+
+    [Fact]
+    public void ResetView_of_a_default_table_reports_nothing()
+    {
+        TestValueStore<TableColumnsSettings> store = new();
+        using TableColumnsService service = new(store);
+        List<string?> reported = [];
+        service.Changed += (_, args) => reported.Add(args.TableId);
+
+        service.ResetView(TableColumnIds.Diagnostics);
+
+        Assert.Empty(reported);
+        Assert.Equal(0, store.UpdateCount);
+    }
+
+    [Fact]
     public void A_saved_hidden_column_stays_hidden_across_a_new_service()
     {
         TestValueStore<TableColumnsSettings> store = new()

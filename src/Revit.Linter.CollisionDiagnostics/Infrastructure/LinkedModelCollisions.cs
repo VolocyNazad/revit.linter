@@ -17,7 +17,11 @@ internal sealed record LinkHit(string Name, ElementId Id, string LinkName);
 /// An unverified hit is a bounding-box overlap whose solids could not be compared: Revit rejected the
 /// Boolean operation, so the overlap is unknown and the report must not call it a collision.
 /// </remarks>
-internal sealed record LinkCollisions(List<LinkHit> Hits, List<LinkHit> Unverified);
+internal sealed record LinkCollisions(List<LinkHit> Hits, List<LinkHit> Unverified)
+{
+    /// <summary>Gets the result shared by targets with no linked checks or no linked collisions.</summary>
+    public static LinkCollisions Empty { get; } = new([], []);
+}
 
 /// <summary>Matches host targets against the elements of loaded Revit links.</summary>
 /// <remarks>
@@ -36,6 +40,11 @@ internal sealed class LinkedModelCollisions(
     CollisionElementPool elementPool,
     ILogger logger)
 {
+    // Reused between target checks on the Revit API thread; the query result is consumed before the
+    // next partition or target queries the index again.
+    private readonly List<Element> _candidateElements = [];
+    private readonly List<LinkedCandidate> _overlapping = [];
+
     /// <summary>Finds the linked elements that collide with one host target.</summary>
     /// <param name="document">The host document.</param>
     /// <param name="view">The host view, used only for the pair-intersection cache key.</param>
@@ -56,31 +65,37 @@ internal sealed class LinkedModelCollisions(
         // document, so a host target cannot be joined to a linked candidate, and element
         // identifiers repeat across documents, so the host connected set must never be
         // compared against linked identifiers.
-        List<LinkHit> hits = [];
-        List<LinkHit> unverified = [];
+        List<LinkHit>? hits = null;
+        List<LinkHit>? unverified = null;
+        PairIntersectionCache? pairCache = null;
         long targetElementId = targetElement.Id.IdValue();
 
         foreach (LinkInstancePartition partition in GetPartitions(document, group))
         {
             (BoundingBoxGridIndex index, Dictionary<long, LinkedCandidate> byElementId) =
-                GetSpatialIndex(document, group, partition);
+                GetSpatialIndex(document, partition);
 
             // Bounding-box-overlapping candidates of this instance first: the target transform below
             // is per instance, so it runs once even when several candidates overlap the target.
-            List<LinkedCandidate> overlapping = [];
-            foreach (Element element in index.Query(targetBoundingBox))
+            _overlapping.Clear();
+            index.Query(targetBoundingBox, _candidateElements);
+            for (int elementIndex = 0; elementIndex < _candidateElements.Count; elementIndex++)
             {
-                LinkedCandidate candidate = byElementId[element.Id.IdValue()];
+                LinkedCandidate candidate = byElementId[_candidateElements[elementIndex].Id.IdValue()];
                 if (candidate.HostBoundingBox.Overlaps(targetBoundingBox))
-                    overlapping.Add(candidate);
+                    _overlapping.Add(candidate);
             }
 
-            if (overlapping.Count == 0) continue;
+            if (_overlapping.Count == 0) continue;
 
             if (!partition.SolidsTestable)
             {
-                hits.AddRange(overlapping.Select(candidate =>
-                    new LinkHit(candidate.Element.Name, candidate.Element.Id, partition.LinkName)));
+                for (int candidateIndex = 0; candidateIndex < _overlapping.Count; candidateIndex++)
+                {
+                    LinkedCandidate candidate = _overlapping[candidateIndex];
+                    (hits ??= []).Add(
+                        new LinkHit(candidate.Element.Name, candidate.Element.Id, partition.LinkName));
+                }
                 continue;
             }
 
@@ -89,25 +104,37 @@ internal sealed class LinkedModelCollisions(
             // The check feeds two result lists, so the loop stays explicit: a LINQ pass would either
             // run the cached pair check twice per candidate or materialize an intermediate list.
 #pragma warning disable S3267 // SonarAnalyzer: loops should be simplified with LINQ.
-            foreach (LinkedCandidate candidate in overlapping)
+            pairCache ??= pairIntersections.GetCache(document, view);
+            for (int candidateIndex = 0; candidateIndex < _overlapping.Count; candidateIndex++)
             {
+                LinkedCandidate candidate = _overlapping[candidateIndex];
                 long elementId = candidate.Element.Id.IdValue();
-                PairIntersectionResult result = pairIntersections.Intersects(
-                    document, view, PairIntersections.LinkPair(partition.InstanceId, elementId, targetElementId),
-                    getElementGeometry.Execute(candidate.Element, null), targetInLink, elementId, targetElementId);
+                PairIntersectionKey pairKey = PairIntersectionKey.Link(partition.InstanceId, elementId, targetElementId);
+                if (!pairCache.TryGetValue(pairKey, out PairIntersectionResult result))
+                {
+                    result = pairIntersections.Intersects(
+                        pairCache,
+                        pairKey,
+                        getElementGeometry.Execute(candidate.Element, null),
+                        targetInLink,
+                        elementId,
+                        targetElementId);
+                }
 
                 if (result == PairIntersectionResult.None) continue;
 
                 LinkHit hit = new(candidate.Element.Name, candidate.Element.Id, partition.LinkName);
                 if (result == PairIntersectionResult.Intersects)
-                    hits.Add(hit);
+                    (hits ??= []).Add(hit);
                 else
-                    unverified.Add(hit);
+                    (unverified ??= []).Add(hit);
             }
 #pragma warning restore S3267
         }
 
-        return new LinkCollisions(hits, unverified);
+        return hits is null && unverified is null
+            ? LinkCollisions.Empty
+            : new LinkCollisions(hits ?? [], unverified ?? []);
     }
 
     // Candidates of one group partitioned by link instance: element identifiers are unique only
@@ -115,46 +142,59 @@ internal sealed class LinkedModelCollisions(
     // once per run: every candidate of one instance shares its transform, link name and
     // testability, and the grouping formula would otherwise run once per target of the group.
     private IReadOnlyList<LinkInstancePartition> GetPartitions(Document document, string group) =>
-        documentQueries.GetCached(
+        documentQueries.GetCached<IReadOnlyList<LinkInstancePartition>, (LinkedModelCollisions Self, Document Document, string Group)>(
             document, null, CollisionQuery.LinkGroupsByInstance,
-            () => (IReadOnlyList<LinkInstancePartition>)
-                [
-                    .. GetGroups(document)[group]
-                        .GroupBy(candidate => candidate.LinkInstance.Id.IdValue())
-                        .Select(candidates => new LinkInstancePartition(
-                            candidates.Key,
-                            candidates.First().Transform,
-                            candidates.First().LinkName,
-                            candidates.First().SolidsTestable,
-                            [.. candidates])),
-                ],
-            elementPool.TakeFormula, elementPool.GroupByFormula, group);
+            (this, document, group),
+            static state => state.Self.BuildPartitions(state.Document, state.Group),
+            elementPool.GroupArgument(group));
+
+    private IReadOnlyList<LinkInstancePartition> BuildPartitions(Document document, string group) =>
+        [
+            .. GetGroups(document)[group]
+                .GroupBy(candidate => candidate.LinkInstance.Id.IdValue())
+                .Select(candidates => new LinkInstancePartition(
+                    candidates.Key,
+                    candidates.First().Transform,
+                    candidates.First().LinkName,
+                    candidates.First().SolidsTestable,
+                    [.. candidates],
+                    DocumentQueryServiceExtensions.CombineArguments(
+                        elementPool.GroupArgument(group),
+                        candidates.Key.ToString(CultureInfo.InvariantCulture)))),
+        ];
 
     // Partitioned once per run: the grouping formula runs once per linked candidate, and candidates
     // without readable geometry are dropped here rather than failing the index build later.
     private ILookup<string, LinkedCandidate> GetGroups(Document document) =>
-        documentQueries.GetCached(
+        documentQueries.GetCached<ILookup<string, LinkedCandidate>, (LinkedModelCollisions Self, Document Document)>(
             document, null, CollisionQuery.LinkGroups,
-            () => CollectCandidates(document).ToLookup(candidate => elementPool.GroupOf(candidate.Element)),
-            elementPool.TakeFormula, elementPool.GroupByFormula);
+            (this, document),
+            static state => state.Self.BuildGroups(state.Document),
+            elementPool.FormulaArgument);
+
+    private ILookup<string, LinkedCandidate> BuildGroups(Document document) =>
+        CollectCandidates(document).ToLookup(candidate => elementPool.GroupOf(candidate.Element));
 
     // The index and the element map are cached together because both derive from the same candidate
     // list of one instance and one group.
     private (BoundingBoxGridIndex Index, Dictionary<long, LinkedCandidate> ByElementId) GetSpatialIndex(
-        Document document, string group, LinkInstancePartition partition) =>
-        documentQueries.GetCached(
+        Document document, LinkInstancePartition partition) =>
+        documentQueries.GetCached<(BoundingBoxGridIndex Index, Dictionary<long, LinkedCandidate> ByElementId), LinkInstancePartition>(
             document, null, CollisionQuery.LinkSpatialIndex,
-            () =>
-            {
-                Dictionary<long, LinkedCandidate> byElementId =
-                    partition.Candidates.ToDictionary(candidate => candidate.Element.Id.IdValue());
-                BoundingBoxGridIndex index = BoundingBoxGridIndex.Build(
-                    partition.Candidates.Select(candidate => candidate.Element),
-                    element => byElementId[element.Id.IdValue()].HostBoundingBox);
-                return (index, byElementId);
-            },
-            elementPool.TakeFormula, elementPool.GroupByFormula, group,
-            partition.InstanceId.ToString(CultureInfo.InvariantCulture));
+            partition,
+            static currentPartition => BuildSpatialIndex(currentPartition),
+            partition.SpatialIndexArgument);
+
+    private static (BoundingBoxGridIndex Index, Dictionary<long, LinkedCandidate> ByElementId) BuildSpatialIndex(
+        LinkInstancePartition partition)
+    {
+        Dictionary<long, LinkedCandidate> byElementId =
+            partition.Candidates.ToDictionary(candidate => candidate.Element.Id.IdValue());
+        BoundingBoxGridIndex index = BoundingBoxGridIndex.Build(
+            partition.Candidates.Select(candidate => candidate.Element),
+            element => byElementId[element.Id.IdValue()].HostBoundingBox);
+        return (index, byElementId);
+    }
 
     private List<LinkedCandidate> CollectCandidates(Document document)
     {
@@ -218,7 +258,15 @@ internal sealed class LinkedModelCollisions(
     {
         Transform inverse = transform.Inverse;
         List<Solid> moved = new(targetSolids.Count);
-        moved.AddRange(targetSolids.Select(solid => SolidUtils.CreateTransformed(solid, inverse)));
+        if (targetSolids is IReadOnlyList<Solid> list)
+        {
+            for (int index = 0; index < list.Count; index++)
+                moved.Add(SolidUtils.CreateTransformed(list[index], inverse));
+            return moved;
+        }
+
+        foreach (Solid solid in targetSolids)
+            moved.Add(SolidUtils.CreateTransformed(solid, inverse));
         return moved;
     }
 
@@ -233,5 +281,5 @@ internal sealed class LinkedModelCollisions(
     // shares its transform, link name and testability, so they are stored once per partition.
     private sealed record LinkInstancePartition(
         long InstanceId, Transform Transform, string LinkName, bool SolidsTestable,
-        IReadOnlyList<LinkedCandidate> Candidates);
+        IReadOnlyList<LinkedCandidate> Candidates, string SpatialIndexArgument);
 }

@@ -16,9 +16,6 @@ public sealed class ReportMessageDisplay
     private readonly Func<object?, IReadOnlyList<ReportLink>?>? _linkProvider;
     private readonly ReportDisplayBudget _budget;
 
-    private ReportMessage? _message;
-    private IReadOnlyList<ReportTextPart>? _parts;
-
     /// <summary>
     /// Initializes a new display of a report message.
     /// </summary>
@@ -45,13 +42,13 @@ public sealed class ReportMessageDisplay
     }
 
     /// <summary>Gets the complete message with its rich parts.</summary>
-    public ReportMessage FullMessage => _message ??= ReportMessageParser.Parse(
+    public ReportMessage FullMessage => field ??= ReportMessageParser.Parse(
         _template,
         _args,
         _linkProvider);
 
     /// <summary>Gets the display parts, where a list that exceeds the budget is folded.</summary>
-    public IReadOnlyList<ReportTextPart> Parts => _parts ??= ReportMessageParser.ParseTemplateForDisplay(
+    public IReadOnlyList<ReportTextPart> Parts => field ??= ReportMessageParser.ParseTemplateForDisplay(
         _template,
         _args,
         _linkProvider,

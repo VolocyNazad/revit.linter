@@ -19,7 +19,7 @@ internal static class DocumentDiagnosticIdCollector
         new(typeof(DocumentDiagnosticIdCollector)
             .GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(field => field.FieldType == typeof(DocumentDiagnosticId))
-            .Select(field => (DocumentDiagnosticId)field.GetValue(null)!).Where(i => i != null)
+            .Select(field => (DocumentDiagnosticId)field.GetValue(null)!).Where(i => i is not null)
             .ToList);
 
     internal static IReadOnlyList<DocumentDiagnosticId> GetAllDiagnosticIds() => _allDiagnosticIds.Value;

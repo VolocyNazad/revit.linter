@@ -16,12 +16,12 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
     public static TheoryData<string, ExampleDiscipline[], int, int, int> RealExampleCases => new()
     {
         { "", [ExampleDiscipline.Mep], 6, 1, 1 },
-        { "", [ExampleDiscipline.Architecture], 6, 4, 1 },
+        { "", [ExampleDiscipline.Architecture], 6, 5, 1 },
         { "", [ExampleDiscipline.Structure], 6, 1, 1 },
-        { "", [ExampleDiscipline.Mep, ExampleDiscipline.Architecture], 6, 5, 2 },
-        { "", [ExampleDiscipline.Mep, ExampleDiscipline.Architecture, ExampleDiscipline.Structure], 6, 6, 3 },
+        { "", [ExampleDiscipline.Mep, ExampleDiscipline.Architecture], 6, 6, 2 },
+        { "", [ExampleDiscipline.Mep, ExampleDiscipline.Architecture, ExampleDiscipline.Structure], 6, 7, 3 },
         { "ru", [ExampleDiscipline.Mep], 6, 1, 1 },
-        { "ru", [ExampleDiscipline.Mep, ExampleDiscipline.Architecture, ExampleDiscipline.Structure], 6, 6, 3 },
+        { "ru", [ExampleDiscipline.Mep, ExampleDiscipline.Architecture, ExampleDiscipline.Structure], 6, 7, 3 },
     };
 
     public ExampleConfigurationInstallerTests() => Directory.CreateDirectory(_tempDirectory);
@@ -63,6 +63,42 @@ public sealed class ExampleConfigurationInstallerTests : IDisposable
         Assert.Equal(collision, file.Rules.Count(rule => rule.Type == "collision"));
         Assert.Equal(parameter, file.Rules.Count(rule => rule.Type == "parameter"));
         Assert.DoesNotContain(file.Rules, rule => rule.Type == "builtIn");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("ru")]
+    public void Structural_self_collision_rules_are_installed_for_their_discipline(string language)
+    {
+        ExampleDiscipline[][] selections =
+        [
+            [ExampleDiscipline.Architecture],
+            [ExampleDiscipline.Structure],
+            [ExampleDiscipline.Architecture, ExampleDiscipline.Structure],
+        ];
+        foreach (ExampleDiscipline[] disciplines in selections)
+        {
+            string directory = Path.Combine(
+                _tempDirectory,
+                "structural",
+                string.IsNullOrEmpty(language) ? "en" : language,
+                string.Join("-", disciplines.Select(discipline => discipline.ToString())));
+            ExampleInstallationResult result = ExampleConfigurationInstaller.Install(
+                directory,
+                disciplines,
+                fileName => File.ReadAllText(Path.Combine(
+                    RepositoryRoot.Find(), "wiki", "examples", "configuration", language, fileName)),
+                useLegacyParameterGroups: false);
+
+            DiagnosticConfigurationFile file = Assert.IsType<DiagnosticConfigurationFile>(
+                ConfigurationPathUtils.GetDiagnosticConfiguration(result.Files[0].Path));
+            Assert.Equal(
+                disciplines.Contains(ExampleDiscipline.Architecture) ? 1 : 0,
+                file.Rules.Count(rule => rule.Code == "CLSN205"));
+            Assert.Equal(
+                disciplines.Contains(ExampleDiscipline.Structure) ? 1 : 0,
+                file.Rules.Count(rule => rule.Code == "CLSN301"));
+        }
     }
 
     [Fact]

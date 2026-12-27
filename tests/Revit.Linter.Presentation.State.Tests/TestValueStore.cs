@@ -11,6 +11,8 @@ internal sealed class TestValueStore<TSettings> : IValueStore<TSettings>
 
     public TSettings CurrentValue { get; set; } = new();
 
+    public int UpdateCount { get; private set; }
+
     public IDisposable OnChange(Action<TSettings> listener)
     {
         _listeners.Add(listener);
@@ -19,6 +21,7 @@ internal sealed class TestValueStore<TSettings> : IValueStore<TSettings>
 
     public void Update(Action<TSettings> change)
     {
+        UpdateCount++;
         change(CurrentValue);
         foreach (Action<TSettings> listener in _listeners) listener(CurrentValue);
     }

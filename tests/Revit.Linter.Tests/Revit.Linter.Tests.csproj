@@ -20,9 +20,11 @@
 		<Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\DiagnosticPanesState.cs" Link="DiagnosticPanesState.cs" />
 		<Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\DocumentEventSuppression.cs" Link="DocumentEventSuppression.cs" />
 		<Compile Include="..\..\src\Revit.Linter\Infrastructure\Services\RevitEventSource.cs" Link="RevitEventSource.cs" />
+		<Compile Include="..\..\src\Revit.Linter.ElementContextMenu\ElementContextMenuActionExecutor.cs" Link="ElementContextMenuActionExecutor.cs" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Revit.Linter.Core.Abstractions\Revit.Linter.Core.Abstractions.csproj" />
+		<ProjectReference Include="..\..\src\Revit.Linter.ElementContextMenu.Interactions\Revit.Linter.ElementContextMenu.Interactions.csproj" />
 	</ItemGroup>
 
 </Project>

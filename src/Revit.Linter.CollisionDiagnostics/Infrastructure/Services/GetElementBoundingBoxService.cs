@@ -9,9 +9,10 @@ namespace Revit.Linter.CollisionDiagnostics.Infrastructure.Services;
 internal sealed class GetElementBoundingBoxService(IDocumentQueryService documentQueries)
     : IGetElementBoundingBoxService
 {
-    public BoundingBoxXYZ Execute(Element element, View? view)
-        => documentQueries.GetOrCreate(
+    public BoundingBoxXYZ Execute(Element element, View? view) =>
+        documentQueries.GetOrCreate<BoundingBoxXYZ, (IDocumentQueryService Queries, Element Element, View? View)>(
             DocumentQueryKey.Create(
                 element.Document, CollisionQuery.ElementBoundingBox.CacheName(), view, element.Id),
-            () => documentQueries.GetRequiredGeometry(element, view).GetBoundingBox());
+            (documentQueries, element, view),
+            static state => state.Queries.GetRequiredGeometry(state.Element, state.View).GetBoundingBox());
 }

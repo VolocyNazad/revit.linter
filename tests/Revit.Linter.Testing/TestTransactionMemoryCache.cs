@@ -20,4 +20,28 @@ public sealed class TestTransactionMemoryCache : IRevitTransactionMemoryCache
         _items[key] = item;
         return item;
     }
+
+    /// <inheritdoc />
+    public TItem? GetOrCreate<TItem, TState>(object key, TState state, Func<TState, TItem> factory)
+    {
+        if (_items.TryGetValue(key, out object? value))
+            return (TItem?)value;
+
+        TItem item = factory(state);
+        _items[key] = item;
+        return item;
+    }
+
+    /// <inheritdoc />
+    public bool TryGetValue<TItem>(object key, out TItem? value)
+    {
+        if (_items.TryGetValue(key, out object? cached))
+        {
+            value = (TItem?)cached;
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
 }

@@ -13,7 +13,26 @@
   <data name="htmlTotal_label" xml:space="preserve"><value>Всего нарушений</value></data><data name="htmlAllDocuments_text" xml:space="preserve"><value>Все документы</value></data>
   <data name="htmlSummaryByCode_title" xml:space="preserve"><value>Сводка по проверкам</value></data><data name="htmlCount_header" xml:space="preserve"><value>Количество</value></data>
   <data name="htmlDetails_title" xml:space="preserve"><value>Нарушения</value></data><data name="htmlNoResults_text" xml:space="preserve"><value>Текущим фильтрам не соответствует ни одного нарушения.</value></data>
-  <data name="all_title" xml:space="preserve"><value>{0} (все)</value></data>
+  <data name="scope_title" xml:space="preserve"><value>{0} в области</value></data>
+  <data name="scope_visibleRows_text" xml:space="preserve"><value>Видимые строки</value></data>
+  <data name="scope_selectedRows_text" xml:space="preserve"><value>Выбранные строки</value></data>
+  <data name="scope_selectedElements_text" xml:space="preserve"><value>Выбранные элементы модели</value></data>
+  <data name="scope_activeView_text" xml:space="preserve"><value>На активном виде</value></data>
+  <data name="scope_allFindings_text" xml:space="preserve"><value>Все элементы</value></data>
+  <data name="ignore_only_title" xml:space="preserve"><value>Игнорировать только</value></data>
+  <data name="ignore_for_title" xml:space="preserve"><value>Игнорировать для</value></data>
+  <data name="ignore_scope_selectedElements_text" xml:space="preserve"><value>Выбранных элементов</value></data>
+  <data name="ignore_scope_activeView_text" xml:space="preserve"><value>Элементов на активном виде</value></data>
+  <data name="ignore_scope_allElements_text" xml:space="preserve"><value>Всех элементов</value></data>
+  <data name="scopeEmpty_message" xml:space="preserve"><value>В выбранной области нет замечаний этой проверки.</value></data>
+  <data name="checkSettings_title" xml:space="preserve"><value>Настройка проверки</value></data>
+  <data name="checkSettings_disableCheck_text" xml:space="preserve"><value>Отключить проверку</value></data>
+  <data name="checkSettings_enableCheck_text" xml:space="preserve"><value>Включить проверку</value></data>
+  <data name="checkSettings_severity_text" xml:space="preserve"><value>Серьёзность: {0}</value></data>
+  <data name="checkSettings_openRule_text" xml:space="preserve"><value>Открыть правило</value></data>
+  <data name="checkSettings_resetToDefaults_text" xml:space="preserve"><value>Сбросить проверку к значениям по умолчанию</value></data>
+  <data name="checkSettings_saveFailed_message" xml:space="preserve"><value>Не удалось сохранить настройки проверки.&#xA;&#xA;{0}</value></data>
+  <data name="checkSettings_resetFailed_message" xml:space="preserve"><value>Не удалось сбросить проверку к значениям по умолчанию.&#xA;&#xA;{0}</value></data>
   <data name="ignoreFix_title" xml:space="preserve"><value>Игнорировать</value></data>
   <data name="ignoreElementFailed_message" xml:space="preserve"><value>Не удалось игнорировать элемент «{elementId}».</value></data><data name="ignoreElementSucceeded_message" xml:space="preserve"><value>Элемент «{elementId}» успешно проигнорирован.</value></data>
   <data name="ignoreElementsFailed_message" xml:space="preserve"><value>Не удалось игнорировать некоторые элементы.</value></data><data name="ignoreElementsSucceeded_message" xml:space="preserve"><value>Элементы успешно проигнорированы.</value></data>
@@ -50,6 +69,8 @@
   <data name="columns_title" xml:space="preserve"><value>Столбцы</value></data>
   <data name="columns_description" xml:space="preserve"><value>Выберите, какие столбцы показывает таблица. Кнопки действий остаются видимыми всегда.</value></data>
   <data name="resetColumns_text" xml:space="preserve"><value>Вернуть все столбцы</value></data>
+  <data name="resetView_text" xml:space="preserve"><value>Сбросить настройки таблиц</value></data>
+  <data name="resetView_description" xml:space="preserve"><value>Сбрасывает поиск, фильтры, сортировку и столбцы таблицы к значениям по умолчанию.</value></data>
   <data name="heatmap_text" xml:space="preserve"><value>Тепловая карта</value></data>
   <data name="heatmap_description" xml:space="preserve"><value>Раскрашивает элементы с замечаниями активного документа в 3D-виде визуализации: оттенок показывает самую серьёзную проверку, яркость — сколько проверок не пройдено. Повторное нажатие убирает раскраску.</value></data>
   <data name="heatmapNoDocument_message" xml:space="preserve"><value>Откройте документ проекта, чтобы построить тепловую карту находок.</value></data>
@@ -70,4 +91,10 @@
   <data name="reportClearFilters_text" xml:space="preserve"><value>Сбросить фильтры</value></data>
   <data name="reportResetColumnWidths_text" xml:space="preserve"><value>Сбросить ширины</value></data>
   <data name="reportFilteredCount_text" xml:space="preserve"><value>Находок: {0} из {1}</value></data>
+  <data name="elementContextMenu_menuTitle" xml:space="preserve"><value>Диагностика</value></data>
+  <data name="elementContextMenu_fixTitle" xml:space="preserve"><value>Исправить</value></data>
+  <data name="elementContextMenu_ignoreTitle" xml:space="preserve"><value>Игнорировать</value></data>
+  <data name="elementContextMenu_scopeAll_text" xml:space="preserve"><value>Все</value></data>
+  <data name="elementContextMenu_scopeActiveView_text" xml:space="preserve"><value>На виде</value></data>
+  <data name="elementContextMenu_scopeSelected_text" xml:space="preserve"><value>Выделенное</value></data>
 </root>

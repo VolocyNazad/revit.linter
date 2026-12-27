@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
 
+using VolocyNazad.Wpf.DependencyProperties;
+
 namespace Revit.Linter.ThemeManaging.Controls;
 
 /// <summary>
@@ -12,17 +14,13 @@ namespace Revit.Linter.ThemeManaging.Controls;
 /// color, so an icon placed in a button follows the foreground of that button unless
 /// <see cref="Foreground"/> is set on the icon. Without an explicit size the icon measures 16 by 16.
 /// </remarks>
-public sealed class PathIcon : FrameworkElement
+[GenerateDependencyProperty<IconKind>(
+    "Kind",
+    DefaultValueExpression = "default(IconKind)",
+    Options = FrameworkPropertyMetadataOptions.AffectsRender,
+    PropertyXmlDocumentation = "Gets or sets the icon to draw.")]
+public sealed partial class PathIcon : FrameworkElement
 {
-    /// <summary>
-    /// Identifies the <see cref="Kind"/> dependency property.
-    /// </summary>
-    public static readonly DependencyProperty KindProperty = DependencyProperty.Register(
-        nameof(Kind),
-        typeof(IconKind),
-        typeof(PathIcon),
-        new FrameworkPropertyMetadata(default(IconKind), FrameworkPropertyMetadataOptions.AffectsRender));
-
     /// <summary>
     /// Identifies the <see cref="Foreground"/> dependency property.
     /// </summary>
@@ -34,15 +32,6 @@ public sealed class PathIcon : FrameworkElement
 
     private const double DesignSize = 24;
     private const double DefaultSize = 16;
-
-    /// <summary>
-    /// Gets or sets the icon to draw.
-    /// </summary>
-    public IconKind Kind
-    {
-        get => (IconKind)GetValue(KindProperty);
-        set => SetValue(KindProperty, value);
-    }
 
     /// <summary>
     /// Gets or sets the brush the icon is filled with.

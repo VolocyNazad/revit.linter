@@ -51,14 +51,16 @@
 		<EmbeddedResource Include="..\Revit.Linter.RunDiagnosticPresenter\ViewModels\RunProgressViewModel.ru.resx" LogicalName="Revit.Linter.Localization.RunDiagnosticPresenter.ViewModels.RunProgressViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\ViewModels\SettingsViewModel.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.ViewModels.SettingsViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\ViewModels\SettingsViewModel.ru.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.ViewModels.SettingsViewModel.resources" />
-		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\ViewModels\BatchCheckViewModel.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.ViewModels.BatchCheckViewModel.resources" />
-		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\ViewModels\BatchCheckViewModel.ru.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.ViewModels.BatchCheckViewModel.resources" />
-		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\Services\BatchCheckLocalizations.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.Services.BatchCheckLocalizations.resources" />
-		<EmbeddedResource Include="..\Revit.Linter.PreviewFeaturesPresenter\Services\BatchCheckLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.PreviewFeaturesPresenter.Services.BatchCheckLocalizations.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.BatchCheckPresenter\ViewModels\BatchCheckViewModel.resx" LogicalName="Revit.Linter.Localization.BatchCheckPresenter.ViewModels.BatchCheckViewModel.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.BatchCheckPresenter\ViewModels\BatchCheckViewModel.ru.resx" LogicalName="Revit.Linter.Localization.BatchCheckPresenter.ViewModels.BatchCheckViewModel.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.BatchCheckPresenter\Services\BatchCheckLocalizations.resx" LogicalName="Revit.Linter.Localization.BatchCheckPresenter.Services.BatchCheckLocalizations.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.BatchCheckPresenter\Services\BatchCheckLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.BatchCheckPresenter.Services.BatchCheckLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.OpenedDocuments\ViewModels\OpenedDocumentsViewModel.resx" LogicalName="Revit.Linter.Localization.OpenedDocuments.ViewModels.OpenedDocumentsViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.OpenedDocuments\ViewModels\OpenedDocumentsViewModel.ru.resx" LogicalName="Revit.Linter.Localization.OpenedDocuments.ViewModels.OpenedDocumentsViewModel.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.ElementDiagnostics\ElementDiagnosticLocalizations.resx" LogicalName="Revit.Linter.Localization.ElementDiagnostics.ElementDiagnosticLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.ElementDiagnostics\ElementDiagnosticLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.ElementDiagnostics.ElementDiagnosticLocalizations.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.FragileFamilyParametersDiagnostics\FragileFamilyParametersDiagnosticLocalizations.resx" LogicalName="Revit.Linter.Localization.FragileFamilyParametersDiagnostics.FragileFamilyParametersDiagnosticLocalizations.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.FragileFamilyParametersDiagnostics\FragileFamilyParametersDiagnosticLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.FragileFamilyParametersDiagnostics.FragileFamilyParametersDiagnosticLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.TypeCatalogDiagnostics\TypeCatalogDiagnosticLocalizations.resx" LogicalName="Revit.Linter.Localization.TypeCatalogDiagnostics.TypeCatalogDiagnosticLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.TypeCatalogDiagnostics\TypeCatalogDiagnosticLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.TypeCatalogDiagnostics.TypeCatalogDiagnosticLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.ElementIgnoring\ElementIgnoringLocalizations.resx" LogicalName="Revit.Linter.Localization.ElementIgnoring.ElementIgnoringLocalizations.resources" />
@@ -79,6 +81,8 @@
 		<EmbeddedResource Include="..\Revit.Linter.ElementAccentor\ElementAccentorLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.ElementAccentor.ElementAccentorLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.ElementVisualization\ElementVisualizationLocalizations.resx" LogicalName="Revit.Linter.Localization.ElementVisualization.ElementVisualizationLocalizations.resources" />
 		<EmbeddedResource Include="..\Revit.Linter.ElementVisualization\ElementVisualizationLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.ElementVisualization.ElementVisualizationLocalizations.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.ElementHeatmap\ElementHeatmapLocalizations.resx" LogicalName="Revit.Linter.Localization.ElementHeatmap.ElementHeatmapLocalizations.resources" />
+		<EmbeddedResource Include="..\Revit.Linter.ElementHeatmap\ElementHeatmapLocalizations.ru.resx" LogicalName="Revit.Linter.Localization.ElementHeatmap.ElementHeatmapLocalizations.resources" />
 	</ItemGroup>
 	<ItemGroup>
 	  <!-- This project aggregates every localized resource; referencing the analyzer here avoids incomplete per-project resource groups. -->

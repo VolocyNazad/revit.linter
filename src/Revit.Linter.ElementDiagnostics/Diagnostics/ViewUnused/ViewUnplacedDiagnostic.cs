@@ -16,6 +16,6 @@ internal sealed class ViewUnplacedDiagnostic : IElementDiagnostic
             .OfType<Viewport>()
             .Any(viewport => viewport.ViewId == targetView.Id
                 && viewport.SheetId != ElementId.InvalidElementId);
-        return DiagnosticFeedbacks.Of(isPlaced ? new(DiagnosticVerdict.Valid) : new(DiagnosticVerdict.NotValid));
+        return DiagnosticFeedbacks.Of(isPlaced ? DiagnosticVerdict.Valid : DiagnosticVerdict.NotValid);
     }
 }

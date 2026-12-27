@@ -43,34 +43,49 @@ internal sealed class BoundingBoxGridIndex
     private const int MaxCellsPerEntry = 64;
 
     private readonly double _cellSize;
-    private readonly Dictionary<(int X, int Y, int Z), List<Entry>> _cells = [];
-    private readonly List<Entry> _uncellable = [];
-    private readonly List<Entry> _all = [];
+    private readonly Entry[] _entries;
+    private readonly Dictionary<(int X, int Y, int Z), List<int>> _cells = [];
+    private readonly List<int> _uncellable = [];
+    private readonly List<int> _all = [];
+    // Reused between queries on the Revit API thread: an entry is stamped once per query instead of
+    // allocating a HashSet of identifiers for every target.
+    private readonly int[] _seen;
+    private int _queryGeneration;
 
-    private BoundingBoxGridIndex(double cellSize)
+    private BoundingBoxGridIndex(double cellSize, Entry[] entries)
     {
         _cellSize = cellSize;
+        _entries = entries;
+        _seen = new int[entries.Length];
     }
 
     public static BoundingBoxGridIndex Build(
         IEnumerable<Element> elements, Func<Element, BoundingBoxXYZ> getBoundingBox)
     {
-        List<Entry> entries = elements
-            .Select(element => new Entry(element, element.Id.Value(), Bounds.From(getBoundingBox(element))))
-            .ToList();
+        List<Entry> entries = elements is ICollection<Element> collection
+            ? new List<Entry>(collection.Count)
+            : [];
+        foreach (Element element in elements)
+        {
+            entries.Add(new Entry(
+                element,
+                Bounds.From(getBoundingBox(element))));
+        }
 
-        var index = new BoundingBoxGridIndex(ComputeCellSize(entries));
+        Entry[] entryArray = entries.ToArray();
+        var index = new BoundingBoxGridIndex(ComputeCellSize(entries), entryArray);
 
-        foreach (Entry entry in entries)
-            index.Insert(entry);
+        for (int entryIndex = 0; entryIndex < entryArray.Length; entryIndex++)
+            index.Insert(entryIndex, entryArray[entryIndex].Bounds);
 
         return index;
     }
 
     /// <summary>
-    /// Returns every element whose bounding box overlaps <paramref name="box"/> in the model: the elements
-    /// sharing a grid cell with it plus the elements that couldn't be cell-indexed (see the class remarks),
-    /// each kept only when its stored bounds touch or overlap the query bounds.
+    /// Writes every element whose bounding box overlaps <paramref name="box"/> in the model into
+    /// <paramref name="results"/>: the elements sharing a grid cell with it plus the elements that
+    /// couldn't be cell-indexed (see the class remarks), each kept only when its stored bounds touch
+    /// or overlap the query bounds.
     /// </summary>
     /// <remarks>
     /// Both the stored bounds and the query box are world-space corners copied into plain numbers when the
@@ -80,11 +95,12 @@ internal sealed class BoundingBoxGridIndex
     /// dominant cost of a collision rule.
     /// The check accepts the same pairs as <c>BoundingBoxXYZExtensions.Overlaps</c>, so a caller goes straight
     /// from this result to the exact geometry check.
+    /// The caller passes a reusable list because a typical collision run queries the index once per
+    /// target element; returning a new iterator or list per query would allocate on every target.
     /// </remarks>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("SonarAnalyzer", "S3267",
-        Justification = "Lazy iterator with dedup side effects; explicit loops avoid closure and enumerator overhead in the collision hot path.")]
-    public IEnumerable<Element> Query(BoundingBoxXYZ box)
+    public void Query(BoundingBoxXYZ box, List<Element> results)
     {
+        results.Clear();
         Bounds query = Bounds.From(box);
 
         if (!TryGetCellRange(query, out CellRange range))
@@ -92,44 +108,70 @@ internal sealed class BoundingBoxGridIndex
             // The query box itself couldn't be resolved to a bounded cell range (huge or
             // degenerate/non-finite). We can't cheaply narrow this down to a handful of cells, so
             // fall back to every element rather than risk missing a real collision.
-            foreach (Entry entry in _all)
+            for (int index = 0; index < _all.Count; index++)
+            {
+                int entryIndex = _all[index];
+                Entry entry = _entries[entryIndex];
                 if (entry.Bounds.MayOverlap(query))
-                    yield return entry.Element;
+                    results.Add(entry.Element);
+            }
 
-            yield break;
+            return;
         }
 
-        HashSet<long>? seen = null;
+        _queryGeneration++;
+        if (_queryGeneration == 0)
+        {
+            Array.Clear(_seen, 0, _seen.Length);
+            _queryGeneration = 1;
+        }
 
+        int generation = _queryGeneration;
         for (int x = range.MinX; x <= range.MaxX; x++)
             for (int y = range.MinY; y <= range.MaxY; y++)
                 for (int z = range.MinZ; z <= range.MaxZ; z++)
                 {
-                    if (!_cells.TryGetValue((x, y, z), out List<Entry>? candidates)) continue;
+                    if (!_cells.TryGetValue((x, y, z), out List<int>? candidates)) continue;
 
-                    foreach (Entry entry in candidates)
+                    for (int candidateIndex = 0; candidateIndex < candidates.Count; candidateIndex++)
                     {
+                        int entryIndex = candidates[candidateIndex];
+                        Entry entry = _entries[entryIndex];
                         if (!entry.Bounds.MayOverlap(query)) continue;
+                        if (_seen[entryIndex] == generation) continue;
 
-                        seen ??= [];
-                        if (seen.Add(entry.Id))
-                            yield return entry.Element;
+                        _seen[entryIndex] = generation;
+                        results.Add(entry.Element);
                     }
                 }
 
         // An uncellable element is in no cell, so it cannot have been returned above.
-        foreach (Entry entry in _uncellable)
+        for (int index = 0; index < _uncellable.Count; index++)
+        {
+            Entry entry = _entries[_uncellable[index]];
             if (entry.Bounds.MayOverlap(query))
-                yield return entry.Element;
+                results.Add(entry.Element);
+        }
     }
 
-    private void Insert(Entry entry)
+    /// <summary>
+    /// Returns every overlapping element in a new list.
+    /// </summary>
+    /// <remarks>Convenience overload for one-off callers; the hot path passes a reusable buffer to the other overload.</remarks>
+    public IEnumerable<Element> Query(BoundingBoxXYZ box)
     {
-        _all.Add(entry);
+        List<Element> results = [];
+        Query(box, results);
+        return results;
+    }
 
-        if (!TryGetCellRange(entry.Bounds, out CellRange range))
+    private void Insert(int entryIndex, Bounds bounds)
+    {
+        _all.Add(entryIndex);
+
+        if (!TryGetCellRange(bounds, out CellRange range))
         {
-            _uncellable.Add(entry);
+            _uncellable.Add(entryIndex);
             return;
         }
 
@@ -138,10 +180,10 @@ internal sealed class BoundingBoxGridIndex
                 for (int z = range.MinZ; z <= range.MaxZ; z++)
                 {
                     var cell = (x, y, z);
-                    if (!_cells.TryGetValue(cell, out List<Entry>? bucket))
+                    if (!_cells.TryGetValue(cell, out List<int>? bucket))
                         _cells[cell] = bucket = [];
 
-                    bucket.Add(entry);
+                    bucket.Add(entryIndex);
                 }
     }
 
@@ -195,7 +237,14 @@ internal sealed class BoundingBoxGridIndex
 
     private readonly record struct CellRange(int MinX, int MaxX, int MinY, int MaxY, int MinZ, int MaxZ);
 
-    private sealed record Entry(Element Element, long Id, Bounds Bounds);
+    // One value entry per element; cells store compact indexes into _entries instead of copying the
+    // whole bounds struct into every cell bucket, and the indexes address the per-query stamp array
+    // so duplicate cell visits are suppressed without a HashSet allocation.
+    private readonly struct Entry(Element element, Bounds bounds)
+    {
+        public Element Element { get; } = element;
+        public Bounds Bounds { get; } = bounds;
+    }
 
     // A bounding box copied into plain world-space numbers, so comparing two of them calls nothing in
     // the Revit API. Min and Max are defined in the coordinate space of the box, so the corners are

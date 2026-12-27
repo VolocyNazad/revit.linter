@@ -12,11 +12,13 @@ internal sealed class PurgeableElementUnusedDiagnostic(IDocumentQueryService doc
 
     public IReadOnlyList<DiagnosticFeedback> Execute(Document document, View? view, Element targetElement)
     {
-        IReadOnlyCollection<ElementId> unusedIds = documentQueries.GetOrCreate(
-            DocumentQueryKey.Create(document, UnusedElementIdsQuery),
-            () => PurgeableElementIds.GetIds(document));
+        IReadOnlyCollection<ElementId> unusedIds =
+            documentQueries.GetOrCreate<IReadOnlyCollection<ElementId>, Document>(
+                DocumentQueryKey.Create(document, UnusedElementIdsQuery),
+                document,
+                static currentDocument => PurgeableElementIds.GetIds(currentDocument));
         return DiagnosticFeedbacks.Of(unusedIds.Contains(targetElement.Id)
-            ? new(DiagnosticVerdict.NotValid)
-            : new(DiagnosticVerdict.Valid));
+            ? DiagnosticVerdict.NotValid
+            : DiagnosticVerdict.Valid);
     }
 }
