@@ -1,7 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Revit.Linter.Core.Abstractions.Models;
 
 /// <summary>Describes an observed fact from the user-facing diagnostic workflow.</summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage(
+[SuppressMessage(
     "CodeQuality",
     "S2094",
     Justification = "The empty base record defines a closed, strongly typed stream of optional UI facts.")]
