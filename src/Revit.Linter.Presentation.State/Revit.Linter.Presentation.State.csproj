@@ -9,7 +9,9 @@
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
 		<PackageReference Include="VolocyNazad.ValueStore" />
 		<PackageReference Include="YamlDotNet" />
 		<PackageReference Include="VolocyNazad.Wpf.DependencyPropertyGenerator">
